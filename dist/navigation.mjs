@@ -23,7 +23,7 @@ export function navigation(s, course) {
       : course === 'descent' || course === 'valley'
         ? s.y
         : clearance(s, course);
-  return { height, range, kmh, impactKmh: kmh };
+  return { height, range, kmh };
 }
 export function distance(metres) {
   return metres >= 1000 ? (metres / 1000).toFixed(2) + ' km' : Math.ceil(metres) + ' m';

@@ -761,7 +761,6 @@ function brief() {
               : 'Next level'
             : 'Next mission'
           : 'Launch';
-  $('notice').textContent = '';
 }
 function hullDisplay(body) {
   const d = body.defence,
