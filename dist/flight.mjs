@@ -8,11 +8,12 @@ import {
   radius,
 } from './scale.mjs';
 import { urbanObstacle } from './urban.mjs';
-import { checkChase, cityAt, courierAt, chases } from './courier.mjs';
+import { checkChase, courierAt, chases } from './courier.mjs';
 import { checkConvoy } from './boarding.mjs';
+import { flightArea, outsideArea } from './bounds.mjs';
 import { newDefence, updateDefence } from './defence.mjs';
 import { entry } from './descent.mjs';
-import { mountainWind, remaining, sectors, station } from './meridian.mjs';
+import { mountainWind, remaining, sectors } from './meridian.mjs';
 import { heightAt, landscape } from './terrain.mjs';
 import { campaign, missions, contact, kestrel, drills, hasObjective } from './missions.mjs';
 export const step = 1 / 240,
@@ -201,6 +202,7 @@ export function spawn(o, index = 0) {
     s.y = height;
   }
   s.scale = k;
+  s.area = flightArea(o.course, s.level, k);
   s.x *= s.scale;
   s.z *= s.scale;
   if (!ground) s.y *= s.scale;
@@ -368,16 +370,5 @@ export function advance(s, o, dt = step) {
     s.ground = s.vy === 0;
   }
   if (o.course === 'circuit') collision(s, ox / k, oz / k);
-  const minZ = o.course === 'descent' ? entry.z - 90 : -550;
-  const maxZ =
-    o.course === 'courier'
-      ? cityAt(s.level).finish + 80
-      : o.course === 'port'
-        ? station.z + 128
-        : (s.defence?.exit?.z ?? 550);
-  if (
-    (o.course !== 'city' && (Math.abs(point.x) > 550 || point.z < minZ || point.z > maxZ)) ||
-    s.y > (o.course === 'descent' ? 420 * k : 350)
-  )
-    s.crash = 'Outside flight area';
+  if (outsideArea(s)) s.crash = 'Outside flight area';
 }

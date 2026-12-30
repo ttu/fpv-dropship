@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults, axesFor, rad, thrust, rates } from '../dist/flight.mjs';
 import { passCenter, passes } from '../dist/defence.mjs';
+import { areaWarning } from '../dist/bounds.mjs';
 import { clearance } from '../dist/terrain.mjs';
 import { contact, approach } from '../dist/missions.mjs';
 
@@ -191,6 +192,7 @@ test('flights through all fourteen windows can touch down at every level', () =>
         }
       }
       advance(s, o);
+      assert.equal(areaWarning(s), '');
     }
     const a = approach(layoutState(s), 'descent');
     assert.equal(s.defence.cleared, 14);
@@ -274,6 +276,7 @@ test('the tighter bends can be flown without radar or terrain contact on both pr
       for (let i = 0; i < 220 / step && !s.complete && !s.crash; i++) {
         if (i % Math.round(0.1 / step) === 0) bankThroughBends(s, o);
         advance(s, o);
+        assert.equal(areaWarning(s), '');
         assert.ok(
           !s.defence.exposed && clearance(s, 'valley') > s.scale,
           JSON.stringify({
@@ -359,6 +362,7 @@ test('both routes around the summits are flyable on the sticks at each difficult
       for (let i = 0; i < 300 / step && !s.complete && !s.crash; i++) {
         if (i % 24 === 0) bankThroughBends(s, o, route, 34);
         advance(s, o);
+        assert.equal(areaWarning(s), '');
         assert.ok(
           clearance(s, 'port') > 6 * s.scale,
           JSON.stringify({ level, side, y: s.y, z: s.z, x: s.x, crash: s.crash }),
