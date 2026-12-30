@@ -269,6 +269,12 @@ function resize() {
   for (const p of pads) release(p);
   refresh();
 }
+const axisKeys = {
+  thr: ['W', 'S'],
+  yaw: ['A', 'D'],
+  pitch: ['↑', '↓'],
+  roll: ['←', '→'],
+};
 function layout() {
   deck.dataset.video = opt.video;
   $('gyro').style.visibility = opt.horizon === 'off' ? 'hidden' : 'visible';
@@ -281,6 +287,9 @@ function layout() {
     p.x = padAxes[side * 2];
     p.y = padAxes[side * 2 + 1];
     p.el.querySelector('.caption').innerHTML = label(p.y) + '<span>/</span>' + label(p.x);
+    p.el.querySelector('.keys').innerHTML = [p.y, p.x]
+      .map((axis) => `<div><kbd>${axisKeys[axis].join('</kbd><kbd>')}</kbd>${label(axis)}</div>`)
+      .join('');
     const vert = 'M49 4h2v7h-2zM49 89h2v7h-2zM4 49h7v2H4zM89 49h7v2h-7z';
     p.dial.querySelector('svg')?.remove();
     p.dial.insertAdjacentHTML(
