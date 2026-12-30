@@ -18,7 +18,7 @@ import { landscape, heightAt } from './terrain.mjs';
 import { atmosphere } from './weather.mjs';
 import { settlement, weather } from './descent.mjs';
 import { receiver, displayScale } from './video.mjs';
-import { approach, hasObjective, cameraTilt, limits } from './missions.mjs';
+import { approach, hasObjective, cameraTilt, touchdownView, limits } from './missions.mjs';
 import { clamp, rad, gates, gateW as W, gateH as H, cut, depth } from './flight.mjs';
 const pi = Math.PI,
   tau = 2 * pi,
@@ -2300,7 +2300,8 @@ export function renderer(canvas) {
     stroke(eye.lost ? '#ff785f' : '#ffd481', 1.8);
   }
   function draw(body, o, playing, impact) {
-    const s = layoutState(body);
+    const landed = o.course === 'pad' && body.complete;
+    const s = layoutState(landed ? touchdownView(body) : body);
     if (mode !== o.video || quality !== o.graphics) resize(o.video, o.graphics);
     c = screen;
     eye = s;
