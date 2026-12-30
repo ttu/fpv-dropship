@@ -5,7 +5,7 @@ import { boardingCue, gapTiming } from './boarding.mjs';
 import { beginImpact, beginBreach, advanceImpact } from './impact.mjs';
 import { gyro } from './attitude.mjs';
 import { cockpit, stencil } from './cockpit.mjs';
-import { clock, remaining, mountainWind, jetBase } from './meridian.mjs';
+import { clock, remaining, mountainWind } from './meridian.mjs';
 import { clearance, terrainWarning, landscape } from './terrain.mjs';
 import { descentCue, flightPhase } from './descent.mjs';
 import { navigation, distance } from './navigation.mjs';
@@ -14,6 +14,7 @@ import {
   approach,
   practiceCue,
   practiceThrottle,
+  failedFlightTip,
   levels,
   campaign,
   practice,
@@ -605,92 +606,7 @@ function brief() {
     goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the courier.';
   if (hold && type === 'port')
     goal = clock(remaining(sim)) + ' left. Follow the cyan diamond to Meridian.';
-  if (failed) {
-    if (type === 'city') {
-      goal =
-        sim.crash === 'Bridge strike'
-          ? 'Aim below the lit edge or climb over the span.'
-          : sim.crash === 'Pillar strike'
-            ? 'Line up between the striped supports.'
-            : sim.crash === 'Building strike'
-              ? 'Bank earlier or take a wider avenue.'
-              : sim.crash === 'Outside flight area'
-                ? 'Stay below 350 m.'
-                : 'Add throttle to level off above the street.';
-    } else if (type === 'courier') {
-      goal =
-        sim.crash === 'Courier escaped'
-          ? 'Stay within ' + m.range + ' m. Follow the amber trail around corners.'
-          : sim.crash === 'Courier strike'
-            ? 'Pitch back to brake. Leave room for the courier to turn.'
-            : sim.crash === 'Ground impact'
-              ? 'Add throttle as you bank to hold altitude.'
-              : 'Follow the amber trail between buildings. Leave room to bank.';
-    } else if (type === 'carrier') {
-      goal =
-        sim.crash === 'Time expired'
-          ? 'The Wayfarer jumped. Pitch forward earlier and cut inside the turns.'
-          : sim.crash === 'Ram too slow'
-            ? 'Pitch forward and add throttle. Hit the hatch at ' + m.ram + ' km/h or faster.'
-            : sim.crash === 'Hull strike' || sim.crash === 'Missed approach'
-              ? 'Aim between the amber chevrons on the stern.'
-              : sim.crash === 'Hull destroyed'
-                ? 'Avoid the escorts and fly through the green frames.'
-                : sim.crash === 'Escort strike'
-                  ? 'Pitch back to brake. Adjust throttle to hold height until the gap opens.'
-                  : sim.crash === 'Outside flight area'
-                    ? 'Stay with the convoy. Follow the green gates.'
-                    : 'Bank toward the green gate. Level out as you clear the gap.';
-    } else if (type === 'port') {
-      goal =
-        sim.crash === 'Time expired'
-          ? 'Time ran out. Cut through a gap between the peaks.'
-          : sim.crash === 'Hull strike'
-            ? 'Aim for the cyan beacon between the solar arrays.'
-            : pos.y > jetBase
-              ? 'Stay low to avoid strong turbulence above the peaks.'
-              : sim.crash === 'Ground impact'
-                ? 'Raise throttle to hold altitude between the peaks.'
-                : 'Turn earlier and leave more room beside the slopes.';
-    } else if (sim.crash === 'Hull destroyed')
-      goal =
-        type === 'valley'
-          ? `Drop below the ${metresText(sim.defence.ceiling * sim.scale)} m radar grid to break lock.`
-          : 'A missed gate triggers fire. Clear the next gate to escape.';
-    else if (sim.crash === 'Missed exit')
-      goal = 'Cross between the green uprights below the top bar.';
-    else if (sim.crash === 'Terrain impact') {
-      const side = pos.x - passCenter(pos.z, sim.level);
-      goal =
-        type !== 'valley'
-          ? 'Climb above the ridge or follow the valley floor.'
-          : Math.abs(side) > passes[sim.level - 1].rail
-            ? 'Bank ' +
-              (side > 0 ? 'left' : 'right') +
-              ' earlier. Pitch back slightly to slow down.'
-            : 'Climb over the rises and stay below the red grid.';
-    } else if (sim.crash === 'Colony collision')
-      goal = 'Stay above the rooftops and follow the amber approach lights.';
-    else if (sim.crash === 'Outside Pad 07')
-      goal = 'Slow down over the amber circle before touching down.';
-    else if (sim.crash === 'Off pad')
-      goal = 'Center the amber circle on the radar before descending.';
-    else if (sim.crash === 'Outpost collision') goal = 'Approach between the two amber light rows.';
-    else if (sim.crash.includes('strike') || sim.crash === 'Missed approach')
-      goal =
-        type === 'circuit'
-          ? 'Line up with the center of the next gate.'
-          : 'Aim for the lit opening and approach from behind.';
-    else if (type === 'descent' && sim.defence.hull === 0)
-      goal = 'Hull destroyed. Slow down before touching down on Pad 07.';
-    else if (
-      sim.crash === 'Hard landing' ||
-      sim.crash === 'Too much drift' ||
-      sim.crash === 'Excessive tilt'
-    )
-      goal = `Land level at ${m.limit} m/s down and ${m.driftLimit} m/s across or less.`;
-    else goal = 'Level out and raise throttle to arrest the descent.';
-  }
+  if (failed) goal = failedFlightTip(sim, type);
   if (won && type === 'courier') {
     goal = 'Tracking complete · ' + clock(sim.time) + ' through the city';
   } else if (won && type === 'carrier') {

@@ -2,8 +2,8 @@ import { boxFace, resolveContact, impactSeverity } from './contact.mjs';
 import { layoutState, radius, metresText, standardScale } from './scale.mjs';
 import { chases, courierAt, flightHeight } from './courier.mjs';
 import { runs, wayfarer } from './boarding.mjs';
-import { station, sectors, clock } from './meridian.mjs';
-import { passes, descentCeiling, approachGates } from './defence.mjs';
+import { station, sectors, clock, jetBase } from './meridian.mjs';
+import { passCenter, passes, descentCeiling, approachGates } from './defence.mjs';
 import { entry, colony, colonyObstacle } from './descent.mjs';
 export const levels = ['Easy', 'Medium', 'Hard'];
 export const kestrel = { x: 8, y: 0.14, z: 81, vx: 0, vy: 0, vz: 0 };
@@ -239,6 +239,84 @@ export function practiceCue(s, a, hover) {
       : 'Ease throttle below ' + hover + '% to descend';
   }
   return s.vy > 0.2 ? 'Lower throttle to descend' : 'Over pad · Land at ≤ ' + a.limit + ' m/s';
+}
+export function failedFlightTip(s, type) {
+  const pos = layoutState(s),
+    m = missionCopy(type, s.level, s.scale);
+  if (type === 'city') {
+    return s.crash === 'Bridge strike'
+      ? 'Aim below the lit edge or climb over the span.'
+      : s.crash === 'Pillar strike'
+        ? 'Line up between the striped supports.'
+        : s.crash === 'Building strike'
+          ? 'Bank earlier or take a wider avenue.'
+          : s.crash === 'Outside flight area'
+            ? 'Stay below 350 m.'
+            : 'Add throttle to level off above the street.';
+  } else if (type === 'courier') {
+    return s.crash === 'Courier escaped'
+      ? 'Stay within ' + m.range + ' m. Follow the amber trail around corners.'
+      : s.crash === 'Courier strike'
+        ? 'Pitch back to brake. Leave room for the courier to turn.'
+        : s.crash === 'Ground impact'
+          ? 'Add throttle as you bank to hold altitude.'
+          : 'Follow the amber trail between buildings. Leave room to bank.';
+  } else if (type === 'carrier') {
+    return s.crash === 'Time expired'
+      ? 'The Wayfarer jumped. Pitch forward earlier and cut inside the turns.'
+      : s.crash === 'Ram too slow'
+        ? 'Pitch forward and add throttle. Hit the hatch at ' + m.ram + ' km/h or faster.'
+        : s.crash === 'Hull strike' || s.crash === 'Missed approach'
+          ? 'Aim between the amber chevrons on the stern.'
+          : s.crash === 'Hull destroyed'
+            ? 'Avoid the escorts and fly through the green frames.'
+            : s.crash === 'Escort strike'
+              ? 'Pitch back to brake. Adjust throttle to hold height until the gap opens.'
+              : s.crash === 'Outside flight area'
+                ? 'Stay with the convoy. Follow the green gates.'
+                : 'Bank toward the green gate. Level out as you clear the gap.';
+  } else if (type === 'port') {
+    return s.crash === 'Time expired'
+      ? 'Time ran out. Cut through a gap between the peaks.'
+      : s.crash === 'Hull strike'
+        ? 'Aim for the cyan beacon between the solar arrays.'
+        : pos.y > jetBase
+          ? 'Stay low to avoid strong turbulence above the peaks.'
+          : s.crash === 'Ground impact'
+            ? 'Raise throttle to hold altitude between the peaks.'
+            : 'Turn earlier and leave more room beside the slopes.';
+  } else if (s.crash === 'Hull destroyed')
+    return type === 'valley'
+      ? `Drop below the ${metresText(s.defence.ceiling * s.scale)} m radar grid to break lock.`
+      : 'A missed gate triggers fire. Clear the next gate to escape.';
+  else if (s.crash === 'Missed exit') return 'Cross between the green uprights below the top bar.';
+  else if (s.crash === 'Terrain impact') {
+    const side = pos.x - passCenter(pos.z, s.level);
+    return type !== 'valley'
+      ? 'Climb above the ridge or follow the valley floor.'
+      : Math.abs(side) > passes[s.level - 1].rail
+        ? 'Bank ' + (side > 0 ? 'left' : 'right') + ' earlier. Pitch back slightly to slow down.'
+        : 'Climb over the rises and stay below the red grid.';
+  } else if (s.crash === 'Colony collision')
+    return 'Stay above the rooftops and follow the amber approach lights.';
+  else if (s.crash === 'Outside Pad 07')
+    return 'Slow down over the amber circle before touching down.';
+  else if (s.crash === 'Off pad') return 'Center the amber circle on the radar before descending.';
+  else if (s.crash === 'Outpost collision') return 'Approach between the two amber light rows.';
+  else if (s.crash.includes('strike') || s.crash === 'Missed approach')
+    return type === 'circuit'
+      ? 'Line up with the center of the next gate.'
+      : 'Aim for the lit opening and approach from behind.';
+  else if (type === 'descent' && s.defence.hull === 0)
+    return 'Hull destroyed. Slow down before touching down on Pad 07.';
+  else if (
+    s.crash === 'Hard landing' ||
+    s.crash === 'Too much drift' ||
+    s.crash === 'Excessive tilt'
+  )
+    return `Land level at ${m.limit} m/s down and ${m.driftLimit} m/s across or less.`;
+  else if (s.crash === 'Outside flight area') return 'Stay lower and closer to the course.';
+  else return 'Level out and raise throttle to arrest the descent.';
 }
 // Only Kestrel landing practice has a downward tracking camera.
 export function cameraTilt(s, o) {
