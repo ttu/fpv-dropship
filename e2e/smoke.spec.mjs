@@ -62,6 +62,71 @@ test('Board the Wayfarer warns before the drone reaches the top of the flight ar
   });
 });
 
+async function tabTo(page, button) {
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('Tab');
+    if (await button.evaluate((el) => el.matches(':focus'))) return;
+  }
+  throw new Error('Tab did not reach the button');
+}
+
+test('Space presses a button that the player reached with Tab', async ({ page }) => {
+  await page.goto('/?mission=pad&level=1');
+  await tabTo(page, page.locator('#speaker'));
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Mute motor sound' })).toBeVisible();
+  await expect(deck(page)).toHaveAttribute('data-state', 'ready');
+  // The sound button keeps the focus, but a flight key makes Space pause again.
+  await page.keyboard.press('KeyW');
+  await expect(deck(page)).toHaveAttribute('data-state', 'flying');
+  await page.keyboard.press('Space');
+  await expect(deck(page)).toHaveAttribute('data-state', 'paused');
+  await expect(page.getByRole('button', { name: 'Mute motor sound' })).toBeVisible();
+});
+
+test('Space launches, pauses and resumes from the focused Launch button', async ({ page }) => {
+  await page.goto('/?mission=pad&level=1');
+  await tabTo(page, page.locator('#go'));
+  for (const state of ['flying', 'paused', 'flying']) {
+    await page.keyboard.press('Space');
+    await expect(deck(page)).toHaveAttribute('data-state', state);
+  }
+});
+
+test('Space presses the focused Pause button once and then resumes', async ({ page }) => {
+  await page.goto('/?mission=pad&level=1');
+  await page.keyboard.press('KeyW');
+  await tabTo(page, page.locator('#suspend'));
+  for (const state of ['paused', 'flying']) {
+    await page.keyboard.press('Space');
+    await expect(deck(page)).toHaveAttribute('data-state', state);
+  }
+});
+
+test('Space launches and pauses after a mouse click on a button', async ({ page }) => {
+  await page.goto('/?mission=pad&level=1');
+  await page.locator('#speaker').click();
+  await expect(page.getByRole('button', { name: 'Mute motor sound' })).toBeVisible();
+  await page.keyboard.press('KeyR');
+  for (const state of ['flying', 'paused']) {
+    await page.keyboard.press('Space');
+    await expect(deck(page)).toHaveAttribute('data-state', state);
+  }
+  await expect(page.getByRole('button', { name: 'Mute motor sound' })).toBeVisible();
+});
+
+test('Space launches after the mouse opened the mission list and Escape closed it', async ({
+  page,
+}) => {
+  await page.goto('/?mission=pad&level=1');
+  await page.locator('#pick').click();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#picker')).toBeHidden();
+  await page.keyboard.press('Space');
+  await expect(deck(page)).toHaveAttribute('data-state', 'flying');
+});
+
 test('settings and the choice of mission are still there after a reload', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Flight settings' }).click();
