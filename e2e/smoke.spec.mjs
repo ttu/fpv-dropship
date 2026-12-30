@@ -40,7 +40,10 @@ test('a flight into the canyon wall shows a tip and can start again', async ({ p
   await page.keyboard.press('Space');
   for (const key of ['Shift', 'KeyW', 'ArrowUp']) await page.keyboard.down(key);
   await expect(deck(page)).toHaveAttribute('data-state', 'crashed', { timeout: 15000 });
-  await expect(page.getByRole('heading', { level: 1, name: 'Terrain impact' })).toBeVisible();
+  // The time of each key press varies, so the drone can hit the slope or the floor.
+  await expect(
+    page.getByRole('heading', { level: 1, name: /^(Terrain|Ground) impact$/ }),
+  ).toBeVisible();
   await expect(page.locator('#objective')).not.toBeEmpty();
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(deck(page)).toHaveAttribute('data-state', 'flying');
