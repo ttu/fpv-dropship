@@ -24,7 +24,7 @@ test('each start is clear and the launch avenue runs underneath several bridges'
   assert.equal(s.crash, '');
   assert.ok(s.z > 700 && !s.complete);
   const nav = navigation(s, 'city');
-  assert.equal(nav.impactKmh, nav.kmh);
+  assert.equal(nav.kmh, 3.6 * Math.hypot(s.vx, s.vy, s.vz));
   assert.equal(nav.height, s.y);
 });
 

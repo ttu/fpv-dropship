@@ -356,19 +356,6 @@ nav button,
   height: 20px;
   width: 20px;
 }
-#notice {
-  font-size: 1rem;
-  text-transform: uppercase;
-  font-weight: bold;
-  letter-spacing: 2px;
-  margin: 0 auto 13px;
-  text-shadow:
-    0 1px 6px #000,
-    0 1px 14px #000;
-}
-#notice:empty {
-  display: none;
-}
 #timerbar {
   display: none;
   align-items: center;
@@ -708,10 +695,6 @@ footer {
   #deck[data-state='flying'] .center {
     gap: 7px;
   }
-  #notice {
-    font-size: 0.84rem;
-    margin-bottom: 7px;
-  }
   #timerbar {
     font-size: 0.86rem;
   }
@@ -905,7 +888,6 @@ footer {
   width: 95%;
 }
 #deck[data-state='flying'] #briefing,
-#deck[data-state='ready'] #notice,
 #deck[data-state='flying'].guided #timerbar {
   display: none;
 }
@@ -1009,10 +991,6 @@ footer {
   }
   #toast {
     top: 32%;
-  }
-  #notice {
-    font-size: 0.84rem;
-    margin-bottom: 7px;
   }
 }
 @media (orientation: portrait) and (max-height: 700px) {
