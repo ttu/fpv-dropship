@@ -14,11 +14,13 @@ const types = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.webp': 'image/webp',
-  '.json': 'application/json'
+  '.json': 'application/json',
 };
-const files = new Set((await readdir(root, { withFileTypes: true }))
-  .filter(entry => entry.isFile() && Object.hasOwn(types, extname(entry.name)))
-  .map(entry => entry.name));
+const files = new Set(
+  (await readdir(root, { withFileTypes: true }))
+    .filter((entry) => entry.isFile() && Object.hasOwn(types, extname(entry.name)))
+    .map((entry) => entry.name),
+);
 
 const server = createServer(async (req, res) => {
   if (!['GET', 'HEAD'].includes(req.method)) {
@@ -36,17 +38,19 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, {
       'Content-Type': types[extname(file)],
       'Content-Length': data.length,
-      'Cache-Control': 'no-store'
+      'Cache-Control': 'no-store',
     });
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch {
     res.writeHead(500).end('Unable to read game asset');
   }
 });
-server.on('error', error => {
-  console.error(error.code === 'EADDRINUSE'
-    ? 'Port ' + port + ' is busy. Set PORT to another number and restart.'
-    : error.message);
+server.on('error', (error) => {
+  console.error(
+    error.code === 'EADDRINUSE'
+      ? 'Port ' + port + ' is busy. Set PORT to another number and restart.'
+      : error.message,
+  );
   process.exitCode = 1;
 });
 server.listen(port, '127.0.0.1', () => {

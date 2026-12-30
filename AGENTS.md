@@ -7,17 +7,19 @@ The flight model comes first. Never change how the drone flies as a side effect 
 ## Commands
 
 ```sh
+npm ci                                   # development tools (the game needs none)
 npm start                                # local server on http://127.0.0.1:8080
 PORT=8081 npm start                      # the same on another port
 npm test                                 # all tests, about 5 seconds
 node --test tests/landing.test.mjs       # one test file
 node --test --test-name-pattern="<text>" # tests by title
+npm run format                           # format the code with Prettier
 npm run offline                          # rebuild the generated files
 ```
 
 - Open one flight with a link: `/?mission=<key>&level=<1-3>`. The keys are in `dist/missions.mjs`.
-- Run `npm run offline` after the last edit in `dist/` or `scripts/`. Commit the changed files in `dist/` with your change. A test fails if you forget.
-- CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It runs `npm test`, checks that the generated files are current, and scans the history for secrets.
+- After the last edit in `dist/` or `scripts/`, run `npm run format`, then `npm run offline`. Commit the changed files in `dist/` with your change. A test fails if you forget.
+- CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It checks the format, runs `npm test`, checks that the generated files are current, and scans the history for secrets.
 - Cloudflare Workers Builds serves `dist/` as it is (`wrangler.jsonc`). It has no build step. Each PR gets a preview at `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
 - Every file in `dist/` is public. Do not put notes or test files there.
 
@@ -34,7 +36,8 @@ npm run offline                          # rebuild the generated files
 ## Traps
 
 - `npm run offline` writes `dist/offline.json`, the import map and version stamps in `dist/index.html`, and the revision in `dist/sw.js`. Do not edit these by hand.
-- `scripts/portable.mjs` joins the modules with regular expressions. Write each import on one line as `import {a,b} from './file.mjs';`. Export only `const` and `function` declarations. Do not make circular imports.
+- `scripts/portable.mjs` joins the modules with regular expressions. Write each import as `import { a, b } from './file.mjs';`. Export only `const` and `function` declarations. Do not make circular imports.
+- Prettier does not format `dist/index.html`, because the build scripts match its exact markup.
 - A new module in `dist/` needs an import from another module. Restart the local server after you add a file.
 
 ## Conventions

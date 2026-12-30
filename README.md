@@ -24,7 +24,7 @@ For browser caching, open the hosted game over HTTPS or on localhost while onlin
 
 ## Run locally
 
-Use Node.js 22 or later with npm. There are no package dependencies to install. Run these commands from the folder containing this README.
+Use Node.js 22 or later with npm. The game has no package dependencies, so you can start it without `npm install`. Run these commands from the folder containing this README.
 
 ```sh
 npm start
@@ -122,6 +122,8 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/sw.js`, `dist/install.js`, `dist/manifest.json` | Browser offline cache, readiness and download UI, installation metadata |
 | `scripts/portable.mjs`, `scripts/version.mjs` | Self-contained HTML export and versioned assets |
 | `tests/` | Node tests, including simulated flights using stick inputs |
+
+Run `npm install` once to get the code formatter, Prettier. Run `npm run format` after editing. `npm run format:check` reports unformatted files.
 
 After editing game files, run `npm run offline` to refresh the versioned assets, offline cache and standalone HTML. Commit changes under `dist/` including the generated offline JSON. The standalone HTML in the project root is ignored by Git and can be rebuilt with the same command after cloning or applying a patch. Run `npm test` to verify the game and offline behavior. Restart the local server after adding new files.
 

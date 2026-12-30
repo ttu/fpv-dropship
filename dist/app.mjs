@@ -1,698 +1,1302 @@
-import {layoutState,metresText,courseScale} from './scale.mjs';
-import {chases} from './courier.mjs';
-import {passCenter,passes,approachGates,shotLead} from './defence.mjs';
-import {boardingCue,gapTiming} from './boarding.mjs';
-import {beginImpact,beginBreach,advanceImpact} from './impact.mjs';
-import {gyro} from './attitude.mjs';
-import {cockpit,stencil} from './cockpit.mjs';
-import {clock,remaining,mountainWind,jetBase} from './meridian.mjs';
-import {clearance,terrainWarning,landscape} from './terrain.mjs';
-import {descentCue,flightPhase} from './descent.mjs';
-import {navigation,distance} from './navigation.mjs';
-import {missions,approach,practiceCue,practiceThrottle,levels,campaign,practice,hasObjective,nextFlight,missionCopy} from './missions.mjs';
-import {step,rad,clamp,defaults,axesFor,spawn,rates,advance,gates} from './flight.mjs';
-import {frameClock} from './video.mjs';
-import {renderer,compass} from './view.mjs';
-const $=id=>document.getElementById(id),deck=$('deck'),panel=$('panel');
-const copy=o=>JSON.parse(JSON.stringify(o)),storeName='vector.flight.1';
-function read(key,fallback){
- try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+import { layoutState, metresText, courseScale } from './scale.mjs';
+import { chases } from './courier.mjs';
+import { passCenter, passes, approachGates, shotLead } from './defence.mjs';
+import { boardingCue, gapTiming } from './boarding.mjs';
+import { beginImpact, beginBreach, advanceImpact } from './impact.mjs';
+import { gyro } from './attitude.mjs';
+import { cockpit, stencil } from './cockpit.mjs';
+import { clock, remaining, mountainWind, jetBase } from './meridian.mjs';
+import { clearance, terrainWarning, landscape } from './terrain.mjs';
+import { descentCue, flightPhase } from './descent.mjs';
+import { navigation, distance } from './navigation.mjs';
+import {
+  missions,
+  approach,
+  practiceCue,
+  practiceThrottle,
+  levels,
+  campaign,
+  practice,
+  hasObjective,
+  nextFlight,
+  missionCopy,
+} from './missions.mjs';
+import { step, rad, clamp, defaults, axesFor, spawn, rates, advance, gates } from './flight.mjs';
+import { frameClock } from './video.mjs';
+import { renderer, compass } from './view.mjs';
+const $ = (id) => document.getElementById(id),
+  deck = $('deck'),
+  panel = $('panel');
+const copy = (o) => JSON.parse(JSON.stringify(o)),
+  storeName = 'vector.flight.1';
+function read(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
 }
-function save(key,data){try{localStorage.setItem(key,JSON.stringify(data))}catch{}}
-const preset={...defaults,horizon:'both',video:'weak',graphics:'balanced'};
-const motion=matchMedia('(prefers-reduced-motion: reduce)');
-let opt={...copy(preset),...read(storeName,{})};
-const requested=new URLSearchParams(location.search).get('mission');
-if(Object.hasOwn(missions,requested))opt.course=requested;
-const requestedLevel=Number(new URLSearchParams(location.search).get('level'));
-if(levels[requestedLevel-1])opt.level=requestedLevel;
-if(!levels[opt.level-1])opt.level=1;
-let sim=spawn(opt),state='ready',impact=null,padAxes,toastId;
-let elapsed=0,previous=null,redraw=true,rafId=null,idleTimer;
-const view=renderer($('world')),nav=compass($('bearing')),att=gyro($('gyro'));
-const sides=[$('left'),$('right')],pads=sides.map(el=>({el,knob:el.querySelector('.handle'),dial:el.querySelector('.dial'),pointer:null})),keys=new Set();
-function msg(text){
- clearTimeout(toastId);$('toast').textContent=text;
- if(text)toastId=setTimeout(()=>msg(''),1750);
+function save(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch {}
 }
-function format(t){
- const ticks=Math.floor(t*100),two=x=>String(x).padStart(2,'0');
- return two(Math.floor(ticks/6000))+':'+two(Math.floor(ticks/100)%60)+'.'+two(ticks%100);
+const preset = { ...defaults, horizon: 'both', video: 'weak', graphics: 'balanced' };
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let opt = { ...copy(preset), ...read(storeName, {}) };
+const requested = new URLSearchParams(location.search).get('mission');
+if (Object.hasOwn(missions, requested)) opt.course = requested;
+const requestedLevel = Number(new URLSearchParams(location.search).get('level'));
+if (levels[requestedLevel - 1]) opt.level = requestedLevel;
+if (!levels[opt.level - 1]) opt.level = 1;
+let sim = spawn(opt),
+  state = 'ready',
+  impact = null,
+  padAxes,
+  toastId;
+let elapsed = 0,
+  previous = null,
+  redraw = true,
+  rafId = null,
+  idleTimer;
+const view = renderer($('world')),
+  nav = compass($('bearing')),
+  att = gyro($('gyro'));
+const sides = [$('left'), $('right')],
+  pads = sides.map((el) => ({
+    el,
+    knob: el.querySelector('.handle'),
+    dial: el.querySelector('.dial'),
+    pointer: null,
+  })),
+  keys = new Set();
+function msg(text) {
+  clearTimeout(toastId);
+  $('toast').textContent = text;
+  if (text) toastId = setTimeout(() => msg(''), 1750);
 }
-let context,gain,tones=[],sound=false;
-function toggleAudio(){
- try{
-   if(!context){
-     context=new (window.AudioContext||window.webkitAudioContext)();
-     gain=context.createGain();gain.gain.value=0;
-     const filter=context.createBiquadFilter();filter.type='lowpass';filter.frequency.value=1050;
-     gain.connect(filter).connect(context.destination);
-     for(let i=0;i<4;i++){
-       let motor=context.createOscillator();motor.type='sawtooth';motor.connect(gain);motor.start();tones.push(motor);
-     }
-   }
-   sound=!sound;
-   if(sound)context.resume();
-   $('speaker').querySelector('use').setAttribute('href',sound?'#sound':'#mute');
-   $('speaker').title=sound?'Mute motor sound':'Turn on motor sound';$('speaker').setAttribute('aria-label',$('speaker').title);
-   audio();msg(sound?'Motor sound on':'Motor sound off');
- }catch{msg('Audio unavailable')}
+function format(t) {
+  const ticks = Math.floor(t * 100),
+    two = (x) => String(x).padStart(2, '0');
+  return (
+    two(Math.floor(ticks / 6000)) + ':' + two(Math.floor(ticks / 100) % 60) + '.' + two(ticks % 100)
+  );
 }
-function impactSound(fatal=false){
- if(!sound||!context)return;
- const t=context.currentTime,pulse=context.createOscillator(),amp=context.createGain();
- if(fatal){
-   const buffer=context.createBuffer(1,Math.floor(context.sampleRate*1.35),context.sampleRate);
-   const noise=buffer.getChannelData(0);
-   for(let i=0;i<noise.length;i++){
-     const age=i/context.sampleRate;
-     const echo=age>.54?.42*Math.exp(-6*(age-.54)):0;
-     noise[i]=(Math.random()*2-1)*(Math.exp(-4.3*age)+echo);
-   }
-   const blast=context.createBufferSource(),filter=context.createBiquadFilter(),volume=context.createGain();
-   blast.buffer=buffer;volume.gain.value=.48;
-   filter.type='lowpass';filter.frequency.setValueAtTime(3400,t);
-   filter.frequency.exponentialRampToValueAtTime(115,t+1.25);
-   blast.connect(filter).connect(volume).connect(context.destination);blast.start(t);
- }
- pulse.type='triangle';pulse.frequency.setValueAtTime(620,t);
- pulse.frequency.exponentialRampToValueAtTime(42,t+.17);
- amp.gain.setValueAtTime(.001,t);amp.gain.linearRampToValueAtTime(.29,t+.009);
- amp.gain.exponentialRampToValueAtTime(.001,t+.31);
- pulse.connect(amp);amp.connect(context.destination);pulse.start(t);pulse.stop(t+.32);
+let context,
+  gain,
+  tones = [],
+  sound = false;
+function toggleAudio() {
+  try {
+    if (!context) {
+      context = new (window.AudioContext || window.webkitAudioContext)();
+      gain = context.createGain();
+      gain.gain.value = 0;
+      const filter = context.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1050;
+      gain.connect(filter).connect(context.destination);
+      for (let i = 0; i < 4; i++) {
+        let motor = context.createOscillator();
+        motor.type = 'sawtooth';
+        motor.connect(gain);
+        motor.start();
+        tones.push(motor);
+      }
+    }
+    sound = !sound;
+    if (sound) context.resume();
+    $('speaker')
+      .querySelector('use')
+      .setAttribute('href', sound ? '#sound' : '#mute');
+    $('speaker').title = sound ? 'Mute motor sound' : 'Turn on motor sound';
+    $('speaker').setAttribute('aria-label', $('speaker').title);
+    audio();
+    msg(sound ? 'Motor sound on' : 'Motor sound off');
+  } catch {
+    msg('Audio unavailable');
+  }
 }
-function audio(){
- if(!context)return;
- const time=context.currentTime;
- gain.gain.setTargetAtTime(sound&&state==='flying'?.014+sim.motor*.019:0,time,.025);
- if(!sound||state!=='flying')return;
- const speed=88+sim.motor*444;
- const mix=[sim.r+sim.p-sim.yaw,sim.r-sim.p+sim.yaw,-sim.r+sim.p+sim.yaw,-sim.r-sim.p-sim.yaw];
- tones.forEach((v,i)=>v.frequency.setTargetAtTime(Math.max(60,speed*(.983+i*.011)+mix[i]*5),time,.018));
+function impactSound(fatal = false) {
+  if (!sound || !context) return;
+  const t = context.currentTime,
+    pulse = context.createOscillator(),
+    amp = context.createGain();
+  if (fatal) {
+    const buffer = context.createBuffer(
+      1,
+      Math.floor(context.sampleRate * 1.35),
+      context.sampleRate,
+    );
+    const noise = buffer.getChannelData(0);
+    for (let i = 0; i < noise.length; i++) {
+      const age = i / context.sampleRate;
+      const echo = age > 0.54 ? 0.42 * Math.exp(-6 * (age - 0.54)) : 0;
+      noise[i] = (Math.random() * 2 - 1) * (Math.exp(-4.3 * age) + echo);
+    }
+    const blast = context.createBufferSource(),
+      filter = context.createBiquadFilter(),
+      volume = context.createGain();
+    blast.buffer = buffer;
+    volume.gain.value = 0.48;
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(3400, t);
+    filter.frequency.exponentialRampToValueAtTime(115, t + 1.25);
+    blast.connect(filter).connect(volume).connect(context.destination);
+    blast.start(t);
+  }
+  pulse.type = 'triangle';
+  pulse.frequency.setValueAtTime(620, t);
+  pulse.frequency.exponentialRampToValueAtTime(42, t + 0.17);
+  amp.gain.setValueAtTime(0.001, t);
+  amp.gain.linearRampToValueAtTime(0.29, t + 0.009);
+  amp.gain.exponentialRampToValueAtTime(0.001, t + 0.31);
+  pulse.connect(amp);
+  amp.connect(context.destination);
+  pulse.start(t);
+  pulse.stop(t + 0.32);
 }
-function change(to){
- if(to!=='impact'&&to!=='crashed')impact=null;
- state=to;deck.dataset.state=to;
- $('tune').disabled=to==='impact';
- if(to!=='flying'){
-   for(let p of pads)release(p);keys.clear();
-   sim.input.pitch=sim.input.roll=sim.input.yaw=0;
- }else if(sound)context.resume();
- brief();nav.resize();
- previous=null;elapsed=0;audio();refresh();
+function audio() {
+  if (!context) return;
+  const time = context.currentTime;
+  gain.gain.setTargetAtTime(
+    sound && state === 'flying' ? 0.014 + sim.motor * 0.019 : 0,
+    time,
+    0.025,
+  );
+  if (!sound || state !== 'flying') return;
+  const speed = 88 + sim.motor * 444;
+  const mix = [
+    sim.r + sim.p - sim.yaw,
+    sim.r - sim.p + sim.yaw,
+    -sim.r + sim.p + sim.yaw,
+    -sim.r - sim.p - sim.yaw,
+  ];
+  tones.forEach((v, i) =>
+    v.frequency.setTargetAtTime(
+      Math.max(60, speed * (0.983 + i * 0.011) + mix[i] * 5),
+      time,
+      0.018,
+    ),
+  );
 }
-function reset(report=true){
- sim=spawn(opt);change('ready');msg(report?'Flight reset':'');
+function change(to) {
+  if (to !== 'impact' && to !== 'crashed') impact = null;
+  state = to;
+  deck.dataset.state = to;
+  $('tune').disabled = to === 'impact';
+  if (to !== 'flying') {
+    for (let p of pads) release(p);
+    keys.clear();
+    sim.input.pitch = sim.input.roll = sim.input.yaw = 0;
+  } else if (sound) context.resume();
+  brief();
+  nav.resize();
+  previous = null;
+  elapsed = 0;
+  audio();
+  refresh();
 }
-function start(){
- if(state==='impact'||panel.open||$('picker').open)return;
- if(state==='complete'&&missions[opt.course].id){
-   const next=nextFlight(opt.course,opt.level);
-   selectMission(next.course,next.level);return;
- }
- if(state==='crashed'||state==='complete')sim=spawn(opt);
- if(state!=='flying'){msg('');change('flying')}
+function reset(report = true) {
+  sim = spawn(opt);
+  change('ready');
+  msg(report ? 'Flight reset' : '');
 }
-function pause(){if(state==='flying')change('paused')}
-$('suspend').onclick=pause;
-$('go').onclick=start;
-$('restart').onclick=()=>reset();
-$('speaker').onclick=toggleAudio;
-if(document.fullscreenEnabled){
- const b=$('full');b.hidden=false;
- b.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{msg('Fullscreen unavailable')}};
- document.addEventListener('fullscreenchange',()=>{
-   b.querySelector('use').setAttribute('href',document.fullscreenElement?'#shrink':'#expand');
-   b.title=document.fullscreenElement?'Exit fullscreen':'Fullscreen';b.setAttribute('aria-label',b.title);resize();
- });
+function start() {
+  if (state === 'impact' || panel.open || $('picker').open) return;
+  if (state === 'complete' && missions[opt.course].id) {
+    const next = nextFlight(opt.course, opt.level);
+    selectMission(next.course, next.level);
+    return;
+  }
+  if (state === 'crashed' || state === 'complete') sim = spawn(opt);
+  if (state !== 'flying') {
+    msg('');
+    change('flying');
+  }
 }
-function measure(){
- const w=deck.clientWidth,h=deck.clientHeight,landscape=w>h;
- document.documentElement.style.setProperty('--scale',Math.min(opt.travel/100,landscape?1.26:1.04));
- for(const p of pads){
-   let rect=p.dial.getBoundingClientRect();
-   p.cx=rect.x+rect.width/2;p.cy=rect.y+rect.height/2;
-   p.radius=rect.width*.386*Math.max(1,(opt.travel/100)/(landscape?1.26:1.04));
-   p.display=rect.width*.386;
- }
+function pause() {
+  if (state === 'flying') change('paused');
 }
-function resize(){
- measure();view.resize(opt.video,opt.graphics);nav.resize();att.resize();cockpit($('frame'),opt.video);
- for(const p of pads)release(p);
- refresh();
+$('suspend').onclick = pause;
+$('go').onclick = start;
+$('restart').onclick = () => reset();
+$('speaker').onclick = toggleAudio;
+if (document.fullscreenEnabled) {
+  const b = $('full');
+  b.hidden = false;
+  b.onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      msg('Fullscreen unavailable');
+    }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    b.querySelector('use').setAttribute('href', document.fullscreenElement ? '#shrink' : '#expand');
+    b.title = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+    b.setAttribute('aria-label', b.title);
+    resize();
+  });
 }
-function layout(){
- deck.dataset.video=opt.video;
- $('gyro').style.visibility=opt.horizon==='off'?'hidden':'visible';
- padAxes=axesFor(opt.mode);
- $('modeTag').textContent='MODE '+opt.mode;$('slow').textContent=opt.speed===1?'':opt.speed+'×';
- const label=x=>x==='thr'?'THROTTLE':x.toUpperCase();
- for(let side=0;side<2;side++){
-   const p=pads[side];p.x=padAxes[side*2];p.y=padAxes[side*2+1];
-   p.el.querySelector('.caption').innerHTML=label(p.y)+'<span>/</span>'+label(p.x);
-   const vert='M49 4h2v7h-2zM49 89h2v7h-2zM4 49h7v2H4zM89 49h7v2h-7z';
-   p.dial.querySelector('svg')?.remove();
-   p.dial.insertAdjacentHTML('beforeend','<svg viewBox="0 0 100 100"><path fill="var(--signal)" d="'+vert+'"/><circle cx="50" cy="50" r="1" fill="var(--paper)"/></svg>');
- }
- measure();att.resize();refresh();
+function measure() {
+  const w = deck.clientWidth,
+    h = deck.clientHeight,
+    landscape = w > h;
+  document.documentElement.style.setProperty(
+    '--scale',
+    Math.min(opt.travel / 100, landscape ? 1.26 : 1.04),
+  );
+  for (const p of pads) {
+    let rect = p.dial.getBoundingClientRect();
+    p.cx = rect.x + rect.width / 2;
+    p.cy = rect.y + rect.height / 2;
+    p.radius = rect.width * 0.386 * Math.max(1, opt.travel / 100 / (landscape ? 1.26 : 1.04));
+    p.display = rect.width * 0.386;
+  }
 }
-function release(p){
- if(p.pointer===null)return;
- p.pointer=null;p.el.classList.remove('active');sim.input[p.x]=0;
- if(p.y!=='thr')sim.input[p.y]=0;
+function resize() {
+  measure();
+  view.resize(opt.video, opt.graphics);
+  nav.resize();
+  att.resize();
+  cockpit($('frame'), opt.video);
+  for (const p of pads) release(p);
+  refresh();
 }
-function control(p,e){
- const i=sim.input;
- i[p.x]=clamp((e.clientX-p.ox)/p.radius,-1,1);
- let y=clamp((p.oy-e.clientY)/p.radius,-1,1);
- i[p.y]=p.y==='thr'?(1+y)*.5:y;
+function layout() {
+  deck.dataset.video = opt.video;
+  $('gyro').style.visibility = opt.horizon === 'off' ? 'hidden' : 'visible';
+  padAxes = axesFor(opt.mode);
+  $('modeTag').textContent = 'MODE ' + opt.mode;
+  $('slow').textContent = opt.speed === 1 ? '' : opt.speed + '×';
+  const label = (x) => (x === 'thr' ? 'THROTTLE' : x.toUpperCase());
+  for (let side = 0; side < 2; side++) {
+    const p = pads[side];
+    p.x = padAxes[side * 2];
+    p.y = padAxes[side * 2 + 1];
+    p.el.querySelector('.caption').innerHTML = label(p.y) + '<span>/</span>' + label(p.x);
+    const vert = 'M49 4h2v7h-2zM49 89h2v7h-2zM4 49h7v2H4zM89 49h7v2h-7z';
+    p.dial.querySelector('svg')?.remove();
+    p.dial.insertAdjacentHTML(
+      'beforeend',
+      '<svg viewBox="0 0 100 100"><path fill="var(--signal)" d="' +
+        vert +
+        '"/><circle cx="50" cy="50" r="1" fill="var(--paper)"/></svg>',
+    );
+  }
+  measure();
+  att.resize();
+  refresh();
 }
-deck.addEventListener('pointerdown',e=>{
- if(e.target.closest('button')||e.button!==0||panel.open||$('picker').open||(state!=='ready'&&state!=='flying'))return;
- const p=pads[+(e.clientX>=deck.clientWidth/2)];
- if(p.pointer!==null||e.clientY<Math.min(p.cy-p.radius-32,deck.clientHeight*.3))return;
- if(state==='ready'&&Math.hypot(e.clientX-p.cx,e.clientY-p.cy)>p.radius*1.77)return;
- e.preventDefault();deck.setPointerCapture(e.pointerId);
- if(state==='ready')start();
- p.pointer=e.pointerId;p.el.classList.add('active');
- const relative=opt.input==='relative';
- p.ox=relative?e.clientX:p.cx;
- p.oy=relative?e.clientY+(p.y==='thr'?sim.input.thr*2-1:0)*p.radius:p.cy;
- control(p,e);
+function release(p) {
+  if (p.pointer === null) return;
+  p.pointer = null;
+  p.el.classList.remove('active');
+  sim.input[p.x] = 0;
+  if (p.y !== 'thr') sim.input[p.y] = 0;
+}
+function control(p, e) {
+  const i = sim.input;
+  i[p.x] = clamp((e.clientX - p.ox) / p.radius, -1, 1);
+  let y = clamp((p.oy - e.clientY) / p.radius, -1, 1);
+  i[p.y] = p.y === 'thr' ? (1 + y) * 0.5 : y;
+}
+deck.addEventListener('pointerdown', (e) => {
+  if (
+    e.target.closest('button') ||
+    e.button !== 0 ||
+    panel.open ||
+    $('picker').open ||
+    (state !== 'ready' && state !== 'flying')
+  )
+    return;
+  const p = pads[+(e.clientX >= deck.clientWidth / 2)];
+  if (p.pointer !== null || e.clientY < Math.min(p.cy - p.radius - 32, deck.clientHeight * 0.3))
+    return;
+  if (state === 'ready' && Math.hypot(e.clientX - p.cx, e.clientY - p.cy) > p.radius * 1.77) return;
+  e.preventDefault();
+  deck.setPointerCapture(e.pointerId);
+  if (state === 'ready') start();
+  p.pointer = e.pointerId;
+  p.el.classList.add('active');
+  const relative = opt.input === 'relative';
+  p.ox = relative ? e.clientX : p.cx;
+  p.oy = relative ? e.clientY + (p.y === 'thr' ? sim.input.thr * 2 - 1 : 0) * p.radius : p.cy;
+  control(p, e);
 });
-deck.addEventListener('pointermove',e=>{
- const p=pads.find(p=>p.pointer===e.pointerId);
- if(!p)return;e.preventDefault();control(p,e);
+deck.addEventListener('pointermove', (e) => {
+  const p = pads.find((p) => p.pointer === e.pointerId);
+  if (!p) return;
+  e.preventDefault();
+  control(p, e);
 });
-function endPointer(e){
- const p=pads.find(p=>p.pointer===e.pointerId);
- if(p)release(p);
+function endPointer(e) {
+  const p = pads.find((p) => p.pointer === e.pointerId);
+  if (p) release(p);
 }
-for(const ev of ['pointerup','lostpointercapture','pointercancel'])deck.addEventListener(ev,endPointer);
-document.addEventListener('contextmenu',e=>{if(!panel.open)e.preventDefault()});
-window.addEventListener('blur',pause);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-window.addEventListener('resize',resize);
-window.addEventListener('orientationchange',pause);
-const commands=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD','ShiftLeft','ShiftRight'];
-window.addEventListener('keydown',e=>{
- if(panel.open||$('picker').open||e.altKey||e.ctrlKey||e.metaKey)return;
- if(e.code==='Space'){e.preventDefault();if(!e.repeat)state==='flying'?pause():start();return}
- if(e.code==='KeyR'){if(!e.repeat)reset();return}
- if(e.code==='Escape'){pause();return}
- if(!commands.includes(e.code))return;
- e.preventDefault();if(state==='ready')start();if(state==='flying')keys.add(e.code);
+for (const ev of ['pointerup', 'lostpointercapture', 'pointercancel'])
+  deck.addEventListener(ev, endPointer);
+document.addEventListener('contextmenu', (e) => {
+  if (!panel.open) e.preventDefault();
 });
-window.addEventListener('keyup',e=>keys.delete(e.code));
-function keyboard(dt){
- const key=k=>Number(keys.has(k)),hard=key('ShiftLeft')||key('ShiftRight');
- let i=sim.input;
- for(let p of pads){
-   if(p.pointer!==null)continue;
-   for(let a of [p.x,p.y]){
-     if(a==='thr'){i.thr=clamp(i.thr+(key('KeyW')-key('KeyS'))*dt*(hard?.78:.245));continue}
-     const v=a==='roll'?key('ArrowRight')-key('ArrowLeft'):a==='yaw'?key('KeyD')-key('KeyA'):key('ArrowUp')-key('ArrowDown');
-     i[a]=v?i[a]+clamp(v*(hard?1:.36)-i[a],-2.85*dt,2.85*dt):0;
-   }
- }
-}
-function readout(id,value){
- const el=$(id),next=String(value);
- if(el.textContent!==next)el.textContent=next;
-}
-function visibility(id,hidden){
- const el=$(id);
- if(el.hidden!==hidden)el.hidden=hidden;
-}
-function telemetry(body){
- const i=body.input;
- for(let p of pads){
-   let x=i[p.x],y=p.y==='thr'?2*i.thr-1:i[p.y];
-   const transform='translate('+(x*p.display)+'px,'+(-y*p.display)+'px)';
-   if(p.transform!==transform){p.knob.style.transform=transform;p.transform=transform}
- }
- readout('thr',Math.round(i.thr*100));
- const {height,range,kmh}=navigation(body,opt.course);
- readout('alt',height>=1000?(height/1000).toFixed(height>=100000?0:1):height.toFixed(height>=100?0:1));
- readout('heightUnit',height>=1000?'km':'m');
- readout('vel',String(Math.round(kmh)));
- if(state==='flying')hullDisplay(body);
- if(hasObjective(opt.course)){
-   if(state==='flying'){
-     instruments(range,layoutState(body),body);
-     if(body.bump.goAround){
-       readout('advice',opt.course==='descent'?'Outside Pad 07 · Move onto pad':body.bump.landingReason+' · Lift above 1 m');
-       $('guidance').classList.add('fast');
-     }
-   }
-   return;
- }
- const warning=state==='flying'&&terrainWarning(sim,opt.course);
- visibility('guidance',!warning);
- if(warning){
-   $('guidance').classList.add('fast');
-   readout('range','');
-   readout('advice','Terrain · Climb');
- }
- readout('elapsed',format(sim.time-sim.last));
- visibility('counter',opt.course!=='circuit');
- readout('progress',String(sim.started?(sim.next||gates.length):0).padStart(2,'0')+' / '+gates.length);
-}
-function scheduleFrame(){if(rafId===null)rafId=requestAnimationFrame(loop)}
-function refresh(){clearTimeout(idleTimer);redraw=true;scheduleFrame()}
-motion.addEventListener('change',refresh);
-$('picker').addEventListener('close',refresh);
-const due=frameClock();
-function loop(t){
- rafId=null;
- if(state==='flying'){
-   elapsed+=Math.min(.1,(t-(previous??t))/1000)*opt.speed;
-   previous=t;
-   while(elapsed>=step){
-     keyboard(step);
-     const last=sim.next,hits=sim.defence?.hits,contacts=sim.bump.count;
-     advance(sim,opt);elapsed-=step;
-     if(!sim.crash&&(hits!==sim.defence?.hits||(contacts!==sim.bump.count&&sim.bump.speed>5)))impactSound();
-     if(sim.complete){
-       if(missions[opt.course].id){
-         const completions=read('vector.completed',{});
-         completions[recordKey(opt.course,opt.level)]=true;
-         save('vector.completed',completions);
-       }
-       if(opt.course==='carrier'){
-         impact=beginBreach(sim,motion.matches);
-         impactSound(true);change('impact');previous=t;
-       }else change('complete');
-       break;
-     }
-     if(sim.crash){
-       impact=beginImpact(sim,opt.course,motion.matches);
-       if(impact){impactSound(true);msg('');change('impact');previous=t}
-       else change('crashed');
-       break;
-     }
-     if(last===0&&sim.next===1&&sim.lap){
-       const bestKey=lapKey();
-       const best=read(bestKey,null);
-       if(best===null||best>sim.lap){save(bestKey,sim.lap);msg('New best  '+format(sim.lap))}
-       else msg('Lap  '+format(sim.lap));
-     }
-   }
-   audio();
- }else if(state==='impact'){
-   const dt=Math.min(.18,(t-previous)/1000);
-   previous=t;
-   if(advanceImpact(impact,dt))change(impact.boarded?'complete':'crashed');
- }
- // Always poll input and advance the fixed-step simulation above, even on
- // display refreshes that don't need a new camera image.
- if(state==='flying'||state==='impact'){
-   if(!due(t,opt.graphics,redraw)){scheduleFrame();return}
-   redraw=true;
- }
- if(redraw){
-   const body=impact?.body??sim;
-   view.draw(body,opt,state==='flying',impact);nav.draw(body);
-   if(opt.horizon!=='off')att.draw(body);
-   telemetry(body);redraw=false;
- }
- view.present(motion.matches?0:t/1000,opt,state);
- if(state==='flying'||state==='impact')scheduleFrame();
- else if(state==='ready'&&opt.video!=='clean'&&!motion.matches&&!panel.open&&!$('picker').open){
-   idleTimer=setTimeout(scheduleFrame,opt.graphics==='eco'?250:opt.graphics==='balanced'?125:80);
- }
-}
-const recordKey=(course,level)=>level===1?course:course+'.'+level;
-function brief(){
- const pos=layoutState(sim);
- const m=missionCopy(opt.course,opt.level,sim.scale),type=opt.course,failed=state==='crashed',won=state==='complete',hold=state==='paused';
- deck.classList.toggle('guided',hasObjective(type));
- $('altLabel').textContent=type==='carrier'?'RNG':'ALT';
- $('lostControl').textContent=impact?.boarded?'Boarding':'Control lost';
- deck.classList.toggle('drop',!!sim.defence);
- $('weather').hidden=type!=='port'||state!=='flying';
- deck.classList.toggle('mountains',type==='port');
- $('defence').hidden=state!=='flying'||!sim.defence;
- $('guidance').hidden=!hasObjective(type);
- const title=m.id?'Mission '+m.id:'Practice';
- const chapter=hasObjective(type)?title+'  /  L'+opt.level+' '+levels[opt.level-1]:title;
- $('chapter').textContent=failed?'Flight interrupted':hold?'Flight paused':won&&m.id?'Mission complete':chapter;
- if(failed)$('missionName').textContent=sim.crash;
- else stencil($('missionName'),won?m.finish:m.name);
- let goal=m.task;
- if(type==='pad'&&opt.level===1&&state==='ready')goal='You’re over the H. Ease throttle from '+opt.hover+'% to '+practiceThrottle(opt.hover)+'% and hold.';
- if(hold&&type==='carrier'&&m.seconds)goal=clock(m.seconds-sim.time)+' until jump · Ram the hatch at '+m.ram+'+ km/h.';
- if(hold&&type==='courier')goal=clock(m.seconds-sim.time)+' left. Stay within '+m.range+' m of the courier.';
- if(hold&&type==='port')goal=clock(remaining(sim))+' left. Follow the cyan diamond to Meridian.';
- if(failed){
-   if(type==='city'){
-     goal=sim.crash==='Bridge strike'?'Aim below the lit edge or climb over the span.':
-       sim.crash==='Pillar strike'?'Line up between the striped supports.':
-       sim.crash==='Building strike'?'Bank earlier or take a wider avenue.':
-       sim.crash==='Outside flight area'?'Stay below 350 m.':'Add throttle to level off above the street.';
-   }else if(type==='courier'){
-     goal=sim.crash==='Courier escaped'?'Stay within '+m.range+' m. Follow the amber trail around corners.':
-       sim.crash==='Courier strike'?'Pitch back to brake. Leave room for the courier to turn.':
-       sim.crash==='Ground impact'?'Add throttle as you bank to hold altitude.':'Follow the amber trail between buildings. Leave room to bank.';
-   }else if(type==='carrier'){
-     goal=sim.crash==='Time expired'?'The Wayfarer jumped. Pitch forward earlier and cut inside the turns.':
-       sim.crash==='Ram too slow'?'Pitch forward and add throttle. Hit the hatch at '+m.ram+' km/h or faster.':
-       sim.crash==='Hull strike'||sim.crash==='Missed approach'?'Aim between the amber chevrons on the stern.':
-       sim.crash==='Hull destroyed'?'Avoid the escorts and fly through the green frames.':
-       sim.crash==='Escort strike'?'Pitch back to brake. Adjust throttle to hold height until the gap opens.':
-       sim.crash==='Outside flight area'?'Stay with the convoy. Follow the green gates.':
-       'Bank toward the green gate. Level out as you clear the gap.';
-   }else if(type==='port'){
-     goal=sim.crash==='Time expired'?'Time ran out. Cut through a gap between the peaks.':
-       sim.crash==='Hull strike'?'Aim for the cyan beacon between the solar arrays.':
-       pos.y>jetBase?'Stay low to avoid strong turbulence above the peaks.':
-       sim.crash==='Ground impact'?'Raise throttle to hold altitude between the peaks.':'Turn earlier and leave more room beside the slopes.';
-   }
-   else if(sim.crash==='Hull destroyed')goal=type==='valley'?`Drop below the ${metresText(sim.defence.ceiling*sim.scale)} m radar grid to break lock.`:'A missed gate triggers fire. Clear the next gate to escape.';
-   else if(sim.crash==='Missed exit')goal='Cross between the green uprights below the top bar.';
-   else if(sim.crash==='Terrain impact'){
-     const side=pos.x-passCenter(pos.z,sim.level);
-     goal=type!=='valley'?'Climb above the ridge or follow the valley floor.':
-       Math.abs(side)>passes[sim.level-1].rail?'Bank '+(side>0?'left':'right')+' earlier. Pitch back slightly to slow down.':'Climb over the rises and stay below the red grid.';
-   }
-   else if(sim.crash==='Colony collision')goal='Stay above the rooftops and follow the amber approach lights.';
-   else if(sim.crash==='Outside Pad 07')goal='Slow down over the amber circle before touching down.';
-   else if(sim.crash==='Off pad')goal='Center the amber circle on the radar before descending.';
-   else if(sim.crash==='Outpost collision')goal='Approach between the two amber light rows.';
-   else if(sim.crash.includes('strike')||sim.crash==='Missed approach')goal=type==='circuit'?'Line up with the center of the next gate.':'Aim for the lit opening and approach from behind.';
-   else if(type==='descent'&&sim.defence.hull===0)goal='Hull destroyed. Slow down before touching down on Pad 07.';
-   else if(sim.crash==='Hard landing'||sim.crash==='Too much drift'||sim.crash==='Excessive tilt')goal=`Land level at ${m.limit} m/s down and ${m.driftLimit} m/s across or less.`;
-   else goal='Level out and raise throttle to arrest the descent.';
- }
- if(won&&type==='courier'){
-   goal='Tracking complete · '+clock(sim.time)+' through the city';
- }else if(won&&type==='carrier'){
-   goal=sim.defence.cleared+'/'+sim.defence.gates.length+' gates  ·  Hull '+sim.defence.hull+'%  ·  '+boardingCue(sim).closing+' km/h at impact';
- }else if(won&&type==='port'){
-   goal='Meridian reached in '+format(sim.time)+'  ·  '+clock(remaining(sim))+' left';
- }else if(won&&type==='valley'){
-   goal=format(sim.time)+'  ·  Hull '+sim.defence.hull+'%  ·  '+(sim.defence.hits===0?'No enemy hits':sim.defence.hits===1?'1 enemy hit':sim.defence.hits+' enemy hits');
- }else if(won&&type==='descent'){
-   goal=sim.defence.cleared+'/'+approachGates.length+' gates  ·  Hull '+sim.defence.hull+'%  ·  '+sim.touchdownSpeed.toFixed(1)+' m/s down';
- }else if(won&&type==='pad'){
-   const a=approach(pos,type);
-   goal=a.speed.toFixed(1)+' m/s down · '+a.drift.toFixed(1)+' m/s drift · '+(a.offset*sim.scale).toFixed(1)+' m from center';
- }
- $('objective').textContent=goal;
- $('go').querySelector('span').textContent=hold?'Resume':failed?'Retry':won&&!m.id?'Practice again':won?(type===campaign.at(-1)?(opt.level===levels.length?'Play again':'Next level'):'Next mission'):'Launch';
- $('notice').textContent='';
-}
-function hullDisplay(body){
- const d=body.defence,b=body.bump,hull=(d??b).hull;
- visibility('defence',!d&&hull===100);
- if($('defence').hidden)return;
- if($('hull').textContent!==hull+'%'){
-   readout('hull',hull+'%');
-   Array.from($('cells').children).forEach((el,i)=>{
-     el.style.setProperty('--fill',clamp(hull-i*25,0,25)*4+'%');
-   });
-   $('health').classList.toggle('critical',hull<=25);
- }
- const shot=d&&body.time-d.lastHit<.62;
- $('defence').classList.toggle('danger',!!(b.flash||d?.exposed||shot));
- let status=hull<=25?'CRITICAL':'DAMAGED';
- if(shot)status='HIT  −25%';
- else if(b.flash)status='IMPACT  −'+b.loss+'%';
- else if(d?.exposed)status=d.countdown<=shotLead?'INCOMING':'LOCK  '+d.countdown.toFixed(1)+' s';
- else if(opt.course==='valley'||(opt.course==='descent'&&body.y<=d.ceiling*body.scale))status='RADAR CLEAR';
- else if(d)status=d.next<d.gates.length?'ON ROUTE':opt.course==='carrier'?'FINAL RUN':'ROUTE CLEAR';
- readout('radar',status);
-}
-function valleyGuidance(range,sim,body){
- const d=sim.defence,{exit,bends,rail}=passes[sim.level-1];
- const remaining=exit.z-sim.z,idx=bends.findIndex(b=>b.z>sim.z);
- const agl=clearance(body,'valley'),risk=terrainWarning(body,'valley',2.4*sim.scale);
- // Target the flight path ahead of the nose, accounting for sideways drift.
- // A pilot already moving across the pass may need to counter-bank early.
- const vx=sim.vx/sim.scale,vz=sim.vz/sim.scale;
- const look=clamp(vz*1.65,19,24);
- const error=passCenter(sim.z+look,sim.level)-sim.x-vx*1.65;
- const bank=error<0?'Bank left':'Bank right';
- let tip=Math.abs(error)>rail*.52?bank:'Follow green lights';
- if(idx!==-1)tip='Bend '+(idx+1)+'/'+bends.length+' · '+tip;
- else if(remaining<38&&Math.abs(exit.x-sim.x)<exit.halfWidth-1)tip='Through the green gate';
- if(sim.fwd[2]<0)tip='Turn back toward the exit';
- if(sim.y>d.ceiling-2&&sim.vy>0)tip='Near radar · Lower throttle';
- if(d.exposed)tip='Enemy lock · Descend now';
- if(risk&&!sim.ground){
-   const drift=passCenter(sim.z+2*vz,sim.level)-sim.x-2*vx;
-   tip=Math.abs(drift)>rail*1.35?(drift<0?'Cliff · Bank left':'Cliff · Bank right'):'Rising ground · Climb';
- }
- readout('range','EXIT '+distance(range)+' · AGL '+agl.toFixed(1)+'m · GRID '+metresText(sim.defence.ceiling*sim.scale)+'m');
- readout('advice',tip);
- $('guidance').classList.toggle('fast',risk||d.exposed||sim.y>d.ceiling-2);
-}
-function gateGuidance(tip,sim){
- const d=sim.defence,next=d.gates[d.next];
- if(next){
-   const ahead=Math.max(0,next.z-sim.z)*sim.scale,eta=Math.min(7,ahead/Math.max(1,sim.vz));
-   // Project the current velocity only for the cue. No steering is applied.
-   const dx=next.x-sim.x-eta*sim.vx/sim.scale,dy=next.y-sim.y-eta*sim.vy/sim.scale;
-   const time=sim.vz>1?(ahead/sim.vz).toFixed(1)+'s':'TURN';
-   readout('range',flightPhase(sim.y)+' · GATE '+(d.next+1)+'/'+d.gates.length+' · '+time);
-   if(sim.up[1]<.3)return tip;
-   if(d.exposed&&sim.time-d.lastGate<1)return 'Gate missed · Clear next gate';
-   if(sim.fwd[2]<0)return 'Turn toward the gate';
-   if(dy>next.halfHeight*.75)return 'Below path · Raise throttle';
-   if(dy< -next.halfHeight*.75)return 'Above path · Lower throttle';
-   const following=d.gates[d.next+1];
-   if(eta<2&&following&&Math.abs(dx)<next.halfWidth*.93)return following.x>next.x?'Next turn · Bank right':'Next turn · Bank left';
-   if(Math.abs(dx)>next.halfWidth*.58)return dx>0?'Steer right to gate':'Steer left to gate';
-   if(d.exposed)return 'Clear gate to break lock';
-   if(d.next&&sim.time-d.lastGate<1)return 'Gate clear';
-   if(sim.y<70&&sim.vy< -7)return 'Slow descent · Raise throttle';
-   return 'Hold course through gate';
- }
- if(d.exposed&&sim.y>d.ceiling+2&&sim.vy> -6)return 'Descend below '+metresText(sim.defence.ceiling*sim.scale)+' m to evade';
- if(!d.missed&&sim.time-d.lastGate<1.1&&!/Brake|Raise|Reduce|Slow|Climb|Recover/.test(tip))return 'Gates clear · Find Pad 07';
- return tip;
-}
-function meridianGuidance(range,sim,body){
- const wind=mountainWind(sim,landscape('port').peaks),left=remaining(sim);
- const {dy,dist}=approach(sim,'port');
- readout('deadline',clock(left));
- $('deadline').classList.toggle('urgent',left<=10);
- readout('wind','WIND '+Math.round(wind.speed*3.6)+' km/h');
- const direction=Math.atan2(wind.vx,wind.vz)-Math.atan2(sim.fwd[0],sim.fwd[2]);
- $('drift').style.transform='rotate('+direction+'rad)';
- $('air').classList.toggle('urgent',wind.shear>.07||wind.exposure>.38);
- readout('range','Meridian · '+distance(Math.hypot(range,dy*sim.scale)));
- const rock=terrainWarning(body,'port');
- let cue='';
- if(rock)cue='Terrain · Bank away';
- else if(wind.shear>.75)cue='Jet stream · Strong turbulence';
- else if(wind.shear>.07)cue='High wind · Descend';
- else if(wind.exposure>.38)cue='Gusts · Clear the slope';
- else if(dist<95)cue=Math.abs(dy)>12?(dy>0?'Climb':'Descend')+' to the beacon':'Close on the beacon';
- else if(wind.exposure>.18)cue='Rising wind';
- readout('advice',cue);
- $('guidance').classList.toggle('fast',rock||wind.shear>.07||wind.exposure>.38);
-}
-function convoyGuidance(sim){
- const {run,next,aim,closing}=boardingCue(sim);
- const short=closing<run.ram,d=sim.defence;
- const missed=d.missed&&sim.time-d.lastGate<1.2;
- const gap=gapTiming(aim,sim.time);
- if(run.seconds){
-   const left=run.seconds-sim.time;
-   readout('radar','JUMP '+clock(left));
-   $('defence').classList.toggle('danger',left<10||sim.time-d.lastHit<.62||sim.bump.flash>0);
- }
- $('guidance').classList.toggle('fast',missed||(next<0&&short)||!!(gap&&!gap.open));
- if(next<0){
-   readout('range','Closing '+closing+' / '+run.ram+' km/h');
-   readout('advice',short?'Pitch forward · Add throttle':run.seconds?'Lead the moving hatch':'Ram the amber hatch');
- }else{
-   const behind=run.seconds&&sim.vz*(run.seconds-sim.time)<(run.end-sim.z)*sim.scale;
-   readout('range','Gate '+(next+1)+'/'+run.gates.length+' · '+distance((aim.z-sim.z)*sim.scale)+(behind?' · Behind pace':''));
-   if(sim.fwd[2]<0)readout('advice','Turn toward the gate');
-   else if(gap){
-     const eta=sim.vz>0?(aim.z-sim.z)*sim.scale/sim.vz:Infinity;
-     const arrival=eta<100?'ETA '+eta.toFixed(1)+'s':'Pitch forward';
-     readout('advice',gap.missed?'Gap closed · Avoid the hull':
-       !Number.isFinite(gap.seconds)?'Passage clear · '+arrival:
-       (gap.open?'Closes in ':'Opens in ')+gap.seconds.toFixed(1)+'s · '+arrival);
-   }else{
-     readout('advice',sim.vz<1?'Pitch forward to accelerate':
-       sim.time-d.lastGate<1.2?'Gate clear':'Fly through the green gate');
-   }
- }
- if(missed)readout('advice','Gate missed · Hull −25%');
-}
-function instruments(range,sim,body){
- if(opt.course==='courier'){
-   const run=chases[sim.level-1],left=Math.max(0,run.seconds-sim.time);
-   const limit=metresText(run.range*sim.scale),closing=range<9*sim.scale,behind=range>limit*.8;
-   readout('range',clock(left)+' · Courier '+range.toFixed(1)+' / '+limit+' m');
-   readout('advice',sim.launchDelay?'Accelerate · Courier leaves in '+Math.ceil(sim.launchDelay)+' s':
-     sim.lost?'Catch up · '+Math.min(left,run.grace-sim.lost).toFixed(1)+' s':
-     closing?'Too close · Brake':behind?'Catch up · Near limit':'Tracking · '+Math.round(run.speed*3.6*sim.scale)+' km/h');
-   $('guidance').classList.toggle('fast',closing||behind);
-   return;
- }
- if(opt.course==='port'){meridianGuidance(range,sim,body);return}
- if(opt.course==='carrier'){convoyGuidance(sim);return}
- if(opt.course==='valley'){valleyGuidance(range,sim,body);return}
- const a=approach(sim,opt.course);
- let tip;
- if(opt.course!=='descent')readout('range',a.offset<30?
-   'Down '+a.speed.toFixed(1)+'/'+a.limit+' · Drift '+a.drift.toFixed(1)+'/'+a.driftLimit+' m/s':
-   distance(range)+' · Down '+a.speed.toFixed(1)+' m/s');
- if(opt.course==='descent'){
-   tip=descentCue(sim,a);
-   if(!sim.defence.gates[sim.defence.next]){
-    if(sim.y>67)readout('range',Math.round(clearance(body,opt.course))+' m AGL  ·  '+(sim.vy>0?'Up ':'Down ')+Math.abs(sim.vy).toFixed(1)+' m/s');
-    else if(a.offset>=30)readout('range','Colony '+distance(range)+'  ·  Down '+a.speed.toFixed(1)+' m/s');
-    else readout('range','Down '+a.speed.toFixed(1)+' · Drift '+a.drift.toFixed(1)+' m/s');
-   }
-   tip=gateGuidance(tip,sim);
- }else tip=practiceCue(sim,a,opt.hover);
- const danger=terrainWarning(body,opt.course);
- if(danger)tip='Terrain · Climb';
- $('guidance').classList.toggle('fast',danger||sim.defence?.exposed|| (a.tilted&&a.dist<44)||(opt.course==='descent'?/Recover|Raise|Reduce|Brake|Slow|Climb/.test(tip):a.fast&&a.dist<44));
- readout('advice',tip);
-}
-function selectMission(type,level=opt.level){
- opt.course=type;opt.level=level;
- // File readers may use about:blank, custom schemes or sandboxed frames.
- // A failed bookmark update must never prevent changing missions.
- if(location.protocol==='https:'||location.protocol==='http:'){
-   try{
-     const current=new URL(location.href);
-     current.searchParams.set('mission',type);
-     current.searchParams.set('level',level);
-     history.replaceState(null,'',current);
-   }catch{}
- }
- save(storeName,opt);reset(false);$('picker').close();
-}
-function pickLevel(level){
- const el=$('choices'),completed=read('vector.completed',{});
- for(const [i,b] of [...$('levels').children].entries())b.setAttribute('aria-pressed',String(level===i+1));
- $('levelInfo').textContent=[
-   'Wide gates, gentler turns and more time between shots.',
-   'Tighter bends, smaller gates and lower landing speeds.',
-   'The narrowest pass, sharp turns and precision landings.'
- ][level-1];
- el.replaceChildren();
- for(const [title,courses] of [['Campaign',campaign],['Practice',practice]]){
-   const heading=document.createElement('h2');
-   heading.textContent=title;el.append(heading);
-   for(const key of courses){
-     const m=missionCopy(key,level,courseScale(opt)),b=document.createElement('button');
-     b.classList.toggle('selected',opt.course===key&&(!hasObjective(key)||opt.level===level));
-     const done=m.id&&completed[recordKey(key,level)]?'<em>✓ Clear</em>':'';
-     b.innerHTML='<span>'+(m.id||'◇')+'</span><b>'+m.name+done+'</b><p>'+m.brief+'</p>'+(m.tip?'<small>'+m.tip+'</small>':'');
-     b.onclick=()=>selectMission(key,level);el.append(b);
-   }
- }
- el.scrollTop=0;
-}
-levels.forEach((name,i)=>{
- const b=document.createElement('button');
- b.textContent='L'+(i+1)+' '+name;b.onclick=()=>pickLevel(i+1);$('levels').append(b);
+window.addEventListener('blur', pause);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
 });
-$('pick').onclick=()=>{pickLevel(opt.level);$('picker').showModal()};
-$('back').onclick=()=>$('picker').close();
-const ranges=[
- ['tilt','Camera uptilt',0,50,1,'°'],['view','Field of view',80,135,1,'°'],['hover','Hover throttle',20,50,1,'%'],['power','Thrust to weight',3,10,.1,'×'],
- ['dead','Stick deadband',0,12,1,'%'],['travel','Stick travel',75,125,5,'%']
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', pause);
+const commands = [
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'KeyW',
+  'KeyS',
+  'KeyA',
+  'KeyD',
+  'ShiftLeft',
+  'ShiftRight',
 ];
-for(const [key,text,min,max,step,unit] of ranges){
- const e=document.createElement('div');e.className='field';
- e.innerHTML='<label>'+text+'<output id="out-'+key+'"></output><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" id="set-'+key+'"></label>';
- $(key==='travel'||key==='dead'?'touchRanges':'flightRanges').append(e);
- $('set-'+key).oninput=ev=>{
-   opt[key]=+ev.currentTarget.value;$('out-'+key).textContent=opt[key]+unit;
-   if(key==='travel')measure();
- };
+window.addEventListener('keydown', (e) => {
+  if (panel.open || $('picker').open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!e.repeat) state === 'flying' ? pause() : start();
+    return;
+  }
+  if (e.code === 'KeyR') {
+    if (!e.repeat) reset();
+    return;
+  }
+  if (e.code === 'Escape') {
+    pause();
+    return;
+  }
+  if (!commands.includes(e.code)) return;
+  e.preventDefault();
+  if (state === 'ready') start();
+  if (state === 'flying') keys.add(e.code);
+});
+window.addEventListener('keyup', (e) => keys.delete(e.code));
+function keyboard(dt) {
+  const key = (k) => Number(keys.has(k)),
+    hard = key('ShiftLeft') || key('ShiftRight');
+  let i = sim.input;
+  for (let p of pads) {
+    if (p.pointer !== null) continue;
+    for (let a of [p.x, p.y]) {
+      if (a === 'thr') {
+        i.thr = clamp(i.thr + (key('KeyW') - key('KeyS')) * dt * (hard ? 0.78 : 0.245));
+        continue;
+      }
+      const v =
+        a === 'roll'
+          ? key('ArrowRight') - key('ArrowLeft')
+          : a === 'yaw'
+            ? key('KeyD') - key('KeyA')
+            : key('ArrowUp') - key('ArrowDown');
+      i[a] = v ? i[a] + clamp(v * (hard ? 1 : 0.36) - i[a], -2.85 * dt, 2.85 * dt) : 0;
+    }
+  }
+}
+function readout(id, value) {
+  const el = $(id),
+    next = String(value);
+  if (el.textContent !== next) el.textContent = next;
+}
+function visibility(id, hidden) {
+  const el = $(id);
+  if (el.hidden !== hidden) el.hidden = hidden;
+}
+function telemetry(body) {
+  const i = body.input;
+  for (let p of pads) {
+    let x = i[p.x],
+      y = p.y === 'thr' ? 2 * i.thr - 1 : i[p.y];
+    const transform = 'translate(' + x * p.display + 'px,' + -y * p.display + 'px)';
+    if (p.transform !== transform) {
+      p.knob.style.transform = transform;
+      p.transform = transform;
+    }
+  }
+  readout('thr', Math.round(i.thr * 100));
+  const { height, range, kmh } = navigation(body, opt.course);
+  readout(
+    'alt',
+    height >= 1000
+      ? (height / 1000).toFixed(height >= 100000 ? 0 : 1)
+      : height.toFixed(height >= 100 ? 0 : 1),
+  );
+  readout('heightUnit', height >= 1000 ? 'km' : 'm');
+  readout('vel', String(Math.round(kmh)));
+  if (state === 'flying') hullDisplay(body);
+  if (hasObjective(opt.course)) {
+    if (state === 'flying') {
+      instruments(range, layoutState(body), body);
+      if (body.bump.goAround) {
+        readout(
+          'advice',
+          opt.course === 'descent'
+            ? 'Outside Pad 07 · Move onto pad'
+            : body.bump.landingReason + ' · Lift above 1 m',
+        );
+        $('guidance').classList.add('fast');
+      }
+    }
+    return;
+  }
+  const warning = state === 'flying' && terrainWarning(sim, opt.course);
+  visibility('guidance', !warning);
+  if (warning) {
+    $('guidance').classList.add('fast');
+    readout('range', '');
+    readout('advice', 'Terrain · Climb');
+  }
+  readout('elapsed', format(sim.time - sim.last));
+  visibility('counter', opt.course !== 'circuit');
+  readout(
+    'progress',
+    String(sim.started ? sim.next || gates.length : 0).padStart(2, '0') + ' / ' + gates.length,
+  );
+}
+function scheduleFrame() {
+  if (rafId === null) rafId = requestAnimationFrame(loop);
+}
+function refresh() {
+  clearTimeout(idleTimer);
+  redraw = true;
+  scheduleFrame();
+}
+motion.addEventListener('change', refresh);
+$('picker').addEventListener('close', refresh);
+const due = frameClock();
+function loop(t) {
+  rafId = null;
+  if (state === 'flying') {
+    elapsed += Math.min(0.1, (t - (previous ?? t)) / 1000) * opt.speed;
+    previous = t;
+    while (elapsed >= step) {
+      keyboard(step);
+      const last = sim.next,
+        hits = sim.defence?.hits,
+        contacts = sim.bump.count;
+      advance(sim, opt);
+      elapsed -= step;
+      if (
+        !sim.crash &&
+        (hits !== sim.defence?.hits || (contacts !== sim.bump.count && sim.bump.speed > 5))
+      )
+        impactSound();
+      if (sim.complete) {
+        if (missions[opt.course].id) {
+          const completions = read('vector.completed', {});
+          completions[recordKey(opt.course, opt.level)] = true;
+          save('vector.completed', completions);
+        }
+        if (opt.course === 'carrier') {
+          impact = beginBreach(sim, motion.matches);
+          impactSound(true);
+          change('impact');
+          previous = t;
+        } else change('complete');
+        break;
+      }
+      if (sim.crash) {
+        impact = beginImpact(sim, opt.course, motion.matches);
+        if (impact) {
+          impactSound(true);
+          msg('');
+          change('impact');
+          previous = t;
+        } else change('crashed');
+        break;
+      }
+      if (last === 0 && sim.next === 1 && sim.lap) {
+        const bestKey = lapKey();
+        const best = read(bestKey, null);
+        if (best === null || best > sim.lap) {
+          save(bestKey, sim.lap);
+          msg('New best  ' + format(sim.lap));
+        } else msg('Lap  ' + format(sim.lap));
+      }
+    }
+    audio();
+  } else if (state === 'impact') {
+    const dt = Math.min(0.18, (t - previous) / 1000);
+    previous = t;
+    if (advanceImpact(impact, dt)) change(impact.boarded ? 'complete' : 'crashed');
+  }
+  // Always poll input and advance the fixed-step simulation above, even on
+  // display refreshes that don't need a new camera image.
+  if (state === 'flying' || state === 'impact') {
+    if (!due(t, opt.graphics, redraw)) {
+      scheduleFrame();
+      return;
+    }
+    redraw = true;
+  }
+  if (redraw) {
+    const body = impact?.body ?? sim;
+    view.draw(body, opt, state === 'flying', impact);
+    nav.draw(body);
+    if (opt.horizon !== 'off') att.draw(body);
+    telemetry(body);
+    redraw = false;
+  }
+  view.present(motion.matches ? 0 : t / 1000, opt, state);
+  if (state === 'flying' || state === 'impact') scheduleFrame();
+  else if (
+    state === 'ready' &&
+    opt.video !== 'clean' &&
+    !motion.matches &&
+    !panel.open &&
+    !$('picker').open
+  ) {
+    idleTimer = setTimeout(
+      scheduleFrame,
+      opt.graphics === 'eco' ? 250 : opt.graphics === 'balanced' ? 125 : 80,
+    );
+  }
+}
+const recordKey = (course, level) => (level === 1 ? course : course + '.' + level);
+function brief() {
+  const pos = layoutState(sim);
+  const m = missionCopy(opt.course, opt.level, sim.scale),
+    type = opt.course,
+    failed = state === 'crashed',
+    won = state === 'complete',
+    hold = state === 'paused';
+  deck.classList.toggle('guided', hasObjective(type));
+  $('altLabel').textContent = type === 'carrier' ? 'RNG' : 'ALT';
+  $('lostControl').textContent = impact?.boarded ? 'Boarding' : 'Control lost';
+  deck.classList.toggle('drop', !!sim.defence);
+  $('weather').hidden = type !== 'port' || state !== 'flying';
+  deck.classList.toggle('mountains', type === 'port');
+  $('defence').hidden = state !== 'flying' || !sim.defence;
+  $('guidance').hidden = !hasObjective(type);
+  const title = m.id ? 'Mission ' + m.id : 'Practice';
+  const chapter = hasObjective(type)
+    ? title + '  /  L' + opt.level + ' ' + levels[opt.level - 1]
+    : title;
+  $('chapter').textContent = failed
+    ? 'Flight interrupted'
+    : hold
+      ? 'Flight paused'
+      : won && m.id
+        ? 'Mission complete'
+        : chapter;
+  if (failed) $('missionName').textContent = sim.crash;
+  else stencil($('missionName'), won ? m.finish : m.name);
+  let goal = m.task;
+  if (type === 'pad' && opt.level === 1 && state === 'ready')
+    goal =
+      'You’re over the H. Ease throttle from ' +
+      opt.hover +
+      '% to ' +
+      practiceThrottle(opt.hover) +
+      '% and hold.';
+  if (hold && type === 'carrier' && m.seconds)
+    goal = clock(m.seconds - sim.time) + ' until jump · Ram the hatch at ' + m.ram + '+ km/h.';
+  if (hold && type === 'courier')
+    goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the courier.';
+  if (hold && type === 'port')
+    goal = clock(remaining(sim)) + ' left. Follow the cyan diamond to Meridian.';
+  if (failed) {
+    if (type === 'city') {
+      goal =
+        sim.crash === 'Bridge strike'
+          ? 'Aim below the lit edge or climb over the span.'
+          : sim.crash === 'Pillar strike'
+            ? 'Line up between the striped supports.'
+            : sim.crash === 'Building strike'
+              ? 'Bank earlier or take a wider avenue.'
+              : sim.crash === 'Outside flight area'
+                ? 'Stay below 350 m.'
+                : 'Add throttle to level off above the street.';
+    } else if (type === 'courier') {
+      goal =
+        sim.crash === 'Courier escaped'
+          ? 'Stay within ' + m.range + ' m. Follow the amber trail around corners.'
+          : sim.crash === 'Courier strike'
+            ? 'Pitch back to brake. Leave room for the courier to turn.'
+            : sim.crash === 'Ground impact'
+              ? 'Add throttle as you bank to hold altitude.'
+              : 'Follow the amber trail between buildings. Leave room to bank.';
+    } else if (type === 'carrier') {
+      goal =
+        sim.crash === 'Time expired'
+          ? 'The Wayfarer jumped. Pitch forward earlier and cut inside the turns.'
+          : sim.crash === 'Ram too slow'
+            ? 'Pitch forward and add throttle. Hit the hatch at ' + m.ram + ' km/h or faster.'
+            : sim.crash === 'Hull strike' || sim.crash === 'Missed approach'
+              ? 'Aim between the amber chevrons on the stern.'
+              : sim.crash === 'Hull destroyed'
+                ? 'Avoid the escorts and fly through the green frames.'
+                : sim.crash === 'Escort strike'
+                  ? 'Pitch back to brake. Adjust throttle to hold height until the gap opens.'
+                  : sim.crash === 'Outside flight area'
+                    ? 'Stay with the convoy. Follow the green gates.'
+                    : 'Bank toward the green gate. Level out as you clear the gap.';
+    } else if (type === 'port') {
+      goal =
+        sim.crash === 'Time expired'
+          ? 'Time ran out. Cut through a gap between the peaks.'
+          : sim.crash === 'Hull strike'
+            ? 'Aim for the cyan beacon between the solar arrays.'
+            : pos.y > jetBase
+              ? 'Stay low to avoid strong turbulence above the peaks.'
+              : sim.crash === 'Ground impact'
+                ? 'Raise throttle to hold altitude between the peaks.'
+                : 'Turn earlier and leave more room beside the slopes.';
+    } else if (sim.crash === 'Hull destroyed')
+      goal =
+        type === 'valley'
+          ? `Drop below the ${metresText(sim.defence.ceiling * sim.scale)} m radar grid to break lock.`
+          : 'A missed gate triggers fire. Clear the next gate to escape.';
+    else if (sim.crash === 'Missed exit')
+      goal = 'Cross between the green uprights below the top bar.';
+    else if (sim.crash === 'Terrain impact') {
+      const side = pos.x - passCenter(pos.z, sim.level);
+      goal =
+        type !== 'valley'
+          ? 'Climb above the ridge or follow the valley floor.'
+          : Math.abs(side) > passes[sim.level - 1].rail
+            ? 'Bank ' +
+              (side > 0 ? 'left' : 'right') +
+              ' earlier. Pitch back slightly to slow down.'
+            : 'Climb over the rises and stay below the red grid.';
+    } else if (sim.crash === 'Colony collision')
+      goal = 'Stay above the rooftops and follow the amber approach lights.';
+    else if (sim.crash === 'Outside Pad 07')
+      goal = 'Slow down over the amber circle before touching down.';
+    else if (sim.crash === 'Off pad')
+      goal = 'Center the amber circle on the radar before descending.';
+    else if (sim.crash === 'Outpost collision') goal = 'Approach between the two amber light rows.';
+    else if (sim.crash.includes('strike') || sim.crash === 'Missed approach')
+      goal =
+        type === 'circuit'
+          ? 'Line up with the center of the next gate.'
+          : 'Aim for the lit opening and approach from behind.';
+    else if (type === 'descent' && sim.defence.hull === 0)
+      goal = 'Hull destroyed. Slow down before touching down on Pad 07.';
+    else if (
+      sim.crash === 'Hard landing' ||
+      sim.crash === 'Too much drift' ||
+      sim.crash === 'Excessive tilt'
+    )
+      goal = `Land level at ${m.limit} m/s down and ${m.driftLimit} m/s across or less.`;
+    else goal = 'Level out and raise throttle to arrest the descent.';
+  }
+  if (won && type === 'courier') {
+    goal = 'Tracking complete · ' + clock(sim.time) + ' through the city';
+  } else if (won && type === 'carrier') {
+    goal =
+      sim.defence.cleared +
+      '/' +
+      sim.defence.gates.length +
+      ' gates  ·  Hull ' +
+      sim.defence.hull +
+      '%  ·  ' +
+      boardingCue(sim).closing +
+      ' km/h at impact';
+  } else if (won && type === 'port') {
+    goal = 'Meridian reached in ' + format(sim.time) + '  ·  ' + clock(remaining(sim)) + ' left';
+  } else if (won && type === 'valley') {
+    goal =
+      format(sim.time) +
+      '  ·  Hull ' +
+      sim.defence.hull +
+      '%  ·  ' +
+      (sim.defence.hits === 0
+        ? 'No enemy hits'
+        : sim.defence.hits === 1
+          ? '1 enemy hit'
+          : sim.defence.hits + ' enemy hits');
+  } else if (won && type === 'descent') {
+    goal =
+      sim.defence.cleared +
+      '/' +
+      approachGates.length +
+      ' gates  ·  Hull ' +
+      sim.defence.hull +
+      '%  ·  ' +
+      sim.touchdownSpeed.toFixed(1) +
+      ' m/s down';
+  } else if (won && type === 'pad') {
+    const a = approach(pos, type);
+    goal =
+      a.speed.toFixed(1) +
+      ' m/s down · ' +
+      a.drift.toFixed(1) +
+      ' m/s drift · ' +
+      (a.offset * sim.scale).toFixed(1) +
+      ' m from center';
+  }
+  $('objective').textContent = goal;
+  $('go').querySelector('span').textContent = hold
+    ? 'Resume'
+    : failed
+      ? 'Retry'
+      : won && !m.id
+        ? 'Practice again'
+        : won
+          ? type === campaign.at(-1)
+            ? opt.level === levels.length
+              ? 'Play again'
+              : 'Next level'
+            : 'Next mission'
+          : 'Launch';
+  $('notice').textContent = '';
+}
+function hullDisplay(body) {
+  const d = body.defence,
+    b = body.bump,
+    hull = (d ?? b).hull;
+  visibility('defence', !d && hull === 100);
+  if ($('defence').hidden) return;
+  if ($('hull').textContent !== hull + '%') {
+    readout('hull', hull + '%');
+    Array.from($('cells').children).forEach((el, i) => {
+      el.style.setProperty('--fill', clamp(hull - i * 25, 0, 25) * 4 + '%');
+    });
+    $('health').classList.toggle('critical', hull <= 25);
+  }
+  const shot = d && body.time - d.lastHit < 0.62;
+  $('defence').classList.toggle('danger', !!(b.flash || d?.exposed || shot));
+  let status = hull <= 25 ? 'CRITICAL' : 'DAMAGED';
+  if (shot) status = 'HIT  −25%';
+  else if (b.flash) status = 'IMPACT  −' + b.loss + '%';
+  else if (d?.exposed)
+    status = d.countdown <= shotLead ? 'INCOMING' : 'LOCK  ' + d.countdown.toFixed(1) + ' s';
+  else if (
+    opt.course === 'valley' ||
+    (opt.course === 'descent' && body.y <= d.ceiling * body.scale)
+  )
+    status = 'RADAR CLEAR';
+  else if (d)
+    status =
+      d.next < d.gates.length ? 'ON ROUTE' : opt.course === 'carrier' ? 'FINAL RUN' : 'ROUTE CLEAR';
+  readout('radar', status);
+}
+function valleyGuidance(range, sim, body) {
+  const d = sim.defence,
+    { exit, bends, rail } = passes[sim.level - 1];
+  const remaining = exit.z - sim.z,
+    idx = bends.findIndex((b) => b.z > sim.z);
+  const agl = clearance(body, 'valley'),
+    risk = terrainWarning(body, 'valley', 2.4 * sim.scale);
+  // Target the flight path ahead of the nose, accounting for sideways drift.
+  // A pilot already moving across the pass may need to counter-bank early.
+  const vx = sim.vx / sim.scale,
+    vz = sim.vz / sim.scale;
+  const look = clamp(vz * 1.65, 19, 24);
+  const error = passCenter(sim.z + look, sim.level) - sim.x - vx * 1.65;
+  const bank = error < 0 ? 'Bank left' : 'Bank right';
+  let tip = Math.abs(error) > rail * 0.52 ? bank : 'Follow green lights';
+  if (idx !== -1) tip = 'Bend ' + (idx + 1) + '/' + bends.length + ' · ' + tip;
+  else if (remaining < 38 && Math.abs(exit.x - sim.x) < exit.halfWidth - 1)
+    tip = 'Through the green gate';
+  if (sim.fwd[2] < 0) tip = 'Turn back toward the exit';
+  if (sim.y > d.ceiling - 2 && sim.vy > 0) tip = 'Near radar · Lower throttle';
+  if (d.exposed) tip = 'Enemy lock · Descend now';
+  if (risk && !sim.ground) {
+    const drift = passCenter(sim.z + 2 * vz, sim.level) - sim.x - 2 * vx;
+    tip =
+      Math.abs(drift) > rail * 1.35
+        ? drift < 0
+          ? 'Cliff · Bank left'
+          : 'Cliff · Bank right'
+        : 'Rising ground · Climb';
+  }
+  readout(
+    'range',
+    'EXIT ' +
+      distance(range) +
+      ' · AGL ' +
+      agl.toFixed(1) +
+      'm · GRID ' +
+      metresText(sim.defence.ceiling * sim.scale) +
+      'm',
+  );
+  readout('advice', tip);
+  $('guidance').classList.toggle('fast', risk || d.exposed || sim.y > d.ceiling - 2);
+}
+function gateGuidance(tip, sim) {
+  const d = sim.defence,
+    next = d.gates[d.next];
+  if (next) {
+    const ahead = Math.max(0, next.z - sim.z) * sim.scale,
+      eta = Math.min(7, ahead / Math.max(1, sim.vz));
+    // Project the current velocity only for the cue. No steering is applied.
+    const dx = next.x - sim.x - (eta * sim.vx) / sim.scale,
+      dy = next.y - sim.y - (eta * sim.vy) / sim.scale;
+    const time = sim.vz > 1 ? (ahead / sim.vz).toFixed(1) + 's' : 'TURN';
+    readout(
+      'range',
+      flightPhase(sim.y) + ' · GATE ' + (d.next + 1) + '/' + d.gates.length + ' · ' + time,
+    );
+    if (sim.up[1] < 0.3) return tip;
+    if (d.exposed && sim.time - d.lastGate < 1) return 'Gate missed · Clear next gate';
+    if (sim.fwd[2] < 0) return 'Turn toward the gate';
+    if (dy > next.halfHeight * 0.75) return 'Below path · Raise throttle';
+    if (dy < -next.halfHeight * 0.75) return 'Above path · Lower throttle';
+    const following = d.gates[d.next + 1];
+    if (eta < 2 && following && Math.abs(dx) < next.halfWidth * 0.93)
+      return following.x > next.x ? 'Next turn · Bank right' : 'Next turn · Bank left';
+    if (Math.abs(dx) > next.halfWidth * 0.58)
+      return dx > 0 ? 'Steer right to gate' : 'Steer left to gate';
+    if (d.exposed) return 'Clear gate to break lock';
+    if (d.next && sim.time - d.lastGate < 1) return 'Gate clear';
+    if (sim.y < 70 && sim.vy < -7) return 'Slow descent · Raise throttle';
+    return 'Hold course through gate';
+  }
+  if (d.exposed && sim.y > d.ceiling + 2 && sim.vy > -6)
+    return 'Descend below ' + metresText(sim.defence.ceiling * sim.scale) + ' m to evade';
+  if (
+    !d.missed &&
+    sim.time - d.lastGate < 1.1 &&
+    !/Brake|Raise|Reduce|Slow|Climb|Recover/.test(tip)
+  )
+    return 'Gates clear · Find Pad 07';
+  return tip;
+}
+function meridianGuidance(range, sim, body) {
+  const wind = mountainWind(sim, landscape('port').peaks),
+    left = remaining(sim);
+  const { dy, dist } = approach(sim, 'port');
+  readout('deadline', clock(left));
+  $('deadline').classList.toggle('urgent', left <= 10);
+  readout('wind', 'WIND ' + Math.round(wind.speed * 3.6) + ' km/h');
+  const direction = Math.atan2(wind.vx, wind.vz) - Math.atan2(sim.fwd[0], sim.fwd[2]);
+  $('drift').style.transform = 'rotate(' + direction + 'rad)';
+  $('air').classList.toggle('urgent', wind.shear > 0.07 || wind.exposure > 0.38);
+  readout('range', 'Meridian · ' + distance(Math.hypot(range, dy * sim.scale)));
+  const rock = terrainWarning(body, 'port');
+  let cue = '';
+  if (rock) cue = 'Terrain · Bank away';
+  else if (wind.shear > 0.75) cue = 'Jet stream · Strong turbulence';
+  else if (wind.shear > 0.07) cue = 'High wind · Descend';
+  else if (wind.exposure > 0.38) cue = 'Gusts · Clear the slope';
+  else if (dist < 95)
+    cue =
+      Math.abs(dy) > 12 ? (dy > 0 ? 'Climb' : 'Descend') + ' to the beacon' : 'Close on the beacon';
+  else if (wind.exposure > 0.18) cue = 'Rising wind';
+  readout('advice', cue);
+  $('guidance').classList.toggle('fast', rock || wind.shear > 0.07 || wind.exposure > 0.38);
+}
+function convoyGuidance(sim) {
+  const { run, next, aim, closing } = boardingCue(sim);
+  const short = closing < run.ram,
+    d = sim.defence;
+  const missed = d.missed && sim.time - d.lastGate < 1.2;
+  const gap = gapTiming(aim, sim.time);
+  if (run.seconds) {
+    const left = run.seconds - sim.time;
+    readout('radar', 'JUMP ' + clock(left));
+    $('defence').classList.toggle(
+      'danger',
+      left < 10 || sim.time - d.lastHit < 0.62 || sim.bump.flash > 0,
+    );
+  }
+  $('guidance').classList.toggle('fast', missed || (next < 0 && short) || !!(gap && !gap.open));
+  if (next < 0) {
+    readout('range', 'Closing ' + closing + ' / ' + run.ram + ' km/h');
+    readout(
+      'advice',
+      short
+        ? 'Pitch forward · Add throttle'
+        : run.seconds
+          ? 'Lead the moving hatch'
+          : 'Ram the amber hatch',
+    );
+  } else {
+    const behind = run.seconds && sim.vz * (run.seconds - sim.time) < (run.end - sim.z) * sim.scale;
+    readout(
+      'range',
+      'Gate ' +
+        (next + 1) +
+        '/' +
+        run.gates.length +
+        ' · ' +
+        distance((aim.z - sim.z) * sim.scale) +
+        (behind ? ' · Behind pace' : ''),
+    );
+    if (sim.fwd[2] < 0) readout('advice', 'Turn toward the gate');
+    else if (gap) {
+      const eta = sim.vz > 0 ? ((aim.z - sim.z) * sim.scale) / sim.vz : Infinity;
+      const arrival = eta < 100 ? 'ETA ' + eta.toFixed(1) + 's' : 'Pitch forward';
+      readout(
+        'advice',
+        gap.missed
+          ? 'Gap closed · Avoid the hull'
+          : !Number.isFinite(gap.seconds)
+            ? 'Passage clear · ' + arrival
+            : (gap.open ? 'Closes in ' : 'Opens in ') + gap.seconds.toFixed(1) + 's · ' + arrival,
+      );
+    } else {
+      readout(
+        'advice',
+        sim.vz < 1
+          ? 'Pitch forward to accelerate'
+          : sim.time - d.lastGate < 1.2
+            ? 'Gate clear'
+            : 'Fly through the green gate',
+      );
+    }
+  }
+  if (missed) readout('advice', 'Gate missed · Hull −25%');
+}
+function instruments(range, sim, body) {
+  if (opt.course === 'courier') {
+    const run = chases[sim.level - 1],
+      left = Math.max(0, run.seconds - sim.time);
+    const limit = metresText(run.range * sim.scale),
+      closing = range < 9 * sim.scale,
+      behind = range > limit * 0.8;
+    readout('range', clock(left) + ' · Courier ' + range.toFixed(1) + ' / ' + limit + ' m');
+    readout(
+      'advice',
+      sim.launchDelay
+        ? 'Accelerate · Courier leaves in ' + Math.ceil(sim.launchDelay) + ' s'
+        : sim.lost
+          ? 'Catch up · ' + Math.min(left, run.grace - sim.lost).toFixed(1) + ' s'
+          : closing
+            ? 'Too close · Brake'
+            : behind
+              ? 'Catch up · Near limit'
+              : 'Tracking · ' + Math.round(run.speed * 3.6 * sim.scale) + ' km/h',
+    );
+    $('guidance').classList.toggle('fast', closing || behind);
+    return;
+  }
+  if (opt.course === 'port') {
+    meridianGuidance(range, sim, body);
+    return;
+  }
+  if (opt.course === 'carrier') {
+    convoyGuidance(sim);
+    return;
+  }
+  if (opt.course === 'valley') {
+    valleyGuidance(range, sim, body);
+    return;
+  }
+  const a = approach(sim, opt.course);
+  let tip;
+  if (opt.course !== 'descent')
+    readout(
+      'range',
+      a.offset < 30
+        ? 'Down ' +
+            a.speed.toFixed(1) +
+            '/' +
+            a.limit +
+            ' · Drift ' +
+            a.drift.toFixed(1) +
+            '/' +
+            a.driftLimit +
+            ' m/s'
+        : distance(range) + ' · Down ' + a.speed.toFixed(1) + ' m/s',
+    );
+  if (opt.course === 'descent') {
+    tip = descentCue(sim, a);
+    if (!sim.defence.gates[sim.defence.next]) {
+      if (sim.y > 67)
+        readout(
+          'range',
+          Math.round(clearance(body, opt.course)) +
+            ' m AGL  ·  ' +
+            (sim.vy > 0 ? 'Up ' : 'Down ') +
+            Math.abs(sim.vy).toFixed(1) +
+            ' m/s',
+        );
+      else if (a.offset >= 30)
+        readout('range', 'Colony ' + distance(range) + '  ·  Down ' + a.speed.toFixed(1) + ' m/s');
+      else
+        readout('range', 'Down ' + a.speed.toFixed(1) + ' · Drift ' + a.drift.toFixed(1) + ' m/s');
+    }
+    tip = gateGuidance(tip, sim);
+  } else tip = practiceCue(sim, a, opt.hover);
+  const danger = terrainWarning(body, opt.course);
+  if (danger) tip = 'Terrain · Climb';
+  $('guidance').classList.toggle(
+    'fast',
+    danger ||
+      sim.defence?.exposed ||
+      (a.tilted && a.dist < 44) ||
+      (opt.course === 'descent'
+        ? /Recover|Raise|Reduce|Brake|Slow|Climb/.test(tip)
+        : a.fast && a.dist < 44),
+  );
+  readout('advice', tip);
+}
+function selectMission(type, level = opt.level) {
+  opt.course = type;
+  opt.level = level;
+  // File readers may use about:blank, custom schemes or sandboxed frames.
+  // A failed bookmark update must never prevent changing missions.
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    try {
+      const current = new URL(location.href);
+      current.searchParams.set('mission', type);
+      current.searchParams.set('level', level);
+      history.replaceState(null, '', current);
+    } catch {}
+  }
+  save(storeName, opt);
+  reset(false);
+  $('picker').close();
+}
+function pickLevel(level) {
+  const el = $('choices'),
+    completed = read('vector.completed', {});
+  for (const [i, b] of [...$('levels').children].entries())
+    b.setAttribute('aria-pressed', String(level === i + 1));
+  $('levelInfo').textContent = [
+    'Wide gates, gentler turns and more time between shots.',
+    'Tighter bends, smaller gates and lower landing speeds.',
+    'The narrowest pass, sharp turns and precision landings.',
+  ][level - 1];
+  el.replaceChildren();
+  for (const [title, courses] of [
+    ['Campaign', campaign],
+    ['Practice', practice],
+  ]) {
+    const heading = document.createElement('h2');
+    heading.textContent = title;
+    el.append(heading);
+    for (const key of courses) {
+      const m = missionCopy(key, level, courseScale(opt)),
+        b = document.createElement('button');
+      b.classList.toggle(
+        'selected',
+        opt.course === key && (!hasObjective(key) || opt.level === level),
+      );
+      const done = m.id && completed[recordKey(key, level)] ? '<em>✓ Clear</em>' : '';
+      b.innerHTML =
+        '<span>' +
+        (m.id || '◇') +
+        '</span><b>' +
+        m.name +
+        done +
+        '</b><p>' +
+        m.brief +
+        '</p>' +
+        (m.tip ? '<small>' + m.tip + '</small>' : '');
+      b.onclick = () => selectMission(key, level);
+      el.append(b);
+    }
+  }
+  el.scrollTop = 0;
+}
+levels.forEach((name, i) => {
+  const b = document.createElement('button');
+  b.textContent = 'L' + (i + 1) + ' ' + name;
+  b.onclick = () => pickLevel(i + 1);
+  $('levels').append(b);
+});
+$('pick').onclick = () => {
+  pickLevel(opt.level);
+  $('picker').showModal();
+};
+$('back').onclick = () => $('picker').close();
+const ranges = [
+  ['tilt', 'Camera uptilt', 0, 50, 1, '°'],
+  ['view', 'Field of view', 80, 135, 1, '°'],
+  ['hover', 'Hover throttle', 20, 50, 1, '%'],
+  ['power', 'Thrust to weight', 3, 10, 0.1, '×'],
+  ['dead', 'Stick deadband', 0, 12, 1, '%'],
+  ['travel', 'Stick travel', 75, 125, 5, '%'],
+];
+for (const [key, text, min, max, step, unit] of ranges) {
+  const e = document.createElement('div');
+  e.className = 'field';
+  e.innerHTML =
+    '<label>' +
+    text +
+    '<output id="out-' +
+    key +
+    '"></output><input type="range" min="' +
+    min +
+    '" max="' +
+    max +
+    '" step="' +
+    step +
+    '" id="set-' +
+    key +
+    '"></label>';
+  $(key === 'travel' || key === 'dead' ? 'touchRanges' : 'flightRanges').append(e);
+  $('set-' + key).oninput = (ev) => {
+    opt[key] = +ev.currentTarget.value;
+    $('out-' + key).textContent = opt[key] + unit;
+    if (key === 'travel') measure();
+  };
 }
 let before;
-const colors=['#a8ffc6','#85c4ff','#d6dce7'];
-function drawCurves(){
- const canvas=$('curves'),c=canvas.getContext('2d');
- canvas.width=760;canvas.height=276;
- const max=[0,1,2].map(a=>Math.round(rates(1,a,opt))),peak=Math.max(...max,100);
- c.beginPath();
- for(let i=0;i<5;i++){c.moveTo(i*190,0);c.lineTo(i*190,276);c.moveTo(0,i*69);c.lineTo(760,i*69)}
- c.strokeStyle='#445966';c.lineWidth=2;c.stroke();
- for(let a=0;a<3;a++){
-   c.beginPath();
-   for(let j=0;j<=200;j++)c.lineTo(760*j/200,273-rates(j/200,a,opt)/peak*266);
-   c.strokeStyle=colors[a];c.setLineDash(a===1?[10,10]:[]);c.lineWidth=4;c.stroke();
- }
- $('maxRates').textContent='Full stick · '+max.join(' / ')+' °/s';
+const colors = ['#a8ffc6', '#85c4ff', '#d6dce7'];
+function drawCurves() {
+  const canvas = $('curves'),
+    c = canvas.getContext('2d');
+  canvas.width = 760;
+  canvas.height = 276;
+  const max = [0, 1, 2].map((a) => Math.round(rates(1, a, opt))),
+    peak = Math.max(...max, 100);
+  c.beginPath();
+  for (let i = 0; i < 5; i++) {
+    c.moveTo(i * 190, 0);
+    c.lineTo(i * 190, 276);
+    c.moveTo(0, i * 69);
+    c.lineTo(760, i * 69);
+  }
+  c.strokeStyle = '#445966';
+  c.lineWidth = 2;
+  c.stroke();
+  for (let a = 0; a < 3; a++) {
+    c.beginPath();
+    for (let j = 0; j <= 200; j++)
+      c.lineTo((760 * j) / 200, 273 - (rates(j / 200, a, opt) / peak) * 266);
+    c.strokeStyle = colors[a];
+    c.setLineDash(a === 1 ? [10, 10] : []);
+    c.lineWidth = 4;
+    c.stroke();
+  }
+  $('maxRates').textContent = 'Full stick · ' + max.join(' / ') + ' °/s';
 }
-function rateTable(){
- const actual=opt.model==='actual',cols=actual?['Center','Max','Expo']:['RC rate','Super','Expo'];
- $('table').innerHTML='<span></span>'+cols.map(t=>'<span>'+t+'</span>').join('');
- ['Roll','Pitch','Yaw'].forEach((name,axis)=>{
-   const label=document.createElement('b');label.textContent=name;label.style.color=colors[axis];$('table').append(label);
-   cols.forEach((text,j)=>{
-     let i=document.createElement('input');i.type='number';i.inputMode=actual&&j!==2?'numeric':'decimal';
-     i.setAttribute('aria-label',name+' '+text);
-     let [lo,hi,st]=j===2?[0,1,.01]:actual?(j===0?[0,1000,10]:[10,1990,10]):j===0?[.01,2.55,.01]:[0,.99,.01];
-     i.min=lo;i.max=hi;i.step=st;
-     i.value=opt[opt.model][axis][j];
-     i.onchange=()=>{
-       let v=i.value===''?opt[opt.model][axis][j]:clamp(+i.value,lo,hi);
-       const row=opt[opt.model][axis];row[j]=v;
-       if(actual&&row[1]<row[0]){row[j]=row[1-j]}
-       i.value=row[j];drawCurves();
-     };
-     $('table').append(i);
-   });
- });drawCurves();
+function rateTable() {
+  const actual = opt.model === 'actual',
+    cols = actual ? ['Center', 'Max', 'Expo'] : ['RC rate', 'Super', 'Expo'];
+  $('table').innerHTML = '<span></span>' + cols.map((t) => '<span>' + t + '</span>').join('');
+  ['Roll', 'Pitch', 'Yaw'].forEach((name, axis) => {
+    const label = document.createElement('b');
+    label.textContent = name;
+    label.style.color = colors[axis];
+    $('table').append(label);
+    cols.forEach((text, j) => {
+      let i = document.createElement('input');
+      i.type = 'number';
+      i.inputMode = actual && j !== 2 ? 'numeric' : 'decimal';
+      i.setAttribute('aria-label', name + ' ' + text);
+      let [lo, hi, st] =
+        j === 2
+          ? [0, 1, 0.01]
+          : actual
+            ? j === 0
+              ? [0, 1000, 10]
+              : [10, 1990, 10]
+            : j === 0
+              ? [0.01, 2.55, 0.01]
+              : [0, 0.99, 0.01];
+      i.min = lo;
+      i.max = hi;
+      i.step = st;
+      i.value = opt[opt.model][axis][j];
+      i.onchange = () => {
+        let v = i.value === '' ? opt[opt.model][axis][j] : clamp(+i.value, lo, hi);
+        const row = opt[opt.model][axis];
+        row[j] = v;
+        if (actual && row[1] < row[0]) {
+          row[j] = row[1 - j];
+        }
+        i.value = row[j];
+        drawCurves();
+      };
+      $('table').append(i);
+    });
+  });
+  drawCurves();
 }
-function gestures(){
- const [x,y,z,t]=axesFor(opt.mode).map(a=>a==='thr'?'throttle':a);
- $('axes').textContent='Left stick controls '+y+' and '+x+'. Right stick controls '+t+' and '+z+'.';
- $('gesture').textContent=opt.input==='relative'?'Drag from your first touch on either side. Pick the throttle back up anywhere without a jump.':'Each stick follows your finger’s position on its dial. Touch the throttle knob before moving.';
+function gestures() {
+  const [x, y, z, t] = axesFor(opt.mode).map((a) => (a === 'thr' ? 'throttle' : a));
+  $('axes').textContent =
+    'Left stick controls ' + y + ' and ' + x + '. Right stick controls ' + t + ' and ' + z + '.';
+  $('gesture').textContent =
+    opt.input === 'relative'
+      ? 'Drag from your first touch on either side. Pick the throttle back up anywhere without a jump.'
+      : 'Each stick follows your finger’s position on its dial. Touch the throttle knob before moving.';
 }
-function lapKey(){return 'vector.best.'+opt.speed+(courseScale(opt)===1?'':'.standard')}
-function personal(){
- const b=read(lapKey(),null);
- $('personal').textContent=b?'Best circuit at '+opt.speed+'× speed · '+format(b):'';
+function lapKey() {
+  return 'vector.best.' + opt.speed + (courseScale(opt) === 1 ? '' : '.standard');
 }
-function populate(){
- $('spaceNote').hidden=opt.course!=='carrier';
- $('start').disabled=opt.course==='descent'||opt.course==='pad';
- $('landingNote')?.toggleAttribute('hidden',opt.course!=='pad');
- $('set-tilt').disabled=opt.course==='pad';
- $('start').querySelector('[value=pad]').disabled=opt.course==='carrier';
- $('dropNote').hidden=opt.course!=='descent';
- const start=opt.course==='pad'?'hover':opt.course==='carrier'&&opt.start==='pad'?'cruise':opt.start;
- for(let key of ['start','speed','topSpeed','model','mode','input','horizon','video','graphics']){
-   let select=$(key==='speed'?'speedSelect':key);
-   select.value=key==='start'?start:String(opt[key]).replace(/^0\./,'.');
-   select.onchange=()=>{
-     opt[key]=['mode','speed','topSpeed'].includes(key)?+select.value:select.value;
-     if(key==='model')rateTable();
-     personal();gestures();
-   };
- }
- for(let [key,,,,,unit] of ranges){$('set-'+key).value=opt[key];$('out-'+key).textContent=opt[key]+unit}
- rateTable();gestures();personal();
+function personal() {
+  const b = read(lapKey(), null);
+  $('personal').textContent = b ? 'Best circuit at ' + opt.speed + '× speed · ' + format(b) : '';
 }
-for(let b of $('tabs').children)b.onclick=()=>{
- for(let item of $('tabs').children){
-   item.classList.toggle('selected',item===b);
-   $(item.dataset.id).hidden=item!==b;
- }
- panel.querySelector('.scroll').scrollTop=0;
+function populate() {
+  $('spaceNote').hidden = opt.course !== 'carrier';
+  $('start').disabled = opt.course === 'descent' || opt.course === 'pad';
+  $('landingNote')?.toggleAttribute('hidden', opt.course !== 'pad');
+  $('set-tilt').disabled = opt.course === 'pad';
+  $('start').querySelector('[value=pad]').disabled = opt.course === 'carrier';
+  $('dropNote').hidden = opt.course !== 'descent';
+  const start =
+    opt.course === 'pad'
+      ? 'hover'
+      : opt.course === 'carrier' && opt.start === 'pad'
+        ? 'cruise'
+        : opt.start;
+  for (let key of [
+    'start',
+    'speed',
+    'topSpeed',
+    'model',
+    'mode',
+    'input',
+    'horizon',
+    'video',
+    'graphics',
+  ]) {
+    let select = $(key === 'speed' ? 'speedSelect' : key);
+    select.value = key === 'start' ? start : String(opt[key]).replace(/^0\./, '.');
+    select.onchange = () => {
+      opt[key] = ['mode', 'speed', 'topSpeed'].includes(key) ? +select.value : select.value;
+      if (key === 'model') rateTable();
+      personal();
+      gestures();
+    };
+  }
+  for (let [key, , , , , unit] of ranges) {
+    $('set-' + key).value = opt[key];
+    $('out-' + key).textContent = opt[key] + unit;
+  }
+  rateTable();
+  gestures();
+  personal();
+}
+for (let b of $('tabs').children)
+  b.onclick = () => {
+    for (let item of $('tabs').children) {
+      item.classList.toggle('selected', item === b);
+      $(item.dataset.id).hidden = item !== b;
+    }
+    panel.querySelector('.scroll').scrollTop = 0;
+  };
+$('tune').onclick = () => {
+  pause();
+  before = copy(opt);
+  populate();
+  panel.showModal();
 };
-$('tune').onclick=()=>{pause();before=copy(opt);populate();panel.showModal()};
-$('defaults').onclick=()=>{opt={...copy(preset),course:opt.course,level:opt.level};populate()};
-$('close').onclick=()=>panel.close();$('done').onclick=()=>panel.close();
-panel.onclose=()=>{
- save(storeName,opt);layout();
- if(opt.video!==before.video)cockpit($('frame'),opt.video);
- if(state==='ready'||opt.start!==before.start||opt.speed!==before.speed||opt.topSpeed!==before.topSpeed)reset(false);
- else brief();
+$('defaults').onclick = () => {
+  opt = { ...copy(preset), course: opt.course, level: opt.level };
+  populate();
 };
-layout();resize();change('ready');
+$('close').onclick = () => panel.close();
+$('done').onclick = () => panel.close();
+panel.onclose = () => {
+  save(storeName, opt);
+  layout();
+  if (opt.video !== before.video) cockpit($('frame'), opt.video);
+  if (
+    state === 'ready' ||
+    opt.start !== before.start ||
+    opt.speed !== before.speed ||
+    opt.topSpeed !== before.topSpeed
+  )
+    reset(false);
+  else brief();
+};
+layout();
+resize();
+change('ready');

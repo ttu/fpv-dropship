@@ -52,7 +52,10 @@ try {
     await context.close();
   }
   if (flag === '--gif') {
-    const context = await browser.newContext({ ...phone, recordVideo: { dir: outDir, size: phone.viewport } });
+    const context = await browser.newContext({
+      ...phone,
+      recordVideo: { dir: outDir, size: phone.viewport },
+    });
     const page = await context.newPage();
     const started = Date.now();
     await show(page);
@@ -62,8 +65,22 @@ try {
     await context.close();
     const webm = await video.path();
     const gif = join(outDir, `${prefix}-phone.gif`);
-    const palette = 'fps=10,scale=360:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse';
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(skip), '-i', webm, '-vf', palette, '-loop', '0', gif]);
+    const palette =
+      'fps=10,scale=360:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse';
+    execFileSync('ffmpeg', [
+      '-v',
+      'error',
+      '-y',
+      '-ss',
+      String(skip),
+      '-i',
+      webm,
+      '-vf',
+      palette,
+      '-loop',
+      '0',
+      gif,
+    ]);
     rmSync(webm);
     const mb = statSync(gif).size / 1e6;
     console.log(`${gif}: ${mb.toFixed(1)} MB${mb > 5 ? ' (too big: shorten the steps)' : ''}`);

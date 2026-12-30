@@ -5,12 +5,19 @@
   "description": "Keep your FPV drone muscle memory sharp.",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node scripts/serve.mjs",
     "dev": "node scripts/serve.mjs",
     "test": "node --test",
     "offline": "node scripts/version.mjs && node scripts/portable.mjs",
-    "version-assets": "node scripts/version.mjs"
+    "version-assets": "node scripts/version.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
   }
 }

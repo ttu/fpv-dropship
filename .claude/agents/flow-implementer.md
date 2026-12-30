@@ -31,7 +31,7 @@ person. Write bodies to a temp file and use `--body-file`.
   - `dist/index.html` and `dist/sw.js` contain version stamps that the same command
     writes. If only the stamps conflict, take either side. Resolve any other
     conflict in these two files by hand.
-- If `package-lock.json` exists, run `npm ci`. The game itself has no dependencies.
+- Run `npm ci`. It installs the development tools. The game itself has no dependencies.
 - new, for a fix with a visible change (wrong layout, wrong text): take the
   "before" screenshots now, before you edit anything (see "Screenshots").
 
@@ -54,7 +54,7 @@ side, and desktop.
 - Build the full solution, not a stub. Change only what the issue needs.
 - Add or update tests in `tests/*.test.mjs`. Fly the course with stick inputs
   (`tests/sticks.mjs`) when the change affects the flight or a mission.
-- After the last edit in `dist/` or `scripts/`, run `npm run offline`. Commit the
+- After the last edit, run `npm run format`, then `npm run offline`. Commit the
   files that it changes in `dist/`.
 - If the change makes `README.md` or `AGENTS.md` wrong, update them. The
   README is a short overview, so most changes do not touch it.
@@ -71,6 +71,7 @@ side, and desktop.
 CI runs the same checks on every PR. Run them locally first. Commit, then run:
 
 ```sh
+npm run format:check
 npm run offline
 git status --short     # must be empty: the generated files are committed
 npm test               # all tests, about 5 seconds

@@ -1,70 +1,102 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {advance,spawn,defaults,gates,step,basis} from '../dist/flight.mjs';
-import {clearance,landscape,heightAt,terrainWarning} from '../dist/terrain.mjs';
-import {passCenter} from '../dist/defence.mjs';
-import {settlement,colony} from '../dist/descent.mjs';
+import { advance, spawn, defaults, gates, step, basis } from '../dist/flight.mjs';
+import { clearance, landscape, heightAt, terrainWarning } from '../dist/terrain.mjs';
+import { passCenter } from '../dist/defence.mjs';
+import { settlement, colony } from '../dist/descent.mjs';
 
-test('height queries match both triangles of the rendered ridges in every landscape',()=>{
- for(const course of ['free','circuit','descent','valley','port']){
-   for(const tile of landscape(course).tiles)for(const {vertices:[a,b,c]} of tile.faces){
-     const [x,y,z]=a.map((v,i)=>.5*v+.4*b[i]+.1*c[i]);
-     assert.ok(Math.abs(heightAt(course,x,z)-y)<1e-8);
-   }
- }
+test('height queries match both triangles of the rendered ridges in every landscape', () => {
+  for (const course of ['free', 'circuit', 'descent', 'valley', 'port']) {
+    for (const tile of landscape(course).tiles)
+      for (const {
+        vertices: [a, b, c],
+      } of tile.faces) {
+        const [x, y, z] = a.map((v, i) => 0.5 * v + 0.4 * b[i] + 0.1 * c[i]);
+        assert.ok(Math.abs(heightAt(course, x, z) - y) < 1e-8);
+      }
+  }
 });
-test('a 34 m ridge blocks low flight and clears the same path one metre above the crest',()=>{
- const o={...defaults,course:'free',start:'hover',topSpeed:142};
- for(const y of [16,35]){
-   // Face the crest so this tests clearance over the full approach.
-   const s=Object.assign(spawn(o),{y,z:64,vx:-19,q:[0,-Math.SQRT1_2,0,Math.SQRT1_2]});
-   basis(s);
-   const initial=clearance(s,o.course);
-   assert.equal(terrainWarning(s,o.course),true);
-   for(let i=0;i<5/step&&!s.bump.count;i++)advance(s,o);
-   if(y===16){
-     assert.equal(s.bump.reason,'Terrain impact');assert.ok(!s.crash);
-     assert.ok(clearance(s,o.course)>=.14-1e-6&&clearance(s,o.course)<.16&&initial>10);
-   }else{
-     assert.ok(!s.crash&&s.x< -48);assert.equal(heightAt(o.course,-48,64),34);
-   }
- }
+test('a 34 m ridge blocks low flight and clears the same path one metre above the crest', () => {
+  const o = { ...defaults, course: 'free', start: 'hover', topSpeed: 142 };
+  for (const y of [16, 35]) {
+    // Face the crest so this tests clearance over the full approach.
+    const s = Object.assign(spawn(o), {
+      y,
+      z: 64,
+      vx: -19,
+      q: [0, -Math.SQRT1_2, 0, Math.SQRT1_2],
+    });
+    basis(s);
+    const initial = clearance(s, o.course);
+    assert.equal(terrainWarning(s, o.course), true);
+    for (let i = 0; i < 5 / step && !s.bump.count; i++) advance(s, o);
+    if (y === 16) {
+      assert.equal(s.bump.reason, 'Terrain impact');
+      assert.ok(!s.crash);
+      assert.ok(
+        clearance(s, o.course) >= 0.14 - 1e-6 && clearance(s, o.course) < 0.16 && initial > 10,
+      );
+    } else {
+      assert.ok(!s.crash && s.x < -48);
+      assert.equal(heightAt(o.course, -48, 64), 34);
+    }
+  }
 });
-test('a broadside coast hits the lower slope but loses speed before the crest at 35 m',()=>{
- const o={...defaults,course:'free',start:'hover',topSpeed:142};
- for(const y of [16,35]){
-   const s=Object.assign(spawn(o),{y,z:64,vx:-19});
-   for(let i=0;i<5/step&&!s.bump.count;i++)advance(s,o);
-   if(y===16){assert.equal(s.bump.reason,'Terrain impact');assert.ok(!s.crash)}
-   else assert.ok(!s.crash&&s.x> -48&&s.x< -30&&s.vx<0);
- }
+test('a broadside coast hits the lower slope but loses speed before the crest at 35 m', () => {
+  const o = { ...defaults, course: 'free', start: 'hover', topSpeed: 142 };
+  for (const y of [16, 35]) {
+    const s = Object.assign(spawn(o), { y, z: 64, vx: -19 });
+    for (let i = 0; i < 5 / step && !s.bump.count; i++) advance(s, o);
+    if (y === 16) {
+      assert.equal(s.bump.reason, 'Terrain impact');
+      assert.ok(!s.crash);
+    } else assert.ok(!s.crash && s.x > -48 && s.x < -30 && s.vx < 0);
+  }
 });
-test('gates, pad and settlement foundations are clear and descent peaks rise above cloud',()=>{
- for(const g of gates)assert.equal(heightAt('circuit',g.x,g.z),0);
- for(let x=-12;x<=12;x++)for(let z=-12;z<=12;z++)assert.equal(heightAt('descent',colony.x+x,colony.z+z),0);
- for(const b of settlement)for(const i of [-1,0,1])for(const j of [-1,0,1]){
-   assert.equal(heightAt('descent',colony.x+b.x+i*b.w/2,colony.z+b.z+j*b.d/2),0);
- }
- assert.ok(heightAt('descent',-96,128)>150&&heightAt('descent',128,160)>150);
+test('gates, pad and settlement foundations are clear and descent peaks rise above cloud', () => {
+  for (const g of gates) assert.equal(heightAt('circuit', g.x, g.z), 0);
+  for (let x = -12; x <= 12; x++)
+    for (let z = -12; z <= 12; z++)
+      assert.equal(heightAt('descent', colony.x + x, colony.z + z), 0);
+  for (const b of settlement)
+    for (const i of [-1, 0, 1])
+      for (const j of [-1, 0, 1]) {
+        assert.equal(
+          heightAt('descent', colony.x + b.x + (i * b.w) / 2, colony.z + b.z + (j * b.d) / 2),
+          0,
+        );
+      }
+  assert.ok(heightAt('descent', -96, 128) > 150 && heightAt('descent', 128, 160) > 150);
 });
 
-test('the launch pad remains usable and a low pass collides with the first crest',()=>{
- const o={...defaults,course:'valley',start:'pad'},pad=spawn(o);
- for(let i=0;i<240;i++)advance(pad,o);
- assert.ok(pad.ground&&!pad.crash);
- const s=Object.assign(spawn({...o,start:'hover'}),{x:0,y:5*pad.scale,z:12*pad.scale,vz:12*pad.scale});
- assert.ok(clearance(s,'valley')>3*pad.scale);
- assert.ok(terrainWarning(s,'valley',2.4*pad.scale));
- for(let i=0;i<3/step&&!s.bump.count;i++)advance(s,o);
- assert.equal(s.bump.reason,'Terrain impact');assert.ok(!s.crash);
- assert.ok(clearance(s,'valley')>=.14-1e-6&&clearance(s,'valley')<.16);
+test('the launch pad remains usable and a low pass collides with the first crest', () => {
+  const o = { ...defaults, course: 'valley', start: 'pad' },
+    pad = spawn(o);
+  for (let i = 0; i < 240; i++) advance(pad, o);
+  assert.ok(pad.ground && !pad.crash);
+  const s = Object.assign(spawn({ ...o, start: 'hover' }), {
+    x: 0,
+    y: 5 * pad.scale,
+    z: 12 * pad.scale,
+    vz: 12 * pad.scale,
+  });
+  assert.ok(clearance(s, 'valley') > 3 * pad.scale);
+  assert.ok(terrainWarning(s, 'valley', 2.4 * pad.scale));
+  for (let i = 0; i < 3 / step && !s.bump.count; i++) advance(s, o);
+  assert.equal(s.bump.reason, 'Terrain impact');
+  assert.ok(!s.crash);
+  assert.ok(clearance(s, 'valley') >= 0.14 - 1e-6 && clearance(s, 'valley') < 0.16);
 });
 
-test('a ship in a deep gully may descend below launch height before impact',()=>{
- const o={...defaults,course:'valley',start:'hover'};
- const s=spawn(o);Object.assign(s,{x:passCenter(144)*s.scale,z:144*s.scale,y:-2*s.scale});
- advance(s,o);assert.ok(!s.ground&&!s.crash&&clearance(s,o.course)>2*s.scale);
- s.input.thr=0;
- for(let i=0;i<2/step&&!s.bump.count;i++)advance(s,o);
- assert.equal(s.bump.reason,'Terrain impact');assert.ok(!s.crash);assert.ok(s.y< -4*s.scale);
+test('a ship in a deep gully may descend below launch height before impact', () => {
+  const o = { ...defaults, course: 'valley', start: 'hover' };
+  const s = spawn(o);
+  Object.assign(s, { x: passCenter(144) * s.scale, z: 144 * s.scale, y: -2 * s.scale });
+  advance(s, o);
+  assert.ok(!s.ground && !s.crash && clearance(s, o.course) > 2 * s.scale);
+  s.input.thr = 0;
+  for (let i = 0; i < 2 / step && !s.bump.count; i++) advance(s, o);
+  assert.equal(s.bump.reason, 'Terrain impact');
+  assert.ok(!s.crash);
+  assert.ok(s.y < -4 * s.scale);
 });

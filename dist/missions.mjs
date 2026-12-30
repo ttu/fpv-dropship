@@ -1,177 +1,338 @@
-import {boxFace,resolveContact,impactSeverity} from './contact.mjs';
-import {layoutState,radius,metresText,standardScale} from './scale.mjs';
-import {chases,courierAt,flightHeight} from './courier.mjs';
-import {runs,wayfarer} from './boarding.mjs';
-import {station,sectors,clock} from './meridian.mjs';
-import {passes,descentCeiling,approachGates} from './defence.mjs';
-import {entry,colony,colonyObstacle} from './descent.mjs';
-export const levels=['Easy','Medium','Hard'];
-export const kestrel={x:8,y:.14,z:81,vx:0,vy:0,vz:0};
-export const drills=[
- {dx:0,dz:0,height:8},
- {dx:6,dz:-13,height:19},
- {dx:-14,dz:-23,height:24}
+import { boxFace, resolveContact, impactSeverity } from './contact.mjs';
+import { layoutState, radius, metresText, standardScale } from './scale.mjs';
+import { chases, courierAt, flightHeight } from './courier.mjs';
+import { runs, wayfarer } from './boarding.mjs';
+import { station, sectors, clock } from './meridian.mjs';
+import { passes, descentCeiling, approachGates } from './defence.mjs';
+import { entry, colony, colonyObstacle } from './descent.mjs';
+export const levels = ['Easy', 'Medium', 'Hard'];
+export const kestrel = { x: 8, y: 0.14, z: 81, vx: 0, vy: 0, vz: 0 };
+export const drills = [
+  { dx: 0, dz: 0, height: 8 },
+  { dx: 6, dz: -13, height: 19 },
+  { dx: -14, dz: -23, height: 24 },
 ];
-export const missions={
- port:{id:'01',name:'Race to Meridian',task:'Reach the cyan diamond within {time}. Stay low between peaks.',brief:'Find a route through the mountains to Meridian Station. Restore the uplink within {time}.',tip:'The cyan diamond marks Meridian. Gusts build near the slopes. Expect strong turbulence above the peaks.',finish:'Uplink restored',height:26},
- valley:{id:'02',name:'Fly Under the Radar',task:`Follow the green lights under the {grid} m radar grid.`,brief:'Weave through the canyon to reach the orbital launch site.',tip:`The ground rises under a fixed {grid} m ceiling. Stay below the red grid to evade fire. Duck back under it to break lock. Each shot costs 25% hull.`,finish:'Pass cleared',height:10.4},
- descent:{id:'03',name:'Breach Sable’s Defenses',task:`Fly through ${approachGates.length} gates to evade enemy fire. Land on Pad 07.`,brief:'Drop from orbit through enemy air defenses. Reach the medics on Pad 07 at Sable Colony.',tip:`Miss a gate and the batteries lock on. Clear the next gate or drop below {grid} m. Touch down inside Pad 07 with any hull remaining. Hard landings can damage the ship.`,finish:'Medics reached',height:entry.y},
- carrier:{id:'04',name:'Board the Wayfarer',task:'Time the green gaps. Ram the amber hatch at {ram}+ km/h.',brief:'Carry the boarding team through the escort fleet and breach the Wayfarer.',tip:'Pitch forward for speed. Use throttle to hold height. Cross on green. Each miss costs 25% hull. Ram at {ram}+ km/h.',finish:'Hull breached',height:0},
- courier:{id:'05',name:'Follow the Leader',finish:'Courier tracked',height:flightHeight},
- pad:{id:'',name:'Kestrel Outpost',task:'Practice landing on the amber pad at {limit} m/s down or less.',brief:'Landing practice. Begin in a level hover and bring the dropship down over the H.',tip:'Center the pad, brake and level out. Touch down at {limit} m/s down and {drift} m/s across or less, within {tilt}° of level.',finish:'Touchdown',height:drills[0].height},
- circuit:{id:'',name:'Gate circuit',task:'Fly through all 12 gates and return to the start.',brief:'Practice linked turns and fly a timed lap.'},
- city:{id:'',name:'City Free Flight',task:'Weave between towers and fly under the bridges.',brief:'Explore the city in any direction. Dive through alleys, skim the rooftops or follow the elevated rails.',height:9},
- free:{id:'',name:'Free flight',task:'Fly the passes or skim the ridgelines.',brief:'Fly between peaks and practice low passes. Watch your clearance over the slopes.'}
+export const missions = {
+  port: {
+    id: '01',
+    name: 'Race to Meridian',
+    task: 'Reach the cyan diamond within {time}. Stay low between peaks.',
+    brief:
+      'Find a route through the mountains to Meridian Station. Restore the uplink within {time}.',
+    tip: 'The cyan diamond marks Meridian. Gusts build near the slopes. Expect strong turbulence above the peaks.',
+    finish: 'Uplink restored',
+    height: 26,
+  },
+  valley: {
+    id: '02',
+    name: 'Fly Under the Radar',
+    task: `Follow the green lights under the {grid} m radar grid.`,
+    brief: 'Weave through the canyon to reach the orbital launch site.',
+    tip: `The ground rises under a fixed {grid} m ceiling. Stay below the red grid to evade fire. Duck back under it to break lock. Each shot costs 25% hull.`,
+    finish: 'Pass cleared',
+    height: 10.4,
+  },
+  descent: {
+    id: '03',
+    name: 'Breach Sable’s Defenses',
+    task: `Fly through ${approachGates.length} gates to evade enemy fire. Land on Pad 07.`,
+    brief:
+      'Drop from orbit through enemy air defenses. Reach the medics on Pad 07 at Sable Colony.',
+    tip: `Miss a gate and the batteries lock on. Clear the next gate or drop below {grid} m. Touch down inside Pad 07 with any hull remaining. Hard landings can damage the ship.`,
+    finish: 'Medics reached',
+    height: entry.y,
+  },
+  carrier: {
+    id: '04',
+    name: 'Board the Wayfarer',
+    task: 'Time the green gaps. Ram the amber hatch at {ram}+ km/h.',
+    brief: 'Carry the boarding team through the escort fleet and breach the Wayfarer.',
+    tip: 'Pitch forward for speed. Use throttle to hold height. Cross on green. Each miss costs 25% hull. Ram at {ram}+ km/h.',
+    finish: 'Hull breached',
+    height: 0,
+  },
+  courier: { id: '05', name: 'Follow the Leader', finish: 'Courier tracked', height: flightHeight },
+  pad: {
+    id: '',
+    name: 'Kestrel Outpost',
+    task: 'Practice landing on the amber pad at {limit} m/s down or less.',
+    brief: 'Landing practice. Begin in a level hover and bring the dropship down over the H.',
+    tip: 'Center the pad, brake and level out. Touch down at {limit} m/s down and {drift} m/s across or less, within {tilt}° of level.',
+    finish: 'Touchdown',
+    height: drills[0].height,
+  },
+  circuit: {
+    id: '',
+    name: 'Gate circuit',
+    task: 'Fly through all 12 gates and return to the start.',
+    brief: 'Practice linked turns and fly a timed lap.',
+  },
+  city: {
+    id: '',
+    name: 'City Free Flight',
+    task: 'Weave between towers and fly under the bridges.',
+    brief:
+      'Explore the city in any direction. Dive through alleys, skim the rooftops or follow the elevated rails.',
+    height: 9,
+  },
+  free: {
+    id: '',
+    name: 'Free flight',
+    task: 'Fly the passes or skim the ridgelines.',
+    brief: 'Fly between peaks and practice low passes. Watch your clearance over the slopes.',
+  },
 };
-export const campaign=Object.keys(missions).filter(k=>missions[k].id);
-export const practice=Object.keys(missions).filter(k=>!missions[k].id);
+export const campaign = Object.keys(missions).filter((k) => missions[k].id);
+export const practice = Object.keys(missions).filter((k) => !missions[k].id);
 // A practice flight can have a landing target and instruments without
 // a campaign number or a saved completion.
-export function hasObjective(course){return !!missions[course]?.finish}
-export function nextFlight(course,level){
- if(practice.includes(course))return {course,level};
- const index=campaign.indexOf(course)+1;
- return {course:campaign[index%campaign.length],level:index===campaign.length?level%levels.length+1:level};
+export function hasObjective(course) {
+  return !!missions[course]?.finish;
+}
+export function nextFlight(course, level) {
+  if (practice.includes(course)) return { course, level };
+  const index = campaign.indexOf(course) + 1;
+  return {
+    course: campaign[index % campaign.length],
+    level: index === campaign.length ? (level % levels.length) + 1 : level,
+  };
 }
 // Speeds use physical m/s on both presets. The pad radii are in layout
 // units so the painted rim, radar and touchdown test scale together.
-const landingLimits=[
- {limit:5,driftLimit:7,tiltLimit:40},
- {limit:3.2,driftLimit:5,tiltLimit:30},
- {limit:1.7,driftLimit:3,tiltLimit:25}
+const landingLimits = [
+  { limit: 5, driftLimit: 7, tiltLimit: 40 },
+  { limit: 3.2, driftLimit: 5, tiltLimit: 30 },
+  { limit: 1.7, driftLimit: 3, tiltLimit: 25 },
 ];
-export function limits(course,level=1){
- const padRadius=(course==='descent'?[16,14,12]:[12.5,11,10])[level-1];
- return {...landingLimits[level-1],padRadius};
+export function limits(course, level = 1) {
+  const padRadius = (course === 'descent' ? [16, 14, 12] : [12.5, 11, 10])[level - 1];
+  return { ...landingLimits[level - 1], padRadius };
 }
-export function missionCopy(course,level=1,k=standardScale){
- const grid=metresText((course==='valley'?passes[level-1].ceiling:descentCeiling)*k);
- const m={...missions[course]};
- if(m.tip)m.tip=m.tip.replace('{grid}',grid);
- if(course==='courier'){
-   const {speed,seconds,range:units,grace}=chases[level-1];
-   const range=metresText(units*k);
-   const route=['wide turns along open avenues','tighter turns through the city','sharp turns between closely spaced towers'][level-1];
-   return {...m,seconds,range,
-     task:`Track the amber ship for ${clock(seconds)}. Stay within ${range} m.`,
-     brief:`The courier flies at ${Math.round(speed*k*3.6)} km/h. Expect ${route}.`,
-     tip:`Stay within ${range} m for ${clock(seconds)}. If you fall behind, catch up within ${grace} seconds and finish in range. Avoid contact.`};
- }
- if(course==='valley'){
-   const n=passes[level-1].bends.length;
-   return {...m,task:`Follow the green lights through ${n} bends below the ${grid} m grid.`,
-     brief:`Follow the green arrows around ${n} ${['broad','tight','sharp'][level-1]} bends in Shadow Pass.`};
- }
- if(course==='port'){
-   const {seconds}=sectors[level-1],time=clock(seconds);
-   return {...m,seconds,task:m.task.replace('{time}',time),brief:m.brief.replace('{time}',time)};
- }
- if(course==='carrier'){
-   const {ram,seconds,gates}=runs[level-1];
-   const crossings=gates.filter(g=>g.patrol).length;
-   if(seconds)return {...m,ram,seconds,
-     task:`Jump in ${seconds}s. Time ${crossings} gaps and ram the hatch at ${ram}+ km/h.`,
-     brief:`Board the Wayfarer before it jumps in ${seconds} seconds.`,
-     tip:`Pitch back to brake and time each green opening. Add throttle in turns to hold height. Each missed gate costs 25% hull. Ram at ${ram}+ km/h.`};
-   return {...m,ram,task:m.task.replace('{ram}',ram),tip:m.tip.replace('{ram}',ram)};
- }
- if(course!=='pad'&&course!=='descent')return m;
- const rules=limits(course,level);
- const apply=str=>str.replace('{limit}',rules.limit).replace('{drift}',rules.driftLimit).replace('{tilt}',rules.tiltLimit);
- return {...m,...rules,task:apply(m.task),tip:apply(m.tip)};
+export function missionCopy(course, level = 1, k = standardScale) {
+  const grid = metresText((course === 'valley' ? passes[level - 1].ceiling : descentCeiling) * k);
+  const m = { ...missions[course] };
+  if (m.tip) m.tip = m.tip.replace('{grid}', grid);
+  if (course === 'courier') {
+    const { speed, seconds, range: units, grace } = chases[level - 1];
+    const range = metresText(units * k);
+    const route = [
+      'wide turns along open avenues',
+      'tighter turns through the city',
+      'sharp turns between closely spaced towers',
+    ][level - 1];
+    return {
+      ...m,
+      seconds,
+      range,
+      task: `Track the amber ship for ${clock(seconds)}. Stay within ${range} m.`,
+      brief: `The courier flies at ${Math.round(speed * k * 3.6)} km/h. Expect ${route}.`,
+      tip: `Stay within ${range} m for ${clock(seconds)}. If you fall behind, catch up within ${grace} seconds and finish in range. Avoid contact.`,
+    };
+  }
+  if (course === 'valley') {
+    const n = passes[level - 1].bends.length;
+    return {
+      ...m,
+      task: `Follow the green lights through ${n} bends below the ${grid} m grid.`,
+      brief: `Follow the green arrows around ${n} ${['broad', 'tight', 'sharp'][level - 1]} bends in Shadow Pass.`,
+    };
+  }
+  if (course === 'port') {
+    const { seconds } = sectors[level - 1],
+      time = clock(seconds);
+    return {
+      ...m,
+      seconds,
+      task: m.task.replace('{time}', time),
+      brief: m.brief.replace('{time}', time),
+    };
+  }
+  if (course === 'carrier') {
+    const { ram, seconds, gates } = runs[level - 1];
+    const crossings = gates.filter((g) => g.patrol).length;
+    if (seconds)
+      return {
+        ...m,
+        ram,
+        seconds,
+        task: `Jump in ${seconds}s. Time ${crossings} gaps and ram the hatch at ${ram}+ km/h.`,
+        brief: `Board the Wayfarer before it jumps in ${seconds} seconds.`,
+        tip: `Pitch back to brake and time each green opening. Add throttle in turns to hold height. Each missed gate costs 25% hull. Ram at ${ram}+ km/h.`,
+      };
+    return { ...m, ram, task: m.task.replace('{ram}', ram), tip: m.tip.replace('{ram}', ram) };
+  }
+  if (course !== 'pad' && course !== 'descent') return m;
+  const rules = limits(course, level);
+  const apply = (str) =>
+    str
+      .replace('{limit}', rules.limit)
+      .replace('{drift}', rules.driftLimit)
+      .replace('{tilt}', rules.tiltLimit);
+  return { ...m, ...rules, task: apply(m.task), tip: apply(m.tip) };
 }
-export function destination(course,t,level=1){
- switch(course){
- case 'courier': return courierAt(t,level);
- case 'valley': return {...passes[level-1].exit,vx:0,vy:0,vz:0};
- case 'port': return station;
- case 'carrier': return wayfarer(t,level);
- case 'descent': return colony;
- case 'pad': return kestrel;
- default:return null;
- }
+export function destination(course, t, level = 1) {
+  switch (course) {
+    case 'courier':
+      return courierAt(t, level);
+    case 'valley':
+      return { ...passes[level - 1].exit, vx: 0, vy: 0, vz: 0 };
+    case 'port':
+      return station;
+    case 'carrier':
+      return wayfarer(t, level);
+    case 'descent':
+      return colony;
+    case 'pad':
+      return kestrel;
+    default:
+      return null;
+  }
 }
-export function approach(s,course){
- const p=destination(course,s.time,s.level),dx=p.x-s.x,dy=p.y-s.y,dz=p.z-s.z;
- const dist=Math.hypot(dx,dy,dz);
- if(course!=='pad'&&course!=='descent')return {p,dx,dy,dz,dist};
- const rules=limits(course,s.level),offset=Math.hypot(dx,dz);
- const speed=Math.max(0,-s.vy),drift=Math.hypot(s.vx,s.vz);
- const overPad=offset<=rules.padRadius+1e-8;
- const tilted=s.up[1]<Math.cos(rules.tiltLimit*Math.PI/180);
- const fast=speed>rules.limit||drift>rules.driftLimit;
- // The practice limits still define a clean touchdown. On Sable
- // they only affect the damage estimate, never mission eligibility.
- const clean=!fast&&!tilted;
- const loss=clean?0:Math.max(0,impactSeverity(speed*3.6)-(s.bump?.peak??0));
- const ready=overPad&&(course==='descent'?s.defence.hull>loss:clean&&!s.bump?.goAround);
- return {p,dx,dy,dz,dist,offset,speed,drift,...rules,overPad,tilted,fast,ready,ground:true};
+export function approach(s, course) {
+  const p = destination(course, s.time, s.level),
+    dx = p.x - s.x,
+    dy = p.y - s.y,
+    dz = p.z - s.z;
+  const dist = Math.hypot(dx, dy, dz);
+  if (course !== 'pad' && course !== 'descent') return { p, dx, dy, dz, dist };
+  const rules = limits(course, s.level),
+    offset = Math.hypot(dx, dz);
+  const speed = Math.max(0, -s.vy),
+    drift = Math.hypot(s.vx, s.vz);
+  const overPad = offset <= rules.padRadius + 1e-8;
+  const tilted = s.up[1] < Math.cos((rules.tiltLimit * Math.PI) / 180);
+  const fast = speed > rules.limit || drift > rules.driftLimit;
+  // The practice limits still define a clean touchdown. On Sable
+  // they only affect the damage estimate, never mission eligibility.
+  const clean = !fast && !tilted;
+  const loss = clean ? 0 : Math.max(0, impactSeverity(speed * 3.6) - (s.bump?.peak ?? 0));
+  const ready =
+    overPad && (course === 'descent' ? s.defence.hull > loss : clean && !s.bump?.goAround);
+  return {
+    p,
+    dx,
+    dy,
+    dz,
+    dist,
+    offset,
+    speed,
+    drift,
+    ...rules,
+    overPad,
+    tilted,
+    fast,
+    ready,
+    ground: true,
+  };
 }
 // A suggested starting point for the Easy hover exercise, never applied
 // to the motor. The pilot controls the entire descent.
-export const practiceThrottle=hover=>Math.round(.91*hover);
-export function practiceCue(s,a,hover){
- if(a.tilted)return 'Level the ship';
- if(a.speed>a.limit)return 'Raise throttle to slow down';
- if(a.drift>a.driftLimit)return 'Brake to '+a.driftLimit+' m/s';
- if(!a.overPad)return a.offset>31?'Approach the amber pad':'Center the pad on radar';
- if(a.drift<.3&&Math.abs(s.vy)<.2){
-   return s.level===1?'Ease throttle to '+practiceThrottle(hover)+'%':
-     'Ease throttle below '+hover+'% to descend';
- }
- return s.vy>.2?'Lower throttle to descend':'Over pad · Land at ≤ '+a.limit+' m/s';
+export const practiceThrottle = (hover) => Math.round(0.91 * hover);
+export function practiceCue(s, a, hover) {
+  if (a.tilted) return 'Level the ship';
+  if (a.speed > a.limit) return 'Raise throttle to slow down';
+  if (a.drift > a.driftLimit) return 'Brake to ' + a.driftLimit + ' m/s';
+  if (!a.overPad) return a.offset > 31 ? 'Approach the amber pad' : 'Center the pad on radar';
+  if (a.drift < 0.3 && Math.abs(s.vy) < 0.2) {
+    return s.level === 1
+      ? 'Ease throttle to ' + practiceThrottle(hover) + '%'
+      : 'Ease throttle below ' + hover + '% to descend';
+  }
+  return s.vy > 0.2 ? 'Lower throttle to descend' : 'Over pad · Land at ≤ ' + a.limit + ' m/s';
 }
 // Only Kestrel landing practice has a downward tracking camera.
-export function cameraTilt(s,o){
- if(o.course!=='pad')return o.tilt;
- return -(42+43*Math.max(0,1-approach(s,'pad').offset/20));
+export function cameraTilt(s, o) {
+  if (o.course !== 'pad') return o.tilt;
+  return -(42 + 43 * Math.max(0, 1 - approach(s, 'pad').offset / 20));
 }
-export function contact(body,course){
- const s=layoutState(body),r=radius(body);
- const a=approach(s,course);
- if(course==='port'){
-   // Radio handoff works from any direction. A wide miss lets the pilot turn back.
-   if(a.dist<=sectors[s.level-1].radius)body.complete=true;
-   else if(Math.abs(a.dx)<65&&Math.abs(a.dy)<8&&-10<a.dz&&a.dz<0){
-     const {x,y,z}=a.p;
-     resolveContact(body,'Hull strike',boxFace(s,body.scale,0,x-65,x+65,y-8,y+8,z,z+10));
-   }
-   return;
- }
- if(a.ground){
-   const {x,z}=a.p;
-   const obstacle=(dx,dz,w,d,h)=>{
-     const face=boxFace(s,body.scale,r,x+dx-w,x+dx+w,-Infinity,h,z+dz-d,z+dz+d);
-     if(face[3]<=0)return false;
-     resolveContact(body,course==='pad'?'Outpost collision':'Colony collision',face);
-     return true;
-   };
-   if(course==='descent'){
-     const b=colonyObstacle(a,s.y,r);
-     if(b&&obstacle(b.x,b.z,b.w/2,b.d/2,b.h))return;
-   }else{
-     const side=s.x<x?-1:1;
-     if(obstacle(side*18,15,5,7,6.14)||obstacle(side*28.8,12,5,4.5,4.14)||
-        (Math.abs(a.dz)<=10.5&&obstacle(side*(Math.abs(a.dz)<5?a.padRadius+2:12),-Math.round(a.dz/10)*10,.33,.33,3.34)))return;
-   }
-   if(body.y>.14)return;
-   const reason=!a.overPad?(course==='descent'?'Outside Pad 07':'Off pad'):
-     a.speed>a.limit?'Hard landing':a.drift>a.driftLimit?'Too much drift':a.tilted?'Excessive tilt':'';
-   if(course==='descent'&&a.overPad){
-     // Score the first contact, before a rebound or a previous off-pad
-     // contact can demand a go-around. Preserve the actual touchdown speed.
-     if(reason)resolveContact(body,reason,[0,1,0,.14-body.y]);
-     if(body.crash||body.defence.hull<=0)return;
-     body.touchdownSpeed=a.speed;
-     body.y=.14;body.vx=body.vy=body.vz=0;body.ground=true;
-     body.bump.goAround=false;body.complete=true;
-     return;
-   }
-   if(body.bump.goAround)return;
-   if(a.ready){body.y=.14;body.complete=true;return}
-   body.bump.goAround=true;
-   body.bump.landingReason=reason;
-   resolveContact(body,reason,[0,1,0,.14-body.y]);
-   return;
- }
+export function contact(body, course) {
+  const s = layoutState(body),
+    r = radius(body);
+  const a = approach(s, course);
+  if (course === 'port') {
+    // Radio handoff works from any direction. A wide miss lets the pilot turn back.
+    if (a.dist <= sectors[s.level - 1].radius) body.complete = true;
+    else if (Math.abs(a.dx) < 65 && Math.abs(a.dy) < 8 && -10 < a.dz && a.dz < 0) {
+      const { x, y, z } = a.p;
+      resolveContact(
+        body,
+        'Hull strike',
+        boxFace(s, body.scale, 0, x - 65, x + 65, y - 8, y + 8, z, z + 10),
+      );
+    }
+    return;
+  }
+  if (a.ground) {
+    const { x, z } = a.p;
+    const obstacle = (dx, dz, w, d, h) => {
+      const face = boxFace(
+        s,
+        body.scale,
+        r,
+        x + dx - w,
+        x + dx + w,
+        -Infinity,
+        h,
+        z + dz - d,
+        z + dz + d,
+      );
+      if (face[3] <= 0) return false;
+      resolveContact(body, course === 'pad' ? 'Outpost collision' : 'Colony collision', face);
+      return true;
+    };
+    if (course === 'descent') {
+      const b = colonyObstacle(a, s.y, r);
+      if (b && obstacle(b.x, b.z, b.w / 2, b.d / 2, b.h)) return;
+    } else {
+      const side = s.x < x ? -1 : 1;
+      if (
+        obstacle(side * 18, 15, 5, 7, 6.14) ||
+        obstacle(side * 28.8, 12, 5, 4.5, 4.14) ||
+        (Math.abs(a.dz) <= 10.5 &&
+          obstacle(
+            side * (Math.abs(a.dz) < 5 ? a.padRadius + 2 : 12),
+            -Math.round(a.dz / 10) * 10,
+            0.33,
+            0.33,
+            3.34,
+          ))
+      )
+        return;
+    }
+    if (body.y > 0.14) return;
+    const reason = !a.overPad
+      ? course === 'descent'
+        ? 'Outside Pad 07'
+        : 'Off pad'
+      : a.speed > a.limit
+        ? 'Hard landing'
+        : a.drift > a.driftLimit
+          ? 'Too much drift'
+          : a.tilted
+            ? 'Excessive tilt'
+            : '';
+    if (course === 'descent' && a.overPad) {
+      // Score the first contact, before a rebound or a previous off-pad
+      // contact can demand a go-around. Preserve the actual touchdown speed.
+      if (reason) resolveContact(body, reason, [0, 1, 0, 0.14 - body.y]);
+      if (body.crash || body.defence.hull <= 0) return;
+      body.touchdownSpeed = a.speed;
+      body.y = 0.14;
+      body.vx = body.vy = body.vz = 0;
+      body.ground = true;
+      body.bump.goAround = false;
+      body.complete = true;
+      return;
+    }
+    if (body.bump.goAround) return;
+    if (a.ready) {
+      body.y = 0.14;
+      body.complete = true;
+      return;
+    }
+    body.bump.goAround = true;
+    body.bump.landingReason = reason;
+    resolveContact(body, reason, [0, 1, 0, 0.14 - body.y]);
+    return;
+  }
 }

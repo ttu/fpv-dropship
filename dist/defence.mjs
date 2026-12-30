@@ -1,131 +1,282 @@
-import {layoutPoint} from './scale.mjs';
-import {runs} from './boarding.mjs';
+import { layoutPoint } from './scale.mjs';
+import { runs } from './boarding.mjs';
 // The radar plane stays at a fixed height above the launch site as the terrain rises.
-export const descentCeiling=15;
+export const descentCeiling = 15;
 // Each row gives distance, altitude, then lateral offsets for Easy,
 // Medium and Hard. Ease out of the last turn to line up with Pad 07.
-const windows=[
-  [-616,306,-9,-14,-17],[-548,279,12,18,21],[-482,253,-11,-18,-22],
-  [-415,227,13,19,22],[-351,202,-14,-18,-21],[-284,177,12,17,20],
-  [-220,153,-11,-19,-22],[-153,130,13,18,21],[-88,107,-14,-19,-22],
-  [-24,85,12,17,21],[38,64,-10,-18,-21],[95,46,9,16,19],
-  [147,31,-4,-9,-12],[195,18,15,20,24]
+const windows = [
+  [-616, 306, -9, -14, -17],
+  [-548, 279, 12, 18, 21],
+  [-482, 253, -11, -18, -22],
+  [-415, 227, 13, 19, 22],
+  [-351, 202, -14, -18, -21],
+  [-284, 177, 12, 17, 20],
+  [-220, 153, -11, -19, -22],
+  [-153, 130, 13, 18, 21],
+  [-88, 107, -14, -19, -22],
+  [-24, 85, 12, 17, 21],
+  [38, 64, -10, -18, -21],
+  [95, 46, 9, 16, 19],
+  [147, 31, -4, -9, -12],
+  [195, 18, 15, 20, 24],
 ];
-export const gateRoutes=[0,1,2].map(tier=>windows.map(([z,y,...offsets],i)=>({
-  x:offsets[tier],y,z,
-  halfWidth:(i===0?16:i===windows.length-1?15:13)-2*tier,
-  halfHeight:(y>85?20:y>46?16:12)-2*tier
-})));
-export const approachGates=gateRoutes[0];
+export const gateRoutes = [0, 1, 2].map((tier) =>
+  windows.map(([z, y, ...offsets], i) => ({
+    x: offsets[tier],
+    y,
+    z,
+    halfWidth: (i === 0 ? 16 : i === windows.length - 1 ? 15 : 13) - 2 * tier,
+    halfHeight: (y > 85 ? 20 : y > 46 ? 16 : 12) - 2 * tier,
+  })),
+);
+export const approachGates = gateRoutes[0];
 // Row positions of the entrance, successive bend apices, and exit.
 // A cosine join keeps the tangent continuous at every reversal.
-export const passes=[
-  {width:12,wall:14,rail:7,gate:12,points:[
-    [14,0],[60,-9],[106,4],[146,-9],[205,16],[240,9],[292,20],
-    [347,-2],[395,12],[451,-11],[488,-3],[533,-18],[589,5],
-    [634,-10],[692,14],[731,5],[774,18],[833,-7],[880,9],
-    [930,-11],[975,3],[1013,-8],[1063,12],[1114,-6],[1168,15]
-  ]},
-  {width:7.6,wall:10,rail:4.7,gate:8,points:[
-    [12,0],[60,-12],[118,13],[171,-12],[218,9],[265,-16],[324,12],[374,-8],[428,18],
-    [481,-7],[530,15],[571,-3],[628,23],[681,-2],[729,16],[782,-11],[840,15],
-    [891,-9],[936,11],[984,-13],[1032,8],[1086,-20],[1131,1],[1184,-16],[1240,11],
-    [1293,-14],[1344,12],[1390,-9],[1442,19],[1503,-10],[1558,16],[1612,-9],[1663,14],[1712,-7]
-  ]},
-  {width:5.2,wall:7.5,rail:3.3,gate:5.5,points:[
-    [8,0],[47,-14],[94,12],[135,-11],[183,16],[225,-7],[269,17],
-    [314,-10],[350,8],[390,-13],[438,16],[481,-6],[532,19],
-    [579,-9],[620,14],[663,-12],[708,15],[752,-8],[792,11],
-    [837,-15],[884,12],[927,-12],[970,9],[1018,-19],[1062,7],
-    [1103,-15],[1148,10],[1191,-13],[1235,12],[1283,-17],[1325,6],
-    [1369,-21],[1418,9],[1460,-12],[1506,16],[1554,-10],[1592,9],
-    [1633,-14],[1681,15],[1726,-9],[1769,17],[1815,-11],[1856,12],
-    [1900,-15],[1946,11],[1985,-9],[2033,19],[2081,-10],[2128,17]
-  ]}
-].map(({points,gate,...shape},tier)=>{
-  const ceiling=tier===0?20:15;
-  const [z,x]=points.at(-1);
-  const exit={x,z,y:ceiling/2,halfWidth:gate,halfHeight:ceiling/2};
-  const bends=points.slice(1,-1).map(([z,x])=>({x,z}));
-  const markers=points.slice(0,-1).map(([start,x],i)=>{
-    const [end,target]=points[i+1];
-    return {z:start+.28*(end-start),turn:Math.sign(target-x)};
+export const passes = [
+  {
+    width: 12,
+    wall: 14,
+    rail: 7,
+    gate: 12,
+    points: [
+      [14, 0],
+      [60, -9],
+      [106, 4],
+      [146, -9],
+      [205, 16],
+      [240, 9],
+      [292, 20],
+      [347, -2],
+      [395, 12],
+      [451, -11],
+      [488, -3],
+      [533, -18],
+      [589, 5],
+      [634, -10],
+      [692, 14],
+      [731, 5],
+      [774, 18],
+      [833, -7],
+      [880, 9],
+      [930, -11],
+      [975, 3],
+      [1013, -8],
+      [1063, 12],
+      [1114, -6],
+      [1168, 15],
+    ],
+  },
+  {
+    width: 7.6,
+    wall: 10,
+    rail: 4.7,
+    gate: 8,
+    points: [
+      [12, 0],
+      [60, -12],
+      [118, 13],
+      [171, -12],
+      [218, 9],
+      [265, -16],
+      [324, 12],
+      [374, -8],
+      [428, 18],
+      [481, -7],
+      [530, 15],
+      [571, -3],
+      [628, 23],
+      [681, -2],
+      [729, 16],
+      [782, -11],
+      [840, 15],
+      [891, -9],
+      [936, 11],
+      [984, -13],
+      [1032, 8],
+      [1086, -20],
+      [1131, 1],
+      [1184, -16],
+      [1240, 11],
+      [1293, -14],
+      [1344, 12],
+      [1390, -9],
+      [1442, 19],
+      [1503, -10],
+      [1558, 16],
+      [1612, -9],
+      [1663, 14],
+      [1712, -7],
+    ],
+  },
+  {
+    width: 5.2,
+    wall: 7.5,
+    rail: 3.3,
+    gate: 5.5,
+    points: [
+      [8, 0],
+      [47, -14],
+      [94, 12],
+      [135, -11],
+      [183, 16],
+      [225, -7],
+      [269, 17],
+      [314, -10],
+      [350, 8],
+      [390, -13],
+      [438, 16],
+      [481, -6],
+      [532, 19],
+      [579, -9],
+      [620, 14],
+      [663, -12],
+      [708, 15],
+      [752, -8],
+      [792, 11],
+      [837, -15],
+      [884, 12],
+      [927, -12],
+      [970, 9],
+      [1018, -19],
+      [1062, 7],
+      [1103, -15],
+      [1148, 10],
+      [1191, -13],
+      [1235, 12],
+      [1283, -17],
+      [1325, 6],
+      [1369, -21],
+      [1418, 9],
+      [1460, -12],
+      [1506, 16],
+      [1554, -10],
+      [1592, 9],
+      [1633, -14],
+      [1681, 15],
+      [1726, -9],
+      [1769, 17],
+      [1815, -11],
+      [1856, 12],
+      [1900, -15],
+      [1946, 11],
+      [1985, -9],
+      [2033, 19],
+      [2081, -10],
+      [2128, 17],
+    ],
+  },
+].map(({ points, gate, ...shape }, tier) => {
+  const ceiling = tier === 0 ? 20 : 15;
+  const [z, x] = points.at(-1);
+  const exit = { x, z, y: ceiling / 2, halfWidth: gate, halfHeight: ceiling / 2 };
+  const bends = points.slice(1, -1).map(([z, x]) => ({ x, z }));
+  const markers = points.slice(0, -1).map(([start, x], i) => {
+    const [end, target] = points[i + 1];
+    return { z: start + 0.28 * (end - start), turn: Math.sign(target - x) };
   });
-  return {...shape,points,exit,ceiling,bends,markers};
+  return { ...shape, points, exit, ceiling, bends, markers };
 });
-export function passCenter(z,level=1){
-  const {points,exit}=passes[level-1];
-  if(z<=points[0][0])return points[0][1];
-  for(let i=1;i<points.length;i++){
-    const [end,b]=points[i];
-    if(z>end)continue;
-    const [start,a]=points[i-1],t=(z-start)/(end-start);
-    return a+(b-a)*.5*(1-Math.cos(Math.PI*t));
+export function passCenter(z, level = 1) {
+  const { points, exit } = passes[level - 1];
+  if (z <= points[0][0]) return points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    const [end, b] = points[i];
+    if (z > end) continue;
+    const [start, a] = points[i - 1],
+      t = (z - start) / (end - start);
+    return a + (b - a) * 0.5 * (1 - Math.cos(Math.PI * t));
   }
   return exit.x;
 }
-export const defences={
-  valley:{},
-  descent:{ceiling:descentCeiling},
-  carrier:{singleShot:true}
+export const defences = {
+  valley: {},
+  descent: { ceiling: descentCeiling },
+  carrier: { singleShot: true },
 };
-export const lockDelay=1.35,shotLead=.34;
-const cadence=[2.1,1.8,2.4],damage=25;
+export const lockDelay = 1.35,
+  shotLead = 0.34;
+const cadence = [2.1, 1.8, 2.4],
+  damage = 25;
 
-export function newDefence(course,level=1){
-  if(!defences[course])return null;
+export function newDefence(course, level = 1) {
+  if (!defences[course]) return null;
   // Allow a pilot on Easy to recover at the next window after one hit.
-  const gates=course==='carrier'?runs[level-1].gates:course==='descent'?gateRoutes[level-1]:null;
-  const intervalScale=gates?[3.25,1.8,1][level-1]:1;
-  const exit=gates?null:passes[level-1].exit;
-  const ceiling=course==='valley'?passes[level-1].ceiling:defences[course].ceiling;
-  return {gates,exit,ceiling,intervalScale,hull:100,exposed:false,countdown:lockDelay,hits:0,lastHit:-Infinity,
-    next:0,cleared:0,missed:false,lastGate:-Infinity};
+  const gates =
+    course === 'carrier'
+      ? runs[level - 1].gates
+      : course === 'descent'
+        ? gateRoutes[level - 1]
+        : null;
+  const intervalScale = gates ? [3.25, 1.8, 1][level - 1] : 1;
+  const exit = gates ? null : passes[level - 1].exit;
+  const ceiling = course === 'valley' ? passes[level - 1].ceiling : defences[course].ceiling;
+  return {
+    gates,
+    exit,
+    ceiling,
+    intervalScale,
+    hull: 100,
+    exposed: false,
+    countdown: lockDelay,
+    hits: 0,
+    lastHit: -Infinity,
+    next: 0,
+    cleared: 0,
+    missed: false,
+    lastGate: -Infinity,
+  };
 }
 
 // Test the interpolated crossing, even if a fast ship crossed a whole plane
 // between samples. These are guidance windows, not solid training hoops.
-function inside(g,s,ox,oy,oz){
-  const t=(g.z-oz)/(s.z-oz);
-  return Math.abs(ox+(s.x-ox)*t-g.x)<=g.halfWidth &&
-         Math.abs(oy+(s.y-oy)*t-g.y)<=g.halfHeight;
+function inside(g, s, ox, oy, oz) {
+  const t = (g.z - oz) / (s.z - oz);
+  return (
+    Math.abs(ox + (s.x - ox) * t - g.x) <= g.halfWidth &&
+    Math.abs(oy + (s.y - oy) * t - g.y) <= g.halfHeight
+  );
 }
-function hit(s,d){
-  d.hits++;d.lastHit=s.time;
-  d.hull=Math.max(0,d.hull-damage);
-  if(!d.hull)s.crash='Hull destroyed';
+function hit(s, d) {
+  d.hits++;
+  d.lastHit = s.time;
+  d.hull = Math.max(0, d.hull - damage);
+  if (!d.hull) s.crash = 'Hull destroyed';
 }
-export function updateDefence(s,course,ox,oy,oz,dt){
-  const d=s.defence;
-  if(!d)return;
-  const pos=layoutPoint(s),k=s.scale??1;
-  ox/=k;oy/=k;oz/=k;
-  const {singleShot}=defences[course],{ceiling,gates,exit}=d;
-  if(gates){
-    while(d.next<gates.length&&oz<gates[d.next].z&&pos.z>=gates[d.next].z){
-      const gate=gates[d.next++];
-      d.missed=!inside(gate,pos,ox,oy,oz);
-      d.lastGate=s.time;
-      if(!d.missed)d.cleared++;
-      else if(singleShot){
-        hit(s,d);
-        if(s.crash)return;
+export function updateDefence(s, course, ox, oy, oz, dt) {
+  const d = s.defence;
+  if (!d) return;
+  const pos = layoutPoint(s),
+    k = s.scale ?? 1;
+  ox /= k;
+  oy /= k;
+  oz /= k;
+  const { singleShot } = defences[course],
+    { ceiling, gates, exit } = d;
+  if (gates) {
+    while (d.next < gates.length && oz < gates[d.next].z && pos.z >= gates[d.next].z) {
+      const gate = gates[d.next++];
+      d.missed = !inside(gate, pos, ox, oy, oz);
+      d.lastGate = s.time;
+      if (!d.missed) d.cleared++;
+      else if (singleShot) {
+        hit(s, d);
+        if (s.crash) return;
       }
     }
   }
-  if(singleShot)return;
-  d.exposed=pos.y>ceiling&&(!gates||d.missed);
-  if(!d.exposed)d.countdown=lockDelay;
-  else{
-    d.countdown-=dt;
-    if(d.countdown<=1e-8){
-      d.countdown+=cadence[d.hits%cadence.length]*d.intervalScale;
-      hit(s,d);
-      if(s.crash)return;
+  if (singleShot) return;
+  d.exposed = pos.y > ceiling && (!gates || d.missed);
+  if (!d.exposed) d.countdown = lockDelay;
+  else {
+    d.countdown -= dt;
+    if (d.countdown <= 1e-8) {
+      d.countdown += cadence[d.hits % cadence.length] * d.intervalScale;
+      hit(s, d);
+      if (s.crash) return;
     }
   }
-  if(exit&&oz<exit.z&&pos.z>=exit.z){
-    if(inside(exit,pos,ox,oy,oz)&&s.y>.14)s.complete=true;
-    else s.crash='Missed exit';
+  if (exit && oz < exit.z && pos.z >= exit.z) {
+    if (inside(exit, pos, ox, oy, oz) && s.y > 0.14) s.complete = true;
+    else s.crash = 'Missed exit';
   }
 }

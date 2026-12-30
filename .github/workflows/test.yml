@@ -1,4 +1,4 @@
-# Runs on every PR and on main. The game has no dependencies, so there is no install step.
+# Runs on every PR and on main. The game has no dependencies. The install is only for development tools.
 name: test
 
 on:
@@ -26,7 +26,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Format
+        run: npm run format:check
       - name: Tests
+        if: ${{ !cancelled() }}
         run: npm test
       # Cloudflare serves dist/ as it is, so the generated files must be current in the commit.
       - name: Generated files are current

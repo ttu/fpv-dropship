@@ -1,140 +1,195 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newDefence,updateDefence,passCenter,passes,approachGates,descentCeiling,lockDelay} from '../dist/defence.mjs';
-import {heightAt} from '../dist/terrain.mjs';
-import {step} from '../dist/flight.mjs';
+import {
+  newDefence,
+  updateDefence,
+  passCenter,
+  passes,
+  approachGates,
+  descentCeiling,
+  lockDelay,
+} from '../dist/defence.mjs';
+import { heightAt } from '../dist/terrain.mjs';
+import { step } from '../dist/flight.mjs';
 
-function patrol(course,level=1){
- const s={time:0,x:0,y:9,z:0,defence:newDefence(course,level)};
- const move=(x,y,z)=>{
-   const {x:ox,y:oy,z:oz}=s;
-   s.time+=step;
-   Object.assign(s,{x,y,z});
-   updateDefence(s,course,ox,oy,oz,step);
- };
- const hold=seconds=>{
-   for(let i=0;i<Math.round(seconds/step);i++)move(s.x,s.y,s.z);
- };
- return {s,d:s.defence,move,hold};
+function patrol(course, level = 1) {
+  const s = { time: 0, x: 0, y: 9, z: 0, defence: newDefence(course, level) };
+  const move = (x, y, z) => {
+    const { x: ox, y: oy, z: oz } = s;
+    s.time += step;
+    Object.assign(s, { x, y, z });
+    updateDefence(s, course, ox, oy, oz, step);
+  };
+  const hold = (seconds) => {
+    for (let i = 0; i < Math.round(seconds / step); i++) move(s.x, s.y, s.z);
+  };
+  return { s, d: s.defence, move, hold };
 }
-test('only missions with defences track hull and lock',()=>{
- for(const course of ['port','pad','free','circuit'])assert.equal(newDefence(course),null);
+test('only missions with defences track hull and lock', () => {
+  for (const course of ['port', 'pad', 'free', 'circuit']) assert.equal(newDefence(course), null);
 });
-test('radar uses the fixed valley datum and cancels a pending shot at the ceiling',()=>{
- const {d,move,hold}=patrol('valley'),{ceiling}=d;
- move(0,ceiling,1);hold(4);assert.equal(d.exposed,false);
- move(0,ceiling+.01,2);hold(lockDelay-2*step);
- assert.equal(d.exposed,true);assert.equal(d.hull,100);
- move(0,ceiling,3);assert.equal(d.countdown,lockDelay);
- move(0,ceiling+.01,4);hold(lockDelay-step);assert.equal(d.hull,75);
- hold(2);assert.equal(d.hull,75);
- hold(.2);assert.equal(d.hull,50);
- move(0,8,5);hold(5);assert.equal(d.hull,50);
+test('radar uses the fixed valley datum and cancels a pending shot at the ceiling', () => {
+  const { d, move, hold } = patrol('valley'),
+    { ceiling } = d;
+  move(0, ceiling, 1);
+  hold(4);
+  assert.equal(d.exposed, false);
+  move(0, ceiling + 0.01, 2);
+  hold(lockDelay - 2 * step);
+  assert.equal(d.exposed, true);
+  assert.equal(d.hull, 100);
+  move(0, ceiling, 3);
+  assert.equal(d.countdown, lockDelay);
+  move(0, ceiling + 0.01, 4);
+  hold(lockDelay - step);
+  assert.equal(d.hull, 75);
+  hold(2);
+  assert.equal(d.hull, 75);
+  hold(0.2);
+  assert.equal(d.hull, 50);
+  move(0, 8, 5);
+  hold(5);
+  assert.equal(d.hull, 50);
 });
-test('missing a gate triggers fire until the next successful crossing',()=>{
- const {d,move,hold}=patrol('descent');
- const [a,b]=approachGates;
- move(a.x+a.halfWidth+1,a.y,a.z-1);move(a.x+a.halfWidth+1,a.y,a.z+1);
- assert.ok(d.missed&&d.exposed);assert.equal(d.next,1);
- hold(1.5);assert.equal(d.hull,75);
- move(a.x,a.y,a.z-1);move(a.x,a.y,a.z+1);
- assert.ok(d.exposed);assert.equal(d.cleared,0);
- move(b.x,b.y,b.z-1);move(b.x,b.y,b.z+1);
- assert.equal(d.next,2);assert.equal(d.cleared,1);assert.ok(!d.exposed);
- hold(5);assert.equal(d.hull,75);
+test('missing a gate triggers fire until the next successful crossing', () => {
+  const { d, move, hold } = patrol('descent');
+  const [a, b] = approachGates;
+  move(a.x + a.halfWidth + 1, a.y, a.z - 1);
+  move(a.x + a.halfWidth + 1, a.y, a.z + 1);
+  assert.ok(d.missed && d.exposed);
+  assert.equal(d.next, 1);
+  hold(1.5);
+  assert.equal(d.hull, 75);
+  move(a.x, a.y, a.z - 1);
+  move(a.x, a.y, a.z + 1);
+  assert.ok(d.exposed);
+  assert.equal(d.cleared, 0);
+  move(b.x, b.y, b.z - 1);
+  move(b.x, b.y, b.z + 1);
+  assert.equal(d.next, 2);
+  assert.equal(d.cleared, 1);
+  assert.ok(!d.exposed);
+  hold(5);
+  assert.equal(d.hull, 75);
 });
-test('gate crossing uses the interpolated position and low flight can evade a missed final gate',()=>{
- const {d,move,hold}=patrol('descent');
- for(const g of approachGates.slice(0,-1)){
-   move(g.x,g.y+g.halfHeight-1,g.z-1);
-   move(g.x,g.y+g.halfHeight+1,g.z+1);
- }
- assert.equal(d.cleared,approachGates.length-1);
- const last=approachGates.at(-1);
- move(last.x,last.y+last.halfHeight+3,last.z);assert.ok(d.exposed);
- move(last.x,descentCeiling-1,last.z+5);hold(5);assert.equal(d.hull,100);assert.ok(!d.exposed);
+test('gate crossing uses the interpolated position and low flight can evade a missed final gate', () => {
+  const { d, move, hold } = patrol('descent');
+  for (const g of approachGates.slice(0, -1)) {
+    move(g.x, g.y + g.halfHeight - 1, g.z - 1);
+    move(g.x, g.y + g.halfHeight + 1, g.z + 1);
+  }
+  assert.equal(d.cleared, approachGates.length - 1);
+  const last = approachGates.at(-1);
+  move(last.x, last.y + last.halfHeight + 3, last.z);
+  assert.ok(d.exposed);
+  move(last.x, descentCeiling - 1, last.z + 5);
+  hold(5);
+  assert.equal(d.hull, 100);
+  assert.ok(!d.exposed);
 });
-test('the pass floor rises under a fixed radar plane and leaves room to fly',()=>{
- let previousWidth=Infinity,previousSpan=0;
- for(const level of [1,2,3]){
-   const {exit:exitGate,bends,rail,markers,ceiling}=passes[level-1];
-   assert.equal(bends.length,[23,32,47][level-1]);
-   assert.ok(markers.every(({turn},i)=>turn===(i%2?1:-1)));
-   for(const {x,z} of bends){
-     assert.equal(passCenter(z,level),x);
-     assert.ok((passCenter(z-6,level)-x)*(passCenter(z+6,level)-x)>0);
-   }
-   let trough=0,crest=0,width=0;
-   for(let z=0;z<=exitGate.z;z++){
-     const h=u=>heightAt('valley',passCenter(z,level)+u,z,level);
-     crest=Math.max(crest,h(0));trough=Math.min(trough,h(0));
-     assert.ok(h(0)<ceiling-3);
-     for(const side of [-1,1]){
-       assert.ok(h(side*rail)<ceiling-2.5);
-       assert.ok(h(side*40)>ceiling);
-     }
-     for(let u=-42;u<=42;u++)if(h(u)<ceiling)width++;
-   }
-   width/=exitGate.z+1;
-   assert.ok(crest>8&&trough< -5);
-   if(level>1)assert.ok(width<previousWidth*.75);
-   assert.ok(crest-trough>previousSpan&&width<previousWidth);
-   previousWidth=width;previousSpan=crest-trough;
- }
- const {d,move}=patrol('valley'),{ceiling}=d;
- move(passCenter(112),ceiling+.5,112);
- assert.ok(d.exposed);
- move(passCenter(112),ceiling-.5,112);
- assert.ok(!d.exposed);
+test('the pass floor rises under a fixed radar plane and leaves room to fly', () => {
+  let previousWidth = Infinity,
+    previousSpan = 0;
+  for (const level of [1, 2, 3]) {
+    const { exit: exitGate, bends, rail, markers, ceiling } = passes[level - 1];
+    assert.equal(bends.length, [23, 32, 47][level - 1]);
+    assert.ok(markers.every(({ turn }, i) => turn === (i % 2 ? 1 : -1)));
+    for (const { x, z } of bends) {
+      assert.equal(passCenter(z, level), x);
+      assert.ok((passCenter(z - 6, level) - x) * (passCenter(z + 6, level) - x) > 0);
+    }
+    let trough = 0,
+      crest = 0,
+      width = 0;
+    for (let z = 0; z <= exitGate.z; z++) {
+      const h = (u) => heightAt('valley', passCenter(z, level) + u, z, level);
+      crest = Math.max(crest, h(0));
+      trough = Math.min(trough, h(0));
+      assert.ok(h(0) < ceiling - 3);
+      for (const side of [-1, 1]) {
+        assert.ok(h(side * rail) < ceiling - 2.5);
+        assert.ok(h(side * 40) > ceiling);
+      }
+      for (let u = -42; u <= 42; u++) if (h(u) < ceiling) width++;
+    }
+    width /= exitGate.z + 1;
+    assert.ok(crest > 8 && trough < -5);
+    if (level > 1) assert.ok(width < previousWidth * 0.75);
+    assert.ok(crest - trough > previousSpan && width < previousWidth);
+    previousWidth = width;
+    previousSpan = crest - trough;
+  }
+  const { d, move } = patrol('valley'),
+    { ceiling } = d;
+  move(passCenter(112), ceiling + 0.5, 112);
+  assert.ok(d.exposed);
+  move(passCenter(112), ceiling - 0.5, 112);
+  assert.ok(!d.exposed);
 });
-test('former antenna sites are clear of obstacles above the terrain',()=>{
- for(const z of [34,82,130,178,226,274])for(const side of [-1,1]){
-   const {s,move}=patrol('valley');
-   const x=passCenter(z)+side*16;
-   move(x,Math.max(s.defence.ceiling-1,heightAt('valley',x,z)+1),z);
-   assert.ok(!s.crash);
- }
+test('former antenna sites are clear of obstacles above the terrain', () => {
+  for (const z of [34, 82, 130, 178, 226, 274])
+    for (const side of [-1, 1]) {
+      const { s, move } = patrol('valley');
+      const x = passCenter(z) + side * 16;
+      move(x, Math.max(s.defence.ceiling - 1, heightAt('valley', x, z) + 1), z);
+      assert.ok(!s.crash);
+    }
 });
-test('a ship that crosses outside the exit still misses the gate',()=>{
- for(const level of [1,2,3]){
-   const {s,move}=patrol('valley',level);
-   const exitGate=passes[level-1].exit;
-   move(exitGate.x-exitGate.halfWidth-1,10,exitGate.z);
-   assert.equal(s.crash,'Missed exit');
- }
+test('a ship that crosses outside the exit still misses the gate', () => {
+  for (const level of [1, 2, 3]) {
+    const { s, move } = patrol('valley', level);
+    const exitGate = passes[level - 1].exit;
+    move(exitGate.x - exitGate.halfWidth - 1, 10, exitGate.z);
+    assert.equal(s.crash, 'Missed exit');
+  }
 });
 
-test('Easy gives time to line up the next gate after one hit',()=>{
- for(const [level,hits] of [[1,1],[2,2],[3,3]]){
-   const {d,move,hold}=patrol('descent',level),g=d.gates[0];
-   move(50,g.y,g.z-1);move(50,g.y,g.z+1);hold(5.8);
-   assert.equal(d.hits,hits);
- }
+test('Easy gives time to line up the next gate after one hit', () => {
+  for (const [level, hits] of [
+    [1, 1],
+    [2, 2],
+    [3, 3],
+  ]) {
+    const { d, move, hold } = patrol('descent', level),
+      g = d.gates[0];
+    move(50, g.y, g.z - 1);
+    move(50, g.y, g.z + 1);
+    hold(5.8);
+    assert.equal(d.hits, hits);
+  }
 });
 
-test('Wayfarer charges one hit per missed plane and allows recovery at any altitude',()=>{
- const {s,d,move,hold}=patrol('carrier');
- const [a,b,c,e]=d.gates;
- move(a.x+a.halfWidth+.1,a.y,a.z);
- assert.ok(d.missed);assert.equal(d.hull,75);
- hold(20);assert.equal(d.hits,1);
- move(a.x,a.y,a.z-1);move(a.x,a.y,a.z+1);
- assert.equal(d.next,1);assert.equal(d.cleared,0);
- move(b.x,b.y+b.halfHeight-1,b.z-1);move(b.x,b.y+b.halfHeight+1,b.z+1);
- assert.equal(d.cleared,1);assert.ok(!d.missed);
- move(c.x,c.y-c.halfHeight-1,c.z);
- move(e.x,e.y+e.halfHeight+1,e.z);
- assert.equal(d.hull,25);assert.equal(d.hits,3);assert.ok(!s.crash);
+test('Wayfarer charges one hit per missed plane and allows recovery at any altitude', () => {
+  const { s, d, move, hold } = patrol('carrier');
+  const [a, b, c, e] = d.gates;
+  move(a.x + a.halfWidth + 0.1, a.y, a.z);
+  assert.ok(d.missed);
+  assert.equal(d.hull, 75);
+  hold(20);
+  assert.equal(d.hits, 1);
+  move(a.x, a.y, a.z - 1);
+  move(a.x, a.y, a.z + 1);
+  assert.equal(d.next, 1);
+  assert.equal(d.cleared, 0);
+  move(b.x, b.y + b.halfHeight - 1, b.z - 1);
+  move(b.x, b.y + b.halfHeight + 1, b.z + 1);
+  assert.equal(d.cleared, 1);
+  assert.ok(!d.missed);
+  move(c.x, c.y - c.halfHeight - 1, c.z);
+  move(e.x, e.y + e.halfHeight + 1, e.z);
+  assert.equal(d.hull, 25);
+  assert.equal(d.hits, 3);
+  assert.ok(!s.crash);
 });
 
-test('only Easy Shadow Pass has extra room to climb through the exit',()=>{
- for(const level of [1,2,3]){
-   const {s,d,move}=patrol('valley',level);
-   const {x,z}=d.exit;
-   move(x,18,z-1);
-   assert.equal(d.exposed,level!==1);
-   move(x,18,z+.5);
-   assert.equal(!!s.complete,level===1);
-   if(level>1)assert.equal(s.crash,'Missed exit');
- }
+test('only Easy Shadow Pass has extra room to climb through the exit', () => {
+  for (const level of [1, 2, 3]) {
+    const { s, d, move } = patrol('valley', level);
+    const { x, z } = d.exit;
+    move(x, 18, z - 1);
+    assert.equal(d.exposed, level !== 1);
+    move(x, 18, z + 0.5);
+    assert.equal(!!s.complete, level === 1);
+    if (level > 1) assert.equal(s.crash, 'Missed exit');
+  }
 });

@@ -29,8 +29,16 @@ const ADVICE = {
 /** The first match decides a file's level. A file that matches nothing gets review:full. */
 const RULES = [
   [/(^|\/)(AGENTS|CLAUDE)(\.local)?\.md$|(^|\/)\.claude\//i, FULL, "the agents' own instructions"],
-  [/^(package\.json|package-lock\.json|\.npmrc)$/, FULL, 'dependencies or package scripts'],
-  [/^\.github\/|^scripts\/|^(wrangler\.jsonc|\.node-version)$/, FULL, 'CI, deploy or build scripts'],
+  [
+    /^(package\.json|package-lock\.json|\.npmrc|\.prettierrc\.json|\.prettierignore)$/,
+    FULL,
+    'dependencies or package scripts',
+  ],
+  [
+    /^\.github\/|^scripts\/|^(wrangler\.jsonc|\.node-version)$/,
+    FULL,
+    'CI, deploy or build scripts',
+  ],
   [/\.(png|jpe?g|svg|gif|webp|ico)$/, FULL, 'images'],
   [/\.css$/, FULL, 'styles'],
   [/\.html$/, FULL, 'page markup'],
@@ -46,15 +54,18 @@ const RULES = [
 const STAMPED = /^dist\/(index\.html|sw\.js)$/;
 
 /** Game code that reads or writes saved data. The keys start with `vector.`. */
-const STORAGE = /^[-+].*(localStorage|storeName|vector\.(flight|completed|best)|\b(read|save|recordKey|lapKey)\()/m;
+const STORAGE =
+  /^[-+].*(localStorage|storeName|vector\.(flight|completed|best)|\b(read|save|recordKey|lapKey)\()/m;
 
-const withoutStamps = (line) => line.replace(/\?v=[0-9a-f]{12}\b/g, '?v=').replace(/(const revision ?= ?')[0-9a-f]{12}'/, "$1'");
+const withoutStamps = (line) =>
+  line.replace(/\?v=[0-9a-f]{12}\b/g, '?v=').replace(/(const revision ?= ?')[0-9a-f]{12}'/, "$1'");
 
 /** True when a patch changes only the version stamps that `npm run offline` writes. A moved line counts as a change. */
 function onlyStamps(patch) {
   let removed = [];
   let added = [];
-  const same = () => removed.length === added.length && removed.every((line, i) => line === added[i]);
+  const same = () =>
+    removed.length === added.length && removed.every((line, i) => line === added[i]);
   // The empty line at the end closes the last block.
   for (const line of [...patch.split('\n'), '']) {
     const text = withoutStamps(line.slice(1));
@@ -80,13 +91,21 @@ function ruleFor(path) {
 function fileLevel(file) {
   const rule = ruleFor(file.filename);
   if (rule.what === 'existing tests') {
-    if (file.status === 'removed' || file.status === 'renamed') return { level: FULL, what: 'removed or renamed tests' };
+    if (file.status === 'removed' || file.status === 'renamed')
+      return { level: FULL, what: 'removed or renamed tests' };
     return file.status === 'added' ? { level: NONE, what: 'added tests' } : rule;
   }
-  if (STAMPED.test(file.filename) && file.status === 'modified' && file.patch && onlyStamps(file.patch)) return { level: QUICK, what: 'version stamps' };
+  if (
+    STAMPED.test(file.filename) &&
+    file.status === 'modified' &&
+    file.patch &&
+    onlyStamps(file.patch)
+  )
+    return { level: QUICK, what: 'version stamps' };
   if (rule.what === 'game code') {
     // GitHub leaves the patch out when it is too large, so what changed is unknown.
-    if (file.patch === undefined && file.additions + file.deletions > 0) return { level: FULL, what: 'a change too large to check' };
+    if (file.patch === undefined && file.additions + file.deletions > 0)
+      return { level: FULL, what: 'a change too large to check' };
     if (STORAGE.test(file.patch ?? '')) return { level: FULL, what: 'saved data' };
   }
   return rule;
@@ -106,12 +125,18 @@ export function lowestLevel(files) {
   const found = files.flatMap((file) => {
     const now = { ...fileLevel(file), path: file.filename };
     // A moved file also counts as what it was before.
-    return file.previous_filename ? [now, { ...ruleFor(file.previous_filename), path: file.previous_filename }] : [now];
+    return file.previous_filename
+      ? [now, { ...ruleFor(file.previous_filename), path: file.previous_filename }]
+      : [now];
   });
   const level = found.reduce((top, { level: next }) => higher(top, next), NONE);
   const kinds = new Map();
-  for (const { level: own, what, path } of found) if (own === level && !kinds.has(what)) kinds.set(what, path);
-  return { level, reason: `Changes ${[...kinds].map(([what, path]) => `${what} (\`${path}\`)`).join(', ')}.` };
+  for (const { level: own, what, path } of found)
+    if (own === level && !kinds.has(what)) kinds.set(what, path);
+  return {
+    level,
+    reason: `Changes ${[...kinds].map(([what, path]) => `${what} (\`${path}\`)`).join(', ')}.`,
+  };
 }
 
 /** The repo is public. A grading comment from a stranger does not count. */
@@ -154,7 +179,8 @@ const list = (path) => api(`${path}?per_page=100`, '--paginate', '--slurp').flat
 function lowestFor(pr) {
   const files = list(`pulls/${pr.number}/files`);
   // GitHub lists at most 3,000 files.
-  if (files.length !== pr.changed_files) return { level: FULL, reason: 'GitHub did not list every changed file.' };
+  if (files.length !== pr.changed_files)
+    return { level: FULL, reason: 'GitHub did not list every changed file.' };
   return lowestLevel(files);
 }
 
@@ -168,11 +194,19 @@ export function isAgentPr({ head, base }) {
 
 function pending() {
   const fields = 'number,headRefName,headRefOid,isCrossRepository,comments';
-  const open = JSON.parse(gh(['pr', 'list', '--state', 'open', '--limit', '100', '--json', fields]));
+  const open = JSON.parse(
+    gh(['pr', 'list', '--state', 'open', '--limit', '100', '--json', fields]),
+  );
   for (const { number, headRefName, headRefOid, isCrossRepository, comments } of open) {
     // Anyone can name a branch agent/* in a fork.
     if (isCrossRepository !== false || !headRefName.startsWith('agent/')) continue;
-    if (comments.some(({ body, authorAssociation }) => trusted(authorAssociation) && parseGrade(body)?.sha === headRefOid)) continue;
+    if (
+      comments.some(
+        ({ body, authorAssociation }) =>
+          trusted(authorAssociation) && parseGrade(body)?.sha === headRefOid,
+      )
+    )
+      continue;
     const { level, reason } = lowestFor(api(`pulls/${number}`));
     console.log(`#${number} ${headRefOid} lowest ${level}: ${reason}`);
   }
@@ -190,20 +224,35 @@ function set(number, sha, level, reason) {
   const pr = api(`pulls/${number}`);
   if (!isAgentPr(pr)) throw new Error(`#${number} is not an agent PR from this repository.`);
   if (pr.state !== 'open') throw new Error(`#${number} is not open.`);
-  if (pr.head.sha !== sha) throw new Error(`#${number} is now at ${pr.head.sha}, not ${sha}. Nothing changed; grade the new commit.`);
+  if (pr.head.sha !== sha)
+    throw new Error(
+      `#${number} is now at ${pr.head.sha}, not ${sha}. Nothing changed; grade the new commit.`,
+    );
   const lowest = lowestFor(pr);
   if (level === undefined) {
-    if (lowest.level !== FULL) throw new Error(`#${number} starts at ${lowest.level}, so the grading agent has to read it first.`);
+    if (lowest.level !== FULL)
+      throw new Error(
+        `#${number} starts at ${lowest.level}, so the grading agent has to read it first.`,
+      );
     ({ level, reason } = lowest);
   }
-  if (!LEVELS.includes(level) || !reason?.trim()) throw new Error(`Give a level (${LEVELS.join(', ')}) and a one-line reason.`);
-  if (higher(level, lowest.level) !== level) throw new Error(`#${number} can't go below ${lowest.level}: ${lowest.reason}`);
+  if (!LEVELS.includes(level) || !reason?.trim())
+    throw new Error(`Give a level (${LEVELS.join(', ')}) and a one-line reason.`);
+  if (higher(level, lowest.level) !== level)
+    throw new Error(`#${number} can't go below ${lowest.level}: ${lowest.reason}`);
 
   relabel(pr, level);
   // The comment goes last: it is what marks the commit as graded.
-  const old = list(`issues/${number}/comments`).findLast(({ body, author_association }) => trusted(author_association) && parseGrade(body));
-  const [method, path] = old ? ['PATCH', `issues/comments/${old.id}`] : ['POST', `issues/${number}/comments`];
-  gh(['api', '-X', method, `repos/{owner}/{repo}/${path}`, '--input', '-'], JSON.stringify({ body: gradeComment(sha, level, reason) }));
+  const old = list(`issues/${number}/comments`).findLast(
+    ({ body, author_association }) => trusted(author_association) && parseGrade(body),
+  );
+  const [method, path] = old
+    ? ['PATCH', `issues/comments/${old.id}`]
+    : ['POST', `issues/${number}/comments`];
+  gh(
+    ['api', '-X', method, `repos/{owner}/{repo}/${path}`, '--input', '-'],
+    JSON.stringify({ body: gradeComment(sha, level, reason) }),
+  );
   console.log(`#${number} ${level}: ${reason}`);
 }
 
@@ -218,7 +267,9 @@ function main([command, ...args]) {
   }
   if (command === 'clear' && args.length === 1) return relabel(api(`pulls/${args[0]}`), null);
   if (command === 'set' && (args.length === 2 || args.length === 4)) return set(...args);
-  throw new Error('usage: review-level.mjs pending | floor <pr>... | clear <pr> | set <pr> <sha> [<level> <reason>]');
+  throw new Error(
+    'usage: review-level.mjs pending | floor <pr>... | clear <pr> | set <pr> <sha> [<level> <reason>]',
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
