@@ -125,4 +125,8 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 
 After editing game files, run `npm run offline` to refresh the versioned assets, offline cache and standalone HTML. Commit changes under `dist/` including the generated offline JSON. The standalone HTML in the project root is ignored by Git and can be rebuilt with the same command after cloning or applying a patch. Run `npm test` to verify the game and offline behavior. Restart the local server after adding new files.
 
-To deploy independently, publish only the contents of `dist/` on a static host with JavaScript MIME support for `.mjs`. Keep the repository root and `.git` outside the public directory. A Git push alone does not update the original hosted game.
+GitHub Actions runs the tests on every pull request and every push to `main`. It also checks that the generated files are current and that the history has no secrets.
+
+Cloudflare Workers Builds serves `dist/` as static files ([`wrangler.jsonc`](wrangler.jsonc)). Each pull request gets a preview URL in a bot comment, in the form `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
+
+To deploy somewhere else, publish only the contents of `dist/` on a static host with JavaScript MIME support for `.mjs`. Keep the repository root and `.git` outside the public directory. A Git push alone does not update the original hosted game.

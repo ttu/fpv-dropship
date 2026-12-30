@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "fpv-dropship",
+  "compatibility_date": "2026-12-13",
+  "assets": { "directory": "./dist" },
+  // Needed by `wrangler preview`, which Cloudflare runs for PR builds.
+  "previews": {}
+}

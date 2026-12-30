@@ -1,0 +1,50 @@
+# Runs on every PR and on main. The game has no dependencies, so there is no install step.
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the secret scan reads every commit, not only the latest files
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - name: Tests
+        run: npm test
+      # Cloudflare serves dist/ as it is, so the generated files must be current in the commit.
+      - name: Generated files are current
+        if: ${{ !cancelled() }}
+        run: |
+          npm run offline
+          git diff --exit-code --stat || { echo "::error::Run 'npm run offline' and commit the changes in dist/."; exit 1; }
+      # HEAD: the whole history of this branch, not the other branches. Values are never printed.
+      - name: Secrets (gitleaks)
+        if: ${{ !cancelled() }}
+        env:
+          # To update: take the linux_x64 checksum from the release's checksums.txt.
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 -O "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check
+          tar -xzf "$archive" gitleaks
+          ./gitleaks git --no-banner --redact --verbose --log-opts=HEAD "$GITHUB_WORKSPACE"
