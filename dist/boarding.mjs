@@ -1,5 +1,6 @@
 import { boxFace, resolveContact } from './contact.mjs';
 import { layoutPoint, radius } from './scale.mjs';
+import { outsideArea } from './bounds.mjs';
 // Convert simulated metres per second to km/h for the HUD and boarding checks.
 export const speedScale = 3.6;
 // Frigate station coordinates run aft from the bow. Plates are extruded
@@ -353,6 +354,5 @@ export function checkConvoy(s, oldZ) {
     } else if (insideProfile(flagship.outline, dx / flagship.length, dy / flagship.height))
       resolveContact(s, 'Hull strike', stern);
     else s.crash = 'Missed approach';
-  } else if (Math.abs(pos.x) > 125 || Math.abs(pos.y) > 85 || pos.z < -90)
-    s.crash = 'Outside flight area';
+  } else if (outsideArea(s)) s.crash = 'Outside flight area';
 }

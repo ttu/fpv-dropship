@@ -2,6 +2,7 @@ import { layoutState, metresText, courseScale } from './scale.mjs';
 import { chases } from './courier.mjs';
 import { passCenter, passes, approachGates, shotLead } from './defence.mjs';
 import { boardingCue, gapTiming } from './boarding.mjs';
+import { areaWarning } from './bounds.mjs';
 import { beginImpact, beginBreach, advanceImpact } from './impact.mjs';
 import { gyro } from './attitude.mjs';
 import { cockpit, stencil } from './cockpit.mjs';
@@ -437,6 +438,7 @@ function telemetry(body) {
   if (hasObjective(opt.course)) {
     if (state === 'flying') {
       instruments(range, layoutState(body), body);
+      areaGuidance(areaWarning(body), terrainWarning(body, opt.course));
       if (body.bump.goAround) {
         readout(
           'advice',
@@ -450,18 +452,27 @@ function telemetry(body) {
     return;
   }
   const warning = state === 'flying' && terrainWarning(sim, opt.course);
-  visibility('guidance', !warning);
+  const area = state === 'flying' && areaWarning(sim);
+  visibility('guidance', !warning && !area);
   if (warning) {
     $('guidance').classList.add('fast');
     readout('range', '');
     readout('advice', 'Terrain · Climb');
-  }
+  } else if (area) readout('range', '');
+  areaGuidance(area, warning);
   readout('elapsed', format(sim.time - sim.last));
   visibility('counter', opt.course !== 'circuit');
   readout(
     'progress',
     String(sim.started ? sim.next || gates.length : 0).padStart(2, '0') + ' / ' + gates.length,
   );
+}
+function areaGuidance(cue, terrain) {
+  if (!cue) return;
+  // Low flight near a limit needs both warnings, so keep the terrain cue on the line above.
+  if (terrain) readout('range', $('advice').textContent);
+  $('guidance').classList.add('fast');
+  readout('advice', cue);
 }
 function scheduleFrame() {
   if (rafId === null) rafId = requestAnimationFrame(loop);
