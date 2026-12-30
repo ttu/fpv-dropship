@@ -73,7 +73,7 @@ test('pitch forward accelerates and yaw right rotates clockwise', () => {
   assert.ok(s.fwd[1] < 0 && s.vz > 0);
   const y = fly('free', [[0, { yaw: 0.5 }]], 0.5, { start: 'hover' });
   assert.ok(y.fwd[0] > 0.5);
-  near(y.x, 0);
+  near(y.x, spawn({ ...defaults, course: 'free', start: 'hover' }).x);
   near(y.y, 3.55 * y.scale);
   near(Math.hypot(...y.q), 1);
 });
