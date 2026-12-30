@@ -130,3 +130,7 @@ GitHub Actions runs the tests on every pull request and every push to `main`. It
 Cloudflare Workers Builds serves `dist/` as static files ([`wrangler.jsonc`](wrangler.jsonc)). Each pull request gets a preview URL in a bot comment, in the form `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
 
 To deploy somewhere else, publish only the contents of `dist/` on a static host with JavaScript MIME support for `.mjs`. Keep the repository root and `.git` outside the public directory. A Git push alone does not update the original hosted game.
+
+## License
+
+[MIT](LICENSE) © 2026 Tomi Tuhkanen
