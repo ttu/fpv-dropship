@@ -21,7 +21,7 @@ export function beginImpact(s, course, reduced = false) {
   const ground = space ? () => -Infinity : (x, z) => groundHeight(s, course, x, z) + 0.14;
   // Use actual impact speed consistently across courses.
   // A destroyed hull still tumbles from the blast even when hovering.
-  const force = s.crash === 'Hull destroyed' ? 1 : clamp(navigation(s, course).impactKmh / 320);
+  const force = s.crash === 'Hull destroyed' ? 1 : clamp(navigation(s, course).kmh / 320);
   const side =
     Math.sign(ground(s.x + 0.3, s.z) - ground(s.x - 0.3, s.z)) ||
     Math.sign(s.vx) ||
