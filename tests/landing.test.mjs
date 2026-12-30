@@ -1,0 +1,136 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {advance,spawn,step,defaults,rad} from '../dist/flight.mjs';
+import {approach,contact,destination,missionCopy,practiceThrottle,practiceCue} from '../dist/missions.mjs';
+import {layoutState} from '../dist/scale.mjs';
+import {descentCue} from '../dist/descent.mjs';
+
+function practice(o,throttle){
+ const s=spawn(o);
+ s.input.thr=throttle/100;
+ for(let i=0;i<15/step&&!s.complete&&!s.bump.count;i++)advance(s,o);
+ return s;
+}
+test('Easy Kestrel accepts a broad throttle range from a level hover',()=>{
+ const o={...defaults,course:'pad'};
+ assert.equal(spawn(o).y,4.5);
+ assert.equal(practiceThrottle(o.hover),29);
+ for(let throttle=23;throttle<=31;throttle++){
+   const s=practice(o,throttle);
+   assert.ok(s.complete&&!s.crash&&!s.bump.count,throttle+'%');
+ }
+ assert.ok(practice(o,0).bump.goAround);
+});
+test('the Easy hint works with both speeds and custom hover and thrust settings',()=>{
+ for(const topSpeed of [80,142])for(const hover of [20,32,50])for(const power of [3,5.5,10]){
+   const o={...defaults,course:'pad',topSpeed,hover,power};
+   const s=layoutState(spawn(o)),thr=practiceThrottle(hover);
+   assert.ok(practiceCue(s,approach(s,'pad'),hover).includes(thr+'%'));
+   assert.ok(practice(o,thr).complete);
+ }
+});
+test('landing cues, limits and scoring agree all around both rims at every difficulty',()=>{
+ for(const course of ['pad','descent'])for(const topSpeed of [80,142])for(const level of [1,2,3]){
+   const o={...defaults,course,topSpeed,level},m=missionCopy(course,level);
+   const p=destination(course,0,level);
+   assert.equal(m.limit,[5,3.2,1.7][level-1]);
+   assert.equal(m.driftLimit,[7,5,3][level-1]);
+   assert.equal(m.tiltLimit,[40,30,25][level-1]);
+   assert.equal(m.padRadius,(course==='pad'?[12.5,11,10]:[16,14,12])[level-1]);
+   if(course==='pad')assert.ok(m.tip.includes(m.tiltLimit+'°'));
+   else assert.match(m.tip,/any hull remaining/);
+   const check=(r,angle,down,drift,tilt,reason)=>{
+     const s=spawn(o);
+     Object.assign(s,{x:(p.x+r*Math.cos(angle))*s.scale,z:(p.z+r*Math.sin(angle))*s.scale,
+       y:.14,vx:drift,vz:0,vy:-down,up:[Math.sin(tilt*rad),Math.cos(tilt*rad),0]});
+     const a=approach(layoutState(s),course);
+     assert.equal(a.ready,course==='descent'?a.overPad:!reason);
+     contact(s,course);
+     assert.equal(!!s.complete,a.ready);
+     assert.equal(s.bump.reason,reason);
+   };
+   for(let j=0;j<48;j++){
+     check(m.padRadius,j*Math.PI/24,m.limit,m.driftLimit,m.tiltLimit,'');
+     check(m.padRadius+.05,j*Math.PI/24,1,0,0,course==='pad'?'Off pad':'Outside Pad 07');
+   }
+   check(0,0,m.limit+.05,0,0,'Hard landing');
+   check(0,0,1,m.driftLimit+.05,0,'Too much drift');
+   check(0,0,1,0,m.tiltLimit+1,'Excessive tilt');
+ }
+});
+test('a fast final approach to Sable warns before the drone reaches the pad',()=>{
+ const s=layoutState(spawn({...defaults,course:'descent'}));
+ Object.assign(s,{x:27,y:18,z:194,vz:12,vy:-3});
+ assert.equal(descentCue(s,approach(s,'descent')),'Brake before touchdown');
+ s.z=222;s.vz=5;
+ assert.equal(descentCue(s,approach(s,'descent')),'Over 07 · Set down gently');
+});
+
+function finalApproach(level,topSpeed,fromRim,down,drift){
+ const o={...defaults,course:'descent',level,topSpeed};
+ const s=spawn(o),p=destination(o.course,0,level);
+ s.defence.next=s.defence.cleared=s.defence.gates.length;
+ Object.assign(s,{x:p.x*s.scale,z:(p.z-missionCopy(o.course,level).padRadius)*s.scale-fromRim,
+   y:.1405,vx:0,vz:drift,vy:-down,q:[0,0,0,1],motor:0});
+ s.input.thr=0;
+ return {s,o};
+}
+function runTicks(s,o,n){
+ for(let i=0;i<n&&!s.complete&&!s.crash;i++)advance(s,o);
+}
+test('Sable credits a gentle approach that rolls across the Pad 07 rim',()=>{
+ for(const level of [1,2,3])for(const topSpeed of [80,142]){
+   const {s,o}=finalApproach(level,topSpeed,.05,1,2);
+   advance(s,o);
+   assert.ok(!s.complete&&!approach(layoutState(s),o.course).overPad);
+   runTicks(s,o,240);
+   assert.ok(approach(layoutState(s),o.course).overPad);
+   assert.ok(s.complete&&!s.crash&&!s.bump.goAround);
+   assert.equal(s.defence.hull,100);
+   assert.equal(s.defence.cleared,14);
+ }
+});
+test('Sable counts any surviving touchdown, even with excessive drift or tilt',()=>{
+ for(const level of [1,2,3])for(const topSpeed of [80,142]){
+   for(const [fromRim,down,drift] of [[.05,6,2],[.05,1,8],[-1,6,0],[-1,1,8]]){
+     const {s,o}=finalApproach(level,topSpeed,fromRim,down,drift);
+     runTicks(s,o,360);
+     assert.ok(s.complete&&!s.crash&&s.ground&&!s.bump.goAround);
+     assert.ok(s.defence.hull>0);
+   }
+   const {s,o}=finalApproach(level,topSpeed,-1,1,9);
+   s.defence.hull=1;
+   s.q=[0,0,Math.sin(35*rad),Math.cos(35*rad)];
+   advance(s,o);
+   assert.ok(s.complete&&!s.crash&&s.defence.hull===1);
+ }
+});
+test('Pad 07 resolves damage once and awards even 1% hull, never 0%',()=>{
+ for(const topSpeed of [80,142])for(const level of [1,2,3]){
+   for(const hull of [12,10,9,1]){
+     const {s,o}=finalApproach(level,topSpeed,-2,5.5,0);
+     s.defence.hull=hull;
+     const a=approach(layoutState(s),o.course);
+     assert.equal(a.ready,hull>9);
+     advance(s,o);
+     assert.equal(s.bump.loss,9);
+     assert.equal(s.defence.hull,Math.max(0,hull-9));
+     assert.equal(!!s.complete,hull>9);
+     assert.equal(s.crash,hull>9?'':'Hard landing');
+     assert.ok(!s.bump.goAround);
+     if(s.complete)assert.ok(s.touchdownSpeed>5.5&&s.touchdownSpeed<5.6&&s.ground);
+     advance(s,o);
+     assert.equal(s.bump.count,1);
+   }
+ }
+});
+test('touching down outside Pad 07 or flying over it is insufficient',()=>{
+ const {s,o}=finalApproach(1,80,.5,1,2);
+ runTicks(s,o,360);
+ assert.ok(!s.complete&&!s.crash&&s.ground);
+ s.z=236*s.scale;s.y=.2;s.vy=-1;
+ advance(s,o);
+ assert.ok(!s.complete);
+ runTicks(s,o,60);
+ assert.ok(s.complete&&!s.crash);
+});

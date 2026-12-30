@@ -1,0 +1,215 @@
+import {layoutState} from '../dist/scale.mjs';
+import {steer,stickFor} from './sticks.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {advance,spawn,step,defaults,axesFor,rad,thrust,rates} from '../dist/flight.mjs';
+import {passCenter,passes} from '../dist/defence.mjs';
+import {clearance} from '../dist/terrain.mjs';
+import {contact,approach} from '../dist/missions.mjs';
+
+const near=(x,y,tol=1e-6)=>assert.ok(Math.abs(x-y)<tol,`${x} differs from ${y}`);
+function fly(course,commands=[],duration=16,settings={},stopAtContact=false){
+ const o={...defaults,course,...settings},s=spawn(o);
+ for(let tick=0;tick<duration/step&&!s.complete&&!s.crash;tick++){
+   for(const [t,i] of commands)if(tick===Math.round(t/step))Object.assign(s.input,i);
+   advance(s,o);
+   if(stopAtContact&&s.bump.count)break;
+ }
+ return s;
+}
+test('Mode 2 and rate curves',()=>{
+ assert.deepEqual(axesFor(2),['yaw','thr','roll','pitch']);
+ const o={...defaults,dead:0};
+ near(rates(0,0,o),0);near(rates(1,0,o),650);near(rates(-1,2,o),-500);
+ near(rates(.5,0,o),60+530*(.55/64+.45/4));
+ near(rates(-1,0,{...o,model:'betaflight'}),-200/.3);
+ near(rates(.02,0,defaults),0);
+});
+test('neutral lift, inverted thrust and zero-stick attitude retention',()=>{
+ near(thrust(.32,defaults),1);near(thrust(1,defaults),5.5);
+ const hover=fly('free',[],8,{start:'hover'});near(hover.y,3.55*hover.scale);
+ const states=[1.0,1.3].map(d=>fly('free',[[0,{roll:.4}],[.22,{roll:0}]],d,{start:'hover'}));
+ assert.ok(states[0].vx>0&&states[0].up[1]<.98);near(states[0].up[0],states[1].up[0]);
+ const flipped=fly('free',[[0,{roll:1}],[180/650,{roll:0}]],.57,{start:'hover'});
+ assert.ok(flipped.up[1]<-.985&&flipped.vy< -5);
+ const cut=fly('free',[[0,{thr:0}]],.5,{start:'hover'});
+ assert.ok(cut.vy< -4&&cut.y<2.8);
+});
+test('pitch forward accelerates and yaw right rotates clockwise',()=>{
+ const s=fly('free',[[0,{pitch:.3}],[.3,{pitch:0}]],.8,{start:'hover'});
+ assert.ok(s.fwd[1]<0&&s.vz>0);
+ const y=fly('free',[[0,{yaw:.5}]],.5,{start:'hover'});
+ assert.ok(y.fwd[0]>.5);near(y.x,0);near(y.y,3.55*y.scale);
+ near(Math.hypot(...y.q),1);
+});
+test('Meridian blocks a straight run at cruise height',()=>{
+ const s=fly('port',[],16,{},true);
+ assert.equal(s.bump.reason,'Terrain impact');assert.ok(!s.crash&&s.bump.hull<100);
+});
+function landing(s,o){
+ const {dx,dz}=approach(layoutState(s),o.course);
+ const brake=(error,v)=>Math.max(-5,Math.min(5,error-1.9*v));
+ const down=Math.min(3.2,.65+s.y*.26);
+ steer(s,o,brake(dx*s.scale,s.vx),(-down-s.vy)*1.8,brake(dz*s.scale,s.vz));
+}
+test('Kestrel starts at rest, supports throttle-only practice and adds lateral approaches',()=>{
+ for(const level of [1,2,3]){
+   const o={...defaults,course:'pad',level},s=spawn(o);
+   for(const start of ['pad','cruise','hover']){
+     const hover=fly('pad',[],3,{level,start});
+     assert.ok(!hover.ground&&!hover.crash);
+     near(hover.y,s.y);near(hover.vy,0);near(hover.x,s.x);near(hover.z,s.z);
+   }
+   const offset=approach(layoutState(s),o.course).offset;
+   if(level===1)assert.equal(offset,0);
+   else assert.ok(offset>(level===2?10:20));
+   for(let i=0;i<20/step&&!s.complete&&!s.crash;i++){
+     if(i%24===0)landing(s,o);
+     if(level===1)assert.ok(!s.input.roll&&!s.input.pitch);
+     advance(s,o);
+   }
+   assert.ok(s.complete,s.crash);assert.ok(approach(layoutState(s),'pad').offset<2);
+ }
+});
+test('Hard landing limits are enforced independently',()=>{
+ for(let [vx,vy,tilt,reason] of [[4.5,-1,0,'Too much drift'],[0,-3,0,'Hard landing'],[0,-1,29,'Excessive tilt']]){
+   const s={...spawn({...defaults,course:'pad',topSpeed:142,level:3}),time:1,x:8,y:.139,z:81,vx,vy,vz:0,up:[0,Math.cos(tilt*rad),0]};
+   contact(s,'pad',81,step);assert.equal(s.bump.reason,reason);assert.ok(!s.crash&&!s.complete);
+ }
+});
+test('training gates register once, in order',()=>{
+ let s=fly('circuit',[],4);assert.equal(s.next,2);assert.ok(s.started);assert.ok(!s.crash);
+});
+
+test('Sable Colony starts in free descent and needs active piloting',()=>{
+ for(const start of ['pad','cruise','hover']){
+   const s=fly('descent',[],0,{start});
+   near(s.y,332*s.scale);near(s.z,-680*s.scale);near(s.vy,-4.5);near(s.vz,10);assert.ok(!s.ground);
+ }
+ assert.equal(fly('descent',[],75,{},true).bump.reason,'Outside Pad 07');
+ assert.equal(fly('descent',[],75,{topSpeed:142}).crash,'Hull destroyed');
+});
+test('flights through all fourteen windows can touch down at every level',()=>{
+ for(const level of [1,2,3]){
+   const o={...defaults,course:'descent',level},s=spawn(o);
+   const points=[{x:s.x,y:s.y,z:s.z},...s.defence.gates.map(g=>({x:g.x*s.scale,y:g.y*s.scale,z:g.z*s.scale}))];
+   function line(z){
+     const n=points.findIndex(g=>g.z>=z);
+     if(n===0)return points[0].x;
+     if(n===-1)return points.at(-1).x;
+     const a=points[n-1],b=points[n];
+     const t=(z-a.z)/(b.z-a.z);
+     return a.x+(b.x-a.x)*(.5-.5*Math.cos(t*Math.PI));
+   }
+   for(let i=0;i<110/step&&!s.complete&&!s.crash;i++){
+     if(i%24===0){
+       const j=s.defence.next;
+       if(j===s.defence.gates.length)landing(s,o);
+       else{
+         const a=points[j],b=points[j+1];
+         const slope=(b.y-a.y)/(b.z-a.z);
+         const target=a.y+slope*(s.z-a.z);
+         const x=t=>line(s.z+(t+.1)*s.vz);
+         const vx=(x(.6)-x(-.6))/1.2;
+         const ax=(x(.6)+x(-.6)-2*x(0))/.36;
+         steer(s,o,ax+2*(x(-.1)-s.x)+2.6*(vx-s.vx),
+           2*(target-s.y)+2.6*(slope*s.vz-s.vy),11*Math.sqrt(s.scale)-s.vz);
+       }
+     }
+     advance(s,o);
+   }
+   const a=approach(layoutState(s),'descent');
+   assert.equal(s.defence.cleared,14);assert.equal(s.defence.hull,100);
+   assert.ok(s.complete,s.crash);assert.ok(a.offset<2);
+   assert.ok(s.touchdownSpeed<a.limit&&a.drift<a.driftLimit);
+ }
+});
+test('colony obstacles block landing but survivable hard contacts count',()=>{
+ for(const [x,y,z,vy,vx,reason] of [[-1,5,225,-1,0,'Colony collision'],[27,.13,236,-3,0,'Hard landing'],[27,.13,236,-1,5,'Too much drift'],[27,.13,249,-1,0,'Outside Pad 07']]){
+   const s={...spawn({...defaults,course:'descent',topSpeed:142,level:3}),time:1,x,y,z,vx,vy,vz:0,up:[0,1,0]};
+   contact(s,'descent',z,step);
+   assert.equal(s.bump.reason,reason);
+   assert.ok(!s.crash);
+   assert.equal(!!s.complete,reason==='Hard landing'||reason==='Too much drift');
+ }
+});
+
+test('banking through the first sector of Shadow Pass avoids the hillside',()=>{
+ const s=fly('valley',[
+   [2,{roll:-.2}],[2.12,{roll:0}],[7,{roll:.2}],[7.32,{roll:0}],
+   [17,{roll:-.2}],[17.2,{roll:0}]
+ ],23.2,{topSpeed:142});
+ assert.ok(!s.crash&&s.z>=292);assert.equal(s.defence.hull,100);
+ // Missing the right turn now takes the ship into the hillside.
+ assert.equal(fly('valley',[],25,{topSpeed:142},true).bump.reason,'Terrain impact');
+});
+function bankThroughBends(s,o,route=z=>passCenter(z,s.level),height=12.95){
+ const x=t=>s.scale*route((s.z+s.vz*(t+.1))/s.scale);
+ const dt=.6,velocity=(x(dt)-x(-dt))/(2*dt),accel=(x(dt)+x(-dt)-2*x(0))/(dt*dt);
+ const ax=accel+2.6*(velocity-s.vx)+2.4*(x(-.1)-s.x)+s.vx*.27;
+ const ay=(height*s.scale-s.y)*2-2.7*s.vy;
+ // Pitch back for the tighter bends so lateral acceleration stays manageable.
+ if(o.course==='valley'&&s.scale<1){
+   steer(s,o,ax-s.vx*.27,ay,1.8*(13.6*s.scale-s.vz));
+   return;
+ }
+ const bank=Math.atan2(ax,(9.81+ay)/.95);
+ const rate=(bank-Math.asin(s.up[0]))*5.2/rad;
+ const normal=s.vx*s.up[0]+s.vy*s.up[1]+s.vz*s.up[2];
+ const lift=(9.81+ay+.27*s.vy)/s.up[1]+normal*(.082+.017*Math.abs(normal));
+ s.input.roll=Math.sign(rate)*stickFor(v=>rates(v,0,o),Math.abs(rate));
+ s.input.thr=stickFor(v=>thrust(v,o),lift/9.81);
+}
+test('the tighter bends can be flown without radar or terrain contact on both presets',()=>{
+ for(const topSpeed of [80,142])for(const level of [1,2,3]){
+   const o={...defaults,course:'valley',level,topSpeed},s=spawn(o);
+   const straight=fly('valley',[],8,{level,topSpeed},true);
+   if(level>1)assert.equal(straight.bump.reason,'Terrain impact');
+   if(level>1)assert.ok(straight.z<passes[level-1].bends[0].z*straight.scale);
+   for(let i=0;i<220/step&&!s.complete&&!s.crash;i++){
+     if(i%Math.round(.1/step)===0)bankThroughBends(s,o);
+     advance(s,o);
+     assert.ok(!s.defence.exposed&&clearance(s,'valley')>s.scale,JSON.stringify({level,y:s.y,z:s.z,x:s.x,crash:s.crash,exposed:s.defence.exposed}));
+   }
+   assert.ok(s.complete,s.crash);assert.equal(s.defence.hull,100);
+   assert.ok(s.z>=passes[level-1].exit.z*s.scale);
+ }
+});
+test('a short climb evades fire, a longer one costs hull and still allows escape',()=>{
+ const run=t=>fly('valley',[
+   [1,{thr:.375}],[t,{thr:.322}],[t*2-1,{thr:.348}],
+   [12,{roll:.2}],[12.15,{roll:0}]
+ ],23.2,{topSpeed:142});
+ for(const [t,hull] of [[4.5,100],[5.6,100],[6,75],[6.8,50]]){
+   const s=run(t);
+   assert.ok(!s.crash&&s.z>=292);assert.equal(s.defence.hull,hull);assert.ok(!s.defence.exposed);
+ }
+});
+test('sustained radar contact destroys the ship and retry restores the hull',()=>{
+ const s=fly('valley',[[0,{thr:.38}]],20);
+ assert.equal(s.crash,'Hull destroyed');assert.equal(s.defence.hits,4);assert.equal(s.defence.hull,0);
+ assert.equal(fly('valley',[],0).defence.hull,100);
+});
+
+test('both routes around the summits are flyable on the sticks at each difficulty',()=>{
+ for(const level of [1,2,3])for(const side of [-1,1]){
+   const o={...defaults,course:'port',level},s=spawn(o);
+   const points=[[0,0],[128,side*70],[232,0],[336,side*70],[464,4],
+     [592,16+side*72],[704,40],[832,16+side*70],[944,-24],
+     [1056,-32+side*72],[1168,-40],[1296,-16+side*71],[1408,8],
+     [1536,16+side*72],[1664,32],[1792,32]];
+   function route(z){
+     for(let i=1;i<points.length;i++){
+       const [a,b]=points[i-1],[u,v]=points[i];
+       if(z<u)return b+(v-b)*(.5-.5*Math.cos(Math.PI*(z-a)/(u-a)));
+     }
+     return 32;
+   }
+   for(let i=0;i<300/step&&!s.complete&&!s.crash;i++){
+     if(i%24===0)bankThroughBends(s,o,route,34);
+     advance(s,o);
+     assert.ok(clearance(s,'port')>6*s.scale,JSON.stringify({level,side,y:s.y,z:s.z,x:s.x,crash:s.crash}));
+   }
+   assert.ok(s.complete,s.crash);assert.ok(s.time<168);
+ }
+});

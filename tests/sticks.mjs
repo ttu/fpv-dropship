@@ -1,0 +1,30 @@
+import {rates,rad,thrust,dragFactor} from '../dist/flight.mjs';
+
+// Test pilot uses the same two sticks and rate curves as the player.
+// It samples the upcoming curve ten times per second, with no position,
+// velocity or attitude changes outside the normal physics integrator.
+export function stickFor(curve,target){
+ let low=0,high=1;
+ for(let i=0;i<16;i++){
+   const mid=(low+high)/2;
+   if(curve(mid)<target)low=mid;else high=mid;
+ }
+ return (low+high)/2;
+}
+
+// Test pilot commands only the normal acro sticks, including braking
+// over the landing pad. Aim the lift vector along the desired acceleration.
+export function steer(s,o,ax,ay,az){
+ const speed=Math.hypot(s.vx,s.vy,s.vz),factor=dragFactor(speed,o);
+ const drag=factor*(.012*speed*factor+.052+.13*s.motor);
+ const force=[ax+drag*s.vx,ay+9.81+drag*s.vy,az+drag*s.vz];
+ const mag=Math.hypot(...force);
+ const rate=(axis,basis)=>{
+   const error=force.reduce((a,v,i)=>a+v*basis[i],0)/mag;
+   return Math.sign(error)*stickFor(x=>rates(x,axis,o),Math.abs(error)*5/rad);
+ };
+ s.input.roll=rate(0,s.right);
+ s.input.pitch=rate(1,s.fwd);
+ const normal=factor*(s.vx*s.up[0]+s.vy*s.up[1]+s.vz*s.up[2]);
+ s.input.thr=stickFor(v=>thrust(v,o),(mag+normal*(.082+.017*Math.abs(normal)))/9.81);
+}

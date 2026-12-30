@@ -1,0 +1,240 @@
+import {newContactState,tickContact,resolveContact} from './contact.mjs';
+import {courseScale,standardKmh,standardScale,layoutState,layoutPoint,radius} from './scale.mjs';
+import {urbanObstacle} from './urban.mjs';
+import {checkChase,cityAt,courierAt,chases} from './courier.mjs';
+import {checkConvoy} from './boarding.mjs';
+import {newDefence,updateDefence} from './defence.mjs';
+import {entry} from './descent.mjs';
+import {mountainWind,remaining,sectors,station} from './meridian.mjs';
+import {heightAt,landscape} from './terrain.mjs';
+import {campaign,missions,contact,kestrel,drills,hasObjective} from './missions.mjs';
+export const step=1/240,rad=Math.PI/180;
+export const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,n));
+export const defaults={
+  view:105, tilt:20, hover:32, power:5.5, start:'cruise', speed:1, topSpeed:standardKmh,
+  model:'actual', dead:3, travel:100, mode:2, input:'relative', course:campaign[0],level:1,
+  actual:[[120,650,0.55],[120,650,0.55],[100,500,0.5]],
+  betaflight:[[1,0.70,0.15],[1,0.70,0.15],[1,0.60,0.1]]
+};
+// Normalized per-axis commands. Actual and classic Betaflight use different expo curves.
+export function rates(value,axis,opt){
+  const x=Math.sign(value)*clamp((Math.abs(value)-opt.dead/100)/(1-opt.dead/100));
+  const [a,b,e]=opt[opt.model][axis],u=Math.abs(x);
+  if(opt.model==='actual')return a*x+Math.max(0,b-a)*u*x*(1-e+e*x**4);
+  const rc=a+14.54*Math.max(a-2,0);
+  return clamp(200*rc*x*(1-e+e*u**3)/Math.max(.01,1-u*b),-1998,1998);
+}
+const layout=[
+ [0,3.55,16,0],[1.0,3.65,38,7],[9.2,5.25,61,28],[26,6.6,78,59],
+ [51,5,81,101],[71,3.55,67,144],[76,4.4,41,187],[63,6.5,18,216],
+ [47,5.5,-2,211],[37,3.65,-26,225],[14,4.2,-34,286],[0,3.55,-18,345]
+];
+export const gateW=3.35,gateH=2.53,cut=.46,depth=.68;
+export const gates=layout.map(([x,y,z,heading],id)=>{
+  let angle=heading*rad;
+  return {x,y,z,s:Math.sin(angle),c:Math.cos(angle),angle,id};
+});
+export const axesFor=mode=>['yaw','thr','roll','pitch'].map((_,i)=>[
+  ['yaw','pitch','roll','thr'],['yaw','thr','roll','pitch'],
+  ['roll','pitch','yaw','thr'],['roll','thr','yaw','pitch']
+][mode-1][i]);
+// Body coordinates are right, up, forward. Positive pitch command is nose down.
+// Integrate the body rotation using the exponential map, even at full stick.
+export function integrate(s,dt){
+  const [x,y,z,w]=s.q;
+  const h=Math.sqrt(s.p*s.p+s.r*s.r+s.yaw*s.yaw)*dt/2;
+  const m=dt*.5*(h>1e-8?Math.sin(h)/h:1),a=m*s.p,b=m*s.yaw,c=-m*s.r,d=Math.cos(h);
+  const X=w*a+x*d+y*c-z*b,Y=w*b+y*d+z*a-x*c,Z=w*c+z*d+x*b-y*a,W=w*d-x*a-y*b-z*c;
+  const n=1/Math.sqrt(X*X+Y*Y+Z*Z+W*W);
+  s.q[0]=X*n;s.q[1]=Y*n;s.q[2]=Z*n;s.q[3]=W*n;
+  basis(s);
+}
+export function basis(s){
+  const [x,y,z,w]=s.q;
+  s.right=[1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y)];
+  s.up=[2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x)];
+  s.fwd=[2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)];
+}
+const g=9.81,idle=.026;
+// Quadratic side coefficient (1/m) and additional rotor damping at hover (1/s).
+const sideAreaDrag=.009,hoverRotorDrag=.19;
+// Fit idle, hover stick and peak thrust independently. The motor command is
+// filtered before converting rotor speed to thrust, normalized to earth gravity.
+function exponent(o){return Math.log((1-idle)/(o.power-idle))/Math.log(o.hover/100)}
+export function thrust(t,o){return idle+(o.power-idle)*t**exponent(o)}
+export function spawn(o,index=0){
+  const drop=o.course==='descent',space=o.course==='carrier';
+  const practice=o.course==='pad';
+  const target=gates[index],ground=!practice&&!drop&&!space&&o.start==='pad';
+  const flying=!practice&&!ground&&(drop||o.start!=='hover');
+  const k=courseScale(o);
+  const pace=o.course==='courier'&&flying&&k<1?chases[(o.level??1)-1].speed*k:0;
+  // Match the courier on the opening straight. Trim only the initial state.
+  // Acro controls and the selected camera uptilt take over from tick one.
+  const chasePitch=Math.atan(pace*(.012*pace+.052+.13*o.hover/100)/g);
+  const pitch=drop?20*rad:pace?chasePitch:flying?o.tilt*rad:0,yaw=target.angle;
+  // Trim the longer low-level run for cruise instead of the launch speed.
+  // The lower city bridges leave little room for a climb or slow sink.
+  const compact=o.course==='city'&&k<1;
+  const cruise=compact?13.66:hasObjective(o.course)||o.course==='city'?12.6:8.5;
+  const flow=Math.sin(pitch)*(pace||cruise);
+  // Start the drop at the same thrust even if the pilot customized the throttle curve.
+  const initialLift=drop?thrust(.303,defaults):1/Math.cos(pitch)+flow*(.082+.017*flow)/g;
+  const thr=ground?0:((initialLift-idle)/(o.power-idle))**(1/exponent(o));
+  const a=Math.sin(pitch*.5),b=Math.cos(pitch*.5),c=Math.sin(yaw*.5),d=Math.cos(yaw*.5);
+  const v=pace||(flying?Math.min(7,Math.sqrt(Math.tan(pitch)*g/.016)):0);
+  let s={level:o.level??1,x:target.x-target.s*16,y:ground?.14:target.y,z:target.z-target.c*16,
+    vx:target.s*v,vy:0,vz:target.c*v,q:[a*d,b*c,-a*c,b*d],p:0,r:0,yaw:0,
+    motor:thr,input:{pitch:0,roll:0,yaw:0,thr},time:0,last:0,next:index,started:false,lap:0,crash:'',bump:newContactState(),ground,defence:newDefence(o.course,o.level)};
+  if(o.course==='courier'){
+    s.lost=0;
+    s.launchDelay=ground?3:flying?0:2;
+  }
+  if(drop){s.z=entry.z;s.vz=10;s.vy=-4.5}
+  if((hasObjective(o.course)||o.course==='city')&&!ground)s.y=missions[o.course].height;
+  if(practice){
+    const {dx,dz,height}=drills[s.level-1];
+    s.x=kestrel.x+dx;s.z=kestrel.z+dz;s.y=height;
+  }
+  s.scale=k;
+  s.x*=s.scale;s.z*=s.scale;
+  if(!ground)s.y*=s.scale;
+  basis(s);
+  return s;
+}
+function collision(body,oldX,oldZ){
+  const s=layoutPoint(body),r=radius(body);
+  for(const a of gates){
+    let x=s.x-a.x,z=s.z-a.z,y=s.y-a.y;
+    if(Math.abs(x)>5 || Math.abs(z)>5)continue;
+    const d=x*a.s+z*a.c,across=x*a.c-z*a.s,
+      prev=(oldX-a.x)*a.s+(oldZ-a.z)*a.c;
+    if(Math.min(d,prev)>depth+r||Math.max(d,prev)<-r)continue;
+    const u=Math.abs(across),v=Math.abs(y);
+    const opening=Math.max(u-gateW,v-gateH,(u+v-(gateW+gateH-cut))*.707107);
+    if((opening>=-r-.005&&opening<.4+r)||(y<-gateH&&Math.abs(u-gateW-.16)<.15+r)){
+      // Choose the nearer face of the frame or its bevel in gate coordinates.
+      let face=d<depth/2?[-a.s,0,-a.c,d+r]:[a.s,0,a.c,depth+r-d];
+      const sx=Math.sign(across),sy=Math.sign(y);
+      const side=(horizontal,vertical,distance)=>{
+        if(distance<face[3])face=[a.c*horizontal,vertical,-a.s*horizontal,distance];
+      };
+      if(y<-gateH&&Math.abs(u-gateW-.16)<.15+r){
+        side(sx*Math.sign(u-gateW-.16||1),0,.15+r-Math.abs(u-gateW-.16));
+      }else{
+        const h=opening===u-gateW?1:opening===v-gateH?0:Math.SQRT1_2;
+        const vertical=opening===v-gateH?1:opening===u-gateW?0:Math.SQRT1_2;
+        const sign=opening<.2?-1:1;
+        side(sx*h*sign,sy*vertical*sign,sign<0?opening+r+.005:.4+r-opening);
+      }
+      face[3]*=body.scale;
+      resolveContact(body,'Gate strike',face);return;
+    }
+    if(a.id===body.next&&prev<0&&d>=0&&opening< -r-.005){
+      if(a.id===0){
+        if(body.started)body.lap=body.time-body.last;
+        body.started=true;body.last=body.time;
+      }
+      body.next=(body.next+1)%gates.length;
+    }
+  }
+}
+function servo(measured,target,tau,limit,dt){
+  return measured+clamp((target-measured)*(1-Math.exp(-dt/tau)),-limit*dt,limit*dt);
+}
+// Increase resistance smoothly above cruise. At the standard level-flight
+// limit the frame and rotor disk experience the same drag as the original
+// at its top speed. Limit the multiplier for extreme mountain gusts.
+export function dragFactor(airspeed,o){
+  if(o.topSpeed!==standardKmh||airspeed<=14)return 1;
+  const t=(airspeed-14)/(standardKmh/3.6-14);
+  return 1+Math.min(1,(1/standardScale-1)*t*t);
+}
+export function advance(s,o,dt=step){
+  if(s.crash||s.complete)return;
+  tickContact(s,dt);
+  // A stationary launch gets a short head start. The pilot has full control
+  // while the courier waits and the chase clock remains at zero.
+  if(s.launchDelay>0)s.launchDelay=s.launchDelay<=dt+1e-8?0:s.launchDelay-dt;
+  else s.time+=dt;
+  const i=s.input;
+  let wind;
+  if(o.course==='port'){
+    if(remaining(s)<1e-8){
+      s.time=sectors[s.level-1].seconds;s.crash='Time expired';return;
+    }
+    // Static friction holds a ground start on the launch vertex until lift-off.
+    if(!s.ground)wind=mountainWind(layoutState(s),landscape('port').peaks);
+  }
+  // Gusts add rotation without scaling the pilot’s commanded rates.
+  // Closed-loop rate response. Stick centering brakes rotation, never attitude.
+  s.r=servo(s.r,rates(i.roll,0,o)*rad+(wind?.roll??0),.024,305,dt);
+  s.p=servo(s.p,rates(i.pitch,1,o)*rad+(wind?.pitch??0),.025,285,dt);
+  s.yaw=servo(s.yaw,rates(i.yaw,2,o)*rad,.038,147,dt);
+  s.motor=servo(s.motor,i.thr,s.motor<i.thr?.022:.032,60,dt);
+  if(!s.ground||s.motor>.07)integrate(s,dt);
+  const k=s.scale,ox=s.x,oy=s.y,oz=s.z;
+  // Aerodynamic forces depend on the velocity relative to the moving air.
+  const vx=s.vx-(wind?.vx??0),vy=s.vy-(wind?.vy??0),vz=s.vz-(wind?.vz??0);
+  const [ux,uy,uz]=s.up,normal=vx*ux+vy*uy+vz*uz;
+  const airspeed=Math.sqrt(vx*vx+vy*vy+vz*vz);
+  // Baseline air resistance and the extra area normal to the rotor disk.
+  const factor=dragFactor(airspeed,o);
+  const drag=factor*(.012*airspeed*factor+.052+.13*s.motor);
+  const load=thrust(s.motor,o);
+  const flow=normal*factor;
+  const lift=g*load-flow*(.082+.017*Math.abs(flow));
+  // Resolve sideslip in the craft's frame, even when banked or inverted.
+  // Broadside frame drag is quadratic. Rotor damping grows with estimated
+  // RPM (sqrt of thrust), so spooling up gives more bite during a turn.
+  const [rx,ry,rz]=s.right;
+  const slip=vx*rx+vy*ry+vz*rz;
+  const sideDrag=slip*(sideAreaDrag*Math.abs(slip)+hoverRotorDrag*Math.sqrt(load));
+  s.vx+=dt*(ux*lift-drag*vx-rx*sideDrag);
+  s.vy+=dt*(uy*lift-drag*vy-ry*sideDrag-g);
+  s.vz+=dt*(uz*lift-drag*vz-rz*sideDrag);
+  s.x+=dt*s.vx;s.y+=dt*s.vy;s.z+=dt*s.vz;
+  // The convoy is a floorless FPV course. Only its obstacles and bounds
+  // differ from terrain flight, never the forces applied to the aircraft.
+  if(o.course==='carrier'){
+    checkConvoy(s,oz);
+    if(!s.crash)updateDefence(s,o.course,ox,oy,oz,dt);
+    return;
+  }
+  const point=layoutPoint(s);
+  const terrain=k*heightAt(o.course,point.x,point.z,s.level);
+  s.ground=false;
+  if(terrain!==0&&s.y<=terrain+.14){
+    // Project out along the slope rather than lifting a fast pilot up a cliff.
+    const h=(dx,dz)=>heightAt(o.course,point.x+dx,point.z+dz,s.level);
+    const x=h(-.01,0)-h(.01,0),z=h(0,-.01)-h(0,.01);
+    const n=Math.hypot(x,.02,z),ny=.02/n;
+    resolveContact(s,'Terrain impact',[x/n,ny,z/n,(terrain+.14-s.y)*ny]);
+    s.y=Math.max(s.y,k*heightAt(o.course,s.x/k,s.z/k,s.level)+.14);
+    if(!s.crash&&s.defence)updateDefence(s,o.course,ox,oy,oz,dt);
+    return;
+  }
+  if(s.defence)updateDefence(s,o.course,ox,oy,oz,dt);
+  if(s.crash||s.complete)return;
+  if(o.course==='city'){
+    const hit=urbanObstacle(s);
+    if(hit)resolveContact(s,hit.reason,hit.face);
+  }else if(o.course==='courier'){
+    const p=courierAt(s.time,s.level);
+    checkChase(s,Math.hypot(point.x-p.x,point.y-p.y,point.z-p.z),dt);
+  }else if(hasObjective(o.course)&&o.course!=='valley')contact(s,o.course);
+  if(s.crash||s.complete)return;
+  if(terrain===0&&s.y<=.14){
+    if(uy<.79||s.vy< -3.1||Math.hypot(s.vx,s.vz)>5){
+      resolveContact(s,'Ground impact',[0,1,0,.14-s.y]);
+      if(s.crash)return;
+    }
+    s.y=.14;s.vy=Math.max(s.vy,0);
+    s.vx*=Math.exp(-dt*12);s.vz*=Math.exp(-dt*12);
+    s.ground=s.vy===0;
+  }
+  if(o.course==='circuit')collision(s,ox/k,oz/k);
+  const minZ=o.course==='descent'?entry.z-90:-550;
+  const maxZ=o.course==='courier'?cityAt(s.level).finish+80:o.course==='port'?station.z+128:s.defence?.exit?.z??550;
+  if((o.course!=='city'&&(Math.abs(point.x)>550||point.z<minZ||point.z>maxZ))||s.y>(o.course==='descent'?420*k:350))s.crash='Outside flight area';
+}
