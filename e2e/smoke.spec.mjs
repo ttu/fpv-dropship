@@ -74,6 +74,40 @@ test('settings and the choice of mission are still there after a reload', async 
   await expect(deck(page)).toHaveAttribute('data-video', 'clean');
 });
 
+test('the start screen shows the keys on a computer, but not on a phone', async ({
+  page,
+}, info) => {
+  const left = page.locator('#left .keys');
+  const right = page.locator('#right .keys');
+  const touchTip = page.getByText('Best with touch controls on a phone or tablet');
+  await page.goto('/');
+  if (info.project.name === 'phone') {
+    await expect(page.getByRole('button', { name: 'Launch' })).toBeVisible();
+    for (const size of [
+      { width: 360, height: 740 },
+      { width: 740, height: 360 },
+    ]) {
+      await page.setViewportSize(size);
+      for (const help of [left, right, touchTip]) await expect(help).toBeHidden();
+    }
+    return;
+  }
+  await expect(touchTip).toBeVisible();
+  await expect(page.getByText('SpaceLAUNCH')).toBeVisible();
+  await expect(left).toHaveText('WSTHROTTLEADYAW');
+  await expect(right).toHaveText('↑↓PITCH←→ROLL');
+
+  await page.getByRole('button', { name: 'Flight settings' }).click();
+  await page.getByRole('button', { name: 'Controls', exact: true }).click();
+  await page.getByLabel('Stick layout').selectOption('1');
+  await page.getByRole('button', { name: 'Close settings' }).click();
+  await expect(left).toHaveText('↑↓PITCHADYAW');
+  await expect(right).toHaveText('WSTHROTTLE←→ROLL');
+
+  await launch(page);
+  for (const help of [left, right, touchTip]) await expect(help).toBeHidden();
+});
+
 test('the standalone file works without a server', async ({ page }, info) => {
   const file = info.outputPath('offline.html');
   writeFileSync(file, portableHTML());
