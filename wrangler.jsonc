@@ -3,6 +3,10 @@
   "name": "fpv-dropship",
   "compatibility_date": "2026-12-13",
   "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "fpvdropship.app", "custom_domain": true }],
+  // Wrangler turns off the workers.dev address when `routes` is set. The PR previews use it.
+  "workers_dev": true,
+  "preview_urls": true,
   // Needed by `wrangler preview`, which Cloudflare runs for PR builds.
   "previews": {},
 }
