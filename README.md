@@ -2,7 +2,7 @@
 
 Keep your FPV drone muscle memory sharp.
 
-Fly five missions in a retro vector cockpit, practice landing at Kestrel Outpost, run a gate circuit or explore the city and mountains in free flight. The game runs entirely in the browser.
+Fly missions in a retro vector cockpit, practice landing at Kestrel Outpost, run a gate circuit or explore the city and mountains in free flight. The game runs entirely in the browser.
 
 ## Graphics
 
@@ -16,7 +16,7 @@ For the lightest load, combine Eco with **Video signal → Clean**. Select Balan
 
 ## Play offline
 
-In the hosted game, choose **Flight settings → Flight → Download offline game**, or build the file with `npm run offline`. Open `fpv-dropship-offline.html` in a current desktop browser. It includes all five missions and four practice modes. No server, network connection or Node.js installation is needed for this file. Local progress and settings are separate from the website and depend on browser storage for local files. Keep the file in the same location.
+In the hosted game, choose **Flight settings → Flight → Download offline game**, or build the file with `npm run offline`. Open `fpv-dropship-offline.html` in a current desktop browser. It includes all missions and practice modes. No server, network connection or Node.js installation is needed for this file. Local progress and settings are separate from the website and depend on browser storage for local files. Keep the file in the same location.
 
 On an iPhone or iPad, save the HTML to local storage in Files. Import it into an HTML reader that runs JavaScript, such as Sitecase. A static attachment preview can only show opening instructions. When the game is running, the mission name and terrain appear and you can tap the list beside Launch. Storage restrictions may prevent settings and progress from persisting.
 
@@ -100,6 +100,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/view.mjs`, `dist/terrain.mjs`, `dist/video.mjs` | World rendering, terrain and analog video |
 | `dist/sw.js`, `dist/install.js`, `dist/manifest.json` | Browser offline cache, readiness and download UI, installation metadata |
 | `scripts/portable.mjs`, `scripts/version.mjs` | Self-contained HTML export and versioned assets |
+| `scripts/og-image.mjs` | Draws `dist/og-image.jpg`, the picture for shared links |
 | `tests/` | Node tests, including simulated flights using stick inputs |
 | `e2e/` | Browser tests that open and launch every mission |
 

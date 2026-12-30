@@ -4,18 +4,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#060f18">
-<meta name="description" content="Keep your FPV drone muscle memory sharp.">
+<meta name="description" content="Free FPV drone simulator in your browser. Practice acro stick control in story missions, a landing pad, a gate circuit and a city. Works offline.">
 <meta name="application-name" content="FPV DROPSHIP">
 <meta name="apple-mobile-web-app-title" content="FPV DROPSHIP">
-<meta property="og:title" content="FPV DROPSHIP">
-<meta property="og:description" content="Keep your FPV drone muscle memory sharp.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>FPV DROPSHIP</title>
+<title>FPV Dropship: free FPV drone simulator in your browser</title>
+<!-- Website only: for search engines and link previews. scripts/portable.mjs removes this part from the offline game. -->
+<link rel="canonical" href="https://fpvdropship.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FPV Dropship">
+<meta property="og:url" content="https://fpvdropship.app/">
+<meta property="og:title" content="FPV Dropship: free FPV drone simulator in your browser">
+<meta property="og:description" content="Free FPV drone simulator in your browser. Practice acro stick control in story missions, a landing pad, a gate circuit and a city. Works offline.">
+<meta property="og:image" content="https://fpvdropship.app/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FPV Dropship: a green flight gate in orbit above a glowing planet, seen from the cockpit of the drone.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "FPV Dropship",
+  "description": "Free FPV drone simulator in your browser. Practice acro stick control in story missions, a landing pad, a gate circuit and a city. Works offline.",
+  "url": "https://fpvdropship.app/",
+  "image": "https://fpvdropship.app/og-image.jpg",
+  "genre": ["Simulation", "Flight simulator"],
+  "gamePlatform": "Web browser",
+  "operatingSystem": "Any",
+  "applicationCategory": "Game",
+  "playMode": "SinglePlayer",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<!-- End of website only -->
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="mark.svg?v=dropship">
-<link rel="stylesheet" href="style.css?v=5ee522a5a3b2">
+<link rel="stylesheet" href="style.css?v=db2555dd5c39">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -71,7 +101,8 @@
  </header>
  <div id="lostControl" role="status">Control lost</div>
  <div id="briefing">
-  <div id="chapter"></div><h1 id="missionName"></h1><p id="objective"></p>
+  <div id="chapter"></div><h1 id="missionName">FPV Dropship</h1><p id="objective"></p>
+  <noscript><p>Free FPV drone simulator in your browser. Practice acro stick control in story missions, a landing pad, a gate circuit and a city. Works offline.</p><p>The game needs JavaScript. Turn it on in your browser and reload the page.</p></noscript>
  </div>
  <div class="reticle"><i></i><i></i><i></i></div>
  <div class="stick" id="left"><div class="dial"><div class="handle"></div></div><div class="caption"></div></div>
@@ -151,30 +182,30 @@
  </div>
  <footer><button id="defaults">Restore defaults</button><button id="done">Done</button></footer>
 </dialog>
-<script defer src="install.js?v=5ee522a5a3b2"></script>
+<script defer src="install.js?v=db2555dd5c39"></script>
 <script type="importmap">
 {
   "imports": {
-    "./attitude.mjs": "./attitude.mjs?v=5ee522a5a3b2",
-    "./boarding.mjs": "./boarding.mjs?v=5ee522a5a3b2",
-    "./cockpit.mjs": "./cockpit.mjs?v=5ee522a5a3b2",
-    "./contact.mjs": "./contact.mjs?v=5ee522a5a3b2",
-    "./courier.mjs": "./courier.mjs?v=5ee522a5a3b2",
-    "./defence.mjs": "./defence.mjs?v=5ee522a5a3b2",
-    "./descent.mjs": "./descent.mjs?v=5ee522a5a3b2",
-    "./flight.mjs": "./flight.mjs?v=5ee522a5a3b2",
-    "./impact.mjs": "./impact.mjs?v=5ee522a5a3b2",
-    "./meridian.mjs": "./meridian.mjs?v=5ee522a5a3b2",
-    "./missions.mjs": "./missions.mjs?v=5ee522a5a3b2",
-    "./navigation.mjs": "./navigation.mjs?v=5ee522a5a3b2",
-    "./scale.mjs": "./scale.mjs?v=5ee522a5a3b2",
-    "./terrain.mjs": "./terrain.mjs?v=5ee522a5a3b2",
-    "./urban.mjs": "./urban.mjs?v=5ee522a5a3b2",
-    "./video.mjs": "./video.mjs?v=5ee522a5a3b2",
-    "./view.mjs": "./view.mjs?v=5ee522a5a3b2",
-    "./weather.mjs": "./weather.mjs?v=5ee522a5a3b2"
+    "./attitude.mjs": "./attitude.mjs?v=db2555dd5c39",
+    "./boarding.mjs": "./boarding.mjs?v=db2555dd5c39",
+    "./cockpit.mjs": "./cockpit.mjs?v=db2555dd5c39",
+    "./contact.mjs": "./contact.mjs?v=db2555dd5c39",
+    "./courier.mjs": "./courier.mjs?v=db2555dd5c39",
+    "./defence.mjs": "./defence.mjs?v=db2555dd5c39",
+    "./descent.mjs": "./descent.mjs?v=db2555dd5c39",
+    "./flight.mjs": "./flight.mjs?v=db2555dd5c39",
+    "./impact.mjs": "./impact.mjs?v=db2555dd5c39",
+    "./meridian.mjs": "./meridian.mjs?v=db2555dd5c39",
+    "./missions.mjs": "./missions.mjs?v=db2555dd5c39",
+    "./navigation.mjs": "./navigation.mjs?v=db2555dd5c39",
+    "./scale.mjs": "./scale.mjs?v=db2555dd5c39",
+    "./terrain.mjs": "./terrain.mjs?v=db2555dd5c39",
+    "./urban.mjs": "./urban.mjs?v=db2555dd5c39",
+    "./video.mjs": "./video.mjs?v=db2555dd5c39",
+    "./view.mjs": "./view.mjs?v=db2555dd5c39",
+    "./weather.mjs": "./weather.mjs?v=db2555dd5c39"
   }
 }
 </script>
-<script type="module" src="app.mjs?v=5ee522a5a3b2"></script>
+<script type="module" src="app.mjs?v=db2555dd5c39"></script>
 </body></html>
