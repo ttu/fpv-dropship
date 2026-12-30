@@ -13,6 +13,8 @@ PORT=8081 npm start                      # the same on another port
 npm test                                 # all tests, about 5 seconds
 node --test tests/landing.test.mjs       # one test file
 node --test --test-name-pattern="<text>" # tests by title
+npm run e2e                              # browser tests on a phone and a desktop size
+npm run e2e -- --grep "<text>"           # browser tests by title
 npm run format                           # format the code with Prettier
 npm run lint                             # find mistakes with ESLint
 npm run offline                          # rebuild the generated files
@@ -20,7 +22,7 @@ npm run offline                          # rebuild the generated files
 
 - Open one flight with a link: `/?mission=<key>&level=<1-3>`. The keys are in `dist/missions.mjs`.
 - After the last edit in `dist/` or `scripts/`, run `npm run format`, then `npm run offline`. Commit the changed files in `dist/` with your change. A test fails if you forget.
-- CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It checks the format, runs ESLint and `npm test`, checks that the generated files are current, and scans the history for secrets.
+- CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It checks the format, runs ESLint, `npm test` and the browser tests, checks that the generated files are current, and scans the history for secrets.
 - Cloudflare Workers Builds serves `dist/` as it is (`wrangler.jsonc`). It has no build step. Each PR gets a preview at `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
 - Every file in `dist/` is public. Do not put notes or test files there.
 
@@ -32,7 +34,7 @@ npm run offline                          # rebuild the generated files
 - `flight.mjs` `advance()` moves the simulation by one fixed step of 1/240 s. The frame rate must never change the result.
 - Rendering and collision use the same geometry. If you change one, check the other.
 - Courses use layout units. Position, speed and force use metres and seconds. Convert only with the functions in `scale.mjs`.
-- `npm test` does not run `app.mjs` or most of the drawing code. Check a change there in a browser.
+- `npm test` does not run `app.mjs` or most of the drawing code. `npm run e2e` opens every mission and fails on an error, but it does not see a wrong picture. Look at a visible change yourself.
 
 ## Traps
 
@@ -67,6 +69,7 @@ npm run offline                          # rebuild the generated files
 - Start a bug fix with a test that fails.
 - Test what the player can observe, not the implementation.
 - For flight and missions, fly with stick inputs (`tests/sticks.mjs`). Do not set the position during the flight to get a pass.
+- Test a change to the page or its controls in `e2e/`.
 - Never make a test or a lint rule weaker to get a pass.
 
 ## Way of working

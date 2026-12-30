@@ -12,6 +12,7 @@
     "start": "node scripts/serve.mjs",
     "dev": "node scripts/serve.mjs",
     "test": "node --test",
+    "e2e": "playwright test",
     "offline": "node scripts/version.mjs && node scripts/portable.mjs",
     "version-assets": "node scripts/version.mjs",
     "format": "prettier --write .",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
     "eslint": "10.17.0",
     "globals": "17.15.1",
     "prettier": "3.10.3"

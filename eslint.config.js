@@ -2,12 +2,12 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/', 'test-results/', 'playwright-report/'] },
+  { ignores: ['node_modules/', '.scratch/', 'test-results/', 'playwright-report/'] },
   js.configs.recommended,
   { files: ['dist/**'], languageOptions: { globals: globals.browser } },
   { files: ['dist/sw.js'], languageOptions: { globals: globals.serviceworker } },
   {
-    files: ['scripts/**', 'tests/**', 'e2e/**', '.claude/**', '*.js'],
+    files: ['scripts/**', 'tests/**', 'e2e/**', '.claude/**', '*.{js,mjs}'],
     languageOptions: { globals: globals.node },
   },
 ];

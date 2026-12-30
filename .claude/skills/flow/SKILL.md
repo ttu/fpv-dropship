@@ -337,6 +337,8 @@ Start a background agent with `subagent_type: flow-implementer`,
 - the issue number (and the PR number for `revise`)
 - for `revise`: a list of what needs work (names of failing checks, the
   conflict, links to the human comments)
+- `E2E_PORT`: 5201 for slot 1, 5202 for slot 2, and so on, so that parallel browser
+  tests do not share a server
 - a screenshot port: 5211 for slot 1, 5212 for slot 2, and so on, for the local
   server that it takes the PR screenshots from
 - the commit and PR attribution lines that apply to this session

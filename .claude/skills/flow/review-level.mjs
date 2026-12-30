@@ -46,7 +46,7 @@ const RULES = [
   // `npm test` fails if this file does not match the game code, and the code has its own rules.
   [/^dist\/offline\.json$/, QUICK, 'the generated offline copy'],
   [/^dist\/\w+\.mjs$/, QUICK, 'game code'],
-  [/^tests\/.+\.mjs$/, QUICK, 'existing tests'],
+  [/^(tests|e2e)\/.+\.mjs$/, QUICK, 'existing tests'],
   [/^(README\.md|docs\/.+\.md)$/, NONE, 'docs'],
 ];
 

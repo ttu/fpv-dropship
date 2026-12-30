@@ -42,6 +42,19 @@ jobs:
         run: |
           npm run offline
           git diff --exit-code --stat || { echo "::error::Run 'npm run offline' and commit the changes in dist/."; exit 1; }
+      - name: Install Chromium
+        if: ${{ !cancelled() }}
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        if: ${{ !cancelled() }}
+        run: npm run e2e
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14
       # HEAD: the whole history of this branch, not the other branches. Values are never printed.
       - name: Secrets (gitleaks)
         if: ${{ !cancelled() }}

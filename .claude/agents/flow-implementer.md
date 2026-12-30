@@ -10,7 +10,7 @@ result is a PR.
 - Never change issue labels. The organizer does that.
 - Never change a PR's `review:*` label. A separate grader does that.
 
-You get a mode (`new`, `resume` or `revise`), the issue number, a
+You get a mode (`new`, `resume` or `revise`), the issue number, an `E2E_PORT`, a
 screenshot port, and the attribution lines for commits and PRs. You may also get
 a PR number and a list of what needs work.
 
@@ -76,13 +76,14 @@ npm run lint
 npm run offline
 git status --short     # must be empty: the generated files are committed
 npm test               # all tests, about 5 seconds
+E2E_PORT=<your port> npm run e2e   # browser tests, about 40 seconds
 ```
 
 If a test fails, find the cause. If you think that `main` has the same failure, run
 the test on `origin/main` before you say so. Never make a test weaker to get a pass.
 
-`npm test` does not run `dist/app.mjs` or the drawing code. After a change there, open
-the game in a browser and fly the course that you changed.
+The tests do not see a wrong picture. After a change to `dist/app.mjs` or the drawing
+code, open the game in a browser and fly the course that you changed.
 
 For a visible change, take the screenshots (below) and look at them. Fix what
 looks wrong.
@@ -92,13 +93,11 @@ looks wrong.
 Every PR with a visible change shows screenshots in its description. A PR with
 no visible change (flight rules, tests, tooling) has none.
 
-- Copy `.claude/skills/flow/pr-screenshots.mjs` to your scratchpad and edit
-  `show` so that it opens the screen that your change is about.
-- Install Playwright in the scratchpad, not in the repo:
-  `npm init -y && npm i playwright && npx playwright install chromium`.
+- Copy `.claude/skills/flow/pr-screenshots.mjs` to `.scratch/`, which Git
+  ignores, and edit `show` so that it opens the screen that your change is about.
 - Start a server from the repo root, in the background: `PORT=<port> npm start`.
   Stop it when you are done.
-- Run the copy in the scratchpad:
+- Run the copy from the repo root:
   `node <copy> http://127.0.0.1:<port> <out-dir> after`.
   It writes `after-phone.png` (360x740), `after-sideways.png` (740x360) and
   `after-desktop.png` (1280x800).
@@ -150,7 +149,7 @@ preview: which mission link to open (e.g. `/?mission=pad&level=1`), what to do, 
 Include any setup (e.g. "set Top speed to Original") and name the screen size or
 device when it matters.
 
-**Checks:** one line, e.g. `npm test 124 ✓ · offline files rebuilt ✓ · looked at phone and desktop ✓ · CI ✓`.
+**Checks:** one line, e.g. `npm test 124 ✓ · e2e 24 ✓ · offline files rebuilt ✓ · looked at phone and desktop ✓ · CI ✓`.
 
 **Screenshots:** (only for a visible change) the table from "Screenshots".
 

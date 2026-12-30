@@ -8,3 +8,6 @@ coverage/
 !.env.example
 /fpv-dropship-offline.html
 .wrangler/
+.scratch/
+test-results/
+playwright-report/

@@ -1,8 +1,8 @@
 // Takes the PR screenshots (and, with --gif, records a short video for a GIF)
 // of the game on a running local server, at phone, phone-on-its-side and desktop
-// sizes. Copy it to your scratchpad and edit `show` (and `steps` for a GIF) so
-// it opens the screen your change is about. Install `playwright` in the
-// scratchpad, start the game from the repo root, then run the copy:
+// sizes. Copy it to `.scratch/` and edit `show` (and `steps` for a GIF) so
+// it opens the screen your change is about. Run both
+// commands from the repo root:
 //
 //   PORT=5211 npm start &
 //   node <copy>.mjs http://127.0.0.1:5211 <out-dir> <prefix> [--gif]
@@ -14,7 +14,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from '@playwright/test';
 
 const [base, outDir, prefix, flag] = process.argv.slice(2);
 if (!base || !outDir || !prefix) {
