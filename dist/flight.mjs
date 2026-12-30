@@ -188,6 +188,12 @@ export function spawn(o, index = 0) {
     s.vy = -4.5;
   }
   if ((hasObjective(o.course) || o.course === 'city') && !ground) s.y = missions[o.course].height;
+  if (o.course === 'free') {
+    // Terrain edges run along x = 0. From there, they make one vertical line through the view.
+    // Start over level ground beside them, and farther back to keep the path ahead clear.
+    s.x = -4;
+    s.z = -20;
+  }
   if (practice) {
     const { dx, dz, height } = drills[s.level - 1];
     s.x = kestrel.x + dx;

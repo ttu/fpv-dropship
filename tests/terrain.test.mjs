@@ -16,11 +16,30 @@ test('height queries match both triangles of the rendered ridges in every landsc
       }
   }
 });
+test('free flight starts clear of the terrain edges and stays clear for three seconds', () => {
+  const { points, spacing } = landscape('free');
+  assert.ok(points.every(([x]) => x % spacing === 0));
+  for (const topSpeed of [80, 142])
+    for (const start of ['cruise', 'hover', 'pad']) {
+      const o = { ...defaults, course: 'free', start, topSpeed };
+      const s = spawn(o);
+      assert.ok(start === 'pad' || !terrainWarning(s, o.course));
+      const label = `${start} at ${topSpeed} km/h`;
+      for (let i = 0; i < 3 / step; i++) {
+        advance(s, o);
+        const x = s.x / s.scale;
+        assert.ok(Math.abs(x - spacing * Math.round(x / spacing)) > 3, label);
+        assert.ok(!s.bump.count && !s.crash, label);
+        if (start !== 'pad') assert.ok(clearance(s, o.course) > 1, label);
+      }
+    }
+});
 test('a 34 m ridge blocks low flight and clears the same path one metre above the crest', () => {
   const o = { ...defaults, course: 'free', start: 'hover', topSpeed: 142 };
   for (const y of [16, 35]) {
     // Face the crest so this tests clearance over the full approach.
     const s = Object.assign(spawn(o), {
+      x: 0,
       y,
       z: 64,
       vx: -19,
@@ -45,7 +64,7 @@ test('a 34 m ridge blocks low flight and clears the same path one metre above th
 test('a broadside coast hits the lower slope but loses speed before the crest at 35 m', () => {
   const o = { ...defaults, course: 'free', start: 'hover', topSpeed: 142 };
   for (const y of [16, 35]) {
-    const s = Object.assign(spawn(o), { y, z: 64, vx: -19 });
+    const s = Object.assign(spawn(o), { x: 0, y, z: 64, vx: -19 });
     for (let i = 0; i < 5 / step && !s.bump.count; i++) advance(s, o);
     if (y === 16) {
       assert.equal(s.bump.reason, 'Terrain impact');
