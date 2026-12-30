@@ -117,10 +117,8 @@ test('approach, range and impact stay on the same metre scale at any distance', 
   for (const d of [5, 29, 30, 40, 58, 80]) {
     const rate = (nav(d + eps).range - nav(d - eps).range) / (2 * eps);
     assert.equal(nav(d).kmh, 3.6);
-    assert.ok(Math.abs(nav(d).impactKmh - 3.6 * rate) < 1e-5);
+    assert.ok(Math.abs(nav(d).kmh - 3.6 * rate) < 1e-5);
   }
-  assert.equal(nav(5).impactKmh, 3.6);
-  assert.equal(nav(80).impactKmh, 3.6);
 });
 test('Sable uses Shadow Pass speed even at orbital altitude and on final approach', () => {
   for (const level of [1, 2, 3]) {
@@ -140,7 +138,7 @@ test('Sable uses Shadow Pass speed even at orbital altitude and on final approac
       assert.equal(navigation(state, 'descent').kmh, navigation(state, 'valley').kmh);
     }
     const final = { ...s, x: 27, y: 1, z: 236, vx: 1, vy: -2, vz: 0 };
-    assert.equal(navigation(final, 'descent').impactKmh, 3.6 * Math.hypot(1, 2));
+    assert.equal(navigation(final, 'descent').kmh, 3.6 * Math.hypot(1, 2));
   }
 });
 test('orbital phases use the same local metres throughout descent', () => {
