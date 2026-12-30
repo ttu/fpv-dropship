@@ -74,6 +74,32 @@ test('settings and the choice of mission are still there after a reload', async 
   await expect(deck(page)).toHaveAttribute('data-video', 'clean');
 });
 
+for (const bad of [
+  { hover: 'abc' },
+  { mode: 77 },
+  { actual: null },
+  { topSpeed: 'fast' },
+  { speed: null },
+  { course: 'zzz', level: 8 },
+]) {
+  test(`the game flies with the damaged setting ${JSON.stringify(bad)}`, async ({ page }) => {
+    await page.addInitScript(
+      (saved) => localStorage.setItem('vector.flight.1', saved),
+      JSON.stringify({ video: 'clean', ...bad }),
+    );
+    await page.goto('/');
+    await launch(page);
+    for (const id of ['#thr', '#vel', '#alt'])
+      await expect(page.locator(id)).toHaveText(/^[\d.]+$/);
+    const deadline = page.locator('#deadline');
+    await expect(deadline).toHaveText(/\d/);
+    await expect(deadline).not.toHaveText(await deadline.textContent()); // The time runs.
+    await expect(deck(page)).toHaveAttribute('data-video', 'clean');
+    await page.getByRole('button', { name: 'Flight settings' }).click();
+    await expect(page.locator('#maxRates')).toHaveText('Full stick · 650 / 650 / 500 °/s');
+  });
+}
+
 test('the standalone file works without a server', async ({ page }, info) => {
   const file = info.outputPath('offline.html');
   writeFileSync(file, portableHTML());
