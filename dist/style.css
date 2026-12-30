@@ -2276,3 +2276,72 @@ footer {
 #saveGame:focus-visible {
   background: #213e50;
 }
+
+/* Keyboard help on the start screen, only with a mouse or trackpad. */
+.keys {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 7px 11px;
+  border: 1px solid #73929b80;
+  border-radius: 2px;
+  background: #041419d9;
+  color: #d5e5eb;
+  font-size: 0.72rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.keys > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.keys kbd {
+  min-width: 22px;
+  padding: 2px 5px;
+  border: 1px solid #8da4b2;
+  border-radius: 3px;
+  background: #1d2f3b;
+  color: var(--a);
+  font: inherit;
+  text-align: center;
+}
+.keys kbd:last-of-type {
+  margin-right: 5px;
+}
+.keys p {
+  margin: 0;
+  font:
+    0.86rem Arial,
+    sans-serif;
+  letter-spacing: 0;
+}
+/* A smaller window has no space for the keys. */
+@media (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 1024px) and (min-height: 540px),
+  (hover: hover) and (pointer: fine) and (orientation: portrait) and (min-height: 700px) {
+  #deck[data-state='ready'] .keys {
+    display: grid;
+    gap: 5px;
+    justify-items: start;
+  }
+  #ready {
+    position: relative;
+  }
+  #deck[data-state='ready'] #ready .keys {
+    justify-items: center;
+  }
+  /* In these windows the keys use the space of the gyro, which is level before launch. */
+  @media (orientation: portrait), (max-height: 620px) {
+    #deck[data-state='ready'] #gyro {
+      opacity: 0;
+    }
+  }
+  @media (orientation: portrait) {
+    #deck[data-state='ready'] .center {
+      margin-bottom: 60px;
+    }
+  }
+}
