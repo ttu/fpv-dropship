@@ -49,6 +49,19 @@ test('a flight into the canyon wall shows a tip and can start again', async ({ p
   await expect(deck(page)).toHaveAttribute('data-state', 'flying');
 });
 
+test('Board the Wayfarer warns before the drone reaches the top of the flight area', async ({
+  page,
+}) => {
+  await page.goto('/?mission=carrier&level=1');
+  await page.keyboard.press('Space');
+  for (const key of ['Shift', 'KeyW']) await page.keyboard.down(key);
+  await expect(page.getByText('Flight area ends · Descend')).toBeVisible({ timeout: 15000 });
+  await expect(deck(page)).toHaveAttribute('data-state', 'flying');
+  await expect(page.getByRole('heading', { level: 1, name: 'Outside flight area' })).toBeVisible({
+    timeout: 10000,
+  });
+});
+
 test('settings and the choice of mission are still there after a reload', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Flight settings' }).click();

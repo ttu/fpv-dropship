@@ -4,6 +4,7 @@ import { defaults, spawn, advance, step } from '../dist/flight.mjs';
 import { chases, cityAt, courierAt, lead } from '../dist/courier.mjs';
 import { navigation } from '../dist/navigation.mjs';
 import { beginImpact } from '../dist/impact.mjs';
+import { areaWarning } from '../dist/bounds.mjs';
 import { steer } from './sticks.mjs';
 
 const options = (level) => ({ ...defaults, course: 'courier', level });
@@ -27,6 +28,7 @@ for (const level of [1, 2, 3]) {
       }
       advance(s, o);
       assert.equal(s.lost, 0);
+      assert.equal(areaWarning(s), '');
     }
     assert.equal(s.crash, '', s.crash + ' at ' + s.time);
     assert.ok(s.complete);

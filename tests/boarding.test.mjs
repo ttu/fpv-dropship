@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults, rad } from '../dist/flight.mjs';
+import { areaWarning } from '../dist/bounds.mjs';
 import { steer } from './sticks.mjs';
 import {
   checkConvoy,
@@ -170,6 +171,7 @@ function pilot(level, rush = false, topSpeed = defaults.topSpeed) {
     }
     const next = s.defence.next;
     advance(s, o);
+    if (!rush) assert.equal(areaWarning(s), '');
     if (rush && s.bump.count) break;
     if (next !== s.defence.next && gates[next].patrol)
       assert.ok(
