@@ -30,6 +30,9 @@ jobs:
       - run: npm ci
       - name: Format
         run: npm run format:check
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
       - name: Tests
         if: ${{ !cancelled() }}
         run: npm test

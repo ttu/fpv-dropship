@@ -21,7 +21,7 @@ import {
   nextFlight,
   missionCopy,
 } from './missions.mjs';
-import { step, rad, clamp, defaults, axesFor, spawn, rates, advance, gates } from './flight.mjs';
+import { step, clamp, defaults, axesFor, spawn, rates, advance, gates } from './flight.mjs';
 import { frameClock } from './video.mjs';
 import { renderer, compass } from './view.mjs';
 const $ = (id) => document.getElementById(id),
@@ -39,7 +39,9 @@ function read(key, fallback) {
 function save(key, data) {
   try {
     localStorage.setItem(key, JSON.stringify(data));
-  } catch {}
+  } catch {
+    // The game still works when the browser blocks storage.
+  }
 }
 const preset = { ...defaults, horizon: 'both', video: 'weak', graphics: 'balanced' };
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1043,7 +1045,9 @@ function selectMission(type, level = opt.level) {
       current.searchParams.set('mission', type);
       current.searchParams.set('level', level);
       history.replaceState(null, '', current);
-    } catch {}
+    } catch {
+      // Keep the old address.
+    }
   }
   save(storeName, opt);
   reset(false);

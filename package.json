@@ -15,9 +15,13 @@
     "offline": "node scripts/version.mjs && node scripts/portable.mjs",
     "version-assets": "node scripts/version.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "lint": "eslint --max-warnings 0 . .claude"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
     "prettier": "3.10.3"
   }
 }

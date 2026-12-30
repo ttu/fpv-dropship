@@ -14,12 +14,13 @@ npm test                                 # all tests, about 5 seconds
 node --test tests/landing.test.mjs       # one test file
 node --test --test-name-pattern="<text>" # tests by title
 npm run format                           # format the code with Prettier
+npm run lint                             # find mistakes with ESLint
 npm run offline                          # rebuild the generated files
 ```
 
 - Open one flight with a link: `/?mission=<key>&level=<1-3>`. The keys are in `dist/missions.mjs`.
 - After the last edit in `dist/` or `scripts/`, run `npm run format`, then `npm run offline`. Commit the changed files in `dist/` with your change. A test fails if you forget.
-- CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It checks the format, runs `npm test`, checks that the generated files are current, and scans the history for secrets.
+- CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It checks the format, runs ESLint and `npm test`, checks that the generated files are current, and scans the history for secrets.
 - Cloudflare Workers Builds serves `dist/` as it is (`wrangler.jsonc`). It has no build step. Each PR gets a preview at `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
 - Every file in `dist/` is public. Do not put notes or test files there.
 
@@ -66,7 +67,7 @@ npm run offline                          # rebuild the generated files
 - Start a bug fix with a test that fails.
 - Test what the player can observe, not the implementation.
 - For flight and missions, fly with stick inputs (`tests/sticks.mjs`). Do not set the position during the flight to get a pass.
-- Never make a test weaker to get a pass.
+- Never make a test or a lint rule weaker to get a pass.
 
 ## Way of working
 

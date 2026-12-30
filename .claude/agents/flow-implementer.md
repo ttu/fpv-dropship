@@ -72,6 +72,7 @@ CI runs the same checks on every PR. Run them locally first. Commit, then run:
 
 ```sh
 npm run format:check
+npm run lint
 npm run offline
 git status --short     # must be empty: the generated files are committed
 npm test               # all tests, about 5 seconds

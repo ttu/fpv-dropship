@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults } from '../dist/flight.mjs';
-import { navigation } from '../dist/navigation.mjs';
 import { beginImpact, advanceImpact, drawImpact } from '../dist/impact.mjs';
 
 test('a fatal cliff collision cuts the motors, spins the airframe, and preserves the original flight', () => {

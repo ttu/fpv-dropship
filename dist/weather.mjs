@@ -123,7 +123,7 @@ for (let row = 0; row < 3; row++) {
 }
 function cloudLayer(ctx, camera, under, veil, strength) {
   if (!atlas.length) return;
-  const { s, w, h, f, mid, cy, R, U, F, rot } = camera;
+  const { s, w, h, f, mid, cy, R, U, rot } = camera;
   const roll = Math.atan2(R[1], U[1]);
   const ac = Math.abs(Math.cos(roll)),
     as = Math.abs(Math.sin(roll));

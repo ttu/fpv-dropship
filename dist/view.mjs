@@ -808,7 +808,7 @@ export function renderer(canvas) {
   function runway() {
     for (let side of [-1, 1]) {
       c.beginPath();
-      for (const { p, q, s, c: cs, k } of track) {
+      for (const { p, q, s, c: cs } of track) {
         const r = side * 4.8;
         let start = cam(p[0] + cs * r, 0.02, p[1] - s * r),
           end = cam(q[0] + cs * r, 0.02, q[1] - s * r);
@@ -816,7 +816,7 @@ export function renderer(canvas) {
       }
       stroke('#67baebc9', 1.15);
       c.beginPath();
-      for (const { p, q, s, c: cs, k } of track) {
+      for (const { p, s, c: cs } of track) {
         const r = side * 4.8;
         let a = p[0] + cs * r,
           b = p[1] - s * r;
