@@ -16,7 +16,7 @@ For the lightest load, combine Eco with **Video signal → Clean**. Select Balan
 
 ## Play offline
 
-Open `fpv-dropship-offline.html` from the extracted folder in a current desktop browser. It includes all five missions and four practice modes. No server, network connection or Node.js installation is needed for this file. Local progress and settings are separate from the website and depend on browser storage for local files. Keep the file in the same location.
+In the hosted game, choose **Flight settings → Flight → Download offline game**, or build the file with `npm run offline`. Open `fpv-dropship-offline.html` in a current desktop browser. It includes all five missions and four practice modes. No server, network connection or Node.js installation is needed for this file. Local progress and settings are separate from the website and depend on browser storage for local files. Keep the file in the same location.
 
 On an iPhone or iPad, save the HTML to local storage in Files. Import it into an HTML reader that runs JavaScript, such as Sitecase. A static attachment preview can only show opening instructions. When the game is running, the mission name and terrain appear and you can tap the list beside Launch. Storage restrictions may prevent settings and progress from persisting.
 
@@ -33,27 +33,6 @@ npm start
 Open [the local game](http://127.0.0.1:8080/) in a modern browser. Press Ctrl+C in the terminal to stop the server. If the port is busy, use `PORT=8081 npm start` on macOS or Linux.
 
 For development, serve the modules in `dist/` over HTTP. With Python 3 you can also run `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist`.
-
-## Keep the Git history
-
-The extracted project is already a Git repository on `main`. Keep the hidden `.git` directory when moving it. The first 37 commits preserve the original history through version 37 (`2b0cf44`). The export commit adds the local tools and documentation and removes the hosting manifest from the working tree. The old project ID remains in earlier commits. No remote is configured.
-
-Check the repository from the extracted folder.
-
-```sh
-git status
-git log --oneline -3
-git remote -v
-```
-
-To push the history to your own Git host, create an empty repository without an initial README, license or .gitignore. Replace the example URL below with the clone URL for that repository.
-
-```sh
-git remote add origin git@github.com:YOUR-ACCOUNT/fpv-dropship.git
-git push -u origin main
-```
-
-For a new private repo using the GitHub CLI, you can instead run `gh repo create fpv-dropship --private --source=. --remote=origin --push` from this folder. This creates a repository in the authenticated account and pushes the history.
 
 ## Fly
 
@@ -130,9 +109,9 @@ After editing game files, run `npm run offline` to refresh the versioned assets,
 
 GitHub Actions runs the tests on every pull request and every push to `main`. It also checks that the generated files are current and that the history has no secrets.
 
-Cloudflare Workers Builds serves `dist/` as static files ([`wrangler.jsonc`](wrangler.jsonc)). Each pull request gets a preview URL in a bot comment, in the form `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
+Cloudflare Workers Builds serves `dist/` as static files ([`wrangler.jsonc`](wrangler.jsonc)). A push to `main` updates the live game. Each pull request gets a preview URL in a bot comment, in the form `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
 
-To deploy somewhere else, publish only the contents of `dist/` on a static host with JavaScript MIME support for `.mjs`. Keep the repository root and `.git` outside the public directory. A Git push alone does not update the original hosted game.
+To deploy somewhere else, publish only the contents of `dist/` on a static host with JavaScript MIME support for `.mjs`. Keep the repository root and `.git` outside the public directory.
 
 ## License
 
