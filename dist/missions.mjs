@@ -243,7 +243,22 @@ export function practiceCue(s, a, hover) {
 // Only Kestrel landing practice has a downward tracking camera.
 export function cameraTilt(s, o) {
   if (o.course !== 'pad') return o.tilt;
+  if (s.complete) return -90;
   return -(42 + 43 * Math.max(0, 1 - approach(s, 'pad').offset / 20));
+}
+// At touchdown the camera almost touches the pad and sees only one color.
+// This view is level and above the landing spot. The height is in layout units.
+const touchdownHeight = 24;
+export function touchdownView(body) {
+  const [x, , z] = body.fwd,
+    length = Math.hypot(x, z);
+  return {
+    ...body,
+    y: touchdownHeight * body.scale,
+    right: [z / length, 0, -x / length],
+    up: [0, 1, 0],
+    fwd: [x / length, 0, z / length],
+  };
 }
 export function contact(body, course) {
   const s = layoutState(body),
