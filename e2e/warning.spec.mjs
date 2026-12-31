@@ -104,7 +104,7 @@ test('the warning is not on the crash screen', async ({ page }) => {
 test('the warning is not on the result screen', async ({ page }) => {
   await page.goto('/?mission=pad&level=1');
   await page.keyboard.press('Space');
-  await page.keyboard.press('KeyS', { delay: 200 });
+  await page.keyboard.press('KeyS', { delay: 100 });
   await expect(deck(page)).toHaveAttribute('data-state', 'complete', { timeout: 15000 });
   await expect(heading(page)).toBeHidden();
 });
