@@ -41,7 +41,7 @@ For development, serve the modules in `dist/` over HTTP. With Python 3 you can a
 | W / S | Raise or lower throttle |
 | A / D | Yaw left or right |
 | Arrow keys | Pitch and roll |
-| Shift | Faster rotation |
+| Shift | Faster throttle and rotation |
 | Space | Launch, pause or resume. After Tab, press the focused button |
 | R | Reset flight |
 
@@ -106,6 +106,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | --- | --- |
 | `dist/index.html`, `dist/style.css`, `dist/app.mjs` | Page, controls, UI and main loop |
 | `dist/flight.mjs`, `dist/navigation.mjs`, `dist/scale.mjs` | Shared flight physics, instruments and layout conversions |
+| `dist/keyboard.mjs` | Rule for how a held key moves a stick |
 | `dist/missions.mjs` | Mission list, objectives and progression |
 | `dist/meridian.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs` | Mission logic and routes |
 | `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
@@ -119,7 +120,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `scripts/portable.mjs`, `scripts/version.mjs` | Self-contained HTML export and versioned assets |
 | `scripts/og-image.mjs` | Draws `dist/og-image.jpg`, the picture for shared links |
 | `tests/` | Node tests, including simulated flights using stick inputs |
-| `e2e/` | Browser tests that open and launch every mission and use the Scores page and the points |
+| `e2e/` | Browser tests that open and launch every mission and use the held keys, the Scores page and the points |
 
 Run `npm install` once to get the development tools. After editing, run `npm run format` to format the code and `npm run lint` to find mistakes. `npm run e2e` opens every mission in a browser. It needs `npx playwright install chromium` once.
 

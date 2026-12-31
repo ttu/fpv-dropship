@@ -24,6 +24,7 @@ import {
   missionCopy,
 } from './missions.mjs';
 import { step, clamp, axesFor, spawn, rates, advance, gates } from './flight.mjs';
+import { moveStick } from './keyboard.mjs';
 import { preset, ranges, rateLimits, loadSettings } from './settings.mjs';
 import {
   bestScores,
@@ -95,7 +96,7 @@ const sides = [$('left'), $('right')],
     dial: el.querySelector('.dial'),
     pointer: null,
   })),
-  keys = new Set();
+  keys = new Map(); // the hold time of each pressed key, for moveStick
 function msg(text) {
   clearTimeout(toastId);
   $('toast').textContent = text;
@@ -442,28 +443,14 @@ window.addEventListener('keydown', (e) => {
   e.preventDefault();
   tabbed = false;
   if (state === 'ready') start();
-  if (state === 'flying') keys.add(e.code);
+  if (state === 'flying' && !keys.has(e.code)) keys.set(e.code, 0);
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 function keyboard(dt) {
-  const key = (k) => Number(keys.has(k)),
-    hard = key('ShiftLeft') || key('ShiftRight');
-  let i = sim.input;
-  for (let p of pads) {
+  for (const p of pads) {
     if (p.pointer !== null) continue;
-    for (let a of [p.x, p.y]) {
-      if (a === 'thr') {
-        i.thr = clamp(i.thr + (key('KeyW') - key('KeyS')) * dt * (hard ? 0.78 : 0.245));
-        continue;
-      }
-      const v =
-        a === 'roll'
-          ? key('ArrowRight') - key('ArrowLeft')
-          : a === 'yaw'
-            ? key('KeyD') - key('KeyA')
-            : key('ArrowUp') - key('ArrowDown');
-      i[a] = v ? i[a] + clamp(v * (hard ? 1 : 0.36) - i[a], -2.85 * dt, 2.85 * dt) : 0;
-    }
+    moveStick(sim.input, p.x, keys, dt);
+    moveStick(sim.input, p.y, keys, dt);
   }
 }
 function readout(id, value) {
