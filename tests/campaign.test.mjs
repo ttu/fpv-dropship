@@ -97,7 +97,7 @@ test('drone speed stays independent of the pass distance scale and stops in a ho
     initial = navigation(s, 'valley');
   assert.equal(initial.kmh, 25.2);
   assert.equal(distance(initial.range), '657 m');
-  for (const [index, length] of ['657 m', '963 m', '1.20 km'].entries()) {
+  for (const [index, length] of ['657 m', '963 m', '1.2 km'].entries()) {
     const start = spawn({ ...pass, level: index + 1 });
     assert.equal(distance(navigation(start, 'valley').range), length);
     assert.equal(approach(layoutState(start), 'valley').p.z, start.defence.exit.z);

@@ -26,5 +26,5 @@ export function navigation(s, course) {
   return { height, range, kmh };
 }
 export function distance(metres) {
-  return metres >= 1000 ? (metres / 1000).toFixed(2) + ' km' : Math.ceil(metres) + ' m';
+  return metres >= 1000 ? (metres / 1000).toFixed(1) + ' km' : Math.ceil(metres) + ' m';
 }

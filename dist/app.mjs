@@ -944,10 +944,13 @@ function instruments(range, sim, body) {
   if (opt.course === 'courier') {
     const run = chases[sim.level - 1],
       left = Math.max(0, run.seconds - sim.time);
-    const limit = metresText(run.range * sim.scale),
+    const limit = run.range * sim.scale,
       closing = range < 9 * sim.scale,
       behind = range > limit * 0.8;
-    readout('range', clock(left) + ' · Courier ' + range.toFixed(1) + ' / ' + limit + ' m');
+    readout(
+      'range',
+      clock(left) + ' · Courier ' + range.toFixed(1) + ' / ' + metresText(limit) + ' m',
+    );
     readout(
       'advice',
       sim.launchDelay
