@@ -12,4 +12,5 @@ export function layoutPoint(s) {
 export function layoutState(s) {
   return { ...s, ...layoutPoint(s) };
 }
-export const metresText = (n) => Number(n.toFixed(2));
+// Every limit that uses this is a maximum. Round down, so a player who obeys the text stays inside it.
+export const metresText = (limit) => Math.floor(limit * 10) / 10;

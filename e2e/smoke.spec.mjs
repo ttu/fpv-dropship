@@ -35,6 +35,19 @@ for (const [key, { name }] of Object.entries(missions)) {
   });
 }
 
+for (const [key, text] of [
+  ['valley', /^EXIT 1\.\d km · AGL \d+\.\dm · GRID 8\.4m$/],
+  ['courier', /^\d\d:\d\d · Courier \d+\.\d \/ 19\.6 m$/],
+]) {
+  test(`${missions[key].name} shows distances with at most one decimal in flight`, async ({
+    page,
+  }) => {
+    await page.goto(`/?mission=${key}&level=3`);
+    await launch(page);
+    await expect(page.locator('#range')).toHaveText(text);
+  });
+}
+
 test('a flight into the canyon wall shows a tip and can start again', async ({ page }) => {
   await page.goto('/?mission=valley&level=1');
   await page.keyboard.press('Space');

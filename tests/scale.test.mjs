@@ -43,7 +43,7 @@ test('both presets use the same physical pilot clearance at a circuit gate', () 
     }
 });
 
-test('Shadow Pass locks on at the displayed ceiling for both presets', () => {
+test('Shadow Pass locks on at the real ceiling and shows it rounded down for both presets', () => {
   for (const level of [1, 2, 3])
     for (const topSpeed of [80, 142])
       for (const dy of [-0.01, 0.01]) {
@@ -56,16 +56,10 @@ test('Shadow Pass locks on at the displayed ceiling for both presets', () => {
         assert.equal(s.defence.exposed, dy > 0);
         near(navigation(s, o.course).height, s.y);
         const label =
-          level === 1
-            ? topSpeed === 80
-              ? '11.25 m'
-              : '20 m'
-            : topSpeed === 80
-              ? '8.44 m'
-              : '15 m';
+          level === 1 ? (topSpeed === 80 ? '11.2 m' : '20 m') : topSpeed === 80 ? '8.4 m' : '15 m';
         assert.ok(missionCopy('valley', level, s.scale).task.includes(label));
         assert.ok(
-          missionCopy('descent', level, s.scale).tip.includes(topSpeed === 80 ? '8.44 m' : '15 m'),
+          missionCopy('descent', level, s.scale).tip.includes(topSpeed === 80 ? '8.4 m' : '15 m'),
         );
       }
 });

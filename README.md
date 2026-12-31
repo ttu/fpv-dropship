@@ -72,13 +72,13 @@ At Kestrel, the radar turns green when position, tilt, descent rate and horizont
 
 ### City Free Flight
 
-Open [City Free Flight](http://127.0.0.1:8080/?mission=city) or select it under Practice. The first bridge has 8.44 m of clearance on Standard and 15 m on Original. The city extends in all horizontal directions. Try the narrow service alleys, the gap between the two elevated roads, and the skybridges high above the avenues. The flight area extends to 350 m above street level.
+Open [City Free Flight](http://127.0.0.1:8080/?mission=city) or select it under Practice. The first bridge has 8.4 m of clearance on Standard and 15 m on Original. The city extends in all horizontal directions. Try the narrow service alleys, the gap between the two elevated roads, and the skybridges high above the avenues. The flight area extends to 350 m above street level.
 
 A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 seconds to pass at top speed. All five missions and four practices use the same scale for scenery, collision geometry and distances.
 
 ### Course scale
 
-Standard uses 0.5625 metres per layout unit. Original uses 1 metre per layout unit. The drone retains its physical size, gravity, thrust and stick rates. The HUD uses actual flight metres throughout the approach, including the orbital section at Sable. On Standard, the Shadow Pass radar ceiling is 11.25 m on Easy and 8.44 m on Medium and Hard. On Original, it is 20 m and 15 m respectively. Sable keeps the lower ceiling on every difficulty. Scores are stored separately for each preset.
+Standard uses 0.5625 metres per layout unit. Original uses 1 metre per layout unit. The drone retains its physical size, gravity, thrust and stick rates. The HUD uses actual flight metres throughout the approach, including the orbital section at Sable. On Standard, the Shadow Pass radar ceiling is 11.2 m on Easy and 8.4 m on Medium and Hard. On Original, it is 20 m and 15 m respectively. The game rounds distance limits down to one decimal. Sable keeps the lower ceiling on every difficulty. Scores are stored separately for each preset.
 
 Mission timers and patrol windows are unchanged. Moving ships traverse their scaled routes on the original schedule. On Standard, the flying start in Follow the Leader matches the courier on the opening straight. The controller has full authority from launch.
 
