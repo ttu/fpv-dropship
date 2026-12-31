@@ -51,11 +51,14 @@ In **Flight settings → Top speed**, Standard gives about 80 km/h in level flig
 
 ### Scores
 
-After a flight, the game shows its time and the best of today, of the last 7 days and ever. Open **Select flight → Scores** to see all kept scores and to erase one or all of them. The mission marks and settings stay.
+After a flight, the game shows its time or points and the best of today, of the last 7 days and ever. Open **Select flight → Scores** to see all kept scores and to erase one or all of them. The mission marks and settings stay.
 
 - Missions 01 to 04 and Kestrel Outpost score the fastest successful time. Gate circuit scores the fastest lap.
 - Follow the Leader scores the longest time before the flight ends. A crash counts.
-- City Free Flight and Free flight have no score.
+- Free flight scores points. A crash, leaving the flight area, a reset or choosing another flight ends the flight, and its points always count. All difficulty levels share one list.
+- City Free Flight has no score.
+
+In Free flight, each metre flown earns (10 − height in m) × (speed in km/h ÷ 100) points. The height is ALT on the display. You earn no points at 10 m or higher, below 20 km/h, or while the drone touches the ground and for a moment after.
 
 Each flight, level, top speed and time scale has its own scores. The game keeps the latest 50 of each, and also the current bests. A best lap from an older version has no date, so it counts only as best ever.
 
@@ -106,6 +109,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/missions.mjs` | Mission list, objectives and progression |
 | `dist/meridian.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs` | Mission logic and routes |
 | `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
+| `dist/points.mjs` | Rule for the points in Free flight |
 | `dist/scores.mjs` | Rules for scores: which count, the bests, the limit, the check of saved scores and erasing |
 | `dist/bounds.mjs` | Limits of the flight area and the warning before them |
 | `dist/contact.mjs`, `dist/impact.mjs` | Collision response, hull damage and terminal effects |
@@ -115,7 +119,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `scripts/portable.mjs`, `scripts/version.mjs` | Self-contained HTML export and versioned assets |
 | `scripts/og-image.mjs` | Draws `dist/og-image.jpg`, the picture for shared links |
 | `tests/` | Node tests, including simulated flights using stick inputs |
-| `e2e/` | Browser tests that open and launch every mission and use the Scores page |
+| `e2e/` | Browser tests that open and launch every mission and use the Scores page and the points |
 
 Run `npm install` once to get the development tools. After editing, run `npm run format` to format the code and `npm run lint` to find mistakes. `npm run e2e` opens every mission in a browser. It needs `npx playwright install chromium` once.
 
