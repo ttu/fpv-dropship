@@ -28,7 +28,7 @@ async function openScores(page) {
 }
 async function land(page) {
   await page.keyboard.press('Space');
-  await page.keyboard.press('KeyS', { delay: 200 });
+  await page.keyboard.press('KeyS', { delay: 100 });
   await expect(page.getByRole('heading', { level: 1, name: 'Touchdown' })).toBeVisible({
     timeout: 15000,
   });

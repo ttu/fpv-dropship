@@ -143,7 +143,7 @@ test('Space launches after the mouse opened the mission list and Escape closed i
 test('a landing at Kestrel shows more than the paint under the drone', async ({ page }) => {
   await page.goto('/?mission=pad&level=1');
   await page.keyboard.press('Space');
-  await page.keyboard.press('KeyS', { delay: 200 }); // Easy accepts 1 to 9% less throttle.
+  await page.keyboard.press('KeyS', { delay: 100 }); // Easy accepts 1 to 9% less throttle.
   await expect(page.getByRole('heading', { level: 1, name: 'Touchdown' })).toBeVisible({
     timeout: 15000,
   });
