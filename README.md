@@ -95,6 +95,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/flight.mjs`, `dist/navigation.mjs`, `dist/scale.mjs` | Shared flight physics, instruments and layout conversions |
 | `dist/missions.mjs` | Mission list, objectives and progression |
 | `dist/meridian.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs` | Mission logic and routes |
+| `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
 | `dist/bounds.mjs` | Limits of the flight area and the warning before them |
 | `dist/contact.mjs`, `dist/impact.mjs` | Collision response, hull damage and terminal effects |
 | `dist/urban.mjs` | City blocks, towers, bridge spans and collision geometry |
