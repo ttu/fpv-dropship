@@ -62,6 +62,24 @@ test('Board the Wayfarer warns before the drone reaches the top of the flight ar
   });
 });
 
+test('a landing at Kestrel shows more than the paint under the drone', async ({ page }) => {
+  await page.goto('/?mission=pad&level=1');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('KeyS', { delay: 200 }); // Easy accepts 1 to 9% less throttle.
+  await expect(page.getByRole('heading', { level: 1, name: 'Touchdown' })).toBeVisible({
+    timeout: 15000,
+  });
+  const paint = () =>
+    page.locator('#world').evaluate((canvas) => {
+      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] > data[i + 2] + 30) count++;
+      return count / (data.length / 4);
+    });
+  await expect.poll(paint).toBeGreaterThan(0.01);
+  expect(await paint()).toBeLessThan(0.5);
+});
+
 test('settings and the choice of mission are still there after a reload', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Flight settings' }).click();
