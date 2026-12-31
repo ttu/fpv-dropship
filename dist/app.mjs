@@ -35,6 +35,7 @@ import {
   scoreKinds,
   scoresKey,
 } from './scores.mjs';
+import { addPoints, earnsPoints } from './points.mjs';
 import { frameClock } from './video.mjs';
 import { renderer, compass } from './view.mjs';
 const $ = (id) => document.getElementById(id),
@@ -76,7 +77,9 @@ let sim = spawn(opt),
   padAxes,
   toastId;
 let elapsed = 0,
-  lastScore = null,
+  // The settings can change before a flight ends, so keep what it was flown with.
+  flightKind = scoreKind(opt),
+  lastResult = null,
   previous = null,
   redraw = true,
   rafId = null,
@@ -104,6 +107,9 @@ function format(t) {
     two(Math.floor(ticks / 6000)) + ':' + two(Math.floor(ticks / 100) % 60) + '.' + two(ticks % 100)
   );
 }
+const numbers = new Intl.NumberFormat('en');
+const formatPoints = (points) => numbers.format(Math.floor(points)) + ' pts';
+const pointsResult = (body) => formatPoints(body.points) + ' in ' + format(body.time);
 let context,
   gain,
   tones = [],
@@ -221,13 +227,20 @@ function change(to) {
 }
 function newFlight() {
   sim = spawn(opt);
-  lastScore = null;
+  flightKind = scoreKind(opt);
+}
+function clearResult() {
+  lastResult = null;
   $('bests').hidden = true;
 }
 function reset(report = true) {
+  // A crash or a finish already gave its score.
+  if (state === 'flying' || state === 'paused') scoreFlight();
+  // The points of a flight stay on the start screen until the next launch.
+  if (!earnsPoints(opt.course) || flightKind.course !== opt.course) clearResult();
   newFlight();
   change('ready');
-  msg(report ? 'Flight reset' : '');
+  msg(report && !lastResult ? 'Flight reset' : '');
 }
 function start() {
   if (state === 'impact' || panel.open || $('picker').open) return;
@@ -238,6 +251,7 @@ function start() {
   }
   if (state === 'crashed' || state === 'complete') newFlight();
   if (state !== 'flying') {
+    if (state !== 'paused') clearResult();
     msg('');
     change('flying');
   }
@@ -508,6 +522,8 @@ function telemetry(body) {
   } else if (area) readout('range', '');
   areaGuidance(area, warning);
   readout('elapsed', format(sim.time - sim.last));
+  visibility('tally', !earnsPoints(opt.course));
+  readout('points', formatPoints(body.points));
   visibility('counter', opt.course !== 'circuit');
   readout(
     'progress',
@@ -543,6 +559,7 @@ function loop(t) {
         hits = sim.defence?.hits,
         contacts = sim.bump.count;
       advance(sim, opt);
+      addPoints(sim, opt.course, step);
       elapsed -= step;
       if (
         !sim.crash &&
@@ -662,6 +679,7 @@ function brief() {
     goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the courier.';
   if (hold && type === 'port')
     goal = clock(remaining(sim)) + ' left. Follow the cyan diamond to Meridian.';
+  if (hold && earnsPoints(type)) goal = pointsResult(sim);
   if (failed) {
     if (type === 'city') {
       goal =
@@ -1162,35 +1180,40 @@ $('pick').onclick = () => {
   $('picker').showModal();
 };
 $('back').onclick = () => $('picker').close();
-const scoreCell = (label, time) =>
-  `<span><small>${label}</small> <b>${time ? format(time) : '–'}</b></span> `;
+const scoreCell = (label, value) => `<span><small>${label}</small> <b>${value || '–'}</b></span> `;
 function bestCells(kind, scores) {
   const { today, week, ever } = bestScores(kind.course, scores, Date.now());
+  // Three large numbers with a unit are too wide for a phone.
+  const show = earnsPoints(kind.course) ? numbers.format : format;
   return (
-    scoreCell('Today', today?.value) +
-    scoreCell('7 days', week?.value) +
-    scoreCell('Ever', ever?.value)
+    scoreCell('Today', today && show(today.value)) +
+    scoreCell('7 days', week && show(week.value)) +
+    scoreCell('Ever', ever && show(ever.value))
   );
 }
 function showResult(scores) {
-  const label = opt.course === 'circuit' ? 'Last lap' : 'Time';
-  $('bests').innerHTML = scoreCell(label, lastScore) + bestCells(scoreKind(opt), scores);
+  $('bests').innerHTML = lastResult.cells + bestCells(lastResult.kind, scores);
   $('bests').hidden = false;
 }
-function keepScore(time) {
-  lastScore = time;
-  showResult(recordScore(store, scoreKind(opt), time, Date.now()));
+function keepScore(value) {
+  const kind = flightKind;
+  const cells = earnsPoints(kind.course)
+    ? `<b class="flight">${pointsResult(sim)}</b> `
+    : scoreCell(kind.course === 'circuit' ? 'Last lap' : 'Time', format(value));
+  lastResult = { kind, cells };
+  showResult(value ? recordScore(store, kind, value, Date.now()) : loadScores(store, kind));
 }
 function scoreFlight() {
-  const time = flightScore(opt.course, sim);
-  if (time) keepScore(time);
+  const value = flightScore(flightKind.course, sim);
+  // A flight without points gives no score, but the player still sees its result.
+  if (value || earnsPoints(flightKind.course)) keepScore(value ?? 0);
 }
 function confirmErase(question, action) {
   $('question').textContent = question;
   $('erase').onclick = () => {
     $('confirm').close();
     action();
-    if (lastScore) showResult(loadScores(store, scoreKind(opt)));
+    if (lastResult) showResult(loadScores(store, lastResult.kind));
   };
   $('confirm').showModal();
 }
@@ -1201,13 +1224,13 @@ const scoreDate = ({ at }) =>
 function scoreRow(kind, score) {
   const row = document.createElement('li'),
     erase = document.createElement('button'),
-    time = format(score.value),
+    value = (earnsPoints(kind.course) ? formatPoints : format)(score.value),
     date = scoreDate(score);
-  row.innerHTML = `<b>${time}</b><span>${date}</span>`;
+  row.innerHTML = `<b>${value}</b><span>${date}</span>`;
   erase.textContent = 'Erase';
-  erase.setAttribute('aria-label', `Erase ${time}, ${date}`);
+  erase.setAttribute('aria-label', `Erase ${value}, ${date}`);
   erase.onclick = () =>
-    confirmErase(`Erase the score ${time} (${date})?`, () => {
+    confirmErase(`Erase the score ${value} (${date})?`, () => {
       const section = row.closest('details'),
         index = [...row.parentNode.children].indexOf(row);
       eraseScore(store, kind, score);
@@ -1255,7 +1278,8 @@ function listScores() {
   }
   $('eraseAll').disabled = !list.children.length;
   if (!list.children.length)
-    list.innerHTML = '<p>No scores yet. Finish a mission, a landing or a lap to get one.</p>';
+    list.innerHTML =
+      '<p>No scores yet. Finish a mission, a landing or a lap, or fly low in Free flight.</p>';
   if (open) open.open = true;
   return open;
 }

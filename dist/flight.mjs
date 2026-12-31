@@ -174,6 +174,8 @@ export function spawn(o, index = 0) {
     next: index,
     started: false,
     lap: 0,
+    points: 0,
+    touched: -Infinity,
     crash: '',
     bump: newContactState(),
     ground,

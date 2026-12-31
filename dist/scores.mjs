@@ -1,12 +1,14 @@
 import { hasObjective, levels, missions } from './missions.mjs';
+import { earnsPoints } from './points.mjs';
 import { courseScale } from './scale.mjs';
 import { choices } from './settings.mjs';
 const latest = 50;
 const lapCourse = 'circuit';
 // Follow the Leader ends at a fixed time, so a longer flight is better there.
 const longerIsBetter = (course) => course === 'courier';
+const higherIsBetter = (course) => longerIsBetter(course) || earnsPoints(course);
 
-// Each flight, level, top speed and time scale has its own scores. The circuit has no levels.
+// Each flight, level, top speed and time scale has its own scores. Only flights with an objective have levels.
 export const scoreKind = ({ course, level, topSpeed, speed }) => ({
   course,
   level: hasObjective(course) ? level : 1,
@@ -14,7 +16,7 @@ export const scoreKind = ({ course, level, topSpeed, speed }) => ({
   speed,
 });
 export const scoreKinds = Object.keys(missions)
-  .filter((course) => hasObjective(course) || course === lapCourse)
+  .filter((course) => hasObjective(course) || course === lapCourse || earnsPoints(course))
   .flatMap((course) =>
     (hasObjective(course) ? levels : levels.slice(0, 1)).flatMap((_, i) =>
       choices.topSpeed.flatMap((topSpeed) =>
@@ -28,13 +30,15 @@ export const scoresKey = ({ course, level, topSpeed, speed }) =>
 const oldBestKey = (kind) =>
   'vector.best.' + kind.speed + (courseScale(kind) === 1 ? '' : '.standard');
 
-// The time of a flight that ended, or null if it gives no score. Laps count during the flight.
+// The time or the points of a flight that ended, or null if it gives no score.
+// Laps count during the flight.
 export function flightScore(course, body) {
+  if (earnsPoints(course)) return Math.floor(body.points) || null;
   const counts = body.complete || (body.crash && longerIsBetter(course));
   return (hasObjective(course) && counts && body.time) || null;
 }
 
-const validValue = (value) => Number.isFinite(value) && value > 0 && value < 1e6;
+const validValue = (value) => Number.isFinite(value) && value > 0 && value < 1e9;
 const validDate = (at) => Number.isFinite(at) && at > 0 && !Number.isNaN(new Date(at).getTime());
 
 // `store` reads, saves and removes values by key. A score without a date has `at: null`.
@@ -61,7 +65,7 @@ export function bestScores(course, scores, now) {
   };
   const best = (list) =>
     list.reduce((a, b) => {
-      const better = longerIsBetter(course) ? a?.value > b.value : a?.value < b.value;
+      const better = higherIsBetter(course) ? a?.value > b.value : a?.value < b.value;
       return better ? a : b;
     }, null);
   const since = (start) => scores.filter(({ at }) => at >= start && at < midnight(1));
