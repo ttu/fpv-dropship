@@ -45,9 +45,19 @@ For development, serve the modules in `dist/` over HTTP. With Python 3 you can a
 | Space | Launch, pause or resume. After Tab, press the focused button |
 | R | Reset flight |
 
-Use the on-screen sticks for touch control. Flight settings include stick mode, rates, camera tilt and video signal. Settings, completed missions and best times are stored in the browser for each site address. A local copy starts with its own progress.
+Use the on-screen sticks for touch control. Flight settings include stick mode, rates, camera tilt and video signal. Settings, completed missions and scores are stored in the browser for each site address. A local copy starts with its own progress.
 
 In **Flight settings → Top speed**, Standard gives about 80 km/h in level flight at the default thrust setting. Original gives about 142 km/h. The extra drag builds above 50 km/h. Wind, dives and power settings can change the measured speed. Switching presets restarts the flight.
+
+### Scores
+
+After a flight, the game shows its time and the best of today, of the last 7 days and ever. Open **Select flight → Scores** to see all kept scores and to erase one or all of them. The mission marks and settings stay.
+
+- Missions 01 to 04 and Kestrel Outpost score the fastest successful time. Gate circuit scores the fastest lap.
+- Follow the Leader scores the longest time before the flight ends. A crash counts.
+- City Free Flight and Free flight have no score.
+
+Each flight, level, top speed and time scale has its own scores. The game keeps the latest 50 of each, and also the current bests. A best lap from an older version has no date, so it counts only as best ever.
 
 ### Landing practice
 
@@ -65,7 +75,7 @@ A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 se
 
 ### Course scale
 
-Standard uses 0.5625 metres per layout unit. Original uses 1 metre per layout unit. The drone retains its physical size, gravity, thrust and stick rates. The HUD uses actual flight metres throughout the approach, including the orbital section at Sable. On Standard, the Shadow Pass radar ceiling is 11.25 m on Easy and 8.44 m on Medium and Hard. On Original, it is 20 m and 15 m respectively. Sable keeps the lower ceiling on every difficulty. Gate circuit best times are stored separately for each preset.
+Standard uses 0.5625 metres per layout unit. Original uses 1 metre per layout unit. The drone retains its physical size, gravity, thrust and stick rates. The HUD uses actual flight metres throughout the approach, including the orbital section at Sable. On Standard, the Shadow Pass radar ceiling is 11.25 m on Easy and 8.44 m on Medium and Hard. On Original, it is 20 m and 15 m respectively. Sable keeps the lower ceiling on every difficulty. Scores are stored separately for each preset.
 
 Mission timers and patrol windows are unchanged. Moving ships traverse their scaled routes on the original schedule. On Standard, the flying start in Follow the Leader matches the courier on the opening straight. The controller has full authority from launch.
 
@@ -96,6 +106,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/missions.mjs` | Mission list, objectives and progression |
 | `dist/meridian.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs` | Mission logic and routes |
 | `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
+| `dist/scores.mjs` | Rules for scores: which count, the bests, the limit, the check of saved scores and erasing |
 | `dist/bounds.mjs` | Limits of the flight area and the warning before them |
 | `dist/contact.mjs`, `dist/impact.mjs` | Collision response, hull damage and terminal effects |
 | `dist/urban.mjs` | City blocks, towers, bridge spans and collision geometry |
@@ -104,7 +115,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `scripts/portable.mjs`, `scripts/version.mjs` | Self-contained HTML export and versioned assets |
 | `scripts/og-image.mjs` | Draws `dist/og-image.jpg`, the picture for shared links |
 | `tests/` | Node tests, including simulated flights using stick inputs |
-| `e2e/` | Browser tests that open and launch every mission |
+| `e2e/` | Browser tests that open and launch every mission and use the Scores page |
 
 Run `npm install` once to get the development tools. After editing, run `npm run format` to format the code and `npm run lint` to find mistakes. `npm run e2e` opens every mission in a browser. It needs `npx playwright install chromium` once.
 

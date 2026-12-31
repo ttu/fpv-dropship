@@ -25,6 +25,17 @@ import {
 } from './missions.mjs';
 import { step, clamp, axesFor, spawn, rates, advance, gates } from './flight.mjs';
 import { preset, ranges, rateLimits, loadSettings } from './settings.mjs';
+import {
+  bestScores,
+  eraseAllScores,
+  eraseScore,
+  flightScore,
+  loadScores,
+  recordScore,
+  scoreKind,
+  scoreKinds,
+  scoresKey,
+} from './scores.mjs';
 import { frameClock } from './video.mjs';
 import { renderer, compass } from './view.mjs';
 const $ = (id) => document.getElementById(id),
@@ -46,6 +57,14 @@ function save(key, data) {
     // The game still works when the browser blocks storage.
   }
 }
+function remove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // The browser blocks storage, so there is nothing to remove.
+  }
+}
+const store = { read, save, remove };
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let opt = loadSettings(read(storeName, {}));
 const requested = new URLSearchParams(location.search).get('mission');
@@ -58,6 +77,7 @@ let sim = spawn(opt),
   padAxes,
   toastId;
 let elapsed = 0,
+  lastScore = null,
   previous = null,
   redraw = true,
   rafId = null,
@@ -200,8 +220,13 @@ function change(to) {
   audio();
   refresh();
 }
-function reset(report = true) {
+function newFlight() {
   sim = spawn(opt);
+  lastScore = null;
+  $('bests').hidden = true;
+}
+function reset(report = true) {
+  newFlight();
   change('ready');
   msg(report ? 'Flight reset' : '');
 }
@@ -212,7 +237,7 @@ function start() {
     selectMission(next.course, next.level);
     return;
   }
-  if (state === 'crashed' || state === 'complete') sim = spawn(opt);
+  if (state === 'crashed' || state === 'complete') newFlight();
   if (state !== 'flying') {
     msg('');
     change('flying');
@@ -526,6 +551,7 @@ function loop(t) {
       )
         impactSound();
       if (sim.complete) {
+        scoreFlight();
         if (missions[opt.course].id) {
           const completions = read('vector.completed', {});
           completions[recordKey(opt.course, opt.level)] = true;
@@ -540,6 +566,7 @@ function loop(t) {
         break;
       }
       if (sim.crash) {
+        scoreFlight();
         impact = beginImpact(sim, opt.course, motion.matches);
         if (impact) {
           impactSound(true);
@@ -550,12 +577,9 @@ function loop(t) {
         break;
       }
       if (last === 0 && sim.next === 1 && sim.lap) {
-        const bestKey = lapKey();
-        const best = read(bestKey, null);
-        if (best === null || best > sim.lap) {
-          save(bestKey, sim.lap);
-          msg('New best  ' + format(sim.lap));
-        } else msg('Lap  ' + format(sim.lap));
+        const best = bestLap();
+        keepScore(sim.lap);
+        msg((!best || best.value > sim.lap ? 'New best  ' : 'Lap  ') + format(sim.lap));
       }
     }
     audio();
@@ -1054,6 +1078,117 @@ $('pick').onclick = () => {
   $('picker').showModal();
 };
 $('back').onclick = () => $('picker').close();
+const scoreCell = (label, time) =>
+  `<span><small>${label}</small> <b>${time ? format(time) : '–'}</b></span> `;
+function bestCells(kind, scores) {
+  const { today, week, ever } = bestScores(kind.course, scores, Date.now());
+  return (
+    scoreCell('Today', today?.value) +
+    scoreCell('7 days', week?.value) +
+    scoreCell('Ever', ever?.value)
+  );
+}
+function showResult(scores) {
+  const label = opt.course === 'circuit' ? 'Last lap' : 'Time';
+  $('bests').innerHTML = scoreCell(label, lastScore) + bestCells(scoreKind(opt), scores);
+  $('bests').hidden = false;
+}
+function keepScore(time) {
+  lastScore = time;
+  showResult(recordScore(store, scoreKind(opt), time, Date.now()));
+}
+function scoreFlight() {
+  const time = flightScore(opt.course, sim);
+  if (time) keepScore(time);
+}
+function confirmErase(question, action) {
+  $('question').textContent = question;
+  $('erase').onclick = () => {
+    $('confirm').close();
+    action();
+    if (lastScore) showResult(loadScores(store, scoreKind(opt)));
+  };
+  $('confirm').showModal();
+}
+const scoreDate = ({ at }) =>
+  at === null
+    ? 'No date'
+    : new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+function scoreRow(kind, score) {
+  const row = document.createElement('li'),
+    erase = document.createElement('button'),
+    time = format(score.value),
+    date = scoreDate(score);
+  row.innerHTML = `<b>${time}</b><span>${date}</span>`;
+  erase.textContent = 'Erase';
+  erase.setAttribute('aria-label', `Erase ${time}, ${date}`);
+  erase.onclick = () =>
+    confirmErase(`Erase the score ${time} (${date})?`, () => {
+      const section = row.closest('details'),
+        index = [...row.parentNode.children].indexOf(row);
+      eraseScore(store, kind, score);
+      const next = scoreSection(kind);
+      if (!next) {
+        section.remove();
+        if (!$('scoreList').children.length) listScores();
+        $('closeScores').focus();
+        return;
+      }
+      next.open = true;
+      section.replaceWith(next);
+      const buttons = next.querySelectorAll('li button');
+      buttons[Math.min(index, buttons.length - 1)].focus();
+    });
+  row.append(erase);
+  return row;
+}
+function scoreSection(kind) {
+  const scores = loadScores(store, kind);
+  if (!scores.length) return null;
+  const { id, name } = missions[kind.course],
+    section = document.createElement('details'),
+    rows = document.createElement('ul');
+  const level = hasObjective(kind.course)
+    ? 'L' + kind.level + ' ' + levels[kind.level - 1] + ' · '
+    : '';
+  section.innerHTML =
+    `<summary><b>${id} ${name}</b> <span>${level}${kind.topSpeed} km/h · ${kind.speed}×</span> ` +
+    `<span class="bests">${bestCells(kind, scores)}</span></summary>`;
+  rows.append(...scores.map((score) => scoreRow(kind, score)).reverse());
+  section.append(rows);
+  return section;
+}
+function listScores() {
+  const list = $('scoreList'),
+    current = scoresKey(scoreKind(opt));
+  list.replaceChildren();
+  let open = null;
+  for (const kind of scoreKinds) {
+    const section = scoreSection(kind);
+    if (!section) continue;
+    if (scoresKey(kind) === current) open = section;
+    list.append(section);
+  }
+  $('eraseAll').disabled = !list.children.length;
+  if (!list.children.length)
+    list.innerHTML = '<p>No scores yet. Finish a mission, a landing or a lap to get one.</p>';
+  if (open) open.open = true;
+  return open;
+}
+$('openScores').onclick = () => {
+  const open = listScores();
+  $('scores').showModal();
+  $('scoreList').scrollTop = 0;
+  open?.scrollIntoView({ block: 'start' });
+};
+$('closeScores').onclick = () => $('scores').close();
+$('keep').onclick = () => $('confirm').close();
+$('eraseAll').onclick = () =>
+  confirmErase('Erase all scores of all flights? “Clear” marks and settings stay.', () => {
+    eraseAllScores(store);
+    listScores();
+    $('closeScores').focus();
+  });
 for (const [key, text, min, max, step, unit] of ranges) {
   const e = document.createElement('div');
   e.className = 'field';
@@ -1151,12 +1286,15 @@ function gestures() {
       ? 'Drag from your first touch on either side. Pick the throttle back up anywhere without a jump.'
       : 'Each stick follows your finger’s position on its dial. Touch the throttle knob before moving.';
 }
-function lapKey() {
-  return 'vector.best.' + opt.speed + (courseScale(opt) === 1 ? '' : '.standard');
+function bestLap() {
+  const kind = scoreKind({ ...opt, course: 'circuit' });
+  return bestScores(kind.course, loadScores(store, kind), Date.now()).ever;
 }
 function personal() {
-  const b = read(lapKey(), null);
-  $('personal').textContent = b ? 'Best circuit at ' + opt.speed + '× speed · ' + format(b) : '';
+  const b = bestLap();
+  $('personal').textContent = b
+    ? 'Best circuit at ' + opt.speed + '× speed · ' + format(b.value)
+    : '';
 }
 function populate() {
   $('spaceNote').hidden = opt.course !== 'carrier';
