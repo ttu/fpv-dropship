@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="mark.svg?v=dropship">
-<link rel="stylesheet" href="style.css?v=eee3dab43605">
+<link rel="stylesheet" href="style.css?v=f8319461a0b0">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -101,7 +101,7 @@
  </header>
  <div id="lostControl" role="status">Control lost</div>
  <div id="briefing">
-  <div id="chapter"></div><h1 id="missionName">FPV Dropship</h1><p id="objective"></p>
+  <div id="chapter"></div><h1 id="missionName">FPV Dropship</h1><p id="objective"></p><p id="bests" class="bests" hidden></p>
   <noscript><p>Free FPV drone simulator in your browser. Practice acro stick control in story missions, a landing pad, a gate circuit and a city. Works offline.</p><p>The game needs JavaScript. Turn it on in your browser and reload the page.</p></noscript>
  </div>
  <div class="reticle"><i></i><i></i><i></i></div>
@@ -129,10 +129,19 @@
  <div id="toast" role="status"></div>
 </main>
 <dialog id="picker" aria-labelledby="missionHeading">
- <div class="panel-top"><h1 id="missionHeading">Select flight</h1><button id="back" aria-label="Back"><svg><use href="#closeIcon"/></svg></button></div>
+ <div class="panel-top"><h1 id="missionHeading">Select flight</h1><button id="openScores">Scores</button><button id="back" aria-label="Back"><svg><use href="#closeIcon"/></svg></button></div>
  <div id="levels" role="group" aria-label="Difficulty"></div>
  <div id="levelInfo"></div>
  <div class="scroll" id="choices"></div>
+</dialog>
+<dialog id="scores" aria-labelledby="scoresHeading">
+ <div class="panel-top"><h1 id="scoresHeading">Scores</h1><button id="closeScores" aria-label="Close scores"><svg><use href="#closeIcon"/></svg></button></div>
+ <div class="scroll" id="scoreList"></div>
+ <footer><button id="eraseAll">Erase all scores</button></footer>
+</dialog>
+<dialog id="confirm" role="alertdialog" aria-labelledby="question">
+ <p id="question"></p>
+ <footer><button id="keep">Cancel</button><button id="erase">Erase</button></footer>
 </dialog>
 <dialog id="panel" aria-labelledby="heading">
  <div class="panel-top"><h1 id="heading">Flight settings</h1><button id="close" aria-label="Close settings"><svg><use href="#closeIcon"/></svg></button></div>
@@ -182,32 +191,33 @@
  </div>
  <footer><button id="defaults">Restore defaults</button><button id="done">Done</button></footer>
 </dialog>
-<script defer src="install.js?v=eee3dab43605"></script>
+<script defer src="install.js?v=f8319461a0b0"></script>
 <script type="importmap">
 {
   "imports": {
-    "./attitude.mjs": "./attitude.mjs?v=eee3dab43605",
-    "./boarding.mjs": "./boarding.mjs?v=eee3dab43605",
-    "./bounds.mjs": "./bounds.mjs?v=eee3dab43605",
-    "./cockpit.mjs": "./cockpit.mjs?v=eee3dab43605",
-    "./contact.mjs": "./contact.mjs?v=eee3dab43605",
-    "./courier.mjs": "./courier.mjs?v=eee3dab43605",
-    "./defence.mjs": "./defence.mjs?v=eee3dab43605",
-    "./descent.mjs": "./descent.mjs?v=eee3dab43605",
-    "./flight.mjs": "./flight.mjs?v=eee3dab43605",
-    "./impact.mjs": "./impact.mjs?v=eee3dab43605",
-    "./meridian.mjs": "./meridian.mjs?v=eee3dab43605",
-    "./missions.mjs": "./missions.mjs?v=eee3dab43605",
-    "./navigation.mjs": "./navigation.mjs?v=eee3dab43605",
-    "./scale.mjs": "./scale.mjs?v=eee3dab43605",
-    "./settings.mjs": "./settings.mjs?v=eee3dab43605",
-    "./terrain.mjs": "./terrain.mjs?v=eee3dab43605",
-    "./urban.mjs": "./urban.mjs?v=eee3dab43605",
-    "./video.mjs": "./video.mjs?v=eee3dab43605",
-    "./view.mjs": "./view.mjs?v=eee3dab43605",
-    "./weather.mjs": "./weather.mjs?v=eee3dab43605"
+    "./attitude.mjs": "./attitude.mjs?v=f8319461a0b0",
+    "./boarding.mjs": "./boarding.mjs?v=f8319461a0b0",
+    "./bounds.mjs": "./bounds.mjs?v=f8319461a0b0",
+    "./cockpit.mjs": "./cockpit.mjs?v=f8319461a0b0",
+    "./contact.mjs": "./contact.mjs?v=f8319461a0b0",
+    "./courier.mjs": "./courier.mjs?v=f8319461a0b0",
+    "./defence.mjs": "./defence.mjs?v=f8319461a0b0",
+    "./descent.mjs": "./descent.mjs?v=f8319461a0b0",
+    "./flight.mjs": "./flight.mjs?v=f8319461a0b0",
+    "./impact.mjs": "./impact.mjs?v=f8319461a0b0",
+    "./meridian.mjs": "./meridian.mjs?v=f8319461a0b0",
+    "./missions.mjs": "./missions.mjs?v=f8319461a0b0",
+    "./navigation.mjs": "./navigation.mjs?v=f8319461a0b0",
+    "./scale.mjs": "./scale.mjs?v=f8319461a0b0",
+    "./scores.mjs": "./scores.mjs?v=f8319461a0b0",
+    "./settings.mjs": "./settings.mjs?v=f8319461a0b0",
+    "./terrain.mjs": "./terrain.mjs?v=f8319461a0b0",
+    "./urban.mjs": "./urban.mjs?v=f8319461a0b0",
+    "./video.mjs": "./video.mjs?v=f8319461a0b0",
+    "./view.mjs": "./view.mjs?v=f8319461a0b0",
+    "./weather.mjs": "./weather.mjs?v=f8319461a0b0"
   }
 }
 </script>
-<script type="module" src="app.mjs?v=eee3dab43605"></script>
+<script type="module" src="app.mjs?v=f8319461a0b0"></script>
 </body></html>

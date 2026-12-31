@@ -25,7 +25,7 @@ export const rateLimits = {
   ],
 };
 // The values of each list on the settings page, and of the mission picker.
-const choices = {
+export const choices = {
   start: ['cruise', 'hover', 'pad'],
   speed: [1, 0.8, 0.6],
   topSpeed: [standardKmh, 142],

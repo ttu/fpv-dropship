@@ -1259,6 +1259,7 @@ nav {
 nav button,
 #pick,
 #back,
+#closeScores,
 #close {
   background: var(--steel);
   border: 1px solid var(--rim);
@@ -1273,6 +1274,7 @@ nav button,
 nav button:hover,
 #pick:hover,
 #back:hover,
+#closeScores:hover,
 #close:hover {
   background: #415d70;
   color: var(--a);
@@ -2344,4 +2346,134 @@ footer {
       margin-bottom: 60px;
     }
   }
+}
+
+/* Scores: the result of a flight, the Scores page and its confirmation. */
+.bests {
+  display: flex;
+  justify-content: center;
+  gap: 6px 18px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.bests span {
+  display: grid;
+  gap: 2px;
+}
+.bests small {
+  color: var(--signal);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+.bests b {
+  color: var(--paper);
+  font-size: 0.88rem;
+}
+#bests {
+  margin: 10px 0 0;
+}
+#deck[data-state='crashed'] #bests {
+  justify-content: space-between;
+  gap: 6px;
+}
+/* On an upright phone the times need the space of the gyro. */
+@media (orientation: portrait) {
+  #deck:not([data-state='flying']):has(#bests:not([hidden])) #gyro {
+    opacity: 0;
+  }
+}
+#openScores {
+  margin-left: auto;
+  padding: 0 14px;
+  min-height: 40px;
+  border: 1px solid var(--a);
+  border-radius: 3px;
+  background: var(--screen);
+  color: var(--a);
+  font: bold 0.88rem var(--mono);
+}
+#closeScores {
+  width: 40px;
+  min-height: 40px;
+}
+#scores {
+  height: min(90dvh, 780px);
+}
+#scoreList {
+  flex: 1;
+  color: #bccfd9;
+}
+#scoreList details {
+  margin: 10px 0;
+  border: 1px solid #49606c;
+  border-radius: 2px;
+  background: var(--screen);
+}
+#scoreList summary {
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+#scoreList summary:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 2px;
+}
+#scoreList summary > b {
+  color: var(--paper);
+  font-size: 1rem;
+}
+#scoreList summary > span:not(.bests) {
+  display: block;
+  margin: 4px 0 8px;
+}
+#scoreList .bests {
+  justify-content: flex-start;
+}
+#scoreList ul {
+  margin: 0;
+  padding: 0 14px;
+  list-style: none;
+}
+#scoreList li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #2c404c;
+  font-size: 0.84rem;
+}
+#scoreList li b {
+  color: var(--paper);
+  font-family: var(--mono);
+}
+#scoreList li span {
+  flex: 1;
+  text-wrap: balance;
+}
+#scoreList li button,
+#eraseAll {
+  min-height: 44px;
+  padding: 0 8px;
+  color: #ffb69e;
+}
+#eraseAll:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#confirm {
+  width: min(86vw, 360px);
+}
+#confirm p {
+  margin: 0;
+  padding: 22px;
+  line-height: 1.45;
+}
+#confirm button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--rim);
+  border-radius: 2px;
+}
+#confirm #erase {
+  border-color: #ffb69e;
+  color: #ffb69e;
 }
