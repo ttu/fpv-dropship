@@ -74,6 +74,9 @@ const requested = new URLSearchParams(location.search).get('mission');
 if (Object.hasOwn(missions, requested)) opt.course = requested;
 const requestedLevel = Number(new URLSearchParams(location.search).get('level'));
 if (levels[requestedLevel - 1]) opt.level = requestedLevel;
+// The warning counts as shown from the first load, also when the player does not launch.
+deck.classList.toggle('warn', !read('vector.warned', false));
+save('vector.warned', true);
 let sim = spawn(opt),
   state = 'ready',
   impact = null,
@@ -254,6 +257,7 @@ function start() {
   }
   if (state === 'crashed' || state === 'complete') newFlight();
   if (state !== 'flying') {
+    deck.classList.remove('warn');
     if (state !== 'paused') clearResult();
     msg('');
     change('flying');

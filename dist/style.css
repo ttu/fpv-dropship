@@ -1781,7 +1781,7 @@ footer {
   align-items: center;
   width: clamp(315px, 27vw, 438px);
   padding: 6px 12px;
-  background: #041419;
+  background: #041419f2;
   border: 1px solid #73929bba;
   border-radius: 2px;
   font: bold 0.87rem var(--mono);
@@ -2323,7 +2323,7 @@ footer {
 }
 /* A smaller window has no space for the keys. */
 @media (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 1024px) and (min-height: 540px),
-  (hover: hover) and (pointer: fine) and (orientation: portrait) and (min-width: 700px) and (min-height: 750px) {
+  (hover: hover) and (pointer: fine) and (orientation: portrait) and (min-height: 700px) {
   #deck[data-state='ready'] .keys {
     display: grid;
     gap: 5px;
@@ -2336,25 +2336,19 @@ footer {
     justify-items: center;
   }
   /* In these windows the keys use the space of the gyro, which is level before launch. */
-  @media (max-height: 620px) {
+  @media (orientation: portrait), (max-height: 620px) {
     #deck[data-state='ready'] #gyro {
       opacity: 0;
     }
   }
-  @media (orientation: portrait) and (min-height: 1000px) {
+  @media (orientation: portrait) {
     #deck[data-state='ready'] .center {
       margin-bottom: 60px;
     }
   }
-  /* After a flight the points need the space of the Launch key. */
-  @media (orientation: portrait) and (max-height: 880px) {
-    #deck:has(#bests:not([hidden])) #ready .keys {
-      visibility: hidden;
-    }
-  }
 }
 
-/* The warning above Launch, only on the start screen. */
+/* The warning above Launch. It shows only from the first load of the game to the first launch. */
 #warning {
   display: none;
   /* Stay between the sticks, also when the player makes them larger. */
@@ -2368,7 +2362,7 @@ footer {
   white-space: normal;
   text-wrap: balance;
 }
-#deck[data-state='ready'] #warning {
+#deck.warn #warning {
   display: block;
 }
 #warning h2 {
@@ -2409,15 +2403,26 @@ footer {
     line-height: 1.16;
   }
 }
-/* On a small screen the warning needs the space of the readings and of the gyro. Before launch they do not change. */
+/* On a small screen the warning uses the space of the readings, the gyro and the keys. */
 @media (orientation: portrait), (max-height: 620px) {
-  #deck[data-state='ready'] #telemetry {
+  #deck.warn #telemetry {
     display: none;
   }
 }
 @media (orientation: portrait) {
-  #deck[data-state='ready'] #gyro {
+  #deck.warn #gyro {
     opacity: 0;
+  }
+}
+@media (orientation: portrait) and (max-width: 699px),
+  (orientation: portrait) and (max-height: 749px) {
+  #deck.warn .keys {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-height: 999px) {
+  #deck.warn .center {
+    margin-bottom: 0;
   }
 }
 
