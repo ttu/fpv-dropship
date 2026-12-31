@@ -50,11 +50,12 @@ test('six missions progress from Easy to Hard, then start a fresh run', () => {
   assert.deepEqual(at, { course: 'port', level: 1 });
 });
 test('Kestrel is a repeatable, unnumbered landing exercise at each difficulty', () => {
-  assert.deepEqual(practice, ['pad', 'circuit', 'city', 'free']);
+  assert.deepEqual(practice, ['pad', 'circuit', 'city', 'harbor', 'free']);
   assert.ok(
     hasObjective('pad') &&
       !hasObjective('circuit') &&
       !hasObjective('city') &&
+      !hasObjective('harbor') &&
       !hasObjective('free'),
   );
   for (const level of [1, 2, 3]) {
@@ -109,7 +110,7 @@ test('drone speed stays independent of the pass distance scale and stops in a ho
   const current = navigation(s, 'valley');
   assert.ok(current.kmh > 40 && current.kmh < 50);
   assert.ok(Math.abs(initial.range - current.range - s.z) < 1e-6);
-  for (const course of ['valley', 'port', 'pad', 'carrier', 'free', 'city', 'circuit']) {
+  for (const course of ['valley', 'port', 'pad', 'carrier', 'free', 'city', 'harbor', 'circuit']) {
     assert.equal(navigation(spawn({ ...defaults, course, start: 'hover' }), course).kmh, 0);
   }
 });

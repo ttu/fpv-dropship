@@ -87,6 +87,15 @@ export const missions = {
       'Explore the city in any direction. Dive through alleys, skim the rooftops or follow the elevated rails.',
     height: 9,
   },
+  harbor: {
+    id: '',
+    name: 'Harbor Free Flight',
+    task: 'Fly under the tall bridges, along the track and through the canyon.',
+    brief:
+      'Explore an open harbor at night. Fly under the tall bridges, along the raised train track and through the canyon in the west.',
+    tip: 'Fly below 10 m and faster than 20 km/h to earn points. Lower and faster earns more.',
+    height: 12,
+  },
   free: {
     id: '',
     name: 'Free flight',
@@ -267,6 +276,18 @@ export function practiceCue(s, a, hover) {
   }
   return s.vy > 0.2 ? 'Lower throttle to descend' : 'Over pad · Land at ≤ ' + a.limit + ' m/s';
 }
+const harborTips = {
+  'Bridge strike': 'Aim below the lit edge or climb over the span.',
+  'Terrain impact': 'Climb above the rim or stay in the middle of the canyon.',
+  'Pillar strike': 'Line up between the supports.',
+  'Cable strike': 'Fly under the deck or over the cables.',
+  'Train strike': 'Climb over the train or fly beside the track.',
+  'Building strike': 'Bank earlier or take a wider road.',
+  'Crane strike': 'Fly under the arm of the crane or stay over the water.',
+  'Ship strike': 'Climb over the ship or fly around it.',
+  'Cargo strike': 'Climb over the containers.',
+  'Outside flight area': 'Stay lower and closer to the harbor.',
+};
 export function failedFlightTip(s, type) {
   const pos = layoutState(s),
     m = missionCopy(type, s.level, s.scale);
@@ -284,6 +305,8 @@ export function failedFlightTip(s, type) {
           : s.crash === 'Outside flight area'
             ? 'Stay below 350 m.'
             : 'Add throttle to level off above the street.';
+  } else if (type === 'harbor') {
+    return harborTips[s.crash] ?? 'Add throttle to level off above the water.';
   } else if (type === 'courier') {
     return s.crash === 'Courier escaped'
       ? 'Stay within ' + m.range + ' m. Follow the amber trail around corners.'

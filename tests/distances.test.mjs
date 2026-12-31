@@ -12,6 +12,7 @@ const realLimit = {
   descent: (s) => s.defence.ceiling * s.scale,
   courier: (s) => chases[s.level - 1].range * s.scale,
   city: (s) => s.area.top,
+  harbor: () => 10,
   rescue: (s) => rescues[s.level - 1].ceiling * s.scale,
   free: () => 10,
 };

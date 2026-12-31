@@ -1,4 +1,14 @@
 import { layoutState } from './scale.mjs';
+import {
+  harborSolids,
+  waters,
+  roads,
+  island,
+  railX,
+  cableRadius,
+  canyonCenter,
+} from './harbor.mjs';
+import { harborScene, farToNear, hides } from './scenery.mjs';
 import { nearbyBlocks, blockSize, inCity } from './urban.mjs';
 import { clinic, rescues, rescueTarget } from './rescue.mjs';
 import { courierAt, chases, cityAt } from './courier.mjs';
@@ -172,6 +182,94 @@ const halos = {
   [amber]: haloTexture('#ffac41'),
   [red]: haloTexture('#ff3921'),
 };
+// Distant scenery fades into the night haze. One color per step avoids new strings in each frame.
+const hazeSteps = 14,
+  hazeLength = 60;
+function hazed(colors) {
+  const channels = (color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+  const haze = { side: '#1b3a4b', front: '#1f4153', top: '#1b3a4b', edge: '#386579' };
+  return Array.from({ length: hazeSteps }, (_, i) =>
+    Object.fromEntries(
+      Object.entries(colors).map(([part, color]) => {
+        const to = channels(haze[part]);
+        const mixed = channels(color).map((v, n) =>
+          Math.round(v + (to[n] - v) * (i / (hazeSteps - 1))),
+        );
+        return [part, 'rgb(' + mixed.join(',') + ')'];
+      }),
+    ),
+  );
+}
+const shades = (side, front, top, edge) => hazed({ side, front, top, edge });
+const harborStyles = {
+  tower: shades('#0c1e30', '#102b3c', '#163147', '#619ba6'),
+  block: shades('#182b38', '#213845', '#2a4552', '#98d4dc'),
+  pier: shades('#122638', '#1a3345', '#203c4e', '#7fb9c6'),
+  pylon: shades('#2a4456', '#35566a', '#47697c', '#c4ecf5'),
+  beam: shades('#2a4456', '#35566a', '#1d3443', '#c4ecf5'),
+  deck: shades('#0a1a2c', '#0d2134', '#10283a', '#ffd38c'),
+  truss: shades('#0a1a2c', '#0d2134', '#10283a', '#89eed9'),
+  rail: shades('#0a1a2c', '#0d2134', '#122c40', '#89caff'),
+  train: shades('#5b2f35', '#6b3a3d', '#7a4a48', '#ffc7a0'),
+  crane: shades('#7a3f1f', '#945026', '#a8602f', '#ffb068'),
+  hull: shades('#26181f', '#33212a', '#2c3a44', '#c98a86'),
+  house: shades('#3c4f5b', '#4d6370', '#5b7380', '#d6eef2'),
+  light: shades('#6a7780', '#87959d', '#9aa8ae', '#f0fbff'),
+  lamp: shades('#ffd98a', '#ffe7b0', '#ffe7b0', '#fff6da'),
+};
+const cargoStyles = [
+  shades('#5a2f2b', '#743c33', '#854a3d', '#d98a72'),
+  shades('#1d4b52', '#27626a', '#327680', '#7fd3d6'),
+  shades('#5c4a20', '#79622a', '#8c7234', '#e4c477'),
+  shades('#2a3a66', '#354a80', '#425a95', '#90abe8'),
+];
+// Near towers hide much of the harbor from a pilot in a street.
+const harborTowers = harborSolids.filter((b) => b.kind === 'tower'),
+  screenReach = 140;
+// The rock colors by light and distance.
+const rockLights = 16;
+const rockColors = Array.from({ length: rockLights }, (_, i) =>
+  Array.from({ length: hazeSteps }, (_, j) => {
+    const light = i / (rockLights - 1),
+      haze = j / (hazeSteps - 1),
+      shade = light * (1 - 0.5 * haze);
+    const color = [
+      8 + shade * 50 + haze * 17,
+      18 + shade * 84 + haze * 30,
+      30 + shade * 94 + haze * 38,
+    ];
+    return 'rgb(' + color.map(Math.floor).join(',') + ')';
+  }),
+);
+const rockEdges = hazed({ edge: '#69a3ad' }).map(({ edge }) => edge);
+// A river marks the way through the canyon.
+const riverHalf = 9,
+  river = Array.from({ length: 41 }, (_, i) => {
+    const z = -600 + i * 30;
+    return [canyonCenter(z), z];
+  });
+// Lights along the quays, and the bridge lights that the water mirrors.
+const harborLights = [],
+  harborReflections = [];
+for (const polygon of [...waters, island])
+  for (let i = 0; i < polygon.length; i++) {
+    const [ax, az] = polygon[i],
+      [bx, bz] = polygon[(i + 1) % polygon.length],
+      count = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 30));
+    for (let j = 0; j < count; j++)
+      harborLights.push([ax + ((bx - ax) * j) / count, 0.4, az + ((bz - az) * j) / count, ice]);
+  }
+for (const [x0, x1, z0, z1] of roads)
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    if (x1 - x0 > z1 - z0) harborLights.push([x0 + t * (x1 - x0), 0.4, z0 < 0 ? z0 : z1, amber]);
+    else harborLights.push([x0 < 0 ? x0 : x1, 0.4, z0 + t * (z1 - z0), amber]);
+  }
+for (const [x, z] of river)
+  harborLights.push([x - riverHalf, 0.4, z, ice], [x + riverHalf, 0.4, z, ice]);
+for (let x = -170; x < 300; x += 24)
+  harborReflections.push([x, 41, -110, amber], [x, 34, 170, ice], [x, 56, 170, ice]);
+for (let z = -280; z < 300; z += 24) harborReflections.push([railX, 18.5, z, ice]);
 // These plates are drawn in hull coordinates so they mirror with the ship.
 const prow = [
   [1, 0],
@@ -2292,6 +2390,376 @@ export function renderer(canvas) {
       c.restore();
     }
   }
+  const inside = (polygon, x, z) => {
+    let previous = polygon[polygon.length - 1];
+    for (const point of polygon) {
+      const cross =
+        (point[0] - previous[0]) * (z - previous[1]) - (point[1] - previous[1]) * (x - previous[0]);
+      if (cross < 0) return false;
+      previous = point;
+    }
+    return true;
+  };
+  const onWater = (x, z) =>
+    waters.some((polygon) => inside(polygon, x, z)) && !inside(island, x, z);
+  const flat = (points, fill, line, lw) =>
+    face(
+      points.map(([x, z]) => cam(x, 0, z)),
+      fill,
+      line,
+      lw,
+    );
+  function harborWater() {
+    for (const polygon of waters) flat(polygon, '#071c30', '#74d8d2', 1.6);
+    // Short wave marks show the speed and the height over the open water.
+    const s = eye.y > 90 ? 24 : eye.y > 30 ? 12 : 6,
+      n = quality === 'eco' ? 9 : 13,
+      ox = Math.round(eye.x / s + (n - 3) * F[0]),
+      oz = Math.round(eye.z / s + (n - 3) * F[2]);
+    c.beginPath();
+    for (let i = ox - n; i <= ox + n; i++)
+      for (let j = oz - n; j <= oz + n; j++) {
+        const x = (i + 0.4 * sin(i * 12.9 + j * 78.2)) * s,
+          z = (j + 0.4 * sin(i * 39.3 + j * 11.1)) * s,
+          half = s * (0.12 + 0.08 * sin(i * 7.1 + j * 3.7));
+        if (onWater(x, z)) segment(cam(x - half, 0, z), cam(x + half, 0, z));
+      }
+    stroke('#4f93ab', 1.1);
+    flat(island, '#0d2230', '#74d8d2', 1.6);
+  }
+  function harborRiver() {
+    const bank = (i, side) => [river[i][0] + side * riverHalf, river[i][1]];
+    for (let i = 1; i < river.length; i++)
+      flat([bank(i - 1, -1), bank(i - 1, 1), bank(i, 1), bank(i, -1)], '#071c30');
+    c.beginPath();
+    for (let i = 1; i < river.length; i++)
+      for (const side of [-1, 1]) {
+        const [ax, az] = bank(i - 1, side),
+          [bx, bz] = bank(i, side);
+        segment(cam(ax, 0, az), cam(bx, 0, bz));
+      }
+    stroke('#74d8d2', 1.4);
+  }
+  function rocks({ tile }, d) {
+    const haze = Math.min(hazeSteps - 1, Math.floor(d / hazeLength)),
+      reach = quality === 'eco' ? 70 : 130,
+      edge = rockEdges[haze],
+      width = clamp(1 - d / 600, 0.35, 0.9),
+      color = (light) => rockColors[Math.round(light * (rockLights - 1))][haze],
+      facing = ({ vertices: [[x, y, z]], nx, nz }) =>
+        eye.y - y + nx * (eye.x - x) + nz * (eye.z - z) > 0;
+    const [first, second] = tile.faces;
+    // A distant square needs one shape when both of its triangles face the pilot.
+    if (d > (quality === 'eco' ? 170 : 330) && second && facing(first) && facing(second)) {
+      const [a, q, b] = first.vertices;
+      face(
+        [a, q, second.vertices[0], b].map((v) => cam(v[0], v[1], v[2])),
+        color((first.light + second.light) / 2),
+        edge,
+        width,
+      );
+      return;
+    }
+    const back = eye.x - tile.x + (eye.z - tile.z) < 0;
+    for (const side of back && second ? [second, first] : tile.faces) {
+      if (!facing(side)) continue;
+      const { vertices, nx, nz, light } = side,
+        [x, , z] = vertices[0];
+      const projected = vertices.map((v) => cam(v[0], v[1], v[2]));
+      if (!face(projected, color(light), edge, width) || d > reach) continue;
+      c.globalAlpha = clamp((reach - d) / 40);
+      if (nx * nx + nz * nz > 1.3) cliffLayers(vertices);
+      const [a, b, q] = projected,
+        t = 0.32 + (Math.abs(x * 73 + z * 97) % 77) / 230,
+        blend = (v, u, k) => v.map((n, j) => n + (u[j] - n) * k);
+      face([a, blend(b, q, t), blend(q, b, 0.16)], '#00091842');
+      line(blend(a, b, t), blend(a, q, 0.66), '#accbd658', 0.75);
+      c.globalAlpha = 1;
+    }
+  }
+  function harborRoads() {
+    for (const [x0, x1, z0, z1] of roads)
+      flat(
+        [
+          [x0, z0],
+          [x1, z0],
+          [x1, z1],
+          [x0, z1],
+        ],
+        '#0a1826',
+        '#5b9fae',
+        1.3,
+      );
+    c.beginPath();
+    for (const [x0, x1, z0, z1] of roads) {
+      const alongX = x1 - x0 > z1 - z0,
+        [from, to] = alongX ? [x0, x1] : [z0, z1],
+        middle = alongX ? eye.x : eye.z;
+      const start = Math.max(from + 6, from + 6 + Math.ceil((middle - 260 - from) / 14) * 14);
+      for (let a = start; a < Math.min(to, middle + 260); a += 14)
+        for (const t of [0.25, 0.5, 0.75])
+          if (alongX) {
+            const z = z0 + t * (z1 - z0);
+            segment(cam(a, 0, z), cam(a + 6, 0, z));
+          } else {
+            const x = x0 + t * (x1 - x0);
+            segment(cam(x, 0, a), cam(x, 0, a + 6));
+          }
+    }
+    stroke('#87d2c8', 1.5);
+  }
+  // Lamps stand on the ground, so they are never an invisible obstacle.
+  function harborLamps() {
+    const size = quality === 'eco' ? 2 : 1;
+    for (const [index, [x, y, z, color]] of harborLights.entries()) {
+      if (index % size) continue;
+      const p = cam(x, y, z);
+      if (p[2] < 1) continue;
+      glow(p, clamp((f * 3) / p[2], 3, 34), color, 0.5);
+    }
+    // Four short dashes on the water make the mirror image of a light above it.
+    for (const color of [amber, ice]) {
+      c.beginPath();
+      for (const [x, y, z, tint] of harborReflections) {
+        if (tint !== color) continue;
+        for (let i = 0; i < 4; i++) {
+          const depth = y * (0.7 + 0.22 * i),
+            t = eye.y / (eye.y + depth),
+            half = 1.9 - 0.35 * i;
+          if (!onWater(eye.x + (x - eye.x) * t, eye.z + (z - eye.z) * t)) continue;
+          segment(
+            cam(x - half * R[0], -depth, z - half * R[2]),
+            cam(x + half * R[0], -depth, z + half * R[2]),
+          );
+        }
+      }
+      stroke(color + '8c', 1.7);
+    }
+  }
+  const boundsVisible = (b) => {
+    const dx = (b.x1 - b.x0) / 2,
+      dy = (b.height - b.base) / 2,
+      dz = (b.z1 - b.z0) / 2,
+      x = b.x0 + dx - eye.x,
+      y = b.base + dy - eye.y,
+      z = b.z0 + dz - eye.z;
+    const extent = (axis) =>
+      Math.abs(axis[0]) * dx + Math.abs(axis[1]) * dy + Math.abs(axis[2]) * dz;
+    const depth = x * F[0] + y * F[1] + z * F[2] + extent(F);
+    if (depth < near) return false;
+    if ((Math.abs(x * R[0] + y * R[1] + z * R[2]) - extent(R)) * f > mid * depth) return false;
+    const up = x * U[0] + y * U[1] + z * U[2],
+      half = extent(U);
+    return (up - half) * f <= cy * depth && (-up - half) * f <= (h - cy) * depth;
+  };
+  // Lit windows. The coarse rows show from any distance. The rows between them
+  // fade in, so no detail appears suddenly.
+  function windows(at, L, H, id, d) {
+    const row = 3.4,
+      reach = quality === 'eco' ? 0.6 : 1;
+    for (const [every, limit] of [
+      [8, Infinity],
+      [4, 520 * reach],
+      [2, 330 * reach],
+      [1, 130 * reach],
+    ]) {
+      const strength = limit === Infinity ? 1 : clamp((limit - d) / (limit * 0.3));
+      if (!strength) return;
+      const first = every === 8 ? 0 : every,
+        next = every === 8 ? 8 : every * 2;
+      c.beginPath();
+      for (let j = first; L + 4 + j * row < H - 1; j += next)
+        for (let k = 0; k < 4; k++) {
+          if ((j * 7 + id * 13 + k * 3) % 11 < 3) continue;
+          const u = 0.08 + k * 0.215,
+            y = L + 4 + j * row;
+          segment(at(u, y), at(u + 0.17, y));
+        }
+      c.globalAlpha = strength * (0.62 + 0.38 * clamp(1 - d / 500));
+      stroke(
+        ['#69bbbe', '#e0b877', '#78c4e6', '#83d5d9'][id % 4],
+        clamp((f * 0.7) / (d + 1), 1, 3.4),
+      );
+      c.globalAlpha = 1;
+    }
+  }
+  function harborWall(b, d, at, L, H, along, span) {
+    const { kind, id } = b;
+    if (kind === 'tower') return windows(at, L, H, id, d);
+    const limit = quality === 'eco' ? 240 : 420;
+    if (d > limit) return;
+    c.globalAlpha = clamp((limit - d) / 120);
+    if (kind === 'truss' && along) {
+      const count = Math.max(1, Math.round(span / 6));
+      c.beginPath();
+      for (let i = 0; i < count; i++)
+        segment(at(i / count, i % 2 ? H : L), at((i + 1) / count, i % 2 ? L : H));
+      stroke('#75acbf', 1.3);
+    } else if (kind === 'deck' && along) {
+      line(at(0, L + 1), at(1, L + 1), amber, clamp((f * 0.3) / (d + 1), 1, 3));
+    } else if (kind === 'rail' && along) {
+      line(at(0, L + 1.4), at(1, L + 1.4), '#69bfff', clamp((f * 0.3) / (d + 1), 1, 2.6));
+    } else if (kind === 'train' && along) {
+      face([at(0.06, H - 3.2), at(0.94, H - 3.2), at(0.94, H - 1.4), at(0.06, H - 1.4)], '#ffe2a0');
+      line(at(0, L + 1.2), at(1, L + 1.2), '#ff8a5c', 1.6);
+    } else if (kind === 'pier' || kind === 'block') {
+      for (const y of [1.4, H - 4.8])
+        if (H - L > 14 && L === 0)
+          face([at(0, y), at(1, y + 1), at(1, y + 2), at(0, y + 1)], '#ffb85b');
+    } else if (kind === 'pylon') {
+      line(at(0.5, L), at(0.5, H), '#d8f4ff', 1.6);
+    } else if (kind === 'cargo' && d < 200) {
+      c.beginPath();
+      for (let y = L + 5; y < H; y += 5) segment(at(0, y), at(1, y));
+      stroke('#07131f', 1.6);
+    } else if (kind === 'house') {
+      line(at(0.1, H - 3), at(0.9, H - 3), '#ffe2a0', 2);
+    } else if (kind === 'hull') {
+      line(at(0, 2.4), at(1, 2.4), '#e8674f', 1.6);
+    }
+    c.globalAlpha = 1;
+  }
+  // Draws one side of a box. A side at a cut continues in the next piece, so
+  // `hidden` tells which edges get no line. The edges are in the order of the points.
+  function panel(quad, fill, edge, lw, hidden) {
+    if (!face(quad, fill, hidden ? fill : edge, lw)) return false;
+    if (!hidden) return true;
+    c.beginPath();
+    for (let i = 0; i < 4; i++) if (!hidden[i]) segment(quad[i], quad[(i + 1) % 4]);
+    stroke(edge, lw);
+    return true;
+  }
+  function harborBox(b, d) {
+    const { x0, x1, z0, z1, base: L, height: H, kind } = b;
+    const styles = kind === 'cargo' ? cargoStyles[b.id % cargoStyles.length] : harborStyles[kind],
+      { side, front, top, edge } = styles[Math.min(hazeSteps - 1, Math.floor(d / hazeLength))],
+      longX = x1 - x0 > z1 - z0,
+      lw = clamp((f * 0.2) / (d + 1), 0.6, 1.3);
+    const upright = rot(0, 1, 0);
+    const wall = (ax, az, bx, bz, fill, along, start, end) => {
+      const [ox, oy, oz] = cam(ax, 0, az),
+        [ex, ey, ez] = rot(bx - ax, 0, bz - az);
+      const at = (u, y) => [
+        ox + ex * u + upright[0] * y,
+        oy + ey * u + upright[1] * y,
+        oz + ez * u + upright[2] * y,
+      ];
+      const quad = [at(0, L), at(1, L), at(1, H), at(0, H)];
+      const hidden = b.cut && [b.cut.base, b.cut[end], b.cut.height, b.cut[start]];
+      if (!panel(quad, fill, edge, lw, hidden)) return;
+      harborWall(b, d, at, L, H, along, Math.abs(bx - ax + bz - az));
+    };
+    if (eye.x < x0 && !b.cut?.x0) wall(x0, z1, x0, z0, side, !longX, 'z1', 'z0');
+    if (eye.x > x1 && !b.cut?.x1) wall(x1, z0, x1, z1, side, !longX, 'z0', 'z1');
+    if (eye.z < z0 && !b.cut?.z0) wall(x0, z0, x1, z0, front, longX, 'x0', 'x1');
+    if (eye.z > z1 && !b.cut?.z1) wall(x1, z1, x0, z1, front, longX, 'x1', 'x0');
+    const above = eye.y > H && !b.cut?.height;
+    if (!above && !(eye.y < L && !b.cut?.base)) return;
+    const y = above ? H : L;
+    panel(
+      [cam(x0, y, z0), cam(x1, y, z0), cam(x1, y, z1), cam(x0, y, z1)],
+      top,
+      edge,
+      lw,
+      b.cut && [b.cut.z0, b.cut.x1, b.cut.z1, b.cut.x0],
+    );
+    if (kind === 'tower' && above && d < 300 && !b.cut) {
+      const m = 2;
+      c.globalAlpha = clamp((300 - d) / 100);
+      face(
+        [
+          cam(x0 + m, y, z0 + m),
+          cam(x1 - m, y, z0 + m),
+          cam(x1 - m, y, z1 - m),
+          cam(x0 + m, y, z1 - m),
+        ],
+        null,
+        '#83d5d9',
+        1.2,
+      );
+      c.globalAlpha = 1;
+    }
+    if (d > 300 || (kind !== 'deck' && kind !== 'truss' && kind !== 'rail')) return;
+    c.beginPath();
+    for (const t of kind === 'rail' ? [0.25, 0.75] : above ? [0.03, 0.5, 0.97] : [0.03, 0.97])
+      if (longX) segment(cam(x0, y, z0 + t * (z1 - z0)), cam(x1, y, z0 + t * (z1 - z0)));
+      else segment(cam(x0 + t * (x1 - x0), y, z0), cam(x0 + t * (x1 - x0), y, z1));
+    c.globalAlpha = clamp((300 - d) / 100);
+    stroke(kind === 'rail' ? '#a9dcff' : '#6fb4c4', 1.5);
+    c.globalAlpha = 1;
+  }
+  // Lamps along the edges of a bridge. From below, the deck hides the far edge.
+  // They follow the world position, so a cut does not move them.
+  function deckLamps({ x0, x1, z0, z1, height, kind }) {
+    const color = kind === 'deck' ? amber : mint,
+      limit = quality === 'eco' ? 260 : 900;
+    for (let x = Math.ceil(x0 / 24) * 24; x < x1; x += 24)
+      for (const z of [z0, z1]) {
+        if (eye.y < height && (z === z0 ? eye.z > z0 : eye.z < z1)) continue;
+        const p = cam(x, height, z);
+        if (p[2] < 0.5 || p[2] > limit) continue;
+        c.globalAlpha = clamp((limit - p[2]) / 100);
+        glow(p, clamp((f * 1.8) / p[2], 2.2, 26), color);
+      }
+    c.globalAlpha = 1;
+  }
+  function harborCables({ cables }, d) {
+    const r = cableRadius;
+    // Two crossed strips show the true thickness of a near cable from all sides.
+    if (d < 60)
+      for (const [[ax, ay, az], [bx, by, bz]] of cables) {
+        face(
+          [cam(ax, ay - r, az), cam(bx, by - r, bz), cam(bx, by + r, bz), cam(ax, ay + r, az)],
+          '#cfeaf2',
+        );
+        face(
+          [cam(ax, ay, az - r), cam(bx, by, bz - r), cam(bx, by, bz + r), cam(ax, ay, az + r)],
+          '#cfeaf2',
+        );
+      }
+    c.beginPath();
+    for (const [a, b] of cables) segment(cam(...a), cam(...b));
+    c.globalAlpha = clamp(1.1 - d / 900, 0.4, 1);
+    stroke('#cfeaf2', clamp((f * 2 * r) / (d + 40), 0.8, 3));
+    c.globalAlpha = 1;
+  }
+  function harbor() {
+    floor();
+    harborWater();
+    harborRiver();
+    harborRoads();
+    harborLamps();
+    const screens = harborTowers.filter(
+      (b) =>
+        Math.max(b.x0 - eye.x, eye.x - b.x1, b.z0 - eye.z, eye.z - b.z1) < screenReach &&
+        b.height > eye.y &&
+        boundsVisible(b),
+    );
+    const visible = (node) =>
+      boundsVisible(node) && !screens.some((tower) => hides(tower, eye, node));
+    farToNear(harborScene(), eye, visible, (b) => {
+      const d = Math.hypot(
+        Math.max(b.x0 - eye.x, eye.x - b.x1, 0),
+        Math.max(b.base - eye.y, eye.y - b.height, 0),
+        Math.max(b.z0 - eye.z, eye.z - b.z1, 0),
+      );
+      if (b.tile) rocks(b, d);
+      else if (b.cables) harborCables(b, d);
+      else harborBox(b, d);
+      if (b.kind === 'deck' || b.kind === 'truss') deckLamps(b);
+      if (b.kind === 'pylon' && !b.cut?.height)
+        warningLight((b.x0 + b.x1) / 2, b.height + 1, (b.z0 + b.z1) / 2, red, d);
+      else if (b.kind === 'lamp') warningLight(-100, 61, 30, amber, d / 4);
+      else if (b.kind === 'tower' && b.height > 100 && !b.cut)
+        warningLight(b.x0, b.height, b.z0, red, d);
+    });
+  }
+  function warningLight(x, y, z, color, d) {
+    const p = cam(x, y, z);
+    if (p[2] < 0.1) return;
+    glow(p, clamp((f * 5) / (d + 1), 4, 40), color);
+    disk(c, ...scale(p), clamp((f * 0.5) / (d + 1), 0.9, 3), color);
+  }
   function courierHull(p) {
     const { x, y, z, heading, bank } = p;
     const at = (u, v, l) => {
@@ -2441,6 +2909,11 @@ export function renderer(canvas) {
     background();
     if (inCity(theme)) {
       cityPractice();
+      record();
+      return;
+    }
+    if (theme === 'harbor') {
+      harbor();
       record();
       return;
     }

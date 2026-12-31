@@ -7,6 +7,7 @@ import {
   layoutPoint,
   radius,
 } from './scale.mjs';
+import { harborObstacle, harborStart } from './harbor.mjs';
 import { inCity, urbanObstacle } from './urban.mjs';
 import { launch, newRescue, updateRescue } from './rescue.mjs';
 import { checkChase, courierAt, chases } from './courier.mjs';
@@ -144,7 +145,8 @@ export function spawn(o, index = 0) {
   // Trim the longer low-level run for cruise instead of the launch speed.
   // The lower city bridges leave little room for a climb or slow sink.
   const compact = inCity(o.course) && k < 1;
-  const cruise = compact ? 13.66 : hasObjective(o.course) || inCity(o.course) ? 12.6 : 8.5;
+  const low = hasObjective(o.course) || inCity(o.course) || o.course === 'harbor';
+  const cruise = compact ? 13.66 : low ? 12.6 : 8.5;
   const flow = Math.sin(pitch) * (pace || cruise);
   // Start the drop at the same thrust even if the pilot customized the throttle curve.
   const initialLift = drop
@@ -192,13 +194,14 @@ export function spawn(o, index = 0) {
     s.vz = 10;
     s.vy = -4.5;
   }
-  if ((hasObjective(o.course) || inCity(o.course)) && !ground) s.y = missions[o.course].height;
+  if (low && !ground) s.y = missions[o.course].height;
   if (o.course === 'free') {
     // Terrain edges run along x = 0. From there, they make one vertical line through the view.
     // Start over level ground beside them, and farther back to keep the path ahead clear.
     s.x = -4;
     s.z = -20;
   }
+  if (o.course === 'harbor') Object.assign(s, harborStart);
   if (s.rescue) Object.assign(s, launch);
   if (practice) {
     const { dx, dz, height } = drills[s.level - 1];
@@ -355,8 +358,8 @@ export function advance(s, o, dt = step) {
   }
   if (s.defence) updateDefence(s, o.course, ox, oy, oz, dt);
   if (s.crash || s.complete) return;
-  if (inCity(o.course)) {
-    const hit = urbanObstacle(s);
+  if (inCity(o.course) || o.course === 'harbor') {
+    const hit = inCity(o.course) ? urbanObstacle(s) : harborObstacle(s);
     if (hit) resolveContact(s, hit.reason, hit.face);
     if (s.rescue && !s.crash) updateRescue(s, dt);
   } else if (o.course === 'courier') {

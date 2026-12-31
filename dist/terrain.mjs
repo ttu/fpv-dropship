@@ -1,5 +1,6 @@
 import { summits, station, peakScale } from './meridian.mjs';
 import { passCenter, passes } from './defence.mjs';
+import { hillHeight } from './harbor.mjs';
 import { inCity } from './urban.mjs';
 // Fixed world coordinates shared by drawing, ground clearance and collision tests.
 // Each cell is split along the line from its southeast to northwest corner.
@@ -45,8 +46,8 @@ function profile(course) {
       ? 'pass'
       : course === 'descent'
         ? 'descent'
-        : course === 'free'
-          ? 'free'
+        : course === 'free' || course === 'harbor'
+          ? course
           : 'valley';
 }
 function random(i, j, seed) {
@@ -120,6 +121,7 @@ function passHeight(x, z, outer, level) {
   return (1 - shoulder) * (bed * run + bank) + shoulder * Math.max(outer, summit * ridge);
 }
 function shapeValley(x, z, kind, value, level) {
+  if (kind === 'harbor') return hillHeight(x, z);
   if (kind === 'port') {
     // Fold the valley floor in several directions beneath the steeper peaks.
     // Taper to a low basin under the ring and a single launch vertex at zero.
@@ -173,10 +175,13 @@ function build(kind, level) {
         ? spurs
         : kind === 'free'
           ? freePeaks
-          : valley),
+          : kind === 'harbor'
+            ? []
+            : valley),
   ];
   // Add passes and knife-edge ridges beyond the named approach.
-  for (let i = -6; i <= 6; i++)
+  // The harbor has only its own hills.
+  for (let i = kind === 'harbor' ? 7 : -6; i <= 6; i++)
     for (let j = -6; j <= Math.max(6, Math.ceil((last * spacing) / 112)); j++) {
       let x = i * 112 + (Math.round(random(i, j, 56) * 4) - 2) * spacing,
         z = j * 112 + (Math.round(random(i, j, 122) * 4) - 2) * spacing;

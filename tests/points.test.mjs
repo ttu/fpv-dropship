@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
 import { missions } from '../dist/missions.mjs';
-import { addPoints } from '../dist/points.mjs';
+import { addPoints, earnsPoints } from '../dist/points.mjs';
 import { clearance, groundHeight } from '../dist/terrain.mjs';
 import { steer } from './sticks.mjs';
 
@@ -87,7 +87,7 @@ test('a slide down a slope earns nothing', () => {
 
 test('a hover and a flight on another course earn nothing', () => {
   for (const course of Object.keys(missions)) {
-    const o = { ...settings, course, start: course === 'free' ? 'hover' : 'cruise' },
+    const o = { ...settings, course, start: earnsPoints(course) ? 'hover' : 'cruise' },
       s = spawn(o);
     for (let i = 0; i < 3 / step; i++) {
       advance(s, o);
