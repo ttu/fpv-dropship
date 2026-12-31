@@ -1781,7 +1781,7 @@ footer {
   align-items: center;
   width: clamp(315px, 27vw, 438px);
   padding: 6px 12px;
-  background: #041419f2;
+  background: #041419;
   border: 1px solid #73929bba;
   border-radius: 2px;
   font: bold 0.87rem var(--mono);
@@ -2323,7 +2323,7 @@ footer {
 }
 /* A smaller window has no space for the keys. */
 @media (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 1024px) and (min-height: 540px),
-  (hover: hover) and (pointer: fine) and (orientation: portrait) and (min-height: 700px) {
+  (hover: hover) and (pointer: fine) and (orientation: portrait) and (min-width: 700px) and (min-height: 750px) {
   #deck[data-state='ready'] .keys {
     display: grid;
     gap: 5px;
@@ -2336,15 +2336,88 @@ footer {
     justify-items: center;
   }
   /* In these windows the keys use the space of the gyro, which is level before launch. */
-  @media (orientation: portrait), (max-height: 620px) {
+  @media (max-height: 620px) {
     #deck[data-state='ready'] #gyro {
       opacity: 0;
     }
   }
-  @media (orientation: portrait) {
+  @media (orientation: portrait) and (min-height: 1000px) {
     #deck[data-state='ready'] .center {
       margin-bottom: 60px;
     }
+  }
+  /* After a flight the points need the space of the Launch key. */
+  @media (orientation: portrait) and (max-height: 880px) {
+    #deck:has(#bests:not([hidden])) #ready .keys {
+      visibility: hidden;
+    }
+  }
+}
+
+/* The warning above Launch, only on the start screen. */
+#warning {
+  display: none;
+  /* Stay between the sticks, also when the player makes them larger. */
+  width: min(480px, 100vw - 2 * (max(var(--edge), var(--offset)) + var(--d) * var(--scale) + 10px));
+  margin: 0 auto 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--signal);
+  border-radius: 2px;
+  background: #041419;
+  color: var(--paper);
+  white-space: normal;
+  text-wrap: balance;
+}
+#deck[data-state='ready'] #warning {
+  display: block;
+}
+#warning h2 {
+  margin: 0 0 4px;
+  color: var(--signal);
+  font:
+    bold clamp(1.6rem, 3.8vh, 2.1rem)/1.15 Arial,
+    sans-serif;
+}
+#warning p {
+  margin: 0;
+  font:
+    clamp(1rem, 2.3vh, 1.25rem)/1.25 Arial,
+    sans-serif;
+}
+@media (orientation: portrait) {
+  #warning {
+    width: min(88vw, 480px);
+  }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  #warning {
+    margin-bottom: 10px;
+  }
+}
+@media (orientation: landscape) and (max-width: 640px),
+  (orientation: portrait) and (max-height: 600px) {
+  #warning {
+    padding: 4px 8px;
+    margin-bottom: 8px;
+  }
+  #warning h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  #warning p {
+    font-size: 0.88rem;
+    line-height: 1.16;
+  }
+}
+/* On a small screen the warning needs the space of the readings and of the gyro. Before launch they do not change. */
+@media (orientation: portrait), (max-height: 620px) {
+  #deck[data-state='ready'] #telemetry {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  #deck[data-state='ready'] #gyro {
+    opacity: 0;
   }
 }
 
