@@ -2534,7 +2534,7 @@ footer {
     }
   }
   /* The strip stays between the task and a larger stick. */
-  @media (max-width: 600px) {
+  @media (max-width: 630px) {
     #installHelp {
       top: 44px;
       right: -4px;
