@@ -50,7 +50,7 @@ test('six missions progress from Easy to Hard, then start a fresh run', () => {
   assert.deepEqual(at, { course: 'port', level: 1 });
 });
 test('Kestrel is a repeatable, unnumbered landing exercise at each difficulty', () => {
-  assert.deepEqual(practice, ['pad', 'circuit', 'city', 'harbor', 'free']);
+  assert.deepEqual(practice, ['free', 'pad', 'circuit', 'city', 'harbor']);
   assert.ok(
     hasObjective('pad') &&
       !hasObjective('circuit') &&
