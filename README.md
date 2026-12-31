@@ -78,7 +78,7 @@ A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 se
 
 ### Harbor Free Flight
 
-Open [Harbor Free Flight](http://127.0.0.1:8080/?mission=harbor) or select it under Practice. It is one fixed place, about 600 m across on Standard. Tall bridges cross open water, and a raised train track runs from south to north. The flight area ends about 310 m from the center on Standard, and at a height of 350 m. The game shows a warning first. Points count the height above the ground or the water, not above a bridge.
+Open [Harbor Free Flight](http://127.0.0.1:8080/?mission=harbor) or select it under Practice. It is one fixed place, about 600 m across on Standard. Tall bridges cross open water, and a raised train track runs from south to north. In the west, a small canyon runs between rocky hills, with bridges from rim to rim. The flight area ends about 310 m from the center on Standard, and at a height of 350 m. The game shows a warning first. Points count the height above the ground or the water, not above a bridge.
 
 ### Course scale
 
@@ -119,7 +119,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/bounds.mjs` | Limits of the flight area and the warning before them |
 | `dist/contact.mjs`, `dist/impact.mjs` | Collision response, hull damage and terminal effects |
 | `dist/urban.mjs` | City blocks, towers, bridge spans and collision geometry |
-| `dist/harbor.mjs` | Harbor layout and collision geometry |
+| `dist/harbor.mjs` | Harbor layout, canyon hills and collision geometry |
 | `dist/scenery.mjs` | Far-to-near drawing order for the harbor |
 | `dist/view.mjs`, `dist/terrain.mjs`, `dist/video.mjs` | World rendering, terrain and analog video |
 | `dist/sw.js`, `dist/install.js`, `dist/manifest.json` | Browser offline cache, readiness and download UI, installation metadata |

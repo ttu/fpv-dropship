@@ -1,9 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import { harborObstacle, harborSolids, railX } from '../dist/harbor.mjs';
+import {
+  canyonBridges,
+  canyonCenter,
+  harborObstacle,
+  harborSolids,
+  railX,
+} from '../dist/harbor.mjs';
 import { addPoints } from '../dist/points.mjs';
 import { farToNear, harborScene } from '../dist/scenery.mjs';
+import { heightAt } from '../dist/terrain.mjs';
 import { steer } from './sticks.mjs';
 
 const speeds = [80, 142];
@@ -96,6 +103,52 @@ test('a pilot can follow the train track across the harbor, above it and below i
       [railX - 8, 9, 500],
     ]);
   }
+});
+
+test('a pilot can fly through the whole canyon under its bridges, low and high, both ways', () => {
+  for (const topSpeed of speeds)
+    for (const [height, speed, way] of [
+      [6, 12, 1],
+      [30, 16, 1],
+      [18, 12, -1],
+    ]) {
+      const route = Array.from({ length: 36 }, (_, i) => {
+        const z = way * (-420 + i * 24);
+        return [canyonCenter(z), height, z];
+      });
+      flyRoute(options({ topSpeed }), route, speed);
+    }
+});
+
+test('each canyon bridge reaches from rim to rim, high above the river', () => {
+  for (const { z0, z1, base } of canyonBridges) {
+    const z = (z0 + z1) / 2,
+      deck = harborSolids.find((b) => b.kind === 'truss' && b.x1 < -240 && b.z0 > z0 && b.z1 < z1);
+    assert.equal(deck.base, base);
+    for (const x of [deck.x0 + 1, deck.x1 - 1])
+      for (const side of [z0 + 0.01, z, z1 - 0.01])
+        assert.ok(Math.abs(heightAt('harbor', x, side) - base) < 1e-9);
+    assert.equal(heightAt('harbor', canyonCenter(z), z), 0);
+    // No rock comes up through the deck.
+    for (let x = deck.x0; x <= deck.x1; x++) assert.ok(heightAt('harbor', x, z) <= base + 1e-9);
+  }
+});
+
+test('the canyon walls stop the drone at the drawn rock', () => {
+  for (const topSpeed of speeds)
+    for (const side of [-1, 1]) {
+      const o = options({ topSpeed }),
+        s = hoverAt(o, [canyonCenter(90), 24, 90]),
+        k = s.scale;
+      for (let i = 0; i < 20 / step && !s.bump.count; i++) {
+        if (i % 24 === 0) steer(s, o, side * 5 - s.vx, 2 * (24 * k - s.y) - 2.5 * s.vy, -s.vz);
+        advance(s, o);
+      }
+      assert.equal(s.bump.reason, 'Terrain impact');
+      assert.ok(Math.abs(s.x / k - canyonCenter(90)) < 48);
+      const gap = s.y - k * heightAt('harbor', s.x / k, s.z / k);
+      assert.ok(gap > 0.13 && gap < 0.3 * k + 0.3, String(gap));
+    }
 });
 
 test('water, bridges, train, cables and towers stop the drone', () => {
@@ -203,7 +256,7 @@ test('from any place, nearer scenery is drawn after the scenery behind it', () =
         assert.ok(hits[j][1] <= hits[j - 1][0] + 1e-6, 'drawn in the wrong order');
     }
   }
-  assert.ok(pairs > 1000);
+  assert.ok(pairs > 3000, String(pairs));
 });
 
 test('points count the height above the water, also over and under a bridge', () => {

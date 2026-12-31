@@ -78,9 +78,9 @@ export const missions = {
   harbor: {
     id: '',
     name: 'Harbor Free Flight',
-    task: 'Fly under the tall bridges and along the train track.',
+    task: 'Fly under the tall bridges, along the track and through the canyon.',
     brief:
-      'Explore an open harbor at night. Fly under the tall bridges, between the cranes and along the raised train track.',
+      'Explore an open harbor at night. Fly under the tall bridges, along the raised train track and through the canyon in the west.',
     tip: 'Fly below 10 m and faster than 20 km/h to earn points. Lower and faster earns more.',
     height: 12,
   },
@@ -252,6 +252,7 @@ export function practiceCue(s, a, hover) {
 }
 const harborTips = {
   'Bridge strike': 'Aim below the lit edge or climb over the span.',
+  'Terrain impact': 'Climb above the rim or stay in the middle of the canyon.',
   'Pillar strike': 'Line up between the supports.',
   'Cable strike': 'Fly under the deck or over the cables.',
   'Train strike': 'Climb over the train or fly beside the track.',

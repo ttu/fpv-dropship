@@ -49,6 +49,7 @@ test('other failed flights keep their tips', () => {
     ['city', 'Bridge strike', 'Aim below the lit edge or climb over the span.'],
     ['harbor', 'Bridge strike', 'Aim below the lit edge or climb over the span.'],
     ['harbor', 'Cable strike', 'Fly under the deck or over the cables.'],
+    ['harbor', 'Terrain impact', 'Climb above the rim or stay in the middle of the canyon.'],
     ['harbor', 'Ground impact', 'Add throttle to level off above the water.'],
     ['courier', 'Ground impact', 'Add throttle as you bank to hold altitude.'],
     ['carrier', 'Outside flight area', 'Stay with the convoy. Follow the green gates.'],

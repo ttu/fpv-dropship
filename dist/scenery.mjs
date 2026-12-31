@@ -1,4 +1,5 @@
 import { harborSolids } from './harbor.mjs';
+import { landscape } from './terrain.mjs';
 // A tree of level and upright cuts through a fixed scene. It gives the correct
 // far-to-near order from every eye position, which a sort by distance cannot do
 // for long bridges, tall towers and hills. The items must not overlap.
@@ -81,8 +82,26 @@ export function farToNear(node, eye, visible, visit) {
   farToNear(first, eye, visible, visit);
   farToNear(first === node.above ? node.below : node.above, eye, visible, visit);
 }
+// Each square of the hills is one item. It reaches a little below its lowest
+// corner, so a level square also has a thickness.
+export function harborHills() {
+  const { tiles, spacing } = landscape('harbor');
+  return tiles.map((tile) => {
+    const heights = tile.faces.flatMap(({ vertices }) => vertices.map((v) => v[1]));
+    return {
+      kind: 'rock',
+      tile,
+      x0: tile.x - spacing / 2,
+      x1: tile.x + spacing / 2,
+      z0: tile.z - spacing / 2,
+      z1: tile.z + spacing / 2,
+      base: Math.min(...heights) - 1,
+      height: tile.peak,
+    };
+  });
+}
 let harborTree = null;
 export function harborScene() {
-  harborTree ??= orderTree(harborSolids);
+  harborTree ??= orderTree([...harborSolids, ...harborHills()]);
   return harborTree;
 }
