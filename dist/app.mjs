@@ -22,7 +22,8 @@ import {
   nextFlight,
   missionCopy,
 } from './missions.mjs';
-import { step, clamp, defaults, axesFor, spawn, rates, advance, gates } from './flight.mjs';
+import { step, clamp, axesFor, spawn, rates, advance, gates } from './flight.mjs';
+import { preset, ranges, rateLimits, loadSettings } from './settings.mjs';
 import { frameClock } from './video.mjs';
 import { renderer, compass } from './view.mjs';
 const $ = (id) => document.getElementById(id),
@@ -44,14 +45,12 @@ function save(key, data) {
     // The game still works when the browser blocks storage.
   }
 }
-const preset = { ...defaults, horizon: 'both', video: 'weak', graphics: 'balanced' };
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-let opt = { ...copy(preset), ...read(storeName, {}) };
+let opt = loadSettings(read(storeName, {}));
 const requested = new URLSearchParams(location.search).get('mission');
 if (Object.hasOwn(missions, requested)) opt.course = requested;
 const requestedLevel = Number(new URLSearchParams(location.search).get('level'));
 if (levels[requestedLevel - 1]) opt.level = requestedLevel;
-if (!levels[opt.level - 1]) opt.level = 1;
 let sim = spawn(opt),
   state = 'ready',
   impact = null,
@@ -1139,14 +1138,6 @@ $('pick').onclick = () => {
   $('picker').showModal();
 };
 $('back').onclick = () => $('picker').close();
-const ranges = [
-  ['tilt', 'Camera uptilt', 0, 50, 1, '°'],
-  ['view', 'Field of view', 80, 135, 1, '°'],
-  ['hover', 'Hover throttle', 20, 50, 1, '%'],
-  ['power', 'Thrust to weight', 3, 10, 0.1, '×'],
-  ['dead', 'Stick deadband', 0, 12, 1, '%'],
-  ['travel', 'Stick travel', 75, 125, 5, '%'],
-];
 for (const [key, text, min, max, step, unit] of ranges) {
   const e = document.createElement('div');
   e.className = 'field';
@@ -1215,16 +1206,7 @@ function rateTable() {
       i.type = 'number';
       i.inputMode = actual && j !== 2 ? 'numeric' : 'decimal';
       i.setAttribute('aria-label', name + ' ' + text);
-      let [lo, hi, st] =
-        j === 2
-          ? [0, 1, 0.01]
-          : actual
-            ? j === 0
-              ? [0, 1000, 10]
-              : [10, 1990, 10]
-            : j === 0
-              ? [0.01, 2.55, 0.01]
-              : [0, 0.99, 0.01];
+      const [lo, hi, st] = rateLimits[opt.model][j];
       i.min = lo;
       i.max = hi;
       i.step = st;
