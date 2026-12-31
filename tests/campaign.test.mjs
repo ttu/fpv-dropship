@@ -13,10 +13,11 @@ import {
   destination,
 } from '../dist/missions.mjs';
 import { navigation, distance } from '../dist/navigation.mjs';
+import { rescues } from '../dist/rescue.mjs';
 import { flightPhase } from '../dist/descent.mjs';
 
-test('five missions progress from Easy to Hard, then start a fresh run', () => {
-  assert.deepEqual(campaign, ['port', 'valley', 'descent', 'carrier', 'courier']);
+test('six missions progress from Easy to Hard, then start a fresh run', () => {
+  assert.deepEqual(campaign, ['port', 'valley', 'descent', 'carrier', 'courier', 'rescue']);
   let at = { course: defaults.course, level: defaults.level };
   for (let level = 1; level <= 3; level++) {
     for (const [i, course] of campaign.entries()) {
@@ -35,6 +36,8 @@ test('five missions progress from Easy to Hard, then start a fresh run', () => {
       } else if (course === 'courier') {
         assert.ok(m.seconds > 0 && m.task.includes(m.range + ' m'));
         assert.ok(navigation(spawn({ ...defaults, course, level }), course).range < m.range);
+      } else if (course === 'rescue') {
+        if (level > 1) assert.ok(rescues[level - 1].seconds < rescues[level - 2].seconds);
       } else if (course !== 'valley') {
         const a = approach(layoutState(spawn({ ...defaults, course, level })), course);
         assert.equal(a.limit, m.limit);

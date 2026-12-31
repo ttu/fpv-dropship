@@ -1,6 +1,7 @@
 import { cityAt } from './courier.mjs';
 import { entry } from './descent.mjs';
 import { station } from './meridian.mjs';
+const openCity = () => ({ side: Infinity, back: -Infinity, front: Infinity });
 // Limits in layout units, where they differ from the defaults in flightArea().
 // The exit gate and the Wayfarer end their flights first, so they need no front limit.
 const limits = {
@@ -9,7 +10,8 @@ const limits = {
   descent: () => ({ top: 420, back: entry.z - 90 }),
   carrier: () => ({ side: 125, bottom: -85, top: 85, back: -90, front: Infinity }),
   courier: (level) => ({ front: cityAt(level).finish + 80 }),
-  city: () => ({ side: Infinity, back: -Infinity, front: Infinity }),
+  city: openCity,
+  rescue: openCity,
 };
 const warningSeconds = 3;
 
