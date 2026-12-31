@@ -1,6 +1,14 @@
 import { layoutState } from './scale.mjs';
-import { waters, roads, island, railX, cableRadius, canyonCenter } from './harbor.mjs';
-import { harborScene, farToNear } from './scenery.mjs';
+import {
+  harborSolids,
+  waters,
+  roads,
+  island,
+  railX,
+  cableRadius,
+  canyonCenter,
+} from './harbor.mjs';
+import { harborScene, farToNear, hides } from './scenery.mjs';
 import { nearbyBlocks, blockSize, inCity } from './urban.mjs';
 import { clinic, rescues, rescueTarget } from './rescue.mjs';
 import { courierAt, chases, cityAt } from './courier.mjs';
@@ -215,6 +223,9 @@ const cargoStyles = [
   shades('#5c4a20', '#79622a', '#8c7234', '#e4c477'),
   shades('#2a3a66', '#354a80', '#425a95', '#90abe8'),
 ];
+// Near towers hide much of the harbor from a pilot in a street.
+const harborTowers = harborSolids.filter((b) => b.kind === 'tower'),
+  screenReach = 140;
 // The rock colors by light and distance.
 const rockLights = 16;
 const rockColors = Array.from({ length: rockLights }, (_, i) =>
@@ -2718,7 +2729,15 @@ export function renderer(canvas) {
     harborRiver();
     harborRoads();
     harborLamps();
-    farToNear(harborScene(), eye, boundsVisible, (b) => {
+    const screens = harborTowers.filter(
+      (b) =>
+        Math.max(b.x0 - eye.x, eye.x - b.x1, b.z0 - eye.z, eye.z - b.z1) < screenReach &&
+        b.height > eye.y &&
+        boundsVisible(b),
+    );
+    const visible = (node) =>
+      boundsVisible(node) && !screens.some((tower) => hides(tower, eye, node));
+    farToNear(harborScene(), eye, visible, (b) => {
       const d = Math.hypot(
         Math.max(b.x0 - eye.x, eye.x - b.x1, 0),
         Math.max(b.base - eye.y, eye.y - b.height, 0),

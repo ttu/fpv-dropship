@@ -70,6 +70,43 @@ export function orderTree(items) {
   }
   return Object.assign(node, { axis, at, below: orderTree(below), above: orderTree(above) });
 }
+// True when a box stops the view from the eye to a point before the point itself.
+function stopsView(box, eye, x, y, z) {
+  let enter = 0,
+    leave = 1;
+  for (let axis = 0; axis < 3; axis++) {
+    const from = axis === 0 ? eye.x : axis === 1 ? eye.y : eye.z,
+      way = (axis === 0 ? x : axis === 1 ? y : z) - from,
+      lo = box[axes[axis][0]],
+      hi = box[axes[axis][1]];
+    if (way === 0) {
+      if (from <= lo || from >= hi) return false;
+      continue;
+    }
+    const a = (lo - from) / way,
+      b = (hi - from) / way;
+    enter = Math.max(enter, Math.min(a, b));
+    leave = Math.min(leave, Math.max(a, b));
+    if (enter >= leave) return false;
+  }
+  return enter < 1 - 1e-6;
+}
+// The space behind a box is convex. So if all corners of an item are in it,
+// the box hides the complete item.
+export function hides(box, eye, item) {
+  for (let i = 0; i < 8; i++)
+    if (
+      !stopsView(
+        box,
+        eye,
+        i & 1 ? item.x1 : item.x0,
+        i & 2 ? item.height : item.base,
+        i & 4 ? item.z1 : item.z0,
+      )
+    )
+      return false;
+  return true;
+}
 // Visits the items from far to near. `visible` can reject a whole branch by its bounds.
 export function farToNear(node, eye, visible, visit) {
   if (!visible(node)) return;

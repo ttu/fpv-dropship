@@ -2,7 +2,8 @@ import { boxFace } from './contact.mjs';
 import { layoutPoint, radius } from './scale.mjs';
 // One fixed place in layout units: x goes east and z goes north. Drawing and
 // collision read the same solids and hills. The water and the land are both at height 0.
-export const harborStart = { x: 0, z: -318 };
+// The start is in an avenue between towers. It leads north, straight to the water.
+export const harborStart = { x: 0, z: -430 };
 export const railX = 240;
 export const cableRadius = 0.4;
 // Water polygons are convex. The drawing code tests points against them.
@@ -20,6 +21,7 @@ export const waters = [
 ];
 // Each road: x0, x1, z0, z1. The lanes follow the longer side.
 export const roads = [
+  [-14, 14, -520, -290],
   [-200, 600, -368, -332],
   [-200, 600, 322, 358],
   [348, 384, -332, 322],
@@ -217,12 +219,18 @@ function build() {
     [310, 450, 44, 38, 78, 0],
     [380, 456, 38, 40, 118, 14],
     [480, 380, 40, 44, 98, 0],
-    // South shore, behind the start.
+    // South shore. The first eight stand along the avenue of the start.
+    [-64, -484, 40, 42, 88, 0],
+    [24, -484, 40, 42, 104, 0],
+    [-66, -424, 42, 44, 124, 0],
+    [24, -424, 42, 44, 148, 0],
+    [-74, -326, 38, 30, 96, 0],
+    [36, -326, 38, 30, 112, 0],
+    [-126, -326, 36, 28, 70, 0],
+    [90, -326, 40, 28, 84, 0],
     [-190, -430, 42, 36, 94, 0],
     [-126, -438, 36, 42, 134, 14],
-    [-68, -426, 34, 34, 72, 0],
     [-150, -504, 44, 38, 110, 0],
-    [46, -430, 40, 38, 118, 12],
     [106, -440, 36, 46, 82, 0],
     [160, -426, 42, 34, 148, 0],
     [76, -508, 44, 40, 96, 0],

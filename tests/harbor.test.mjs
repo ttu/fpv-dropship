@@ -7,9 +7,10 @@ import {
   harborObstacle,
   harborSolids,
   railX,
+  waters,
 } from '../dist/harbor.mjs';
 import { addPoints } from '../dist/points.mjs';
-import { farToNear, harborScene } from '../dist/scenery.mjs';
+import { farToNear, harborScene, hides } from '../dist/scenery.mjs';
 import { heightAt } from '../dist/terrain.mjs';
 import { steer } from './sticks.mjs';
 
@@ -55,16 +56,38 @@ function flyRoute(o, points, speed = 12) {
   return s;
 }
 
-test('each start begins in clear air, and the flying start passes under the bridges without input', () => {
+test('each start is in an avenue between tall buildings, with open water ahead', () => {
+  const towers = harborSolids.filter((b) => b.kind === 'tower' && b.height > 80);
   for (const topSpeed of speeds)
     for (const start of ['pad', 'hover', 'cruise']) {
       const o = options({ start, topSpeed }),
-        s = spawn(o);
+        s = spawn(o),
+        x = s.x / s.scale,
+        z = s.z / s.scale;
+      for (const side of [-1, 1])
+        assert.ok(
+          towers.some((b) => {
+            const gap = side < 0 ? x - b.x1 : b.x0 - x;
+            return gap > 10 && gap < 30 && b.z0 < z + 20 && b.z1 > z + 20;
+          }),
+        );
+      const shore = Math.min(...waters[0].map((point) => point[1]));
+      assert.ok(s.fwd[2] > 0.9 && shore > z && shore - z < 150);
       for (let i = 0; i < 30 / step; i++) advance(s, o);
       assert.equal(s.crash, '');
       assert.equal(s.bump.count, 0);
-      if (start === 'cruise') assert.ok(s.z / s.scale > 60, 'past the cable bridge');
     }
+});
+
+test('without input, the flying start leads over the water to the end of the flight area', () => {
+  for (const topSpeed of speeds) {
+    const o = options({ start: 'cruise', topSpeed }),
+      s = spawn(o);
+    for (let i = 0; i < 90 / step && !s.crash; i++) advance(s, o);
+    assert.equal(s.crash, 'Outside flight area');
+    assert.equal(s.bump.count, 0);
+    assert.ok(s.z / s.scale > 549 && s.time > 40);
+  }
 });
 
 test('a pilot can fly under each tall bridge, between the two decks and over the cables', () => {
@@ -257,6 +280,32 @@ test('from any place, nearer scenery is drawn after the scenery behind it', () =
     }
   }
   assert.ok(pairs > 3000, String(pairs));
+});
+
+test('scenery that is left out behind a tower is completely behind it', () => {
+  const random = sequence(5),
+    towers = harborSolids.filter((b) => b.kind === 'tower');
+  let left = 0;
+  for (let n = 0; n < 60; n++) {
+    const eye = { x: random() * 400 - 200, y: 2 + random() * 60, z: -random() * 160 - 290 };
+    if (obstacleAt(eye.x, eye.y, eye.z)) continue;
+    for (const tower of towers) {
+      assert.ok(!hides(tower, eye, tower));
+      for (const item of harborSolids) {
+        if (!hides(tower, eye, item)) continue;
+        left++;
+        for (let i = 0; i < 5; i++) {
+          const ray = [
+            item.x0 + random() * (item.x1 - item.x0) - eye.x,
+            item.base + random() * (item.height - item.base) - eye.y,
+            item.z0 + random() * (item.z1 - item.z0) - eye.z,
+          ];
+          assert.ok(crossing(tower, eye, ray)?.[0] < 1);
+        }
+      }
+    }
+  }
+  assert.ok(left > 1000, String(left));
 });
 
 test('points count the height above the water, also over and under a bridge', () => {
