@@ -7,7 +7,8 @@ import {
   layoutPoint,
   radius,
 } from './scale.mjs';
-import { urbanObstacle } from './urban.mjs';
+import { inCity, urbanObstacle } from './urban.mjs';
+import { launch, newRescue, updateRescue } from './rescue.mjs';
 import { checkChase, courierAt, chases } from './courier.mjs';
 import { checkConvoy } from './boarding.mjs';
 import { flightArea, outsideArea } from './bounds.mjs';
@@ -142,8 +143,8 @@ export function spawn(o, index = 0) {
     yaw = target.angle;
   // Trim the longer low-level run for cruise instead of the launch speed.
   // The lower city bridges leave little room for a climb or slow sink.
-  const compact = o.course === 'city' && k < 1;
-  const cruise = compact ? 13.66 : hasObjective(o.course) || o.course === 'city' ? 12.6 : 8.5;
+  const compact = inCity(o.course) && k < 1;
+  const cruise = compact ? 13.66 : hasObjective(o.course) || inCity(o.course) ? 12.6 : 8.5;
   const flow = Math.sin(pitch) * (pace || cruise);
   // Start the drop at the same thrust even if the pilot customized the throttle curve.
   const initialLift = drop
@@ -180,6 +181,7 @@ export function spawn(o, index = 0) {
     bump: newContactState(),
     ground,
     defence: newDefence(o.course, o.level),
+    rescue: newRescue(o.course),
   };
   if (o.course === 'courier') {
     s.lost = 0;
@@ -190,13 +192,14 @@ export function spawn(o, index = 0) {
     s.vz = 10;
     s.vy = -4.5;
   }
-  if ((hasObjective(o.course) || o.course === 'city') && !ground) s.y = missions[o.course].height;
+  if ((hasObjective(o.course) || inCity(o.course)) && !ground) s.y = missions[o.course].height;
   if (o.course === 'free') {
     // Terrain edges run along x = 0. From there, they make one vertical line through the view.
     // Start over level ground beside them, and farther back to keep the path ahead clear.
     s.x = -4;
     s.z = -20;
   }
+  if (s.rescue) Object.assign(s, launch);
   if (practice) {
     const { dx, dz, height } = drills[s.level - 1];
     s.x = kestrel.x + dx;
@@ -352,9 +355,10 @@ export function advance(s, o, dt = step) {
   }
   if (s.defence) updateDefence(s, o.course, ox, oy, oz, dt);
   if (s.crash || s.complete) return;
-  if (o.course === 'city') {
+  if (inCity(o.course)) {
     const hit = urbanObstacle(s);
     if (hit) resolveContact(s, hit.reason, hit.face);
+    if (s.rescue && !s.crash) updateRescue(s, dt);
   } else if (o.course === 'courier') {
     const p = courierAt(s.time, s.level);
     checkChase(s, Math.hypot(point.x - p.x, point.y - p.y, point.z - p.z), dt);

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chases } from '../dist/courier.mjs';
 import { defaults, spawn } from '../dist/flight.mjs';
 import { failedFlightTip, levels, missionCopy, missions } from '../dist/missions.mjs';
+import { rescues } from '../dist/rescue.mjs';
 import { distance } from '../dist/navigation.mjs';
 
 // The real limits in metres. Every one of them is a maximum.
@@ -11,6 +12,7 @@ const realLimit = {
   descent: (s) => s.defence.ceiling * s.scale,
   courier: (s) => chases[s.level - 1].range * s.scale,
   city: (s) => s.area.top,
+  rescue: (s) => rescues[s.level - 1].ceiling * s.scale,
   free: () => 10,
 };
 const crashes = ['Hull destroyed', 'Courier escaped', 'Outside flight area'];

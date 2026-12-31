@@ -1,5 +1,6 @@
 import { boxFace } from './contact.mjs';
 import { layoutPoint, radius } from './scale.mjs';
+export const inCity = (course) => course === 'city' || course === 'rescue';
 // A block owns its west and south streets. Deterministic coordinates keep
 // the same openings when the pilot doubles back after a long flight.
 // Geometry is authored in the original city grid. The flight state stays

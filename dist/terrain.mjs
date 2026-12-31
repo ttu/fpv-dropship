@@ -1,5 +1,6 @@
 import { summits, station, peakScale } from './meridian.mjs';
 import { passCenter, passes } from './defence.mjs';
+import { inCity } from './urban.mjs';
 // Fixed world coordinates shared by drawing, ground clearance and collision tests.
 // Each cell is split along the line from its southeast to northwest corner.
 const mapRadius = 624;
@@ -276,7 +277,7 @@ export function landscape(course, level = 1) {
   return profiles.get(key);
 }
 export function heightAt(course, x, z, level = 1) {
-  if (course === 'courier' || course === 'city') return 0;
+  if (course === 'courier' || inCity(course)) return 0;
   const { points, spacing, extent, stride, centers } = landscape(course, level);
   const gz = z / spacing + extent,
     j = Math.floor(gz);

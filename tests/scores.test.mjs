@@ -110,11 +110,11 @@ test('only Follow the Leader gives a score for a crash, and there longer is bett
   for (let i = 0; i < 60 / step && !crashed.crash; i++) advance(crashed, o);
   assert.ok(crashed.crash);
   assert.equal(flightScore('courier', crashed), crashed.time);
-  for (const course of ['port', 'valley', 'descent', 'carrier', 'pad', 'circuit', 'city'])
+  for (const course of ['port', 'valley', 'descent', 'carrier', 'rescue', 'pad', 'circuit', 'city'])
     assert.equal(flightScore(course, crashed), null);
   const flying = { time: 20, crash: '' };
   assert.equal(flightScore('courier', flying), null);
-  for (const course of ['port', 'valley', 'descent', 'carrier', 'courier', 'pad'])
+  for (const course of ['port', 'valley', 'descent', 'carrier', 'courier', 'rescue', 'pad'])
     assert.equal(flightScore(course, { ...flying, complete: true }), 20);
   const store = memoryStore();
   for (const time of [12, 75, 30]) recordScore(store, courier, time, noon);
