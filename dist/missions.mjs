@@ -64,6 +64,13 @@ export const missions = {
     finish: 'Brought home',
     height: 9,
   },
+  free: {
+    id: '',
+    name: 'Free flight',
+    task: 'Fly the passes or skim the ridgelines.',
+    brief: 'Fly between peaks and practice low passes. Watch your clearance over the slopes.',
+    tip: 'Fly below 10 m and faster than 20 km/h to earn points. Lower and faster earns more.',
+  },
   pad: {
     id: '',
     name: 'Kestrel Outpost',
@@ -95,13 +102,6 @@ export const missions = {
       'Explore an open harbor at night. Fly under the tall bridges, along the raised train track and through the canyon in the west.',
     tip: 'Fly below 10 m and faster than 20 km/h to earn points. Lower and faster earns more.',
     height: 12,
-  },
-  free: {
-    id: '',
-    name: 'Free flight',
-    task: 'Fly the passes or skim the ridgelines.',
-    brief: 'Fly between peaks and practice low passes. Watch your clearance over the slopes.',
-    tip: 'Fly below 10 m and faster than 20 km/h to earn points. Lower and faster earns more.',
   },
 };
 export const campaign = Object.keys(missions).filter((k) => missions[k].id);
