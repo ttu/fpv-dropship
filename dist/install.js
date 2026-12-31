@@ -62,7 +62,7 @@
   };
 })();
 
-// The "Install the app" part of the settings, and its line in the note on the first load.
+// The "Install the app" part of the settings, and the strip on the start screen that opens it.
 (() => {
   // The game's own fullscreen button changes the display mode to fullscreen, not to standalone.
   if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) return;
@@ -71,7 +71,7 @@
   const heading = part.querySelector('h2');
   const now = find('installNow');
   const steps = find('installSteps');
-  const note = find('installNote');
+  const strip = find('installHelp');
   const status = find('installStatus');
   const intro = status.textContent;
   const agent = navigator.userAgent;
@@ -99,7 +99,7 @@
   }
   function installed() {
     offer = null;
-    now.hidden = steps.hidden = note.hidden = true;
+    now.hidden = steps.hidden = strip.hidden = true;
     part.hidden = false;
     status.textContent = 'Installed. Open FPV Dropship from your home screen or your list of apps.';
   }
@@ -107,14 +107,13 @@
   if (device) {
     choose(device);
     find(device + 'Steps').querySelector('.inApp').hidden = !insideOtherApp();
-    part.hidden = steps.hidden = note.hidden = false;
+    part.hidden = steps.hidden = strip.hidden = false;
   }
   for (const button of find('phones').children) button.onclick = () => choose(button.dataset.phone);
-  find('installHelp').onclick = () => {
+  strip.onclick = () => {
     find('tune').click();
-    document.querySelector('#tabs [data-id="quad"]').click();
-    part.scrollIntoView();
-    heading.focus({ preventScroll: true });
+    document.querySelector('#tabs [data-id="app"]').click();
+    heading.focus();
   };
 
   window.addEventListener('beforeinstallprompt', (event) => {

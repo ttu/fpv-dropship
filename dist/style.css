@@ -2248,9 +2248,11 @@ footer {
 
 #install,
 #offline {
+  padding: 14px 0 5px;
+}
+#install:not([hidden]) + #offline {
   border-top: 1px solid #3c5664;
   margin-top: 18px;
-  padding: 14px 0 5px;
 }
 #install h2,
 #offline h2 {
@@ -2329,6 +2331,20 @@ footer {
 }
 #install li b {
   color: var(--paper);
+}
+
+/* The tabs keep a touch area of 44 px, and five of them fit on a narrow phone. */
+#panel #tabs button {
+  min-height: 44px;
+}
+@media (max-width: 420px) {
+  #panel #tabs {
+    padding: 0 8px;
+  }
+  #panel #tabs button {
+    font-size: min(0.88rem, 4.1vw);
+    letter-spacing: 0;
+  }
 }
 
 #about a {
@@ -2444,25 +2460,6 @@ footer {
     clamp(1rem, 2.3vh, 1.25rem)/1.25 Arial,
     sans-serif;
 }
-#installNote {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px 12px;
-  margin-top: 8px;
-  font:
-    1rem/1.2 Arial,
-    sans-serif;
-}
-#installHelp {
-  flex: none;
-  padding: 0 12px;
-  border: 1px solid var(--a);
-  border-radius: 3px;
-  background: #102844;
-  color: var(--a);
-  font-weight: bold;
-}
 @media (orientation: portrait) {
   #warning {
     width: min(88vw, 480px);
@@ -2488,33 +2485,107 @@ footer {
     line-height: 1.16;
   }
 }
-/* The install line needs space on a short screen, so the text gets smaller there. */
-@media (orientation: landscape) and (max-height: 430px),
-  (orientation: portrait) and (max-height: 700px) {
-  #warning:has(#installNote:not([hidden])) {
-    padding: 4px 8px;
-    margin-bottom: 8px;
-  }
-  #warning:has(#installNote:not([hidden])) h2 {
-    margin: 0;
-    font-size: 1.3rem;
-  }
-  #warning:has(#installNote:not([hidden])) p {
-    font-size: 0.88rem;
-    line-height: 1.16;
-  }
-  #installNote {
-    margin-top: 4px;
-    font-size: 0.88rem;
-  }
+/* The strip that opens the install steps, under the buttons at the top. It shows as long as the warning. */
+#installHelp {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  gap: 1px 9px;
+  min-height: 44px;
+  padding: 5px 12px;
+  border: 1px solid #73929b;
+  border-left: 3px solid var(--signal);
+  border-radius: 2px;
+  background: #041419d9;
+  color: var(--paper);
+  font:
+    0.8rem/1.2 Arial,
+    sans-serif;
+  text-align: left;
+}
+#deck.warn #installHelp {
+  display: grid;
+}
+#installHelp svg {
+  grid-row: span 2;
+  color: var(--signal);
+}
+#installHelp b {
+  grid-column: 2;
+  color: var(--a);
+  font-size: 0.88rem;
+}
+@media (orientation: landscape) and (max-height: 560px) {
   #installHelp {
-    min-height: 36px;
+    top: calc(100% + 6px);
+    padding: 4px 9px;
+  }
+  /* The text of the task can come near the strip on a narrow screen. */
+  @media (max-width: 760px) {
+    #installHelp svg {
+      display: none;
+    }
+    #installHelp b {
+      grid-column: 1;
+    }
+  }
+  /* The strip stays between the task and a larger stick. */
+  @media (max-width: 600px) {
+    #installHelp {
+      top: 44px;
+      right: -4px;
+      padding: 4px 5px;
+      font-size: 0.75rem;
+    }
+    #installHelp b {
+      font-size: 0.82rem;
+    }
   }
 }
-@media (orientation: portrait) and (max-height: 600px) {
-  #warning:has(#installNote:not([hidden])) {
-    padding: 2px 8px;
-    margin-bottom: 4px;
+/* On an upright screen the strip is one line, in the place of the tagline. */
+@media (orientation: portrait) {
+  #installHelp {
+    top: calc(100% + 4px);
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    grid-template-columns: repeat(3, auto);
+    min-height: 30px;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  #installHelp:active {
+    transform: translateX(-50%) scale(0.94);
+  }
+  #installHelp svg {
+    grid-row: auto;
+    width: 18px;
+    height: 18px;
+  }
+  #installHelp b {
+    grid-column: auto;
+  }
+  /* The touch area is higher than the strip, and stays off the buttons above it. */
+  #installHelp::after {
+    content: '';
+    position: absolute;
+    inset: -5px 0 -11px;
+    pointer-events: auto;
+  }
+  #deck.warn .identity:has(~ #installHelp:not([hidden])) .tagline {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (min-height: 600px) {
+  #installHelp {
+    top: calc(100% + 7px);
+  }
+  #deck.warn header:has(#installHelp:not([hidden])) ~ #briefing {
+    margin-top: 10px;
   }
 }
 /* On a small screen the warning uses the space of the readings, the gyro and the keys. */

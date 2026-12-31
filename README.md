@@ -16,7 +16,7 @@ For the lightest load, combine Eco with **Video signal → Clean**. Select Balan
 
 ## Play offline
 
-On a phone or tablet, install the game as an app. The app opens without the bars of the browser and also works offline. **Flight settings → Flight → Install the app** shows the steps for your device.
+On a phone or tablet, install the game as an app. The app opens without the bars of the browser and also works offline. **Flight settings → App → Install the app** shows the steps for your device.
 
 On an iPhone or iPad:
 
@@ -35,9 +35,9 @@ On Android:
 
 If the browser can install the game directly, on Android or on a computer, the settings show **Install now** and not the steps. If the page is open inside another app, open it in Safari or Chrome first.
 
-The game also works offline in the browser. Open the hosted game over HTTPS or on localhost while you are online. Check **Flight settings → Flight → Offline play** for **Ready offline**. Then you can open the same URL or a bookmarked mission in that browser without a connection. If you clear the site data, you remove the offline copy.
+The game also works offline in the browser. Open the hosted game over HTTPS or on localhost while you are online. Check **Flight settings → App → Offline play** for **Ready offline**. Then you can open the same URL or a bookmarked mission in that browser without a connection. If you clear the site data, you remove the offline copy.
 
-On a computer, you can also download the game as one file. Choose **Flight settings → Flight → Download offline game**, or build the file with `npm run offline`. Open `fpv-dropship-offline.html` in a current browser. It includes all missions and practice modes, and needs no server, network connection or Node.js. Its progress and settings are separate from the website and depend on browser storage for local files. Keep the file in the same location.
+On a computer, you can also download the game as one file. Choose **Flight settings → App → Download offline game**, or build the file with `npm run offline`. Open `fpv-dropship-offline.html` in a current browser. It includes all missions and practice modes, and needs no server, network connection or Node.js. Its progress and settings are separate from the website and depend on browser storage for local files. Keep the file in the same location.
 
 ## Run locally
 

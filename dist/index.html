@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="mark.svg?v=dropship">
-<link rel="stylesheet" href="style.css?v=13aa669b5219">
+<link rel="stylesheet" href="style.css?v=c92702e50254">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -98,6 +98,9 @@
    <button id="tune" title="Flight settings" aria-label="Flight settings"><svg><use href="#settings"/></svg></button>
    <button id="full" title="Fullscreen" aria-label="Fullscreen" hidden><svg><use href="#expand"/></svg></button>
   </nav>
+  <!-- Website only: scripts/portable.mjs removes this part from the offline game. -->
+  <button id="installHelp" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H6v18h12v-6M10.5 18h3M16 2v9m-4-4 4 4 4-4"/></svg><span>Plays offline too.</span> <b>Install the app</b></button>
+  <!-- End of website only -->
  </header>
  <div id="lostControl" role="status">Control lost</div>
  <div id="briefing">
@@ -110,11 +113,7 @@
  <section class="center">
   <div id="ready">
    <div class="keys"><div><kbd>Space</kbd>LAUNCH</div><p>Best with touch controls on a phone or tablet</p></div>
-   <div id="warning"><h2>Hard to fly at first</h2><p>This ship flies like a real FPV drone in acro mode, with no assistance. Release the stick and it stays tilted. New? Start with Kestrel Outpost.</p>
-    <!-- Website only: scripts/portable.mjs removes this part from the offline game. -->
-    <div id="installNote" hidden><span>Plays offline too.</span><button id="installHelp" type="button">Install the app</button></div>
-    <!-- End of website only -->
-   </div>
+   <div id="warning"><h2>Hard to fly at first</h2><p>This ship flies like a real FPV drone in acro mode, with no assistance. Release the stick and it stays tilted. New? Start with Kestrel Outpost.</p></div>
    <div class="action"><button id="go"><svg><use href="#play"/></svg><span>Launch</span></button>
    <button id="pick" title="Select flight" aria-label="Select flight"><svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3" stroke-width="2.1"/></svg></button></div>
   </div>
@@ -150,7 +149,7 @@
 </dialog>
 <dialog id="panel" aria-labelledby="heading">
  <div class="panel-top"><h1 id="heading">Flight settings</h1><button id="close" aria-label="Close settings"><svg><use href="#closeIcon"/></svg></button></div>
- <div id="tabs"><button class="selected" data-id="quad">Flight</button><button data-id="rates">Rates</button><button data-id="controls">Controls</button><button data-id="about">About</button></div>
+ <div id="tabs"><button class="selected" data-id="quad">Flight</button><button data-id="rates">Rates</button><button data-id="controls">Controls</button><button data-id="app">App</button><button data-id="about">About</button></div>
  <div class="scroll">
   <section id="quad">
 
@@ -169,6 +168,25 @@
    <div id="flightRanges"></div>
    <p>Flying starts you in motion. Hover starts level at neutral lift. SPD shows drone speed in km/h, including climbs and dives. On approach, descent, drift and relative speed use m/s. In acro you control the angle at all times.</p>
    <p id="personal"></p>
+  </section>
+  <section id="rates" hidden>
+   <label>Rate model<select id="model"><option value="actual">Actual</option><option value="betaflight">Betaflight</option></select></label>
+   <p>Enter the same rate model and values you use on your quad. Expo is expressed from 0 to 1.</p>
+   <div id="table"></div>
+   <canvas id="curves" aria-label="Rotation speed versus stick deflection"></canvas>
+   <p id="maxRates"></p>
+  </section>
+  <section id="controls" hidden>
+   <label>Stick layout<select id="mode"><option value="1">Mode 1</option><option value="2">Mode 2</option><option value="3">Mode 3</option><option value="4">Mode 4</option></select></label>
+   <label>Touch input<select id="input"><option value="relative">Relative drag</option><option value="fixed">Fixed position</option></select></label>
+   <div id="touchRanges"></div>
+   <p id="axes"></p>
+   <p id="gesture"></p>
+   <p>Throttle holds when released. Centering the other axes stops rotation and leaves the quad at its current angle. Push pitch up to lower the nose.</p>
+   <h2>Keyboard</h2>
+   <p>W / S adjust throttle, A / D yaw. Arrow keys control pitch and roll. Hold Shift for faster throttle and rotation. Space starts or pauses. R resets the run.</p>
+  </section>
+  <section id="app" hidden>
    <!-- Website only: scripts/portable.mjs removes this part from the offline game. -->
    <div id="install" hidden>
     <h2 tabindex="-1">Install the app</h2>
@@ -204,23 +222,6 @@
     <p id="saveStatus">The file is for a computer. Open it in a browser. It keeps separate progress. On a phone or tablet, use the installed app instead.</p>
    </div>
   </section>
-  <section id="rates" hidden>
-   <label>Rate model<select id="model"><option value="actual">Actual</option><option value="betaflight">Betaflight</option></select></label>
-   <p>Enter the same rate model and values you use on your quad. Expo is expressed from 0 to 1.</p>
-   <div id="table"></div>
-   <canvas id="curves" aria-label="Rotation speed versus stick deflection"></canvas>
-   <p id="maxRates"></p>
-  </section>
-  <section id="controls" hidden>
-   <label>Stick layout<select id="mode"><option value="1">Mode 1</option><option value="2">Mode 2</option><option value="3">Mode 3</option><option value="4">Mode 4</option></select></label>
-   <label>Touch input<select id="input"><option value="relative">Relative drag</option><option value="fixed">Fixed position</option></select></label>
-   <div id="touchRanges"></div>
-   <p id="axes"></p>
-   <p id="gesture"></p>
-   <p>Throttle holds when released. Centering the other axes stops rotation and leaves the quad at its current angle. Push pitch up to lower the nose.</p>
-   <h2>Keyboard</h2>
-   <p>W / S adjust throttle, A / D yaw. Arrow keys control pitch and roll. Hold Shift for faster throttle and rotation. Space starts or pauses. R resets the run.</p>
-  </section>
   <section id="about" hidden>
    <h2>Open source</h2>
    <p>FPV Dropship is free and open source. Bug reports, ideas and new features are welcome.</p>
@@ -230,38 +231,38 @@
  </div>
  <footer><button id="defaults">Restore defaults</button><button id="done">Done</button></footer>
 </dialog>
-<script defer src="install.js?v=13aa669b5219"></script>
+<script defer src="install.js?v=c92702e50254"></script>
 <script type="importmap">
 {
   "imports": {
-    "./attitude.mjs": "./attitude.mjs?v=13aa669b5219",
-    "./boarding.mjs": "./boarding.mjs?v=13aa669b5219",
-    "./bounds.mjs": "./bounds.mjs?v=13aa669b5219",
-    "./cockpit.mjs": "./cockpit.mjs?v=13aa669b5219",
-    "./contact.mjs": "./contact.mjs?v=13aa669b5219",
-    "./courier.mjs": "./courier.mjs?v=13aa669b5219",
-    "./defence.mjs": "./defence.mjs?v=13aa669b5219",
-    "./descent.mjs": "./descent.mjs?v=13aa669b5219",
-    "./flight.mjs": "./flight.mjs?v=13aa669b5219",
-    "./harbor.mjs": "./harbor.mjs?v=13aa669b5219",
-    "./impact.mjs": "./impact.mjs?v=13aa669b5219",
-    "./keyboard.mjs": "./keyboard.mjs?v=13aa669b5219",
-    "./meridian.mjs": "./meridian.mjs?v=13aa669b5219",
-    "./missions.mjs": "./missions.mjs?v=13aa669b5219",
-    "./navigation.mjs": "./navigation.mjs?v=13aa669b5219",
-    "./points.mjs": "./points.mjs?v=13aa669b5219",
-    "./rescue.mjs": "./rescue.mjs?v=13aa669b5219",
-    "./scale.mjs": "./scale.mjs?v=13aa669b5219",
-    "./scenery.mjs": "./scenery.mjs?v=13aa669b5219",
-    "./scores.mjs": "./scores.mjs?v=13aa669b5219",
-    "./settings.mjs": "./settings.mjs?v=13aa669b5219",
-    "./terrain.mjs": "./terrain.mjs?v=13aa669b5219",
-    "./urban.mjs": "./urban.mjs?v=13aa669b5219",
-    "./video.mjs": "./video.mjs?v=13aa669b5219",
-    "./view.mjs": "./view.mjs?v=13aa669b5219",
-    "./weather.mjs": "./weather.mjs?v=13aa669b5219"
+    "./attitude.mjs": "./attitude.mjs?v=c92702e50254",
+    "./boarding.mjs": "./boarding.mjs?v=c92702e50254",
+    "./bounds.mjs": "./bounds.mjs?v=c92702e50254",
+    "./cockpit.mjs": "./cockpit.mjs?v=c92702e50254",
+    "./contact.mjs": "./contact.mjs?v=c92702e50254",
+    "./courier.mjs": "./courier.mjs?v=c92702e50254",
+    "./defence.mjs": "./defence.mjs?v=c92702e50254",
+    "./descent.mjs": "./descent.mjs?v=c92702e50254",
+    "./flight.mjs": "./flight.mjs?v=c92702e50254",
+    "./harbor.mjs": "./harbor.mjs?v=c92702e50254",
+    "./impact.mjs": "./impact.mjs?v=c92702e50254",
+    "./keyboard.mjs": "./keyboard.mjs?v=c92702e50254",
+    "./meridian.mjs": "./meridian.mjs?v=c92702e50254",
+    "./missions.mjs": "./missions.mjs?v=c92702e50254",
+    "./navigation.mjs": "./navigation.mjs?v=c92702e50254",
+    "./points.mjs": "./points.mjs?v=c92702e50254",
+    "./rescue.mjs": "./rescue.mjs?v=c92702e50254",
+    "./scale.mjs": "./scale.mjs?v=c92702e50254",
+    "./scenery.mjs": "./scenery.mjs?v=c92702e50254",
+    "./scores.mjs": "./scores.mjs?v=c92702e50254",
+    "./settings.mjs": "./settings.mjs?v=c92702e50254",
+    "./terrain.mjs": "./terrain.mjs?v=c92702e50254",
+    "./urban.mjs": "./urban.mjs?v=c92702e50254",
+    "./video.mjs": "./video.mjs?v=c92702e50254",
+    "./view.mjs": "./view.mjs?v=c92702e50254",
+    "./weather.mjs": "./weather.mjs?v=c92702e50254"
   }
 }
 </script>
-<script type="module" src="app.mjs?v=13aa669b5219"></script>
+<script type="module" src="app.mjs?v=c92702e50254"></script>
 </body></html>

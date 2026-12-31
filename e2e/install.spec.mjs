@@ -1,4 +1,4 @@
-/* global document, innerHeight, innerWidth, matchMedia, window */
+/* global document, matchMedia, window */
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { test, expect } from '@playwright/test';
@@ -24,9 +24,9 @@ const sizes = [
 
 const deck = (page) => page.locator('#deck');
 const part = (page) => page.locator('#install');
-const note = (page) => page.locator('#installNote');
 const steps = (page) => part(page).locator('li:visible span');
-const installHelp = (page) => note(page).getByRole('button', { name: 'Install the app' });
+const installHelp = (page) =>
+  page.getByRole('button', { name: 'Plays offline too. Install the app' });
 const installNow = (page) => page.getByRole('button', { name: 'Install now' });
 
 const open = async (page, { agent, touch }) => {
@@ -40,7 +40,10 @@ const open = async (page, { agent, touch }) => {
   await page.goto('/?mission=pad&level=1');
   await expect(page.locator('#objective')).not.toBeEmpty(); // The game started.
 };
-const openSettings = (page) => page.getByRole('button', { name: 'Flight settings' }).click();
+const openSettings = async (page) => {
+  await page.getByRole('button', { name: 'Flight settings' }).click();
+  await page.getByRole('button', { name: 'App', exact: true }).click();
+};
 
 // The browser offers to install the game. The page records each opened install window.
 const offerInstall = (page, outcome) =>
@@ -82,7 +85,7 @@ for (const [name, phone] of Object.entries(phones)) {
     await expect(installHelp(page)).toBeVisible();
     await page.reload();
     await expect(page.locator('#objective')).not.toBeEmpty();
-    await expect(note(page)).toBeHidden();
+    await expect(installHelp(page)).toBeHidden();
     await openSettings(page);
     await expect(steps(page).first()).toHaveText(phone.first);
   });
@@ -116,7 +119,7 @@ for (const [name, setup] of [
     await page.addInitScript(setup);
     await open(page, phones.iPhone);
     await expect(page.locator('#warning')).toBeVisible();
-    await expect(note(page)).toBeHidden();
+    await expect(installHelp(page)).toBeHidden();
     await openSettings(page);
     await expect(page.getByRole('heading', { name: 'Offline play' })).toBeVisible();
     await expect(part(page)).toBeHidden();
@@ -135,7 +138,7 @@ test('the fullscreen button does not make the game look installed', async ({ pag
 test('a computer without direct install shows no steps', async ({ page }) => {
   await open(page, mac);
   await expect(page.locator('#warning')).toBeVisible();
-  await expect(note(page)).toBeHidden();
+  await expect(installHelp(page)).toBeHidden();
   await openSettings(page);
   await expect(page.getByRole('heading', { name: 'Offline play' })).toBeVisible();
   await expect(part(page)).toBeHidden();
@@ -157,7 +160,7 @@ for (const [name, device] of [
     await expect(installNow(page)).toBeHidden();
     await expect(steps(page)).toHaveCount(0);
     await page.getByRole('button', { name: 'Done' }).click();
-    await expect(note(page)).toBeHidden();
+    await expect(installHelp(page)).toBeHidden();
   });
 
   test(`a dismissed install window leaves a way to install on ${name}`, async ({ page }) => {
@@ -181,7 +184,7 @@ test('an install from the menu of the browser removes the offer', async ({ page 
   await open(page, phones.Android);
   await offerInstall(page, 'accepted');
   await page.evaluate(() => window.dispatchEvent(new window.Event('appinstalled')));
-  await expect(note(page)).toBeHidden();
+  await expect(installHelp(page)).toBeHidden();
   await openSettings(page);
   await expect(installNow(page)).toBeHidden();
   await expect(part(page)).toContainText('Installed. Open FPV Dropship');
@@ -239,32 +242,53 @@ test('the install steps fit on each screen', async ({ page }) => {
   }
 });
 
-test('the install line in the note covers nothing on small screens', async ({ page }) => {
+test('the install strip covers nothing and is easy to tap', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, phones.iPhone);
   for (const [width, height] of [
+    [360, 740],
     [390, 664],
     [375, 553],
     [320, 568],
+    [740, 360],
     [667, 375],
     [667, 331],
     [844, 340],
     [568, 320],
+    [820, 1180],
+    [1180, 820],
   ]) {
     await page.setViewportSize({ width, height });
     await expect(installHelp(page)).toBeInViewport({ ratio: 1 });
-    const covered = await page.evaluate(() => {
-      const box = document.querySelector('#warning').getBoundingClientRect();
-      const task = document.createRange();
-      task.selectNodeContents(document.querySelector('#objective'));
-      const go = document.querySelector('#go').getBoundingClientRect();
-      return (
-        task.getBoundingClientRect().bottom > box.top ||
-        go.top < box.bottom ||
-        go.bottom > innerHeight ||
-        go.right > innerWidth
-      );
+    const covered = () =>
+      page.evaluate(() => {
+        const boxes = (selector) => {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(selector));
+          return [...range.getClientRects()];
+        };
+        const strip = document.querySelector('#installHelp').getBoundingClientRect();
+        return ['#objective', '#missionName', '#chapter', '#warning', 'nav', '.action', '#right']
+          .filter((selector) =>
+            boxes(selector).some(
+              (box) =>
+                box.left < strip.right &&
+                strip.left < box.right &&
+                box.top < strip.bottom &&
+                strip.top < box.bottom,
+            ),
+          )
+          .join();
+      });
+    await expect.poll(covered, `${width}x${height}`).toBe('');
+    const touch = await installHelp(page).evaluate((el) => {
+      const { left, top, width: wide } = el.getBoundingClientRect();
+      let count = 0;
+      for (let y = top - 20; y < top + 70; y++)
+        if (document.elementFromPoint(left + wide / 2, y) === el) count++;
+      return count;
     });
-    expect(covered, `${width}x${height}`).toBe(false);
+    expect(touch, `${width}x${height}`).toBeGreaterThanOrEqual(44);
   }
 });
 
