@@ -47,6 +47,7 @@ test('each limit warns with the way back before the flight ends', () => {
     ['circuit', up, 'Descend'],
     ['city', up, 'Descend'],
     ['harbor', up, 'Descend'],
+    ['rescue', up, 'Descend'],
     ['descent', up, 'Descend'],
     ['descent', [0, 0, -14], 'Turn back'],
     ['valley', [0, 0, -14], 'Turn back'],

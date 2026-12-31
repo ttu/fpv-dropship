@@ -1,7 +1,8 @@
 import { layoutState } from './scale.mjs';
-import { nearbyBlocks, blockSize } from './urban.mjs';
 import { waters, roads, island, railX, cableRadius, canyonCenter } from './harbor.mjs';
 import { harborScene, farToNear } from './scenery.mjs';
+import { nearbyBlocks, blockSize, inCity } from './urban.mjs';
+import { clinic, rescues, rescueTarget } from './rescue.mjs';
 import { courierAt, chases, cityAt } from './courier.mjs';
 import {
   runs,
@@ -1964,7 +1965,8 @@ export function renderer(canvas) {
     const a = approach(eye, theme),
       p = a.p,
       unit = clamp(f / Math.max(1, a.dist), 0.8, 36);
-    const offscreen = locator(p);
+    // Inside the circle, the arrow has no useful direction. The radar shows the center.
+    const offscreen = !a.inside && locator(p);
     if (a.dist > 9 && !(offscreen && theme === 'port')) {
       const point = cam(p.x, p.y, p.z);
       if (point[2] > 0.5) {
@@ -1977,7 +1979,8 @@ export function renderer(canvas) {
         c.lineTo(x, y + r);
         c.closePath();
         stroke('#00122eaa', 4);
-        stroke(theme === 'port' ? '#84eaff' : '#e8ffff', theme === 'port' ? 2.3 : 1.2);
+        if (eye.rescue) stroke(eye.rescue.aboard ? mint : amber, 2.3);
+        else stroke(theme === 'port' ? '#84eaff' : '#e8ffff', theme === 'port' ? 2.3 : 1.2);
       }
     }
     if (a.ground && a.offset < 40) radar(a);
@@ -2021,6 +2024,11 @@ export function renderer(canvas) {
       Y = -r * cos(theta);
     disk(c, X, Y, (a.padRadius / span) * radius * 0.84, a.ready ? '#66ffb638' : '#ffad353e');
     stroke(a.ready ? '#93ffbf' : '#ffcd84', 1.7);
+    if (a.progress) {
+      c.beginPath();
+      c.arc(0, 0, radius, -pi / 2, -pi / 2 + a.progress * tau);
+      stroke(mint, 4);
+    }
     path([
       [0, -6],
       [-4, 5],
@@ -2038,7 +2046,9 @@ export function renderer(canvas) {
     let angle = Math.atan2(-p[1], p[0] || 0.00001);
     const dx = cos(angle),
       dy = sin(angle),
-      r = Math.min((w * 0.4) / Math.abs(dx), (h * 0.28) / Math.abs(dy));
+      // On a phone on its side, the sticks would cover an arrow at the edge.
+      across = w * (eye.rescue && wide && h < 500 ? 0.2 : 0.4),
+      r = Math.min(across / Math.abs(dx), (h * 0.28) / Math.abs(dy));
     c.save();
     c.translate(mid + r * dx, cy + r * dy);
     c.rotate(angle);
@@ -2050,7 +2060,12 @@ export function renderer(canvas) {
       [-4, 0],
       [-7, 8],
     ]);
-    c.fillStyle = theme === 'courier' ? amber : theme === 'port' ? '#84eaff' : '#99ffc8';
+    c.fillStyle =
+      theme === 'courier' || (eye.rescue && !eye.rescue.aboard)
+        ? amber
+        : theme === 'port'
+          ? '#84eaff'
+          : '#99ffc8';
     c.fill();
     c.restore();
     return true;
@@ -2060,7 +2075,7 @@ export function renderer(canvas) {
     const near = d < 83,
       far = d > (quality === 'eco' ? 100 : 145);
     const edge = far ? '#4b7f91' : near ? '#619ba6' : '#406b85';
-    const urban = theme === 'city';
+    const urban = inCity(theme);
     const light = urban
       ? ['#89ebca', '#78c4e6', '#83d5d9', '#6cafef'][id % 4]
       : id % 3 === 0
@@ -2223,9 +2238,97 @@ export function renderer(canvas) {
     }
     stroke('#87d2c8', 1.7);
   }
+  // The light ends above the tallest tower, so it also shows from the rooftops.
+  const lightHeight = 230;
+  function ring({ x, z }, color) {
+    const d = Math.hypot(x - eye.x, eye.y, z - eye.z),
+      rim = rescues[eye.level - 1].radius,
+      at = (r, i) => cam(x + r * cos((i * tau) / 48), 0.04, z + r * sin((i * tau) / 48));
+    const width = clamp((f * 0.12) / Math.max(1, d), 0.8, 4);
+    face(
+      Array.from({ length: 48 }, (_, i) => at(rim, i)),
+      '#0e1e2bcc',
+    );
+    for (const r of [rim * 0.55, rim]) {
+      c.beginPath();
+      for (let i = 0; i < 48; i++) segment(at(r, i), at(r, i + 1));
+      stroke(color + '40', width * 5);
+      stroke(color, width * 1.6);
+    }
+  }
+  function clinicPad() {
+    ring(clinic, mint);
+    const { x, z } = clinic,
+      bar = (w, d) =>
+        face(
+          [
+            [-w, -d],
+            [w, -d],
+            [w, d],
+            [-w, d],
+          ].map(([u, v]) => cam(x + u, 0.05, z + v)),
+          '#d8ffe9',
+        );
+    bar(4.5, 1.5);
+    bar(1.5, 4.5);
+  }
+  function rescueLight({ x, z }, color) {
+    const bottom = cam(x, 0, z),
+      top = cam(x, lightHeight, z),
+      width = clamp((f * 0.5) / Math.max(1, Math.hypot(x - eye.x, z - eye.z)), 1.2, 7);
+    line(bottom, top, color + '30', width * 5);
+    line(bottom, top, color, width);
+    line(bottom, top, '#f4fff9', width * 0.35);
+    glow(top, width * 9, color);
+  }
+  // The patient lies on a stretcher. The second person waves at the pilot.
+  function patient({ x, z }) {
+    const m = 1 / eye.scale,
+      at = (u, y, v) => cam(x + u * m, y * m, z + v * m),
+      d = Math.hypot(x - eye.x, eye.y, z - eye.z);
+    const width = clamp((f * 0.16 * m) / Math.max(1, d), 1, 9),
+      wave = 0.35 * sin(eye.time * 6);
+    const body = (points, color) => {
+      c.beginPath();
+      points.slice(1).forEach((p, i) => segment(at(...points[i]), at(...p)));
+      stroke(color, width);
+    };
+    const head = (p) => {
+      const h = at(...p);
+      if (h[2] > near) disk(c, ...scale(h), clamp((f * 0.14 * m) / h[2], 1, 30), '#fff5cc');
+    };
+    line(at(-1.1, 0.3, 0), at(1.1, 0.3, 0), '#dfeaf2', width * 1.7);
+    body(
+      [
+        [-1, 0.45, 0],
+        [0.6, 0.45, 0],
+      ],
+      amber,
+    );
+    head([0.85, 0.5, 0]);
+    body(
+      [
+        [-0.2, 0, 1],
+        [0, 0.85, 1],
+        [0.2, 0, 1],
+      ],
+      ice,
+    );
+    body(
+      [
+        [0, 0.85, 1],
+        [0, 1.45, 1],
+        [0.35 + wave, 2.05, 1],
+      ],
+      ice,
+    );
+    head([0, 1.65, 1]);
+  }
   function cityPractice() {
     floor();
     const visible = [],
+      target = eye.rescue && !eye.complete && rescueTarget(eye.rescue, eye.level),
+      targetColor = eye.rescue?.aboard ? mint : amber,
       range = eye.y > 110 ? 335 : 242;
     nearbyBlocks(eye.x, eye.z, range, ({ x, z, solids }) => {
       if (Math.abs(x + 36 - eye.x) < 146 && Math.abs(z + 36 - eye.z) < 146) streetLights(x, z);
@@ -2256,9 +2359,24 @@ export function renderer(canvas) {
         visible.push({ b, d: d + dy * dy });
       }
     });
+    if (eye.rescue) clinicPad();
+    if (target) {
+      if (!eye.rescue.aboard) ring(target, amber);
+      visible.push({ d: (target.x - eye.x) ** 2 + (target.z - eye.z) ** 2 });
+    }
     for (const { b, d } of visible.sort((a, b) => b.d - a.d)) {
-      if (b.kind === 'tower') tower(b, Math.sqrt(d));
+      if (!b) {
+        rescueLight(target, targetColor);
+        if (!eye.rescue.aboard) patient(target);
+      } else if (b.kind === 'tower') tower(b, Math.sqrt(d));
       else crossing(b, Math.sqrt(d));
+    }
+    if (target) {
+      // A faint copy shows the way when buildings hide the light.
+      c.save();
+      c.globalAlpha = 0.3;
+      rescueLight(target, targetColor);
+      c.restore();
     }
   }
   const inside = (polygon, x, z) => {
@@ -2770,7 +2888,7 @@ export function renderer(canvas) {
     theme = o.course;
     dynamic = playing;
     background();
-    if (theme === 'city') {
+    if (inCity(theme)) {
       cityPractice();
       record();
       return;

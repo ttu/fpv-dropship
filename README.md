@@ -53,7 +53,7 @@ In **Flight settings → Top speed**, Standard gives about 80 km/h in level flig
 
 After a flight, the game shows its time or points and the best of today, of the last 7 days and ever. Open **Select flight → Scores** to see all kept scores and to erase one or all of them. The mission marks and settings stay.
 
-- Missions 01 to 04 and Kestrel Outpost score the fastest successful time. Gate circuit scores the fastest lap.
+- Missions 01 to 04, mission 06 and Kestrel Outpost score the fastest successful time. Gate circuit scores the fastest lap.
 - Follow the Leader scores the longest time before the flight ends. A crash counts.
 - Free flight scores points. A crash, leaving the flight area, a reset or choosing another flight ends the flight, and its points always count. All difficulty levels share one list.
 - City Free Flight has no score.
@@ -74,11 +74,23 @@ At Kestrel, the radar turns green when position, tilt, descent rate and horizont
 
 Open [City Free Flight](http://127.0.0.1:8080/?mission=city) or select it under Practice. The first bridge has 8.4 m of clearance on Standard and 15 m on Original. The city extends in all horizontal directions. Try the narrow service alleys, the gap between the two elevated roads, and the skybridges high above the avenues. The flight area extends to 350 m above street level.
 
-A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 seconds to pass at top speed. All five missions and five practices use the same scale for scenery, collision geometry and distances.
+A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 seconds to pass at top speed. All six missions and five practices use the same scale for scenery, collision geometry and distances.
 
 ### Harbor Free Flight
 
 Open [Harbor Free Flight](http://127.0.0.1:8080/?mission=harbor) or select it under Practice. It is one fixed place, about 600 m across on Standard. Tall bridges cross open water, and a raised train track runs from south to north. In the west, a small canyon runs between rocky hills, with bridges from rim to rim. The flight area ends about 310 m from the center on Standard, and at a height of 350 m. The game shows a warning first. Points count the height above the ground or the water, not above a bridge.
+
+### Bring Them Home
+
+Fly from the clinic to a patient in the city and back, one patient at a time. To take a patient aboard or hand one over, stay in the circle for 3 seconds. You can hover or land. The count pauses when you leave the circle, or when you are too high or too fast.
+
+| Level | Patients | Time for each | Circle radius | Height below | Speed at most |
+| --- | --- | --- | --- | --- | --- |
+| Easy | 1 | 3:00 | 9 m | 8.4 m | 5 m/s |
+| Medium | 2 | 2:00 | 7.3 m | 6.7 m | 4 m/s |
+| Hard | 3 | 1:45 | 5.6 m | 5 m | 3 m/s |
+
+The distances are for Standard. The time of a patient runs until the clinic. An amber light marks the patient, and a green light marks the clinic when a patient is aboard.
 
 ### Course scale
 
@@ -99,6 +111,7 @@ On Standard, strong winds over the valley start building at 45 m above the launc
 | 03 | [Breach Sable’s Defenses](http://127.0.0.1:8080/?mission=descent&level=1) |
 | 04 | [Board the Wayfarer](http://127.0.0.1:8080/?mission=carrier&level=1) |
 | 05 | [Follow the Leader](http://127.0.0.1:8080/?mission=courier&level=1) |
+| 06 | [Bring Them Home](http://127.0.0.1:8080/?mission=rescue&level=1) |
 
 Change `level=1` to `level=2` or `level=3` for Medium or Hard. The mission keys also identify saved progress.
 
@@ -112,7 +125,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/flight.mjs`, `dist/navigation.mjs`, `dist/scale.mjs` | Shared flight physics, instruments and layout conversions |
 | `dist/keyboard.mjs` | Rule for how a held key moves a stick |
 | `dist/missions.mjs` | Mission list, objectives and progression |
-| `dist/meridian.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs` | Mission logic and routes |
+| `dist/meridian.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs`, `dist/rescue.mjs` | Mission logic and routes |
 | `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
 | `dist/points.mjs` | Rule for the points in Free flight and Harbor Free Flight |
 | `dist/scores.mjs` | Rules for scores: which count, the bests, the limit, the check of saved scores and erasing |

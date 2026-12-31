@@ -5,7 +5,7 @@ import { clearance } from './terrain.mjs';
 // Course targets are authored in layout units. Convert them to metres
 // before measuring range, even during the orbital and boarding sequences.
 export function navigation(s, course) {
-  const p = destination(course, s.time, s.level),
+  const p = destination(course, s.time, s.level, s.rescue),
     k = s.scale ?? 1;
   const kmh = Math.hypot(s.vx, s.vy, s.vz) * speedScale;
   let range = 0;
