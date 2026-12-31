@@ -371,9 +371,22 @@ const commands = [
   'ShiftLeft',
   'ShiftRight',
 ];
+// A mouse click also moves the focus, so the game records if Tab was the last to move it.
+let tabbed = false;
+window.addEventListener('pointerdown', () => (tabbed = false), true);
+function tabbedToButton() {
+  const el = document.activeElement;
+  // Launch and Pause disappear after a press, but can keep the focus until the next frame.
+  return tabbed && el.matches('button') && el.getClientRects().length > 0;
+}
 window.addEventListener('keydown', (e) => {
   if (panel.open || $('picker').open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.code === 'Tab') {
+    tabbed = true;
+    return;
+  }
   if (e.code === 'Space') {
+    if (tabbedToButton()) return;
     e.preventDefault();
     if (!e.repeat) state === 'flying' ? pause() : start();
     return;
@@ -388,6 +401,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (!commands.includes(e.code)) return;
   e.preventDefault();
+  tabbed = false;
   if (state === 'ready') start();
   if (state === 'flying') keys.add(e.code);
 });

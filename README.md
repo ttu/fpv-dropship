@@ -42,7 +42,7 @@ For development, serve the modules in `dist/` over HTTP. With Python 3 you can a
 | A / D | Yaw left or right |
 | Arrow keys | Pitch and roll |
 | Shift | Faster rotation |
-| Space | Launch, pause or resume |
+| Space | Launch, pause or resume. After Tab, press the focused button |
 | R | Reset flight |
 
 Use the on-screen sticks for touch control. Flight settings include stick mode, rates, camera tilt and video signal. Settings, completed missions and best times are stored in the browser for each site address. A local copy starts with its own progress.
