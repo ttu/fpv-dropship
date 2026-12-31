@@ -276,7 +276,7 @@ export function landscape(course, level = 1) {
   return profiles.get(key);
 }
 export function heightAt(course, x, z, level = 1) {
-  if (course === 'courier' || course === 'city') return 0;
+  if (course === 'courier' || course === 'city' || course === 'harbor') return 0;
   const { points, spacing, extent, stride, centers } = landscape(course, level);
   const gz = z / spacing + extent,
     j = Math.floor(gz);

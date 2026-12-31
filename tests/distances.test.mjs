@@ -11,6 +11,7 @@ const realLimit = {
   descent: (s) => s.defence.ceiling * s.scale,
   courier: (s) => chases[s.level - 1].range * s.scale,
   city: (s) => s.area.top,
+  harbor: () => 10,
   free: () => 10,
 };
 const crashes = ['Hull destroyed', 'Courier escaped', 'Outside flight area'];

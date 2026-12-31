@@ -10,14 +10,18 @@ function tip(course, crash, changes = {}) {
   return failedFlightTip({ ...spawn({ ...defaults, course }), crash, ...changes }, course);
 }
 
-for (const course of ['free', 'circuit', 'pad', 'descent', 'city']) {
+const ownBoundary = {
+  city: 'Stay below 350 m.',
+  harbor: 'Stay lower and closer to the harbor.',
+};
+for (const course of ['free', 'circuit', 'pad', 'descent', 'city', 'harbor']) {
   test(`${missions[course].name}: full throttle out of the flight area shows how to stay inside`, () => {
     const o = { ...defaults, course },
       s = spawn(o);
     s.input.thr = 1;
     for (let i = 0; i < 60 / step && !s.crash; i++) advance(s, o);
     assert.equal(s.crash, 'Outside flight area');
-    assert.equal(failedFlightTip(s, course), course === 'city' ? 'Stay below 350 m.' : boundary);
+    assert.equal(failedFlightTip(s, course), ownBoundary[course] ?? boundary);
   });
 }
 
@@ -43,6 +47,9 @@ test('other failed flights keep their tips', () => {
     ['descent', 'Hull destroyed', 'A missed gate triggers fire. Clear the next gate to escape.'],
     ['valley', 'Missed exit', 'Cross between the green uprights below the top bar.'],
     ['city', 'Bridge strike', 'Aim below the lit edge or climb over the span.'],
+    ['harbor', 'Bridge strike', 'Aim below the lit edge or climb over the span.'],
+    ['harbor', 'Cable strike', 'Fly under the deck or over the cables.'],
+    ['harbor', 'Ground impact', 'Add throttle to level off above the water.'],
     ['courier', 'Ground impact', 'Add throttle as you bank to hold altitude.'],
     ['carrier', 'Outside flight area', 'Stay with the convoy. Follow the green gates.'],
     ['port', 'Time expired', 'Time ran out. Cut through a gap between the peaks.'],

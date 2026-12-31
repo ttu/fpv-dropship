@@ -5,7 +5,7 @@ const ceiling = 10, // m
   // The contact state has short gaps during a long slide. This time in seconds covers them.
   touchPause = 0.25;
 
-export const earnsPoints = (course) => course === 'free';
+export const earnsPoints = (course) => course === 'free' || course === 'harbor';
 
 // Call this after each simulation step. The height is the ALT on the display.
 export function addPoints(s, course, dt) {

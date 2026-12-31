@@ -46,6 +46,7 @@ test('each limit warns with the way back before the flight ends', () => {
     ['pad', up, 'Descend'],
     ['circuit', up, 'Descend'],
     ['city', up, 'Descend'],
+    ['harbor', up, 'Descend'],
     ['descent', up, 'Descend'],
     ['descent', [0, 0, -14], 'Turn back'],
     ['valley', [0, 0, -14], 'Turn back'],
@@ -63,13 +64,13 @@ test('each limit warns with the way back before the flight ends', () => {
     assert.ok(seconds > 2 && seconds < 6, course + ' ' + seconds);
   }
   // Start above the peaks to reach the sides, the front and the back.
-  for (const velocity of [
-    [14, 0, 0],
-    [-14, 0, 0],
-    [0, 0, 14],
-    [0, 0, -14],
-  ]) {
-    const [s, o] = hover('free');
+  for (const [course, ...velocity] of ['free', 'harbor'].flatMap((course) => [
+    [course, 14, 0, 0],
+    [course, -14, 0, 0],
+    [course, 0, 0, 14],
+    [course, 0, 0, -14],
+  ])) {
+    const [s, o] = hover(course);
     s.y = 200;
     const { warning, seconds } = flyOut(s, o, velocity);
     assert.equal(s.crash, outside);
@@ -101,7 +102,7 @@ test('a pilot who turns back after the warning keeps flying', () => {
 test('the flight area keeps its limits on both course scales', () => {
   for (const k of [9 / 16, 1]) {
     const box = { side: 550 * k, bottom: -Infinity, top: 350, back: -550 * k, front: 550 * k };
-    for (const course of ['free', 'pad', 'circuit'])
+    for (const course of ['free', 'harbor', 'pad', 'circuit'])
       assert.deepEqual(flightArea(course, 1, k), box);
     assert.deepEqual(flightArea('port', 1, k), { ...box, front: 1920 * k });
     assert.deepEqual(flightArea('descent', 1, k), { ...box, top: 420 * k, back: -770 * k });
