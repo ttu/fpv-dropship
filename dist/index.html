@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="mark.svg?v=dropship">
-<link rel="stylesheet" href="style.css?v=e1cf2dcac451">
+<link rel="stylesheet" href="style.css?v=5ae43b19a741">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -115,7 +115,7 @@
   </div>
   <div id="weather" hidden><span><svg><use href="#timer"/></svg><b id="deadline"></b></span><span id="air"><svg id="drift" aria-label="Wind direction relative to the nose" viewBox="0 0 20 20"><path d="M10 18V2M4 8L10 2L16 8"/></svg><b id="wind"></b></span></div>
   <div id="guidance" hidden><div id="range"></div><div id="advice"></div></div>
-  <div id="timerbar"><span id="counter"><svg><use href="#gate"/></svg><b id="progress"></b></span><span><svg><use href="#timer"/></svg><b id="elapsed"></b></span></div>
+  <div id="timerbar"><span id="counter"><svg><use href="#gate"/></svg><b id="progress"></b></span><span><svg><use href="#timer"/></svg><b id="elapsed"></b></span><span id="tally" hidden><b id="points"></b></span></div>
   <div id="defence" hidden>
    <span id="health">HULL <span id="cells" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b id="hull"></b></span>
    <span id="radar"></span>
@@ -191,33 +191,34 @@
  </div>
  <footer><button id="defaults">Restore defaults</button><button id="done">Done</button></footer>
 </dialog>
-<script defer src="install.js?v=e1cf2dcac451"></script>
+<script defer src="install.js?v=5ae43b19a741"></script>
 <script type="importmap">
 {
   "imports": {
-    "./attitude.mjs": "./attitude.mjs?v=e1cf2dcac451",
-    "./boarding.mjs": "./boarding.mjs?v=e1cf2dcac451",
-    "./bounds.mjs": "./bounds.mjs?v=e1cf2dcac451",
-    "./cockpit.mjs": "./cockpit.mjs?v=e1cf2dcac451",
-    "./contact.mjs": "./contact.mjs?v=e1cf2dcac451",
-    "./courier.mjs": "./courier.mjs?v=e1cf2dcac451",
-    "./defence.mjs": "./defence.mjs?v=e1cf2dcac451",
-    "./descent.mjs": "./descent.mjs?v=e1cf2dcac451",
-    "./flight.mjs": "./flight.mjs?v=e1cf2dcac451",
-    "./impact.mjs": "./impact.mjs?v=e1cf2dcac451",
-    "./meridian.mjs": "./meridian.mjs?v=e1cf2dcac451",
-    "./missions.mjs": "./missions.mjs?v=e1cf2dcac451",
-    "./navigation.mjs": "./navigation.mjs?v=e1cf2dcac451",
-    "./scale.mjs": "./scale.mjs?v=e1cf2dcac451",
-    "./scores.mjs": "./scores.mjs?v=e1cf2dcac451",
-    "./settings.mjs": "./settings.mjs?v=e1cf2dcac451",
-    "./terrain.mjs": "./terrain.mjs?v=e1cf2dcac451",
-    "./urban.mjs": "./urban.mjs?v=e1cf2dcac451",
-    "./video.mjs": "./video.mjs?v=e1cf2dcac451",
-    "./view.mjs": "./view.mjs?v=e1cf2dcac451",
-    "./weather.mjs": "./weather.mjs?v=e1cf2dcac451"
+    "./attitude.mjs": "./attitude.mjs?v=5ae43b19a741",
+    "./boarding.mjs": "./boarding.mjs?v=5ae43b19a741",
+    "./bounds.mjs": "./bounds.mjs?v=5ae43b19a741",
+    "./cockpit.mjs": "./cockpit.mjs?v=5ae43b19a741",
+    "./contact.mjs": "./contact.mjs?v=5ae43b19a741",
+    "./courier.mjs": "./courier.mjs?v=5ae43b19a741",
+    "./defence.mjs": "./defence.mjs?v=5ae43b19a741",
+    "./descent.mjs": "./descent.mjs?v=5ae43b19a741",
+    "./flight.mjs": "./flight.mjs?v=5ae43b19a741",
+    "./impact.mjs": "./impact.mjs?v=5ae43b19a741",
+    "./meridian.mjs": "./meridian.mjs?v=5ae43b19a741",
+    "./missions.mjs": "./missions.mjs?v=5ae43b19a741",
+    "./navigation.mjs": "./navigation.mjs?v=5ae43b19a741",
+    "./points.mjs": "./points.mjs?v=5ae43b19a741",
+    "./scale.mjs": "./scale.mjs?v=5ae43b19a741",
+    "./scores.mjs": "./scores.mjs?v=5ae43b19a741",
+    "./settings.mjs": "./settings.mjs?v=5ae43b19a741",
+    "./terrain.mjs": "./terrain.mjs?v=5ae43b19a741",
+    "./urban.mjs": "./urban.mjs?v=5ae43b19a741",
+    "./video.mjs": "./video.mjs?v=5ae43b19a741",
+    "./view.mjs": "./view.mjs?v=5ae43b19a741",
+    "./weather.mjs": "./weather.mjs?v=5ae43b19a741"
   }
 }
 </script>
-<script type="module" src="app.mjs?v=e1cf2dcac451"></script>
+<script type="module" src="app.mjs?v=5ae43b19a741"></script>
 </body></html>

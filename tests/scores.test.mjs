@@ -110,7 +110,7 @@ test('only Follow the Leader gives a score for a crash, and there longer is bett
   for (let i = 0; i < 60 / step && !crashed.crash; i++) advance(crashed, o);
   assert.ok(crashed.crash);
   assert.equal(flightScore('courier', crashed), crashed.time);
-  for (const course of ['port', 'valley', 'descent', 'carrier', 'pad', 'circuit', 'city', 'free'])
+  for (const course of ['port', 'valley', 'descent', 'carrier', 'pad', 'circuit', 'city'])
     assert.equal(flightScore(course, crashed), null);
   const flying = { time: 20, crash: '' };
   assert.equal(flightScore('courier', flying), null);
@@ -129,7 +129,20 @@ test('each flight, level, top speed and time scale has its own scores', () => {
   for (const changes of [{ level: 2 }, { topSpeed: 142 }, { speed: 0.8 }])
     assert.notEqual(scoresKey(kindOf('port', changes)), scoresKey(port));
   assert.equal(scoresKey(kindOf('circuit', { level: 3 })), scoresKey(circuit));
-  assert.ok(!scoreKinds.some(({ course }) => course === 'city' || course === 'free'));
+  assert.ok(!scoreKinds.some(({ course }) => course === 'city'));
+});
+
+test('Free flight scores its points, and more points are better on one list for all levels', () => {
+  const store = memoryStore(),
+    free = kindOf('free');
+  assert.equal(flightScore('free', { points: 812.9, time: 30, crash: '' }), 812);
+  assert.equal(flightScore('free', { points: 812.9, time: 30, crash: 'Ground impact' }), 812);
+  assert.equal(flightScore('free', { points: 0.9, time: 30, crash: '' }), null);
+  assert.equal(scoresKey(kindOf('free', { level: 3 })), scoresKey(free));
+  for (const points of [500, 1234567, 90]) recordScore(store, free, points, noon);
+  assert.deepEqual(bests(store, free), [1234567, 1234567, 1234567]);
+  eraseAllScores(store);
+  assert.deepEqual(loadScores(store, free), []);
 });
 
 test('today starts at midnight, and the week is today and the six days before it', () => {

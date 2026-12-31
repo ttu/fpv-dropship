@@ -2370,7 +2370,11 @@ footer {
   font-size: 0.88rem;
 }
 #bests {
+  flex-wrap: wrap;
   margin: 10px 0 0;
+}
+#bests .flight {
+  flex-basis: 100%;
 }
 #deck[data-state='crashed'] #bests {
   justify-content: space-between;
