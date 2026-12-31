@@ -41,5 +41,9 @@ test('search engines can read the site and know that it is a free game', () => {
 });
 
 test('the offline game has none of the website tags', () => {
-  assert.doesNotMatch(portableHTML(), /canonical|"og:|"twitter:|ld\+json|fpvdropship\.app/);
+  // The About tab shows the contact address, which is not a website tag.
+  assert.doesNotMatch(
+    portableHTML(),
+    /canonical|"og:|"twitter:|ld\+json|(?<!help@)fpvdropship\.app/,
+  );
 });

@@ -69,6 +69,7 @@ button {
 button:active {
   transform: scale(0.94);
 }
+a:focus-visible,
 button:focus-visible,
 select:focus-visible,
 input:focus-visible {
@@ -497,7 +498,7 @@ h2 {
   border-bottom: 1px solid #253754;
 }
 #tabs button {
-  flex: 1;
+  flex: auto;
   color: #aec4df;
   font-weight: 600;
   border-bottom: 2px solid transparent;
@@ -2277,6 +2278,20 @@ footer {
 #saveGame:hover,
 #saveGame:focus-visible {
   background: #213e50;
+}
+
+#about a {
+  display: block;
+  padding: 12px 0;
+  color: #bccfd9;
+  font-size: 0.94rem;
+  line-height: 1.48;
+  text-decoration: none;
+}
+#about a span {
+  display: inline-block;
+  color: var(--a);
+  text-decoration: underline;
 }
 
 /* Keyboard help on the start screen, only with a mouse or trackpad. */

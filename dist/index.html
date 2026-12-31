@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="mark.svg?v=dropship">
-<link rel="stylesheet" href="style.css?v=8ecd37095ceb">
+<link rel="stylesheet" href="style.css?v=7d8570b71380">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -145,7 +145,7 @@
 </dialog>
 <dialog id="panel" aria-labelledby="heading">
  <div class="panel-top"><h1 id="heading">Flight settings</h1><button id="close" aria-label="Close settings"><svg><use href="#closeIcon"/></svg></button></div>
- <div id="tabs"><button class="selected" data-id="quad">Flight</button><button data-id="rates">Rates</button><button data-id="controls">Controls</button></div>
+ <div id="tabs"><button class="selected" data-id="quad">Flight</button><button data-id="rates">Rates</button><button data-id="controls">Controls</button><button data-id="about">About</button></div>
  <div class="scroll">
   <section id="quad">
 
@@ -188,41 +188,47 @@
    <h2>Keyboard</h2>
    <p>W / S adjust throttle, A / D yaw. Arrow keys control pitch and roll. Hold Shift for faster throttle and rotation. Space starts or pauses. R resets the run.</p>
   </section>
+  <section id="about" hidden>
+   <h2>Open source</h2>
+   <p>FPV Dropship is free and open source. Bug reports, ideas and new features are welcome.</p>
+   <a href="https://github.com/ttu/fpv-dropship" target="_blank" rel="noopener">Code and issues: <span>github.com/ttu/fpv-dropship</span></a>
+   <a href="mailto:help@fpvdropship.app?subject=FPV%20Dropship%20feedback">Email: <span>help@fpvdropship.app</span></a>
+  </section>
  </div>
  <footer><button id="defaults">Restore defaults</button><button id="done">Done</button></footer>
 </dialog>
-<script defer src="install.js?v=8ecd37095ceb"></script>
+<script defer src="install.js?v=7d8570b71380"></script>
 <script type="importmap">
 {
   "imports": {
-    "./attitude.mjs": "./attitude.mjs?v=8ecd37095ceb",
-    "./boarding.mjs": "./boarding.mjs?v=8ecd37095ceb",
-    "./bounds.mjs": "./bounds.mjs?v=8ecd37095ceb",
-    "./cockpit.mjs": "./cockpit.mjs?v=8ecd37095ceb",
-    "./contact.mjs": "./contact.mjs?v=8ecd37095ceb",
-    "./courier.mjs": "./courier.mjs?v=8ecd37095ceb",
-    "./defence.mjs": "./defence.mjs?v=8ecd37095ceb",
-    "./descent.mjs": "./descent.mjs?v=8ecd37095ceb",
-    "./flight.mjs": "./flight.mjs?v=8ecd37095ceb",
-    "./harbor.mjs": "./harbor.mjs?v=8ecd37095ceb",
-    "./impact.mjs": "./impact.mjs?v=8ecd37095ceb",
-    "./keyboard.mjs": "./keyboard.mjs?v=8ecd37095ceb",
-    "./meridian.mjs": "./meridian.mjs?v=8ecd37095ceb",
-    "./missions.mjs": "./missions.mjs?v=8ecd37095ceb",
-    "./navigation.mjs": "./navigation.mjs?v=8ecd37095ceb",
-    "./points.mjs": "./points.mjs?v=8ecd37095ceb",
-    "./rescue.mjs": "./rescue.mjs?v=8ecd37095ceb",
-    "./scale.mjs": "./scale.mjs?v=8ecd37095ceb",
-    "./scenery.mjs": "./scenery.mjs?v=8ecd37095ceb",
-    "./scores.mjs": "./scores.mjs?v=8ecd37095ceb",
-    "./settings.mjs": "./settings.mjs?v=8ecd37095ceb",
-    "./terrain.mjs": "./terrain.mjs?v=8ecd37095ceb",
-    "./urban.mjs": "./urban.mjs?v=8ecd37095ceb",
-    "./video.mjs": "./video.mjs?v=8ecd37095ceb",
-    "./view.mjs": "./view.mjs?v=8ecd37095ceb",
-    "./weather.mjs": "./weather.mjs?v=8ecd37095ceb"
+    "./attitude.mjs": "./attitude.mjs?v=7d8570b71380",
+    "./boarding.mjs": "./boarding.mjs?v=7d8570b71380",
+    "./bounds.mjs": "./bounds.mjs?v=7d8570b71380",
+    "./cockpit.mjs": "./cockpit.mjs?v=7d8570b71380",
+    "./contact.mjs": "./contact.mjs?v=7d8570b71380",
+    "./courier.mjs": "./courier.mjs?v=7d8570b71380",
+    "./defence.mjs": "./defence.mjs?v=7d8570b71380",
+    "./descent.mjs": "./descent.mjs?v=7d8570b71380",
+    "./flight.mjs": "./flight.mjs?v=7d8570b71380",
+    "./harbor.mjs": "./harbor.mjs?v=7d8570b71380",
+    "./impact.mjs": "./impact.mjs?v=7d8570b71380",
+    "./keyboard.mjs": "./keyboard.mjs?v=7d8570b71380",
+    "./meridian.mjs": "./meridian.mjs?v=7d8570b71380",
+    "./missions.mjs": "./missions.mjs?v=7d8570b71380",
+    "./navigation.mjs": "./navigation.mjs?v=7d8570b71380",
+    "./points.mjs": "./points.mjs?v=7d8570b71380",
+    "./rescue.mjs": "./rescue.mjs?v=7d8570b71380",
+    "./scale.mjs": "./scale.mjs?v=7d8570b71380",
+    "./scenery.mjs": "./scenery.mjs?v=7d8570b71380",
+    "./scores.mjs": "./scores.mjs?v=7d8570b71380",
+    "./settings.mjs": "./settings.mjs?v=7d8570b71380",
+    "./terrain.mjs": "./terrain.mjs?v=7d8570b71380",
+    "./urban.mjs": "./urban.mjs?v=7d8570b71380",
+    "./video.mjs": "./video.mjs?v=7d8570b71380",
+    "./view.mjs": "./view.mjs?v=7d8570b71380",
+    "./weather.mjs": "./weather.mjs?v=7d8570b71380"
   }
 }
 </script>
-<script type="module" src="app.mjs?v=8ecd37095ceb"></script>
+<script type="module" src="app.mjs?v=7d8570b71380"></script>
 </body></html>
