@@ -8,8 +8,11 @@ import {
   missionCopy,
   practiceThrottle,
   practiceCue,
+  cameraTilt,
+  touchdownView,
 } from '../dist/missions.mjs';
 import { layoutState } from '../dist/scale.mjs';
+import { steer } from './sticks.mjs';
 import { descentCue } from '../dist/descent.mjs';
 
 function practice(o, throttle) {
@@ -27,6 +30,45 @@ test('Easy Kestrel accepts a broad throttle range from a level hover', () => {
     assert.ok(s.complete && !s.crash && !s.bump.count, throttle + '%');
   }
   assert.ok(practice(o, 0).bump.goAround);
+});
+// Flies from the normal start to a point on the pad, in layout units from its center.
+function landAt(o, dx, dz) {
+  const s = spawn(o),
+    p = destination(o.course, 0, o.level);
+  const x = (p.x + dx) * s.scale,
+    z = (p.z + dz) * s.scale;
+  for (let i = 0; i < 60 / step && !s.complete && !s.crash && !s.bump.count; i++) {
+    if (i % 24 === 0) {
+      const down = Math.hypot(x - s.x, z - s.z) < 0.5 ? 1.2 : 0;
+      steer(s, o, 0.5 * (x - s.x) - 1.4 * s.vx, 2 * (-down - s.vy), 0.5 * (z - s.z) - 1.4 * s.vz);
+    }
+    advance(s, o);
+  }
+  return s;
+}
+test('a Kestrel touchdown shows the landing spot from above and keeps the result', () => {
+  for (const topSpeed of [80, 142])
+    for (const level of [1, 2, 3])
+      for (const [dx, dz] of [
+        [0, 0],
+        [5, -6],
+      ]) {
+        const o = { ...defaults, course: 'pad', topSpeed, level };
+        const s = landAt(o, dx, dz);
+        assert.ok(s.complete && !s.crash);
+        const before = structuredClone(s),
+          view = touchdownView(s),
+          eye = layoutState(view);
+        assert.equal(cameraTilt(eye, o), -90);
+        assert.equal(view.x, s.x);
+        assert.equal(view.z, s.z);
+        assert.deepEqual(view.up, [0, 1, 0]);
+        assert.ok(Math.abs(Math.hypot(...view.fwd) - 1) < 1e-9);
+        assert.ok(view.fwd[0] * s.fwd[0] + view.fwd[2] * s.fwd[2] > 0);
+        // An upright phone at the smallest field of view shows 32 degrees to each side.
+        assert.ok(approach(eye, 'pad').offset < eye.y * Math.tan(32 * rad));
+        assert.deepEqual(s, before);
+      }
 });
 test('the Easy hint works with both speeds and custom hover and thrust settings', () => {
   for (const topSpeed of [80, 142])
