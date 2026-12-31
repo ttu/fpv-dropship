@@ -231,9 +231,113 @@ test('the start screen shows the keys on a computer, but not on a phone', async 
   for (const help of [left, right, touchTip]) await expect(help).toBeHidden();
 });
 
+const repoLink = (page) => page.getByRole('link', { name: 'github.com/ttu/fpv-dropship' });
+const mailLink = (page) => page.getByRole('link', { name: 'help@fpvdropship.app' });
+
+async function openAbout(page) {
+  await page.getByRole('button', { name: 'Flight settings' }).click();
+  await page.getByRole('button', { name: 'About', exact: true }).click();
+}
+
+async function expectContactLinks(page) {
+  await expect(page.getByRole('heading', { name: 'Open source' })).toBeVisible();
+  await expect(repoLink(page)).toHaveAttribute('href', 'https://github.com/ttu/fpv-dropship');
+  await expect(repoLink(page)).toHaveAttribute('target', '_blank');
+  await expect(repoLink(page)).toHaveAttribute('rel', 'noopener');
+  await expect(mailLink(page)).toHaveAttribute(
+    'href',
+    'mailto:help@fpvdropship.app?subject=FPV%20Dropship%20feedback',
+  );
+}
+
+test('the About tab opens from the start screen and from a paused flight', async ({ page }) => {
+  await page.context().route('https://github.com/**', (route) => route.fulfill({ body: 'repo' }));
+  await page.goto('/?mission=pad&level=1');
+  await openAbout(page);
+  await expectContactLinks(page);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await launch(page);
+  await page.getByRole('button', { name: 'Pause flight' }).click();
+  await openAbout(page);
+  await expectContactLinks(page);
+  const opened = page.waitForEvent('popup');
+  await repoLink(page).click();
+  await expect(await opened).toHaveURL('https://github.com/ttu/fpv-dropship');
+  await expect(mailLink(page)).toBeVisible();
+  await expect(deck(page)).toHaveAttribute('data-state', 'paused');
+});
+
+for (const state of ['ready', 'paused']) {
+  test(`the keyboard opens the About tab and its link while the flight is ${state}`, async ({
+    page,
+  }) => {
+    await page.context().route('https://github.com/**', (route) => route.fulfill({ body: 'repo' }));
+    await page.goto('/?mission=pad&level=1');
+    if (state === 'paused') {
+      await launch(page);
+      await page.keyboard.press('Space');
+    }
+    await expect(deck(page)).toHaveAttribute('data-state', state);
+    const throttle = await page.locator('#thr').textContent();
+    await tabTo(page, page.locator('#tune'));
+    await page.keyboard.press('Enter');
+    const about = page.getByRole('button', { name: 'About', exact: true });
+    for (const key of ['Space', 'Enter']) {
+      await page.getByRole('button', { name: 'Controls', exact: true }).click();
+      await tabTo(page, about);
+      await page.keyboard.press(key);
+      await expect(repoLink(page)).toBeVisible();
+    }
+    await tabTo(page, repoLink(page));
+    await page.keyboard.press('Space'); // Space does not open a link in a browser.
+    const opened = page.waitForEvent('popup');
+    await page.keyboard.press('Enter');
+    await expect(await opened).toHaveURL('https://github.com/ttu/fpv-dropship');
+    await tabTo(page, mailLink(page));
+    await page.keyboard.press('Space');
+    await expect(deck(page)).toHaveAttribute('data-state', state);
+    await expect(page.locator('#thr')).toHaveText(throttle);
+  });
+}
+
+test('the settings tabs and the contact links fit on each screen', async ({ page }) => {
+  await page.goto('/?mission=pad&level=1');
+  await openAbout(page);
+  for (const size of [
+    { width: 360, height: 740 },
+    { width: 740, height: 360 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(size);
+    // The text can be wider than its button, so this measures the text.
+    const tabs = await page.locator('#tabs button').evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const range = button.ownerDocument.createRange();
+        range.selectNodeContents(button);
+        const { left, right } = range.getBoundingClientRect();
+        return { left, right };
+      }),
+    );
+    expect(tabs).toHaveLength(4);
+    const panel = await page.locator('#panel').boundingBox();
+    expect(panel.x).toBeGreaterThanOrEqual(0);
+    expect(panel.x + panel.width).toBeLessThanOrEqual(size.width);
+    expect(tabs[0].left).toBeGreaterThan(panel.x);
+    expect(tabs[3].right).toBeLessThan(panel.x + panel.width);
+    for (let i = 1; i < 4; i++) expect(tabs[i].left - tabs[i - 1].right).toBeGreaterThan(5);
+    for (const link of [repoLink(page), mailLink(page)]) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
 test('the standalone file works without a server', async ({ page }, info) => {
   const file = info.outputPath('offline.html');
   writeFileSync(file, portableHTML());
   await page.goto(pathToFileURL(file).href);
+  await openAbout(page);
+  await expectContactLinks(page);
+  await page.getByRole('button', { name: 'Done' }).click();
   await launch(page);
 });

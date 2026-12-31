@@ -17,7 +17,9 @@ test('offline document embeds the current module graph, style and icon without n
   assert.equal(pack.html, html, 'Regenerate offline.json with node scripts/version.mjs');
   assert.ok(index.includes('install.js?v=' + pack.revision + '"'));
   assert.ok(worker.includes("const revision = '" + pack.revision + "'"));
-  assert.doesNotMatch(html, /<script[^>]*\bsrc=|href="(?!#|data:)|\bfetch\(|\burl\(/);
+  // A link that the player opens loads nothing into the game.
+  const loaded = html.replace(/<a href="[^"]*"/g, '<a');
+  assert.doesNotMatch(loaded, /<script[^>]*\bsrc=|href="(?!#|data:)|\bfetch\(|\burl\(/);
   assert.ok(html.includes('<style>' + read('style.css') + '</style>'));
   assert.doesNotMatch(
     html,

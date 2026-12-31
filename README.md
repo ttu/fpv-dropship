@@ -151,6 +151,15 @@ Cloudflare Workers Builds serves `dist/` as static files ([`wrangler.jsonc`](wra
 
 To deploy somewhere else, publish only the contents of `dist/` on a static host with JavaScript MIME support for `.mjs`. Keep the repository root and `.git` outside the public directory.
 
+## Contact
+
+FPV Dropship is free and open source. Bug reports, ideas and new features are welcome.
+
+- Code and issues: [github.com/ttu/fpv-dropship](https://github.com/ttu/fpv-dropship)
+- Email: [help@fpvdropship.app](mailto:help@fpvdropship.app?subject=FPV%20Dropship%20feedback)
+
+The game shows the same information in **Flight settings → About**.
+
 ## License
 
 [MIT](LICENSE) © 2026 Tomi Tuhkanen
