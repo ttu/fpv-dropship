@@ -4,6 +4,8 @@ import { chases, courierAt, flightHeight } from './courier.mjs';
 import { runs, wayfarer } from './boarding.mjs';
 import { station, sectors, clock, jetBase } from './meridian.mjs';
 import { passCenter, passes, descentCeiling, approachGates } from './defence.mjs';
+import { holdSeconds, recovery, rescues, rescueTarget } from './rescue.mjs';
+import { inCity } from './urban.mjs';
 import { entry, colony, colonyObstacle } from './descent.mjs';
 export const levels = ['Easy', 'Medium', 'Hard'];
 export const kestrel = { x: 8, y: 0.14, z: 81, vx: 0, vy: 0, vz: 0 };
@@ -52,6 +54,16 @@ export const missions = {
     height: 0,
   },
   courier: { id: '05', name: 'Follow the Leader', finish: 'Courier tracked', height: flightHeight },
+  rescue: {
+    id: '06',
+    name: 'Bring Them Home',
+    task: 'Bring {patients} to the clinic within {time}.',
+    brief:
+      'Hurt people wait in the streets. Hover low, take them aboard and fly back to the clinic.',
+    tip: `Stay inside the circle for ${holdSeconds} seconds, below {ceiling} m and at {speed} m/s or less. Hover or land. The clock runs until the clinic.`,
+    finish: 'Brought home',
+    height: 9,
+  },
   pad: {
     id: '',
     name: 'Kestrel Outpost',
@@ -138,6 +150,17 @@ export function missionCopy(course, level = 1, k = standardScale) {
       brief: `Follow the green arrows around ${n} ${['broad', 'tight', 'sharp'][level - 1]} bends in Shadow Pass.`,
     };
   }
+  if (course === 'rescue') {
+    const { seconds, stops, ceiling, speed } = rescues[level - 1];
+    const one = stops.length === 1;
+    return {
+      ...m,
+      task: m.task
+        .replace('{patients}', one ? 'the patient' : stops.length + ' patients')
+        .replace('{time}', clock(seconds) + (one ? '' : ' each')),
+      tip: m.tip.replace('{ceiling}', metresText(ceiling * k)).replace('{speed}', speed),
+    };
+  }
   if (course === 'port') {
     const { seconds } = sectors[level - 1],
       time = clock(seconds);
@@ -171,7 +194,7 @@ export function missionCopy(course, level = 1, k = standardScale) {
       .replace('{tilt}', rules.tiltLimit);
   return { ...m, ...rules, task: apply(m.task), tip: apply(m.tip) };
 }
-export function destination(course, t, level = 1) {
+export function destination(course, t, level = 1, trip) {
   switch (course) {
     case 'courier':
       return courierAt(t, level);
@@ -185,16 +208,19 @@ export function destination(course, t, level = 1) {
       return colony;
     case 'pad':
       return kestrel;
+    case 'rescue':
+      return rescueTarget(trip, level);
     default:
       return null;
   }
 }
 export function approach(s, course) {
-  const p = destination(course, s.time, s.level),
+  const p = destination(course, s.time, s.level, s.rescue),
     dx = p.x - s.x,
     dy = p.y - s.y,
     dz = p.z - s.z;
   const dist = Math.hypot(dx, dy, dz);
+  if (course === 'rescue') return { p, dx, dy, dz, dist, ...recovery(s), ground: true };
   if (course !== 'pad' && course !== 'descent') return { p, dx, dy, dz, dist };
   const rules = limits(course, s.level),
     offset = Math.hypot(dx, dz);
@@ -244,7 +270,11 @@ export function practiceCue(s, a, hover) {
 export function failedFlightTip(s, type) {
   const pos = layoutState(s),
     m = missionCopy(type, s.level, s.scale);
-  if (type === 'city') {
+  if (type === 'rescue' && s.crash === 'Time expired')
+    return 'Time ran out. Fly faster between the stops and brake early.';
+  if (type === 'rescue' && s.crash === 'Outside flight area')
+    return 'Stay lower. Fly along the streets or just above the rooftops.';
+  if (inCity(type)) {
     return s.crash === 'Bridge strike'
       ? 'Aim below the lit edge or climb over the span.'
       : s.crash === 'Pillar strike'

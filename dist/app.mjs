@@ -37,6 +37,7 @@ import {
   scoreKinds,
   scoresKey,
 } from './scores.mjs';
+import { patientTime, rescueCue, rescues } from './rescue.mjs';
 import { addPoints, earnsPoints } from './points.mjs';
 import { frameClock } from './video.mjs';
 import { renderer, compass } from './view.mjs';
@@ -667,10 +668,15 @@ function brief() {
     goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the courier.';
   if (hold && type === 'port')
     goal = clock(remaining(sim)) + ' left. Follow the cyan diamond to Meridian.';
+  if (hold && type === 'rescue')
+    goal = clock(patientTime(sim)) + ' left to reach the clinic with this patient.';
   if (hold && earnsPoints(type)) goal = pointsResult(sim);
   if (failed) goal = failedFlightTip(sim, type);
   if (won && type === 'courier') {
     goal = 'Tracking complete · ' + clock(sim.time) + ' through the city';
+  } else if (won && type === 'rescue') {
+    const { patient } = sim.rescue;
+    goal = (patient === 1 ? '1 patient' : patient + ' patients') + ' safe in ' + format(sim.time);
   } else if (won && type === 'carrier') {
     goal =
       sim.defence.cleared +
@@ -927,6 +933,24 @@ function convoyGuidance(sim) {
   }
   if (missed) readout('advice', 'Gate missed · Hull −25%');
 }
+function rescueGuidance(range, sim) {
+  const a = approach(sim, 'rescue'),
+    left = patientTime(sim),
+    { stops, ceiling } = rescues[sim.level - 1];
+  readout(
+    'range',
+    clock(left) +
+      ' · Patient ' +
+      (sim.rescue.patient + 1) +
+      '/' +
+      stops.length +
+      ' · ' +
+      distance(range),
+  );
+  const cue = rescueCue(sim, a, metresText(ceiling * sim.scale));
+  readout('advice', cue);
+  $('guidance').classList.toggle('fast', left <= 15 || /Brake|Slow|Descend/.test(cue));
+}
 function instruments(range, sim, body) {
   if (opt.course === 'courier') {
     const run = chases[sim.level - 1],
@@ -955,6 +979,10 @@ function instruments(range, sim, body) {
   }
   if (opt.course === 'port') {
     meridianGuidance(range, sim, body);
+    return;
+  }
+  if (opt.course === 'rescue') {
+    rescueGuidance(range, sim);
     return;
   }
   if (opt.course === 'carrier') {
