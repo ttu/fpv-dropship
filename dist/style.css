@@ -2348,6 +2348,84 @@ footer {
   }
 }
 
+/* The warning above Launch. It shows only from the first load of the game to the first launch. */
+#warning {
+  display: none;
+  /* Stay between the sticks, also when the player makes them larger. */
+  width: min(480px, 100vw - 2 * (max(var(--edge), var(--offset)) + var(--d) * var(--scale) + 10px));
+  margin: 0 auto 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--signal);
+  border-radius: 2px;
+  background: #041419;
+  color: var(--paper);
+  white-space: normal;
+  text-wrap: balance;
+}
+#deck.warn #warning {
+  display: block;
+}
+#warning h2 {
+  margin: 0 0 4px;
+  color: var(--signal);
+  font:
+    bold clamp(1.6rem, 3.8vh, 2.1rem)/1.15 Arial,
+    sans-serif;
+}
+#warning p {
+  margin: 0;
+  font:
+    clamp(1rem, 2.3vh, 1.25rem)/1.25 Arial,
+    sans-serif;
+}
+@media (orientation: portrait) {
+  #warning {
+    width: min(88vw, 480px);
+  }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  #warning {
+    margin-bottom: 10px;
+  }
+}
+@media (orientation: landscape) and (max-width: 640px),
+  (orientation: portrait) and (max-height: 600px) {
+  #warning {
+    padding: 4px 8px;
+    margin-bottom: 8px;
+  }
+  #warning h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  #warning p {
+    font-size: 0.88rem;
+    line-height: 1.16;
+  }
+}
+/* On a small screen the warning uses the space of the readings, the gyro and the keys. */
+@media (orientation: portrait), (max-height: 620px) {
+  #deck.warn #telemetry {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  #deck.warn #gyro {
+    opacity: 0;
+  }
+}
+@media (orientation: portrait) and (max-width: 699px),
+  (orientation: portrait) and (max-height: 749px) {
+  #deck.warn .keys {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-height: 999px) {
+  #deck.warn .center {
+    margin-bottom: 0;
+  }
+}
+
 /* Scores: the result of a flight, the Scores page and its confirmation. */
 .bests {
   display: flex;
