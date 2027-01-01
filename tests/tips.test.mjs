@@ -42,7 +42,7 @@ test('other failed flights keep their tips', () => {
     ['free', 'Terrain impact', 'Climb above the ridge or follow the valley floor.'],
     ['circuit', 'Gate strike', 'Line up with the center of the next gate.'],
     ['pad', 'Off pad', 'Center the amber circle on the radar before descending.'],
-    ['pad', 'Hard landing', 'Land level at 5 m/s down and 7 m/s across or less.'],
+    ['pad', 'Hard landing', 'Land level at 8 m/s down and 10 m/s across or less.'],
     ['descent', 'Outside Pad 07', 'Slow down over the amber circle before touching down.'],
     ['descent', 'Hull destroyed', 'A missed gate triggers fire. Clear the next gate to escape.'],
     ['valley', 'Missed exit', 'Cross between the green uprights below the top bar.'],

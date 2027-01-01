@@ -75,9 +75,9 @@ export const missions = {
   },
   pad: {
     id: '',
-    name: 'Kestrel Outpost',
+    name: 'Landing practice',
     task: 'Fly to the amber pad and land at {limit} m/s down or less.',
-    brief: 'Landing practice. Begin in a level hover, fly to the pad and set down on the H.',
+    brief: 'Begin in a level hover, fly to the pad and set down on the H.',
     tip: 'Pitch forward to fly to the pad. Pitch back to brake, then level out over it. Touch down at {limit} m/s down and {drift} m/s across or less, within {tilt}° of level.',
     finish: 'Touchdown',
     height: drills[0].height,
@@ -123,15 +123,19 @@ export function nextFlight(course, level) {
 }
 // Speeds use physical m/s on both presets. The pad radii are in layout
 // units so the painted rim, radar and touchdown test scale together.
-const landingLimits = [
-  { limit: 5, driftLimit: 7, tiltLimit: 40 },
-  { limit: 3.2, driftLimit: 5, tiltLimit: 30 },
-  { limit: 1.7, driftLimit: 3, tiltLimit: 25 },
-];
-export function limits(course, level = 1) {
-  const padRadius = (course === 'descent' ? [16, 14, 12] : [12.5, 11, 10])[level - 1];
-  return { ...landingLimits[level - 1], padRadius };
-}
+const landingLimits = {
+  pad: [
+    { limit: 8, driftLimit: 10, tiltLimit: 50, padRadius: 12.5 },
+    { limit: 5, driftLimit: 7, tiltLimit: 40, padRadius: 11 },
+    { limit: 1.7, driftLimit: 3, tiltLimit: 25, padRadius: 10 },
+  ],
+  descent: [
+    { limit: 5, driftLimit: 7, tiltLimit: 40, padRadius: 16 },
+    { limit: 3.2, driftLimit: 5, tiltLimit: 30, padRadius: 14 },
+    { limit: 1.7, driftLimit: 3, tiltLimit: 25, padRadius: 12 },
+  ],
+};
+export const limits = (course, level = 1) => landingLimits[course][level - 1];
 export function missionCopy(course, level = 1, k = standardScale) {
   const grid = metresText((course === 'valley' ? passes[level - 1].ceiling : descentCeiling) * k);
   const m = { ...missions[course] };
@@ -240,8 +244,8 @@ export function approach(s, course) {
   const overPad = offset <= rules.padRadius + 1e-8;
   const tilted = s.up[1] < Math.cos((rules.tiltLimit * Math.PI) / 180);
   const fast = speed > rules.limit || drift > rules.driftLimit;
-  // The practice limits still define a clean touchdown. On Sable
-  // they only affect the damage estimate, never mission eligibility.
+  // The limits define a clean touchdown. On Sable they only affect
+  // the damage estimate, never mission eligibility.
   const clean = !fast && !tilted;
   const loss = clean ? 0 : Math.max(0, impactSeverity(speed * 3.6) - (s.bump?.peak ?? 0));
   const ready =

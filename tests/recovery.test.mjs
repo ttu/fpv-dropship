@@ -73,16 +73,16 @@ test('one contact cannot drain the hull at 240 Hz, separate hits accumulate unti
   }
   assert.equal(spawn(city).bump.hull, 100);
 });
-test('Kestrel practice still requires a new approach after a rough landing', () => {
+test('Landing practice still requires a new approach after a rough landing', () => {
   const o = { ...defaults, course: 'pad' },
     s = spawn(o);
   Object.assign(s, { x: kestrel.x * s.scale, z: kestrel.z * s.scale });
-  Object.assign(s, { y: 0.15, vy: -5.5, motor: 0 });
+  Object.assign(s, { y: 0.15, vy: -8.5, motor: 0 });
   s.input.thr = 0;
   ticks(s, o, 240);
   assert.ok(s.bump.goAround && !s.complete && !s.crash && s.ground);
   const hull = s.bump.hull;
-  assert.ok(hull > 90 && hull < 100);
+  assert.ok(hull > 75 && hull < 100);
   s.input.thr = 0.7;
   ticks(s, o, 100);
   assert.ok(!s.bump.goAround && s.y > 1 && !s.crash);
