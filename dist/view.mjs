@@ -215,6 +215,16 @@ const harborStyles = {
   house: shades('#3c4f5b', '#4d6370', '#5b7380', '#d6eef2'),
   light: shades('#6a7780', '#87959d', '#9aa8ae', '#f0fbff'),
   lamp: shades('#ffd98a', '#ffe7b0', '#ffe7b0', '#fff6da'),
+  trunk: shades('#4a382c', '#5c4636', '#5c4636', '#a8825f'),
+  crown: shades('#123f2c', '#185238', '#206a47', '#63d792'),
+  column: shades('#7a3f1f', '#945026', '#a8602f', '#ffb068'),
+  core: shades('#25333d', '#30414c', '#3a4d59', '#8fa9b5'),
+  slab: shades('#3a4650', '#4a5862', '#263640', '#ffb068'),
+  mast: shades('#5f4a12', '#7a6018', '#8c6f1e', '#ffd94f'),
+  jib: shades('#5f4a12', '#7a6018', '#8c6f1e', '#ffd94f'),
+  weight: shades('#3c4f5b', '#4d6370', '#5b7380', '#d6eef2'),
+  tunnel: shades('#182b38', '#213845', '#2a4552', '#98d4dc'),
+  lid: shades('#182b38', '#213845', '#2a4552', '#98d4dc'),
 };
 const cargoStyles = [
   shades('#5a2f2b', '#743c33', '#854a3d', '#d98a72'),
@@ -284,6 +294,12 @@ const shipOrders = new Map(
     (solids) => [solids, orderTree(solids)],
   ),
 );
+// The parts of a landmark never change, so each one needs its drawing order only once.
+const landmarkOrders = new WeakMap();
+function landmarkOrder(place) {
+  if (!landmarkOrders.has(place)) landmarkOrders.set(place, orderTree(place.solids));
+  return landmarkOrders.get(place);
+}
 export function renderer(canvas) {
   const display = canvas.getContext('2d', { alpha: false }),
     video = receiver(display);
@@ -2422,9 +2438,11 @@ export function renderer(canvas) {
       lights = eye.rescue?.aboard ? [rescueTarget(eye.rescue, eye.level)] : patients,
       lightColor = eye.rescue?.aboard ? mint : amber,
       range = eye.y > 110 ? 335 : 242;
-    nearbyBlocks(eye.x, eye.z, range, ({ x, z, solids }) => {
+    const places = [];
+    const collect = ({ x, z, streets, place }) => {
       if (Math.abs(x + 36 - eye.x) < 146 && Math.abs(z + 36 - eye.z) < 146) streetLights(x, z);
-      for (const b of solids) {
+      if (place) places.push(place);
+      for (const b of place ? [...streets, place] : streets) {
         const dx = Math.max(b.x0 - eye.x, eye.x - b.x1, 0),
           dz = Math.max(b.z0 - eye.z, eye.z - b.z1, 0);
         const d = dx * dx + dz * dz;
@@ -2450,7 +2468,9 @@ export function renderer(canvas) {
         const dy = Math.max(b.base - eye.y, eye.y - b.height, 0);
         visible.push({ b, d: d + dy * dy });
       }
-    });
+    };
+    nearbyBlocks(eye.x, eye.z, range, collect, theme);
+    for (const place of places) landmarkGround(place);
     if (eye.rescue) clinicPad();
     for (const place of patients) if (!place.roof) ring(place, amber);
     for (const light of lights) visible.push({ light, d: markerDepth(light, visible) });
@@ -2459,7 +2479,8 @@ export function renderer(canvas) {
         if (light.roof) ring(light, amber);
         rescueLight(light, lightColor);
         if (!eye.rescue.aboard) patient(light);
-      } else if (b.kind === 'tower') tower(b, Math.sqrt(d));
+      } else if (b.solids) landmarkParts(b);
+      else if (b.kind === 'tower') tower(b, Math.sqrt(d));
       else crossing(b, Math.sqrt(d));
     }
     // A faint copy shows the way when buildings hide the light.
@@ -2667,7 +2688,22 @@ export function renderer(canvas) {
     const limit = quality === 'eco' ? 240 : 420;
     if (d > limit) return;
     c.globalAlpha = clamp((limit - d) / 120);
-    if (kind === 'truss' && along) {
+    if (kind === 'mast' || (kind === 'jib' && along)) {
+      const upright = kind === 'mast',
+        count = Math.round((upright ? H - L : span) / 4);
+      c.beginPath();
+      for (let i = 0; i < count; i++) {
+        const from = i / count,
+          to = (i + 1) / count,
+          side = i % 2;
+        if (upright) segment(at(side, L + from * (H - L)), at(1 - side, L + to * (H - L)));
+        else segment(at(from, side ? H : L), at(to, side ? L : H));
+      }
+      stroke('#ffd94f', 1.2);
+    } else if (kind === 'tunnel') {
+      for (const y of [3, 10])
+        line(at(0, y), at(1, y), along ? amber : '#5f98ab', clamp((f * 0.3) / (d + 1), 1, 5));
+    } else if (kind === 'truss' && along) {
       const count = Math.max(1, Math.round(span / 6));
       c.beginPath();
       for (let i = 0; i < count; i++)
@@ -2781,6 +2817,93 @@ export function renderer(canvas) {
       }
     c.globalAlpha = 1;
   }
+  const boxDistance = (b) =>
+    Math.hypot(
+      Math.max(b.x0 - eye.x, eye.x - b.x1, 0),
+      Math.max(b.base - eye.y, eye.y - b.height, 0),
+      Math.max(b.z0 - eye.z, eye.z - b.z1, 0),
+    );
+  const plot = (x0, x1, z0, z1, fill, edge, lw = 1) =>
+    flat(
+      [
+        [x0, z0],
+        [x1, z0],
+        [x1, z1],
+        [x0, z1],
+      ],
+      fill,
+      edge,
+      lw,
+    );
+  function landmarkGround({ kind, x0, x1, z0, z1 }) {
+    const x = (x0 + x1) / 2,
+      z = (z0 + z1) / 2;
+    if (kind === 'park') {
+      plot(x0, x1, z0, z1, '#0d3324', '#63d792', 1.4);
+      plot(x0, x1, z - 1.5, z + 1.5, '#4d5f5c');
+      plot(x - 1.5, x + 1.5, z0, z1, '#4d5f5c');
+      for (let t = 0.06; t < 1; t += 0.11) {
+        const a = cam(x0 + t * (x1 - x0), 0.1, z + 2),
+          b = cam(x + 2, 0.1, z0 + t * (z1 - z0));
+        for (const p of [a, b]) glow(p, clamp((f * 1.2) / p[2], 2, 24), mint, 0.5);
+      }
+    } else if (kind === 'site') plot(x0, x1, z0, z1, '#2b2620', '#ffd94f', 1.8);
+    else {
+      plot(x0 - 6, x1 + 6, z - 8.6, z + 8.6, '#0a1826', amber, 1.6);
+      c.beginPath();
+      for (let a = x0 - 4; a < x1 + 4; a += 7) segment(cam(a, 0, z), cam(a + 3.5, 0, z));
+      stroke('#ffe2a0', 1.8);
+    }
+  }
+  const lampWidth = (d) => clamp((f * 0.5) / (d + 1), 1.5, 6);
+  function landmarkParts(place) {
+    // The floor and the ceiling around a pilot hide most other floors.
+    const screens =
+      boxDistance(place) === 0
+        ? place.solids.filter((b) => b.kind === 'slab' && Math.abs(b.base - eye.y) < 13)
+        : [];
+    const visible = (node) =>
+      boundsVisible(node) && !screens.some((slab) => hides(slab, eye, node));
+    farToNear(landmarkOrder(place), eye, visible, (b) => {
+      harborBox(b, boxDistance(b));
+      if (b.kind === 'lid') tunnelLamps(b, boxDistance(b));
+      if (b.kind === 'slab') slabLines(b, boxDistance(b));
+      if (b.kind === 'jib' && !b.cut) warningLight(b.x0, b.height, b.z0, red, boxDistance(b));
+    });
+    if (place.kind === 'tunnel') entrance(place);
+  }
+  function tunnelLamps({ x0, x1, z0, z1, base }, d) {
+    if (eye.y > base) return;
+    const z = (z0 + z1) / 2;
+    for (let x = x0 + 4; x < x1; x += 7)
+      line(cam(x, base, z - 5), cam(x, base, z + 5), '#ffe2a0', lampWidth(d));
+  }
+  // Without these lines, a pilot inside cannot judge the distance to a floor or a ceiling.
+  function slabLines({ x0, x1, z0, z1, base, height }, d) {
+    if (d > 60 || (eye.y > base && eye.y < height)) return;
+    const y = eye.y < base ? base : height;
+    c.beginPath();
+    for (let t = 1; t < 6; t++)
+      segment(cam(x0, y, z0 + (t / 6) * (z1 - z0)), cam(x1, y, z0 + (t / 6) * (z1 - z0)));
+    for (let t = 1; t < 6; t++)
+      segment(cam(x0 + (t / 6) * (x1 - x0), y, z0), cam(x0 + (t / 6) * (x1 - x0), y, z1));
+    c.globalAlpha = clamp((60 - d) / 30);
+    stroke(eye.y < base ? '#b98a5a' : '#6f8794', 1.2);
+    c.globalAlpha = 1;
+  }
+  // The lit frame of the entrance on the side of the pilot. It is in front of all parts.
+  function entrance({ x0, x1, solids }) {
+    if (eye.x >= x0 && eye.x <= x1) return;
+    const [south, north, lid] = solids,
+      x = eye.x < x0 ? x0 : x1,
+      width = lampWidth(boxDistance(lid));
+    const foot = cam(x, 0, south.z1),
+      left = cam(x, lid.base, south.z1),
+      right = cam(x, lid.base, north.z0);
+    line(foot, left, amber, width);
+    line(left, right, amber, width);
+    line(right, cam(x, 0, north.z0), amber, width);
+  }
   function harborCables({ cables }, d) {
     const r = cableRadius;
     // Two crossed strips show the true thickness of a near cable from all sides.
@@ -2816,11 +2939,7 @@ export function renderer(canvas) {
     const visible = (node) =>
       boundsVisible(node) && !screens.some((tower) => hides(tower, eye, node));
     farToNear(harborScene(), eye, visible, (b) => {
-      const d = Math.hypot(
-        Math.max(b.x0 - eye.x, eye.x - b.x1, 0),
-        Math.max(b.base - eye.y, eye.y - b.height, 0),
-        Math.max(b.z0 - eye.z, eye.z - b.z1, 0),
-      );
+      const d = boxDistance(b);
       if (b.tile) rocks(b, d);
       else if (b.cables) harborCables(b, d);
       else harborBox(b, d);

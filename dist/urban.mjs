@@ -1,4 +1,5 @@
 import { boxFace } from './contact.mjs';
+import { hasLandmark, landmark, landmarkStrikes } from './landmarks.mjs';
 import { layoutPoint, radius } from './scale.mjs';
 export const inCity = (course) => course === 'city' || course === 'rescue';
 // A block owns its west and south streets. Deterministic coordinates keep
@@ -18,8 +19,9 @@ function seed(i, j) {
   n = Math.imul(n ^ (n >>> 13), 1274126177);
   return (n ^ (n >>> 16)) >>> 0;
 }
-function block(i, j) {
-  const key = i + ',' + j;
+// Only City Free Flight has landmarks. Bring Them Home keeps the plain city.
+function block(i, j, open) {
+  const key = i + ',' + j + (open ? ',open' : '');
   if (cache.has(key)) return cache.get(key);
   const x = i * size,
     z = j * size + origin,
@@ -32,6 +34,12 @@ function block(i, j) {
     mx = (left + right) / 2 + (mix % 7) - 3,
     mz = (front + back) / 2 + ((mix >>> 8) % 7) - 3;
   const gap = 3 + (mix % 4);
+  const place =
+    open &&
+    hasLandmark(i, j) &&
+    landmark(i, j, { x0: left, x1: right, z0: front, z1: back, id: mix });
+  // A walkway needs a building at both ends.
+  const walkFrom = (west, south) => !place && !(open && hasLandmark(i - west, j - south));
   function box(kind, x0, x1, z0, z1, base, height, id = mix) {
     solids.push({ kind, x0, x1, z0, z1, base, height, id });
   }
@@ -50,18 +58,18 @@ function block(i, j) {
           [front, mz - gap],
           [mz + gap, back],
         ];
-  for (const [a, b] of xs)
+  for (const [a, b] of place ? [] : xs)
     for (const [c, d] of zs) {
       const id = seed(a * 2, c * 2);
       const height = 54 + (id % 89) + (id % 9 === 0 ? 42 : 0);
       box('tower', a, b, c, d, 0, height, id);
     }
   // Short glass walkways span the actual gap between neighboring facades.
-  if (mix % 3 === 0 || (i === 0 && j === 1)) {
+  if ((mix % 3 === 0 || (i === 0 && j === 1)) && walkFrom(1, 0)) {
     const base = 31 + (mix % 15);
     box('walk', x - avenue(i), left, front + 4, front + 9, base, base + 4.5);
   }
-  if ((mix >>> 8) % 3 === 1) {
+  if ((mix >>> 8) % 3 === 1 && walkFrom(0, 1)) {
     const base = 22 + (mix % 7);
     box('walk', left + 4, left + 9, z - street(j), front, base, base + 4);
   }
@@ -81,7 +89,13 @@ function block(i, j) {
       box('pier', x - 2.4, x + 2.4, a + 16.5, a + 19.5, 0, 29);
     }
   }
-  const result = { x, z, solids };
+  const result = {
+    x,
+    z,
+    solids: place ? [...solids, ...place.solids] : solids,
+    streets: solids,
+    place,
+  };
   if (cache.size >= 256) cache.delete(cache.keys().next().value);
   cache.set(key, result);
   return result;
@@ -89,18 +103,19 @@ function block(i, j) {
 
 // Both collision and drawing read these exact boxes, including the empty
 // space below each span. No horizontal world boundary or teleporting.
-export function nearbyBlocks(x, z, radius, visit) {
-  const margin = radius + 18;
+export function nearbyBlocks(x, z, radius, visit, course) {
+  const margin = radius + 18,
+    open = course === 'city';
   const endX = Math.floor((x + margin) / size),
     endZ = Math.floor((z - origin + margin) / size);
   for (let i = Math.floor((x - margin) / size); i <= endX; i++)
-    for (let j = Math.floor((z - origin - margin) / size); j <= endZ; j++) visit(block(i, j));
+    for (let j = Math.floor((z - origin - margin) / size); j <= endZ; j++) visit(block(i, j, open));
 }
-export function urbanObstacle(body) {
+export function urbanObstacle(body, course) {
   const s = layoutPoint(body);
   let hit = null;
   const r = radius(body);
-  nearbyBlocks(s.x, s.z, r, ({ solids }) => {
+  const test = ({ solids }) => {
     for (const b of solids) {
       if (
         s.x + r < b.x0 ||
@@ -112,11 +127,12 @@ export function urbanObstacle(body) {
       )
         continue;
       const reason =
-        b.kind === 'tower'
+        landmarkStrikes[b.kind] ??
+        (b.kind === 'tower'
           ? 'Building strike'
           : b.kind === 'pier'
             ? 'Pillar strike'
-            : 'Bridge strike';
+            : 'Bridge strike');
       const face = boxFace(
         s,
         body.scale ?? 1,
@@ -131,9 +147,10 @@ export function urbanObstacle(body) {
       if (!hit || face[3] < hit.face[3]) hit = { reason, face };
       return;
     }
-  });
+  };
+  nearbyBlocks(s.x, s.z, r, test, course);
   return hit;
 }
-export function urbanContact(body) {
-  return urbanObstacle(body)?.reason ?? '';
+export function urbanContact(body, course) {
+  return urbanObstacle(body, course)?.reason ?? '';
 }

@@ -358,7 +358,7 @@ export function advance(s, o, dt = step) {
   if (inCity(o.course) || o.course === 'harbor') {
     // The roof of a patient is a surface to land on, not an obstacle.
     const hit = inCity(o.course)
-      ? !landingFloor(s, o.course) && urbanObstacle(s)
+      ? !landingFloor(s, o.course) && urbanObstacle(s, o.course)
       : harborObstacle(s);
     if (hit) resolveContact(s, hit.reason, hit.face);
     if (s.rescue && !s.crash) updateRescue(s, dt);
