@@ -153,9 +153,31 @@ test('Sable Colony starts in free descent and needs active piloting', () => {
     near(s.vz, 10);
     assert.ok(!s.ground);
   }
-  assert.equal(fly('descent', [], 75, {}, true).bump.reason, 'Outside Pad 07');
-  assert.equal(fly('descent', [], 75, { topSpeed: 142 }).crash, 'Hull destroyed');
 });
+test('a flight without stick input clears at most one gate to Sable Colony and loses its hull', () => {
+  for (const level of [1, 2, 3])
+    for (const topSpeed of [80, 142])
+      for (const start of ['pad', 'cruise', 'hover']) {
+        const s = fly('descent', [], 90, { level, topSpeed, start });
+        assert.ok(s.defence.cleared <= 1, `cleared ${s.defence.cleared} on level ${level}`);
+        assert.equal(s.crash, 'Hull destroyed');
+      }
+});
+// Projects a point as the camera does on a 360x740 phone, in pixels from the middle of the view.
+function onPhone(s, o, p) {
+  const tilt = o.tilt * rad,
+    f = (360 * 1.31) / (2 * Math.tan((o.view * rad) / 2)),
+    to = [p.x - s.x, p.y - s.y, p.z - s.z],
+    along = (axis) => axis.reduce((sum, v, i) => sum + v * to[i], 0),
+    up = along(s.up),
+    ahead = along(s.fwd),
+    depth = ahead * Math.cos(tilt) + up * Math.sin(tilt);
+  return {
+    depth,
+    x: (f * along(s.right)) / depth,
+    y: (f * (up * Math.cos(tilt) - ahead * Math.sin(tilt))) / depth,
+  };
+}
 test('flights through all fourteen windows can touch down at every level', () => {
   for (const level of [1, 2, 3]) {
     const o = { ...defaults, course: 'descent', level },
@@ -194,8 +216,14 @@ test('flights through all fourteen windows can touch down at every level', () =>
           );
         }
       }
+      const { next, gates } = s.defence;
       advance(s, o);
       assert.equal(areaWarning(s), '');
+      if (level === 1 && s.defence.next > next && gates[next + 1]) {
+        const { depth, x, y } = onPhone(layoutState(s), o, gates[next + 1]);
+        // The instruments start 140 px below the middle of the view.
+        assert.ok(depth > 0 && Math.abs(x) < 180 && Math.abs(y) < 140, `gate ${next + 2}`);
+      }
     }
     const a = approach(layoutState(s), 'descent');
     assert.equal(s.defence.cleared, 14);

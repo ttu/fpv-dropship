@@ -26,8 +26,12 @@ export const scoreKinds = Object.keys(missions)
       ),
     ),
   );
-export const scoresKey = ({ course, level, topSpeed, speed }) =>
-  ['vector.scores', course, level, topSpeed, speed].join('.');
+// The first route has no number in the key, so that scores from older versions still load.
+export function scoresKey({ course, level, topSpeed, speed }) {
+  const route = missions[course].routes?.[level - 1] ?? 1,
+    key = ['vector.scores', course, level, topSpeed, speed].join('.');
+  return route > 1 ? `${key}.route${route}` : key;
+}
 // Older versions kept only the best lap, as a number without a date.
 const oldBestKey = (kind) =>
   'vector.best.' + kind.speed + (courseScale(kind) === 1 ? '' : '.standard');

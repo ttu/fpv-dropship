@@ -4,15 +4,17 @@ import { runs } from './boarding.mjs';
 export const descentCeiling = 15;
 // Each row gives distance, altitude, then lateral offsets for Easy,
 // Medium and Hard. Ease out of the last turn to line up with Pad 07.
+// After the first gate, each early offset is more than half a gate wide.
+// A drone that flies straight ahead misses these gates.
 const windows = [
   [-616, 306, -9, -14, -17],
-  [-548, 279, 12, 18, 21],
-  [-482, 253, -11, -18, -22],
-  [-415, 227, 13, 19, 22],
-  [-351, 202, -14, -18, -21],
-  [-284, 177, 12, 17, 20],
-  [-220, 153, -11, -19, -22],
-  [-153, 130, 13, 18, 21],
+  [-548, 279, 14, 18, 21],
+  [-482, 253, -14, -18, -22],
+  [-415, 227, 13.75, 19, 22],
+  [-351, 202, -13.75, -18, -21],
+  [-284, 177, 13.75, 17, 20],
+  [-220, 153, -13.75, -19, -22],
+  [-153, 130, 13.75, 18, 21],
   [-88, 107, -14, -19, -22],
   [-24, 85, 12, 17, 21],
   [38, 64, -10, -18, -21],

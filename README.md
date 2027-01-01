@@ -96,7 +96,7 @@ After a flight, the game shows its time or points and the best of today, of the 
 
 In Free flight, each metre flown earns (10 − distance in m) × (speed in km/h ÷ 100) points. The distance goes to the nearest surface in any direction, so a mountainside counts like flat ground. ALT still shows the height above the ground. You earn no points at 10 m or more from every surface, below 20 km/h, or while the drone touches a surface and for a moment after.
 
-Each flight, level, top speed and time scale has its own scores. The game keeps the latest 50 of each, and also the current bests. A best lap from an older version has no date, so it counts only as best ever.
+Each flight, level, top speed and time scale has its own scores. A level with a new route starts a new list. The browser keeps the old list, but the game does not show it. The game keeps the latest 50 of each, and also the current bests. A best lap from an older version has no date, so it counts only as best ever.
 
 ### Landing practice
 
