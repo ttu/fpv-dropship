@@ -1,5 +1,5 @@
 import { boxFace, resolveContact, impactSeverity } from './contact.mjs';
-import { layoutState, radius, metresText, standardScale } from './scale.mjs';
+import { layoutPoint, layoutState, radius, metresText, standardScale } from './scale.mjs';
 import { chases, courierAt, flightHeight } from './courier.mjs';
 import { runs, wayfarer } from './boarding.mjs';
 import { station, sectors, clock, jetBase } from './meridian.mjs';
@@ -7,14 +7,23 @@ import { passCenter, passes, descentCeiling, approachGates } from './defence.mjs
 import { holdSeconds, recovery, rescues, rescueTarget } from './rescue.mjs';
 import { inCity } from './urban.mjs';
 import { entry, colony, colonyObstacle } from './descent.mjs';
+import { landingSites, siteObstacle, surfaceHeight, tooLow } from './landing.mjs';
 export const levels = ['Easy', 'Medium', 'Hard'];
 export const kestrel = { x: 8, y: 0.14, z: 81, vx: 0, vy: 0, vz: 0 };
-// Start points relative to the pad, in layout units. A phone on its side shows about
+const landingPads = landingSites.map(({ height }) => ({ ...kestrel, y: kestrel.y + height }));
+// The height in metres of the surface below the drone. The ground has the height 0.
+export function landingFloor(body, course) {
+  if (course !== 'pad') return 0;
+  const { x, y, z } = layoutPoint(body),
+    site = landingSites[(body.level ?? 1) - 1];
+  return surfaceHeight(site, x - kestrel.x, y, z - kestrel.z) * (body.scale ?? 1);
+}
+// Start points relative to the pad, in layout units. The height is above the ground. A phone on its side shows about
 // 6 degrees below the horizon above the instruments, so the pad must not be far below.
 export const drills = [
   { dx: 0, dz: -75, height: 7 },
-  { dx: -12, dz: -90, height: 8 },
-  { dx: 26, dz: -105, height: 10 },
+  { dx: -12, dz: -90, height: 24 },
+  { dx: 26, dz: -105, height: 9 },
 ];
 // A mission with a changed route has a route number for each level in `routes`.
 // Raise the number of a level when old times do not compare with its new route.
@@ -82,6 +91,7 @@ export const missions = {
     brief: 'Begin in a level hover, fly to the pad and set down on the H.',
     tip: 'Pitch forward to fly to the pad. Pitch back to brake, then level out over it. Touch down at {limit} m/s down and {drift} m/s across or less, within {tilt}° of level.',
     finish: 'Touchdown',
+    routes: [1, 2, 2],
     height: drills[0].height,
   },
   circuit: {
@@ -128,7 +138,7 @@ const landingLimits = {
   pad: [
     { limit: 8, driftLimit: 10, tiltLimit: 50, padRadius: 12.5 },
     { limit: 5, driftLimit: 7, tiltLimit: 40, padRadius: 11 },
-    { limit: 1.7, driftLimit: 3, tiltLimit: 25, padRadius: 10 },
+    { limit: 1.7, driftLimit: 3, tiltLimit: 25, padRadius: 8 },
   ],
   descent: [
     { limit: 5, driftLimit: 7, tiltLimit: 40, padRadius: 16 },
@@ -136,10 +146,21 @@ const landingLimits = {
     { limit: 1.7, driftLimit: 3, tiltLimit: 25, padRadius: 12 },
   ],
 };
+// Medium and Hard have their own text, because their pads are not in the open.
+const landingCopy = {
+  2: {
+    task: 'Land on top of the tower at {limit} m/s down or less.',
+    brief: 'Fly to the raised pad and set down on the H. A landing beside the pad does not count.',
+  },
+  3: {
+    task: 'Fly over the glass wall and land at {limit} m/s down or less.',
+    brief: 'Fly over the glass wall, then descend steeply between the buildings to the small pad.',
+  },
+};
 export const limits = (course, level = 1) => landingLimits[course][level - 1];
 export function missionCopy(course, level = 1, k = standardScale) {
   const grid = metresText((course === 'valley' ? passes[level - 1].ceiling : descentCeiling) * k);
-  const m = { ...missions[course] };
+  const m = { ...missions[course], ...(course === 'pad' && landingCopy[level]) };
   if (m.tip) m.tip = m.tip.replace('{grid}', grid);
   if (course === 'courier') {
     const { speed, seconds, range: units, grace } = chases[level - 1];
@@ -223,7 +244,7 @@ export function destination(course, t, level = 1, trip) {
     case 'descent':
       return colony;
     case 'pad':
-      return kestrel;
+      return landingPads[level - 1];
     case 'rescue':
       return rescueTarget(trip, level);
     default:
@@ -242,7 +263,8 @@ export function approach(s, course) {
     offset = Math.hypot(dx, dz);
   const speed = Math.max(0, -s.vy),
     drift = Math.hypot(s.vx, s.vz);
-  const overPad = offset <= rules.padRadius + 1e-8;
+  // Below the deck of the tower, the drone is not over the pad.
+  const overPad = offset <= rules.padRadius + 1e-8 && dy < 1;
   const tilted = s.up[1] < Math.cos((rules.tiltLimit * Math.PI) / 180);
   const fast = speed > rules.limit || drift > rules.driftLimit;
   // The limits define a clean touchdown. In mission 3 they only affect
@@ -277,6 +299,8 @@ export function practiceCue(s, a, hover) {
   if (a.tilted && !far) return 'Level the ship';
   if (a.speed > a.limit) return 'Raise throttle to slow down';
   if (far) return 'Approach the amber pad';
+  if (tooLow(landingSites[s.level - 1], -a.dx, s.y, -a.dz))
+    return s.level === 2 ? 'Climb above the tower' : 'Climb over the walls';
   if (a.drift > a.driftLimit) return 'Brake to ' + a.driftLimit + ' m/s';
   if (!a.overPad) return 'Center the pad on radar';
   if (a.drift < 0.3 && Math.abs(s.vy) < 0.2) {
@@ -366,6 +390,11 @@ export function failedFlightTip(s, type) {
   else if (s.crash === 'Outside Pad 07')
     return 'Slow down over the amber circle before touching down.';
   else if (s.crash === 'Off pad') return 'Center the amber circle on the radar before descending.';
+  else if (s.crash === 'Tower strike') return 'Stay above the tower until the pad is below you.';
+  else if (s.crash === 'Glass wall strike')
+    return 'Climb over the glass wall before you descend to the pad.';
+  else if (s.crash === 'Building strike')
+    return 'Brake over the pad, then descend between the buildings.';
   else if (s.crash === 'Outpost collision') return 'Approach between the two amber light rows.';
   else if (s.crash.includes('strike') || s.crash === 'Missed approach')
     return type === 'circuit'
@@ -387,14 +416,14 @@ export function cameraTilt(s, o) {
   return o.course === 'pad' && s.complete ? -90 : o.tilt;
 }
 // At touchdown the camera almost touches the pad and sees only one color.
-// This view is level and above the landing spot. The height is in layout units.
+// This view is level and above the landing spot. The height above the pad is in layout units.
 const touchdownHeight = 24;
 export function touchdownView(body) {
   const [x, , z] = body.fwd,
     length = Math.hypot(x, z);
   return {
     ...body,
-    y: touchdownHeight * body.scale,
+    y: landingFloor(body, 'pad') + touchdownHeight * body.scale,
     right: [z / length, 0, -x / length],
     up: [0, 1, 0],
     fwd: [x / length, 0, z / length],
@@ -419,6 +448,7 @@ export function contact(body, course) {
   }
   if (a.ground) {
     const { x, z } = a.p;
+    const floor = landingFloor(body, course);
     const obstacle = (dx, dz, w, d, h) => {
       const face = boxFace(
         s,
@@ -438,6 +468,15 @@ export function contact(body, course) {
     if (course === 'descent') {
       const b = colonyObstacle(a, s.y, r);
       if (b && obstacle(b.x, b.z, b.w / 2, b.d / 2, b.h)) return;
+    } else if (s.level > 1) {
+      const b = !floor && siteObstacle(landingSites[s.level - 1], -a.dx, s.y, -a.dz, r);
+      if (b) {
+        const [x0, x1] = [x + b.x - b.w / 2, x + b.x + b.w / 2],
+          [z0, z1] = [z + b.z - b.d / 2, z + b.z + b.d / 2],
+          face = boxFace(s, body.scale, r, x0, x1, b.y0 || -Infinity, b.y1, z0, z1);
+        resolveContact(body, b.reason, face);
+        return;
+      }
     } else {
       const side = s.x < x ? -1 : 1;
       if (
@@ -454,7 +493,7 @@ export function contact(body, course) {
       )
         return;
     }
-    if (body.y > 0.14) return;
+    if (body.y > floor + 0.14) return;
     const reason = !a.overPad
       ? course === 'descent'
         ? 'Outside Pad 07'
@@ -481,13 +520,14 @@ export function contact(body, course) {
     }
     if (body.bump.goAround) return;
     if (a.ready) {
-      body.y = 0.14;
+      body.y = floor + 0.14;
       body.complete = true;
       return;
     }
     body.bump.goAround = true;
+    body.bump.surface = floor;
     body.bump.landingReason = reason;
-    resolveContact(body, reason, [0, 1, 0, 0.14 - body.y]);
+    resolveContact(body, reason, [0, 1, 0, floor + 0.14 - body.y]);
     return;
   }
 }

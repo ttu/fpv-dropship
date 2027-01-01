@@ -11,6 +11,7 @@ export function newContactState() {
     peak: 0,
     count: 0,
     goAround: false,
+    surface: 0,
   };
 }
 export function tickContact(s, dt) {
@@ -18,7 +19,8 @@ export function tickContact(s, dt) {
   b.flash = Math.max(0, b.flash - dt);
   b.cooldown = Math.max(0, b.cooldown - dt);
   if (!b.cooldown) b.peak = 0;
-  if (s.y > 1) b.goAround = false;
+  // A drone that falls off the landing tower also leaves the surface.
+  if (Math.abs(s.y - b.surface) > 1) b.goAround = false;
 }
 
 // The radar and the actual contact use the same damage curve.
