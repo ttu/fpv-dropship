@@ -8,7 +8,7 @@ import {
   cliffFoot,
   toOutpost,
 } from './narrows.mjs';
-import { passCenter, passes } from './defence.mjs';
+import { passCenter, passes, canyon, gatePath } from './defence.mjs';
 import { hillHeight } from './harbor.mjs';
 import { segmentDistance } from './contact.mjs';
 import { inCity } from './urban.mjs';
@@ -130,6 +130,22 @@ function passHeight(x, z, outer, level) {
   }
   return (1 - shoulder) * (bed * run + bank) + shoulder * Math.max(outer, summit * ridge);
 }
+const inCanyon = (z) => z >= canyon.z0 && z <= canyon.z1;
+// The canyon is narrower than its cells. Move the grid lines beside its center
+// onto the walls, so that the mesh needs no more cells.
+function canyonLine(i, z, spacing, level) {
+  if (!inCanyon(z) || Math.abs(i) > 2) return i * spacing;
+  const foot = canyon.feet[level - 1];
+  return gatePath(z, level).x + Math.sign(i) * [0, foot, foot + canyon.wallRun][Math.abs(i)];
+}
+// The rims are above the gates. Outside them, the rock slopes down to the mountains.
+function canyonHeight(x, z, outer, level) {
+  const path = gatePath(z, level),
+    outside = Math.abs(x - path.x) - canyon.feet[level - 1];
+  if (outside < 0.01) return 0;
+  const rim = path.y + 18 + 10 * random(x, z, 311);
+  return Math.max(outer, rim * clamp(1 - (outside - canyon.wallRun) / 96));
+}
 function mountainFloor(x, z) {
   // Fold the valley floor in several directions beneath the steeper peaks.
   // Taper to a low basin under the ring and a single launch vertex at zero.
@@ -175,6 +191,7 @@ function shapeValley(x, z, kind, value, level) {
   // Keep the settlement foundations and the existing courses clear.
   let margin;
   if (kind === 'descent') {
+    if (inCanyon(z)) return canyonHeight(x, z, value, level);
     const lane = z <= 132 ? Math.abs(x) - 10 : Math.abs(x - 10) - 15;
     const runway = Math.max(Math.abs(x - 27) - 63, Math.abs(z - 218) - 58);
     const base = Math.max(Math.abs(x - 27) - 103, Math.abs(z - 266) - 74);
@@ -291,7 +308,12 @@ function build(kind, level) {
   for (let j = -extent; j <= last; j++)
     for (let i = -across; i <= across; i++) {
       const z = j * spacing,
-        x = kind === 'narrows' ? gridLine(i, z, spacing, level) : i * spacing + centers[j + extent];
+        x =
+          kind === 'narrows'
+            ? gridLine(i, z, spacing, level)
+            : kind === 'descent'
+              ? canyonLine(i, z, spacing, level)
+              : i * spacing + centers[j + extent];
       points.push([x, shapeValley(x, z, kind, heights[points.length], level), z]);
     }
   for (let j = 0; j < rowCount - 1; j++)
@@ -318,7 +340,7 @@ function build(kind, level) {
 }
 export function landscape(course, level = 1) {
   const key = profile(course);
-  const perLevel = key === 'pass' || key === 'narrows';
+  const perLevel = ['pass', 'narrows', 'descent'].includes(key);
   if (!profiles.has(key) || (perLevel && profiles.get(key).level !== level))
     profiles.set(key, build(key, level));
   return profiles.get(key);
@@ -349,7 +371,8 @@ export function heightAt(course, x, z, level = 1) {
   const gx = (x - center) / spacing + (stride - 1) / 2,
     i = Math.floor(gx);
   if (i < 0 || i >= stride - 1) return 0;
-  if (course === 'narrows') return unevenHeight(points, stride, j * stride, i, v, x);
+  if (course === 'narrows' || course === 'descent')
+    return unevenHeight(points, stride, j * stride, i, v, x);
   const u = gx - i,
     n = j * stride + i;
   const A = points[n][1],
