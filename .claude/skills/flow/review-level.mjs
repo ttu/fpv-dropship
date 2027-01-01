@@ -43,42 +43,14 @@ const RULES = [
   [/\.css$/, FULL, 'styles'],
   [/\.html$/, FULL, 'page markup'],
   [/^dist\/(sw|install)\.js$|^dist\/manifest\.json$/, FULL, 'offline play'],
-  // `npm test` fails if this file does not match the game code, and the code has its own rules.
-  [/^dist\/offline\.json$/, QUICK, 'the generated offline copy'],
   [/^dist\/\w+\.mjs$/, QUICK, 'game code'],
   [/^(tests|e2e)\/.+\.mjs$/, QUICK, 'existing tests'],
   [/^(README\.md|docs\/.+\.md)$/, NONE, 'docs'],
 ];
 
-/** Files where `npm run offline` updates the version stamps on every game change. */
-const STAMPED = /^dist\/(index\.html|sw\.js)$/;
-
 /** Game code that reads or writes saved data. The keys start with `vector.`. */
 const STORAGE =
   /^[-+].*(localStorage|storeName|vector\.(flight|completed|best)|\b(read|save|recordKey|lapKey)\()/m;
-
-const withoutStamps = (line) =>
-  line.replace(/\?v=[0-9a-f]{12}\b/g, '?v=').replace(/(const revision ?= ?')[0-9a-f]{12}'/, "$1'");
-
-/** True when a patch changes only the version stamps that `npm run offline` writes. A moved line counts as a change. */
-function onlyStamps(patch) {
-  let removed = [];
-  let added = [];
-  const same = () =>
-    removed.length === added.length && removed.every((line, i) => line === added[i]);
-  // The empty line at the end closes the last block.
-  for (const line of [...patch.split('\n'), '']) {
-    const text = withoutStamps(line.slice(1));
-    if (line.startsWith('+')) added.push(text);
-    else if (line.startsWith('-') && added.length === 0) removed.push(text);
-    else {
-      if (!same()) return false;
-      removed = line.startsWith('-') ? [text] : [];
-      added = [];
-    }
-  }
-  return true;
-}
 
 const higher = (a, b) => (LEVELS.indexOf(a) >= LEVELS.indexOf(b) ? a : b);
 
@@ -95,13 +67,6 @@ function fileLevel(file) {
       return { level: FULL, what: 'removed or renamed tests' };
     return file.status === 'added' ? { level: NONE, what: 'added tests' } : rule;
   }
-  if (
-    STAMPED.test(file.filename) &&
-    file.status === 'modified' &&
-    file.patch &&
-    onlyStamps(file.patch)
-  )
-    return { level: QUICK, what: 'version stamps' };
   if (rule.what === 'game code') {
     // GitHub leaves the patch out when it is too large, so what changed is unknown.
     if (file.patch === undefined && file.additions + file.deletions > 0)

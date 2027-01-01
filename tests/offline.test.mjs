@@ -1,20 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { portableHTML } from '../scripts/portable.mjs';
+import { generatedFiles } from '../scripts/version.mjs';
 import { advance, spawn, defaults } from '../dist/flight.mjs';
 import { campaign, practice } from '../dist/missions.mjs';
 
 const read = (file) => readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8');
-const pack = JSON.parse(read('offline.json'));
+const generated = generatedFiles();
+const pack = JSON.parse(generated['offline.json']);
 const scope = 'https://game.example/fpv/';
-const index = read('index.html');
-const worker = read('sw.js');
+const index = generated['index.html'];
+const worker = generated['sw.js'];
+
+test('the published folder has every game file, and the source has no generated parts', () => {
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('../scripts/version.mjs', import.meta.url)),
+  ]);
+  const source = new URL('../dist/', import.meta.url);
+  const published = new URL('../build/', import.meta.url);
+  const names = readdirSync(source);
+  assert.ok(!names.includes('offline.json'));
+  assert.doesNotMatch(read('index.html'), /importmap|(?:css|js)\?v=/);
+  assert.ok(read('sw.js').includes("const revision = 'dev';"));
+  assert.deepEqual(readdirSync(published).sort(), [...names, 'offline.json'].sort());
+  for (const name of readdirSync(published)) {
+    const expected = generated[name] ?? readFileSync(new URL(name, source));
+    assert.ok(readFileSync(new URL(name, published)).equals(Buffer.from(expected)), name);
+  }
+});
 
 test('offline document embeds the current module graph, style and icon without network dependencies', () => {
   const html = portableHTML();
-  assert.equal(pack.html, html, 'Regenerate offline.json with node scripts/version.mjs');
+  assert.equal(pack.html, html);
   assert.ok(index.includes('install.js?v=' + pack.revision + '"'));
   assert.ok(worker.includes("const revision = '" + pack.revision + "'"));
   // A link that the player opens loads nothing into the game.
@@ -135,7 +156,7 @@ function simulation() {
   const fetch = async (req) => {
     if (!api.online) throw new TypeError('Network unavailable');
     if (typeof req === 'string' && req === scope + 'offline.json?v=' + pack.revision)
-      return new Response(api.update ?? read('offline.json'));
+      return new Response(api.update ?? generated['offline.json']);
     return new Response('Live page', { status: api.status ?? 200 });
   };
   runInNewContext(worker, { URL, Request, Response, caches, self, fetch });

@@ -26,11 +26,6 @@ person. Write bodies to a temp file and use `--body-file`.
 - new: `git checkout -b agent/<N>-<short-slug> origin/main`.
 - resume / revise: `git checkout agent/<N>-…` from origin. For revise, or if
   the branch is behind, rebase onto `origin/main` and resolve conflicts.
-  - For a conflict in `dist/offline.json`, take either side. Then run
-    `npm run offline`, which writes the file again.
-  - `dist/index.html` and `dist/sw.js` contain version stamps that the same command
-    writes. If only the stamps conflict, take either side. Resolve any other
-    conflict in these two files by hand.
 - Run `npm ci`. It installs the development tools. The game itself has no dependencies.
 - new, for a fix with a visible change (wrong layout, wrong text): take the
   "before" screenshots now, before you edit anything (see "Screenshots").
@@ -54,8 +49,7 @@ side, and desktop.
 - Build the full solution, not a stub. Change only what the issue needs.
 - Add or update tests in `tests/*.test.mjs`. Fly the course with stick inputs
   (`tests/sticks.mjs`) when the change affects the flight or a mission.
-- After the last edit, run `npm run format`, then `npm run offline`. Commit the
-  files that it changes in `dist/`.
+- After the last edit, run `npm run format`.
 - If the change makes `README.md` or `AGENTS.md` wrong, update them. The
   README is a short overview, so most changes do not touch it.
 - Write all new and changed docs, code comments and instructions for agents as
@@ -74,7 +68,7 @@ CI runs the same checks on every PR. Run them locally first. Commit, then run:
 npm run format:check
 npm run lint
 npm run offline
-git status --short     # must be empty: the generated files are committed
+git status --short     # must be empty
 npm test               # all tests, about 5 seconds
 E2E_PORT=<your port> npm run e2e   # browser tests, about 40 seconds
 ```
@@ -149,7 +143,7 @@ preview: which mission link to open (e.g. `/?mission=pad&level=1`), what to do, 
 Include any setup (e.g. "set Top speed to Original") and name the screen size or
 device when it matters.
 
-**Checks:** one line, e.g. `npm test 124 ✓ · e2e 24 ✓ · offline files rebuilt ✓ · looked at phone and desktop ✓ · CI ✓`.
+**Checks:** one line, e.g. `npm test 124 ✓ · e2e 24 ✓ · looked at phone and desktop ✓ · CI ✓`.
 
 **Screenshots:** (only for a visible change) the table from "Screenshots".
 
