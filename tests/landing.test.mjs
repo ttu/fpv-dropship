@@ -30,11 +30,11 @@ function practice(o, throttle) {
 test('Easy Kestrel accepts a broad throttle range from a hover over the pad', () => {
   const o = { ...defaults, course: 'pad' };
   assert.equal(practiceThrottle(o.hover), 29);
-  for (let throttle = 23; throttle <= 31; throttle++) {
+  for (let throttle = 0; throttle <= 31; throttle++) {
     const s = practice(o, throttle);
     assert.ok(s.complete && !s.crash && !s.bump.count, throttle + '%');
   }
-  assert.ok(practice(o, 0).bump.goAround);
+  assert.ok(practice({ ...o, level: 2 }, 0).bump.goAround);
 });
 // Flies from the normal start to a point on the pad, in layout units from its center.
 function landAt(o, dx, dz) {
@@ -135,11 +135,12 @@ test('landing cues, limits and scoring agree all around both rims at every diffi
         const o = { ...defaults, course, topSpeed, level },
           m = missionCopy(course, level);
         const p = destination(course, 0, level);
-        assert.equal(m.limit, [5, 3.2, 1.7][level - 1]);
-        assert.equal(m.driftLimit, [7, 5, 3][level - 1]);
-        assert.equal(m.tiltLimit, [40, 30, 25][level - 1]);
-        assert.equal(m.padRadius, (course === 'pad' ? [12.5, 11, 10] : [16, 14, 12])[level - 1]);
-        if (course === 'pad') assert.ok(m.tip.includes(m.tiltLimit + '°'));
+        const pad = course === 'pad';
+        assert.equal(m.limit, (pad ? [8, 5, 1.7] : [5, 3.2, 1.7])[level - 1]);
+        assert.equal(m.driftLimit, (pad ? [10, 7, 3] : [7, 5, 3])[level - 1]);
+        assert.equal(m.tiltLimit, (pad ? [50, 40, 25] : [40, 30, 25])[level - 1]);
+        assert.equal(m.padRadius, (pad ? [12.5, 11, 10] : [16, 14, 12])[level - 1]);
+        if (pad) assert.ok(m.tip.includes(m.tiltLimit + '°'));
         else assert.match(m.tip, /any hull remaining/);
         const check = (r, angle, down, drift, tilt, reason) => {
           const s = spawn(o);
@@ -157,6 +158,7 @@ test('landing cues, limits and scoring agree all around both rims at every diffi
           contact(s, course);
           assert.equal(!!s.complete, a.ready);
           assert.equal(s.bump.reason, reason);
+          if (!reason) assert.equal((s.defence ?? s.bump).hull, 100);
         };
         for (let j = 0; j < 48; j++) {
           check(m.padRadius, (j * Math.PI) / 24, m.limit, m.driftLimit, m.tiltLimit, '');
@@ -166,7 +168,7 @@ test('landing cues, limits and scoring agree all around both rims at every diffi
             1,
             0,
             0,
-            course === 'pad' ? 'Off pad' : 'Outside Pad 07',
+            pad ? 'Off pad' : 'Outside Pad 07',
           );
         }
         check(0, 0, m.limit + 0.05, 0, 0, 'Hard landing');

@@ -108,7 +108,7 @@ test('the warning stays until the first launch and never comes back', async ({ p
   await page.getByRole('button', { name: 'Reset flight' }).click();
   await expect(deck(page)).toHaveAttribute('data-state', 'ready');
   await expect(heading(page)).toBeHidden();
-  await chooseFlight(page, 'Kestrel Outpost');
+  await chooseFlight(page, 'Landing practice');
   await expect(heading(page)).toBeHidden();
   await reload(page);
   await expect(heading(page)).toBeHidden();
