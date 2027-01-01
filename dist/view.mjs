@@ -269,30 +269,21 @@ for (const [x, z] of river)
 for (let x = -170; x < 300; x += 24)
   harborReflections.push([x, 41, -110, amber], [x, 34, 170, ice], [x, 56, 170, ice]);
 for (let z = -280; z < 300; z += 24) harborReflections.push([railX, 18.5, z, ice]);
-// The ships in the convoy: side, front, top and edge color, and the color of the lights.
+// The ships: side, front, top and edge color, and the color of the lights.
 const shipStyles = {
   hull: ['#0c2433', '#0f2b3c', '#16384b', '#5f98ab', blue],
   plate: ['#0f2c3e', '#143447', '#1a4054', '#92dfef', ice],
   tower: ['#173647', '#1d4154', '#26526a', '#92dfef', ice],
   engine: ['#10283c', '#16344c', '#1d4463', '#6fb4ff', blue],
+  enemy: ['#2b1a22', '#341f29', '#432a36', '#e08b84', red],
   wreck: ['#2a2322', '#352b27', '#40342d', '#b98a63', amber],
 };
 // The parts of a ship never change, so each ship needs its drawing order only once.
 const shipOrders = new Map(
-  runs.flatMap(({ objects }) =>
-    objects.filter((b) => b.solids).map((b) => [b.solids, orderTree(b.solids)]),
+  [flagship, ...runs.flatMap(({ objects }) => objects.map((b) => b.solids).filter(Boolean))].map(
+    (solids) => [solids, orderTree(solids)],
   ),
 );
-const bay = [
-  [26.8, 0],
-  [28, 3.8],
-  [34.6, 3.8],
-  [36.6, 1.6],
-  [36.6, -1.6],
-  [34.6, -3.8],
-  [28, -3.8],
-];
-const portRing = Array.from({ length: 16 }, (_, i) => [cos((tau * i) / 16), sin((tau * i) / 16)]);
 export function renderer(canvas) {
   const display = canvas.getContext('2d', { alpha: false }),
     video = receiver(display);
@@ -1098,11 +1089,7 @@ export function renderer(canvas) {
       dy = p.y - eye.y,
       dz = p.z - eye.z;
     const a = { dx, dy, dz, dist: Math.hypot(dx, dy, dz) };
-    const size = course === 'carrier' && !section ? flagship : null;
-    const sx = size?.length ?? 1,
-      sy = size?.height ?? 1,
-      sz = size?.beam ?? 1;
-    const at = (x, y, z) => cam(p.x + x * sx, p.y + y * sy, p.z + z * sz);
+    const at = (x, y, z) => cam(p.x + x, p.y + y, p.z + z);
     const accent = course === 'pad' ? amber : toOutpost(course) ? ice : mint;
     const unit = clamp(f / Math.max(1, a.dist), 0.8, 36),
       e = clamp(unit * 0.095, 0.7, 2.4);
@@ -1141,12 +1128,12 @@ export function renderer(canvas) {
         B = at(x2, y1, z2),
         G = at(x2, y2, z2),
         J = at(x1, y2, z2);
-      if (-a.dx / sx < x1) face([a1, j, J, A], '#1a3347', trim, e * 0.8);
-      if (-a.dx / sx > x2) face([b, g, G, B], '#112234', trim, e * 0.8);
-      if (-a.dy / sy > y2) face([j, g, G, J], '#51677c', trim, e * 0.85);
-      if (-a.dy / sy < y1) face([a1, b, B, A], '#060f1b', trim, e * 0.8);
-      if (-a.dz / sz < z1) face([a1, b, g, j], paint, trim, e * 0.84);
-      if (-a.dz / sz > z2) face([A, B, G, J], paint, trim, e * 0.84);
+      if (-a.dx < x1) face([a1, j, J, A], '#1a3347', trim, e * 0.8);
+      if (-a.dx > x2) face([b, g, G, B], '#112234', trim, e * 0.8);
+      if (-a.dy > y2) face([j, g, G, J], '#51677c', trim, e * 0.85);
+      if (-a.dy < y1) face([a1, b, B, A], '#060f1b', trim, e * 0.8);
+      if (-a.dz < z1) face([a1, b, g, j], paint, trim, e * 0.84);
+      if (-a.dz > z2) face([A, B, G, J], paint, trim, e * 0.84);
     }
     function antenna(x, y, z, h) {
       box(x, y + h * 0.14, z, 0.9, h * 0.28, 0.87, '#344f63');
@@ -1313,80 +1300,19 @@ export function renderer(canvas) {
       }
     }
     function carrier() {
-      const ink = '#04121d';
-      face(
-        flagship.outline.map(([x, y]) => at(x, y, 1)),
-        ink,
-        ice,
-        e * 1.6,
-      );
-      for (const i of [-1, 1]) {
-        // Outboard flight decks and paired lights around the recessed bays.
-        const aft = (x, y) => at(i * x, y, 0.8);
-        face(
-          bay.map(([x, y]) => aft(x, y)),
-          '#122f40',
-          ice,
-          e * 1.3,
-        );
-        for (const k of [-1, 1]) {
-          line(aft(20.3, 1.45 * k), aft(24.6, 1.45 * k), '#6191a5', e);
-          line(aft(28.6, k * 1.6), aft(35.3, k * 1.6), ice, e * 1.3);
-          line(aft(30, k * 4.9), aft(33, k * 4.9), '#678ba0', e);
-          for (let u = 29; u < 35; u += 1.55) line(aft(u, k * 2.7), aft(u + 0.5, k * 2.7), ice, e);
-          line(aft(8.5, k * 9.7), aft(12.1, k * 6.8), '#7fb0c2', e * 1.2);
-        }
-        line(aft(28.2, 0), aft(36.3, 0), ink, e * 3);
-        // Keep blue drives outside the central amber boarding cue.
-        for (const [x, y, r] of [
-          [14, 4.7, 3.2],
-          [14, -4.7, 3.2],
-          [17.6, 0, 2.15],
-        ]) {
-          face(
-            portRing.map(([u, v]) => aft(x + r * u, y + 1.3 * r * v)),
-            ink,
-            ice,
-            e * 1.3,
-          );
-          face(
-            portRing.map(([u, v]) => aft(x + 0.62 * r * u, y + 0.8 * r * v)),
-            '#194663',
-            blue,
-            e,
-          );
-          face(
-            portRing.map(([u, v]) => aft(x + 0.32 * r * u, y + 0.42 * r * v)),
-            '#7bc9fc',
-          );
-          glow(aft(x, y), clamp(((f * r * sx) / Math.max(1, a.dz)) * 1.65, 2, 130), blue);
-        }
-      }
-      const { width, height } = runs[eye.level - 1];
-      const X = width / sx,
-        Y = height / sy;
+      // The bow points away from the pilot.
+      const from = { x: eye.x - p.x, y: eye.y - p.y, z: p.z - eye.z };
+      shipParts(flagship, from, (x, y, z) => at(x, y, -z));
+      for (const k of [-1, 1]) line(at(k * 86, 0, 0), at(k * 166, 0, 0), red, e * 1.6);
+      // The bay around the hatch.
       for (const [x, y, trim] of [
-        [9.5, 8.5, '#628b9f'],
-        [7.7, 6.7, '#43687e'],
-      ]) {
-        face(
-          [
-            [x - 2, y],
-            [x, y - 2],
-            [x, 2 - y],
-            [x - 2, -y],
-            [2 - x, -y],
-            [-x, 2 - y],
-            [-x, y - 2],
-            [2 - x, y],
-          ].map(([u, v]) => at(u, v, 0.5)),
-          ink,
-          trim,
-          e * 1.15,
-        );
-      }
+        [36, 16, '#b0605c'],
+        [26, 12, '#8a4a4c'],
+      ])
+        face([at(-x, -y, 0), at(x, -y, 0), at(x, y, 0), at(-x, y, 0)], '#10080e', trim, e * 1.15);
+      const { width: X, height: Y } = runs[eye.level - 1];
       if (eye.complete) {
-        box(0, 0, 0.24, 2 * X, 2 * Y, 0.48, '#04101b', '#8effd0');
+        box(0, 0, 0.42, 2 * X, 2 * Y, 0.84, '#04101b', '#8effd0');
         for (let j = 0; j < 4; j++)
           for (const k of [-1, 1]) {
             const u = X * (1 - j * 0.21),
@@ -1397,13 +1323,13 @@ export function renderer(canvas) {
         return;
       }
       // The actual collision rectangle is the illuminated blast door.
-      box(0, 0, 0.24, 2 * X, 2 * Y, 0.48, '#533820', '#ffc05c');
+      box(0, 0, 0.42, 2 * X, 2 * Y, 0.84, '#533820', '#ffc05c');
       for (const k of [-1, 1]) {
         beam([-X, Y * k, 0], [X, Y * k, 0], amber, 1.7);
         beam([X * k, -Y, 0], [X * k, Y, 0], amber, 1.7);
         beam([k * X * 0.72, -Y * 0.52, 0], [k * X * 0.32, 0, 0], amber);
         beam([k * X * 0.72, Y * 0.52, 0], [k * X * 0.32, 0, 0], amber);
-        line(at(k * 0.09, -Y, 0), at(k * 0.09, Y, 0), '#0c1820', 2);
+        line(at(k * 0.4, -Y, 0), at(k * 0.4, Y, 0), '#0c1820', 2);
       }
     }
     // Boxes that stand on the ground or on each other, from far to near.
@@ -2022,10 +1948,14 @@ export function renderer(canvas) {
     return ship;
   }
   function escort(ship) {
-    const from = aboard(ship, eye),
-      at = (x, y, z) => cam(ship.x + ship.side * z, ship.y + y, ship.z + x);
+    shipParts(ship.solids, aboard(ship, eye), (x, y, z) =>
+      cam(ship.x + ship.side * z, ship.y + y, ship.z + x),
+    );
+  }
+  // `from` is the eye and `at` is the camera, in the frame of the ship.
+  function shipParts(solids, from, at) {
     farToNear(
-      shipOrders.get(ship.solids),
+      shipOrders.get(solids),
       from,
       () => true,
       (part) => shipPart(part, from, at),
@@ -2053,7 +1983,6 @@ export function renderer(canvas) {
     }
   }
   // Draws the sides of a box that face the eye, with lights and ribs that show the speed.
-  // `from` is the eye and `at` is the camera, in the frame of the ship.
   function shipPart({ x0, x1, base, height, z0, z1, kind }, from = eye, at = cam) {
     const [side, front, top, edge, light] = shipStyles[kind],
       away = Math.max(z0 - from.z, from.z - z1, x0 - from.x, from.x - x1, 0),

@@ -33,47 +33,30 @@ const classes = [
     z1: stern * size.length,
   })),
 }));
-// Sample the cubic curves once. Rendering and collisions share the same rim of the Wayfarer.
-function profile(start, curves) {
-  const points = [start];
-  for (const [a, b, c, d, x, y] of curves) {
-    const [u, v] = points.at(-1);
-    for (let i = 1; i <= 10; i++) {
-      const t = i / 10,
-        r = 1 - t;
-      points.push([
-        u * r ** 3 + 3 * a * t * r * r + 3 * c * t * t * r + x * t ** 3,
-        v * r ** 3 + 3 * b * t * r * r + 3 * d * t * t * r + y * t ** 3,
-      ]);
-    }
-  }
-  return points;
-}
-// Looking aft at the command ship, the two hangars flank a narrow spar.
-const wing = profile(
-  [0, 10],
-  [
-    [12, 10, 16, 10, 18, 7],
-    [21, 2.5, 19, 2.5, 23, 2.5],
-    [26, 2.5, 24, 6.4, 29, 6.4],
-    [36, 6.4, 38, 5.1, 38, 0],
-    [38, -5.1, 36, -6.4, 29, -6.4],
-    [24, -6.4, 26, -2.5, 23, -2.5],
-    [19, -2.5, 21, -2.5, 18, -7],
-    [16, -10, 12, -10, 0, -10],
-  ],
-);
-export const flagship = {
-  length: 4.5,
-  height: 3.3,
-  beam: 1.75,
-  outline: wing.concat(
-    wing
-      .slice(1, -1)
-      .reverse()
-      .map(([x, y]) => [-x, y]),
-  ),
-};
+// The solid parts of the Wayfarer, in layout units from the center of its hatch. Like in
+// the other ships, z goes from the bow to the stern. The pilot comes from behind and
+// sees the stern. All sterns are at 0, so one plane is enough for the collision.
+const mirrored = [
+  ['engine', 50, 81, 0, 22, 30],
+  ['engine', 50, 81, -22, 0, 30],
+  ['enemy', 81, 104, -8, 8, 40],
+  ['enemy', 104, 171, -21, 21, 70],
+];
+export const flagship = [
+  ['enemy', -50, 50, -20, 20, 90],
+  ['enemy', -22, 22, 20, 33, 40],
+  ['enemy', -36, 36, -33, -20, 60],
+  ...mirrored,
+  ...mirrored.map(([kind, x0, x1, ...rest]) => [kind, -x1, -x0, ...rest]),
+].map(([kind, x0, x1, base, height, length]) => ({
+  kind,
+  x0,
+  x1,
+  base,
+  height,
+  z0: -length,
+  z1: 0,
+}));
 // The position of a point in the frame of a crossing ship, which has its bow at 0.
 // The big ships and the crossing ships then share the drawing and the collision.
 export function aboard(ship, p) {
@@ -87,15 +70,6 @@ function escortFace(ship, p, k, r) {
   const [across, up, aft, depth] = face,
     nx = ship.side * aft;
   return [nx, up, across, depth, k * (nx * ship.vx + up * ship.vy)];
-}
-function insideProfile(outline, u, v) {
-  let inside = false;
-  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
-    const [x, y] = outline[i],
-      [a, h] = outline[j];
-    if (y > v !== h > v && u < x + ((a - x) * (v - y)) / (h - y)) inside = !inside;
-  }
-  return inside;
 }
 
 // Sparse traffic by gate index. Empty stretches let the pilot line up
@@ -437,13 +411,13 @@ export function checkConvoy(s, oldZ) {
   }
   if (oldZ < run.end * (s.scale ?? 1) && pos.z >= run.end) {
     const p = wayfarer(s.time, s.level),
-      dx = Math.abs(pos.x - p.x),
-      dy = Math.abs(pos.y - p.y);
+      dx = pos.x - p.x,
+      dy = pos.y - p.y;
     const stern = [0, 0, -1, s.z - run.end * s.scale];
-    if (dx <= run.width && dy <= run.height) {
+    if (Math.abs(dx) <= run.width && Math.abs(dy) <= run.height) {
       if (closingSpeed(s) < run.ram) resolveContact(s, 'Ram too slow', stern);
       else s.complete = true;
-    } else if (insideProfile(flagship.outline, dx / flagship.length, dy / flagship.height))
+    } else if (solidFace(flagship, { x: dx, y: dy, z: 0 }, s.scale, r))
       resolveContact(s, 'Hull strike', stern);
     else s.crash = 'Missed approach';
   } else if (outsideArea(s)) s.crash = 'Outside flight area';

@@ -9,6 +9,7 @@ import {
   boardingCue,
   runs,
   wayfarer,
+  flagship,
   speedScale,
   escortAt,
   gapTiming,
@@ -123,15 +124,22 @@ test('a ram requires forward closing speed at the marked hatch', () => {
     assert.equal(hit(width + 0.1, 0, ram + 10).bump.reason, 'Hull strike');
     assert.equal(hit(0, height + 0.1, ram + 10).bump.reason, 'Hull strike');
     assert.equal(hit(50, 0, ram + 10).bump.reason, 'Hull strike');
-    // The rounded wingtip is solid at its center, clear at its outer corner.
-    assert.equal(hit(170, 0, ram + 10).bump.reason, 'Hull strike');
+    assert.equal(hit(170, 20, ram + 10).bump.reason, 'Hull strike');
+    assert.equal(hit(172, 0, ram + 10).crash, 'Missed approach');
+    // The drone hits each part of the ship up to its visible edge.
+    for (const b of flagship) {
+      const y = (b.base + b.height) / 2;
+      for (const x of [b.x0 + 0.1, b.x1 - 0.1]) {
+        if (Math.abs(x) <= width && Math.abs(y) <= height) continue;
+        assert.equal(hit(x, y, ram + 10).bump.reason, 'Hull strike');
+      }
+    }
     // A narrow spar supports each outboard flight deck.
     for (const side of [-1, 1]) {
-      assert.equal(hit(side * 99, 14, ram + 10).crash, 'Missed approach');
-      assert.equal(hit(side * 99, 0, ram + 10).bump.reason, 'Hull strike');
-      assert.equal(hit(side * 146, 14, ram + 10).bump.reason, 'Hull strike');
+      assert.equal(hit(side * 92, 8.5, ram + 10).crash, 'Missed approach');
+      assert.equal(hit(side * 92, 8.1, ram + 10).bump.reason, 'Hull strike');
     }
-    assert.equal(hit(170, 15, ram + 10).crash, 'Missed approach');
+    assert.equal(hit(0, 33.5, ram + 10).crash, 'Missed approach');
     assert.equal(hit(0, 65, ram + 10).crash, 'Missed approach');
     assert.equal(ram, [30, 40, 58][level - 1]);
     const win = hit(0, 0, ram);
