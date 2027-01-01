@@ -1,6 +1,6 @@
 // Versioned by scripts/version.mjs. Only the static game is cached. Never
 // store responses to page navigations, account requests or login redirects.
-const revision = 'f4ff4d096769';
+const revision = 'e0987b50139f';
 const base = new URL('./', self.location.href);
 const prefix = 'fpv-dropship:' + base.pathname + ':';
 const cacheName = prefix + revision;

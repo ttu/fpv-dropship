@@ -45,7 +45,7 @@ function motion(fx) {
 }
 test('slow impacts bounce in practice and finish the mission on Pad 07', () => {
   for (const course of ['free', 'pad', 'descent']) {
-    const o = { ...defaults, course, start: 'hover', level: 2 },
+    const o = { ...defaults, course, start: 'hover', level: 3 },
       s = spawn(o);
     const [x, z] = course === 'pad' ? [8, 81] : course === 'descent' ? [27, 236] : [0, 0];
     Object.assign(s, { x: x * s.scale, z: z * s.scale, y: 0.145, vy: -5, vz: 0 });

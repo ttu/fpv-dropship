@@ -2,7 +2,7 @@
 
 Keep your FPV drone muscle memory sharp.
 
-Fly missions in a retro vector cockpit, practice landing at Kestrel Outpost, run a gate circuit or explore the city, the harbor and the mountains in free flight. The game runs entirely in the browser.
+Fly missions in a retro vector cockpit, practice landing on a pad, run a gate circuit or explore the city, the harbor and the mountains in free flight. The game runs entirely in the browser.
 
 ## Graphics
 
@@ -70,7 +70,7 @@ In **Flight settings → Top speed**, Standard gives about 80 km/h in level flig
 
 After a flight, the game shows its time or points and the best of today, of the last 7 days and ever. Open **Select flight → Scores** to see all kept scores and to erase one or all of them. The mission marks and settings stay.
 
-- Missions 01 to 04, mission 06 and Kestrel Outpost score the fastest successful time. Gate circuit scores the fastest lap.
+- Missions 01 to 04, mission 06 and Landing practice score the fastest successful time. Gate circuit scores the fastest lap.
 - Follow the Leader scores the longest time before the flight ends. A crash counts.
 - Free flight scores points. A crash, leaving the flight area, a reset or choosing another flight ends the flight, and its points always count. All difficulty levels share one list.
 - City Free Flight has no score.
@@ -81,11 +81,11 @@ Each flight, level, top speed and time scale has its own scores. The game keeps 
 
 ### Landing practice
 
-[Easy Kestrel](http://127.0.0.1:8080/?mission=pad&level=1) starts in a level hover at 3.9 m, with the pad 42 m ahead on Standard. Medium and Hard start farther away and to one side. Pitch forward to fly to the pad, and pitch back to brake. Close to the pad, it leaves the picture and the radar shows it. When you hover over the H with default settings, ease throttle to 29% and hold. Leave pitch and roll centered. The HUD adapts the suggested throttle to your hover setting.
+[Landing practice on Easy](http://127.0.0.1:8080/?mission=pad&level=1) starts in a level hover at 3.9 m, with the pad 42 m ahead on Standard. Medium and Hard start farther away and to one side. Pitch forward to fly to the pad, and pitch back to brake. Close to the pad, it leaves the picture and the radar shows it. When you hover over the H with default settings, ease throttle to 29% and hold. Leave pitch and roll centered. The HUD adapts the suggested throttle to your hover setting.
 
 In mission 3, touch down inside Pad 07 with any hull remaining. The radar turns green over the pad when the ship can survive the current descent rate. A hard touchdown can still damage or destroy the hull. Surviving with even 1% hull completes the mission immediately. The display shows descent and drift in m/s.
 
-At Kestrel, the radar turns green when position, tilt, descent rate and horizontal speed meet the practice limits. After a rough touchdown in practice, climb above 1 m and try again. A slow hit on the Wayfarer hatch lets you back away and make another run. Resetting restores the hull.
+In Landing practice, the radar turns green when position, tilt, descent rate and horizontal speed meet the limits for the level. After a rough touchdown in practice, climb above 1 m and try again. A slow hit on the Wayfarer hatch lets you back away and make another run. Resetting restores the hull.
 
 ### City Free Flight
 
