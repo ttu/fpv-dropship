@@ -156,9 +156,8 @@ test('only the levels with a new route start a new list, and their old scores st
   const key = (course, level) => `vector.scores.${course}.${level}.80.1`,
     old = [{ value: 90, at: noon }],
     changed = [
-      kindOf('descent'),
-      kindOf('pad', { level: 2 }),
-      kindOf('pad', { level: 3 }),
+      ...[1, 2, 3].map((level) => kindOf('descent', { level })),
+      ...[2, 3].map((level) => kindOf('pad', { level })),
       ...[1, 2, 3].map((level) => kindOf('courier', { level })),
       ...[1, 2, 3].map((level) => kindOf('rescue', { level })),
     ];

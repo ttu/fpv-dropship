@@ -90,6 +90,40 @@ for (const [width, height] of [
   });
 }
 
+for (const [width, height] of [
+  [360, 740],
+  [740, 360],
+  [1280, 800],
+]) {
+  test(`the wall warning in mission 3 is the same box and fits on ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    // The canyon is at the end of a long descent, so this flight starts there, close to the left wall.
+    await page.route('**/flight.mjs*', async (route) => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const start = 'Object.assign(s, { x: -20, y: 45, z: 40 });';
+      const body = source.replace('  s.scale = k;', start + '$&');
+      expect(body).toContain(start);
+      await route.fulfill({ response, body });
+    });
+    await page.clock.install();
+    await page.goto('/?mission=descent&level=1');
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await page.getByRole('button', { name: 'Launch' }).click();
+    const advice = page.locator('#advice');
+    await page.clock.runFor(320);
+    await expect(advice).toHaveText('Terrain · Bank right');
+    await expect(advice).toHaveCSS('background-color', 'rgb(255, 195, 97)');
+    const text = await advice.boundingBox();
+    const buttons = await page.locator('nav').boundingBox();
+    expect(text.x).toBeGreaterThanOrEqual(4);
+    expect(text.x + text.width).toBeLessThanOrEqual(width - 4);
+    expect(text.x + text.width <= buttons.x || text.y >= buttons.y + buttons.height).toBe(true);
+  });
+}
+
 test('a flight into the canyon wall shows a tip and can start again', async ({ page }) => {
   await page.goto('/?mission=valley&level=1');
   await page.keyboard.press('Space');
