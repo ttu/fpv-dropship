@@ -10,7 +10,7 @@ import {
 } from './harbor.mjs';
 import { harborScene, farToNear, hides } from './scenery.mjs';
 import { nearbyBlocks, blockSize, inCity } from './urban.mjs';
-import { clinic, rescues, rescueTarget } from './rescue.mjs';
+import { patientMarkers, rescues, rescueTarget } from './rescue.mjs';
 import { courierAt, chases, cityAt } from './courier.mjs';
 import {
   runs,
@@ -2107,27 +2107,37 @@ export function renderer(canvas) {
       c.restore();
     }
   }
+  function diamond(p, r, color, width) {
+    const point = cam(p.x, p.y, p.z);
+    if (point[2] <= 0.5) return;
+    const [x, y] = scale(point);
+    c.beginPath();
+    c.moveTo(x - r, y);
+    c.lineTo(x, y - r);
+    c.lineTo(x + r, y);
+    c.lineTo(x, y + r);
+    c.closePath();
+    stroke('#00122eaa', 4);
+    stroke(color, width);
+  }
   function approachHud() {
     const a = approach(eye, theme),
       p = toOutpost(theme) ? waypoint(eye, theme) : a.p,
       unit = clamp(f / Math.max(1, a.dist), 0.8, 36);
+    if (eye.rescue) {
+      // The player can also choose a patient who is not the nearest one.
+      c.save();
+      c.globalAlpha = 0.6;
+      for (const other of patientMarkers(eye.rescue, eye.level))
+        if ((other.x !== p.x || other.z !== p.z) && !locator(other)) diamond(other, 9, amber, 2.3);
+      c.restore();
+    }
     // Inside the circle, the arrow has no useful direction. The radar shows the center.
     const offscreen = !a.inside && locator(p);
     if (a.dist > 9 && !(offscreen && toOutpost(theme))) {
-      const point = cam(p.x, p.y, p.z);
-      if (point[2] > 0.5) {
-        const [x, y] = scale(point),
-          r = clamp(unit * 0.84, 9, 24);
-        c.beginPath();
-        c.moveTo(x - r, y);
-        c.lineTo(x, y - r);
-        c.lineTo(x + r, y);
-        c.lineTo(x, y + r);
-        c.closePath();
-        stroke('#00122eaa', 4);
-        if (eye.rescue) stroke(eye.rescue.aboard ? mint : amber, 2.3);
-        else stroke(toOutpost(theme) ? '#84eaff' : '#e8ffff', toOutpost(theme) ? 2.3 : 1.2);
-      }
+      const r = clamp(unit * 0.84, 9, 24);
+      if (eye.rescue) diamond(p, r, eye.rescue.aboard ? mint : amber, 2.3);
+      else diamond(p, r, toOutpost(theme) ? '#84eaff' : '#e8ffff', toOutpost(theme) ? 2.3 : 1.2);
     }
     if (a.ground && a.offset < 40) radar(a);
   }
@@ -2386,10 +2396,9 @@ export function renderer(canvas) {
   }
   // The light ends above the tallest tower, so it also shows from the rooftops.
   const lightHeight = 230;
-  function ring({ x, z }, color) {
-    const d = Math.hypot(x - eye.x, eye.y, z - eye.z),
-      rim = rescues[eye.level - 1].radius,
-      at = (r, i) => cam(x + r * cos((i * tau) / 48), 0.04, z + r * sin((i * tau) / 48));
+  function ring({ x, z, roof = 0, radius: rim }, color) {
+    const d = Math.hypot(x - eye.x, eye.y - roof, z - eye.z),
+      at = (r, i) => cam(x + r * cos((i * tau) / 48), roof + 0.04, z + r * sin((i * tau) / 48));
     const width = clamp((f * 0.12) / Math.max(1, d), 0.8, 4);
     face(
       Array.from({ length: 48 }, (_, i) => at(rim, i)),
@@ -2403,8 +2412,8 @@ export function renderer(canvas) {
     }
   }
   function clinicPad() {
-    ring(clinic, mint);
-    const { x, z } = clinic,
+    const { clinic, radius } = rescues[eye.level - 1],
+      { x, z } = clinic,
       bar = (w, d) =>
         face(
           [
@@ -2415,11 +2424,12 @@ export function renderer(canvas) {
           ].map(([u, v]) => cam(x + u, 0.05, z + v)),
           '#d8ffe9',
         );
+    ring({ x, z, radius }, mint);
     bar(4.5, 1.5);
     bar(1.5, 4.5);
   }
-  function rescueLight({ x, z }, color) {
-    const bottom = cam(x, 0, z),
+  function rescueLight({ x, z, roof }, color) {
+    const bottom = cam(x, roof, z),
       top = cam(x, lightHeight, z),
       width = clamp((f * 0.5) / Math.max(1, Math.hypot(x - eye.x, z - eye.z)), 1.2, 7);
     line(bottom, top, color + '30', width * 5);
@@ -2428,10 +2438,10 @@ export function renderer(canvas) {
     glow(top, width * 9, color);
   }
   // The patient lies on a stretcher. The second person waves at the pilot.
-  function patient({ x, z }) {
+  function patient({ x, z, roof }) {
     const m = 1 / eye.scale,
-      at = (u, y, v) => cam(x + u * m, y * m, z + v * m),
-      d = Math.hypot(x - eye.x, eye.y, z - eye.z);
+      at = (u, y, v) => cam(x + u * m, roof + y * m, z + v * m),
+      d = Math.hypot(x - eye.x, eye.y - roof, z - eye.z);
     const width = clamp((f * 0.16 * m) / Math.max(1, d), 1, 9),
       wave = 0.35 * sin(eye.time * 6);
     const body = (points, color) => {
@@ -2470,11 +2480,20 @@ export function renderer(canvas) {
     );
     head([0, 1.65, 1]);
   }
+  // A pilot above the roof sees the patient in front of the tower. A pilot below sees only the tower.
+  function markerDepth({ x, z, roof }, visible) {
+    const tower =
+      roof &&
+      visible.find(({ b }) => b?.height === roof && b.x0 < x && x < b.x1 && b.z0 < z && z < b.z1);
+    if (tower) return tower.d + (eye.y > roof ? -0.01 : 0.01);
+    return (x - eye.x) ** 2 + (z - eye.z) ** 2;
+  }
   function cityPractice() {
     floor();
     const visible = [],
-      target = eye.rescue && !eye.complete && rescueTarget(eye.rescue, eye.level),
-      targetColor = eye.rescue?.aboard ? mint : amber,
+      patients = eye.rescue ? patientMarkers(eye.rescue, eye.level) : [],
+      lights = eye.rescue?.aboard ? [rescueTarget(eye.rescue, eye.level)] : patients,
+      lightColor = eye.rescue?.aboard ? mint : amber,
       range = eye.y > 110 ? 335 : 242;
     nearbyBlocks(eye.x, eye.z, range, ({ x, z, solids }) => {
       if (Math.abs(x + 36 - eye.x) < 146 && Math.abs(z + 36 - eye.z) < 146) streetLights(x, z);
@@ -2506,24 +2525,21 @@ export function renderer(canvas) {
       }
     });
     if (eye.rescue) clinicPad();
-    if (target) {
-      if (!eye.rescue.aboard) ring(target, amber);
-      visible.push({ d: (target.x - eye.x) ** 2 + (target.z - eye.z) ** 2 });
-    }
-    for (const { b, d } of visible.sort((a, b) => b.d - a.d)) {
-      if (!b) {
-        rescueLight(target, targetColor);
-        if (!eye.rescue.aboard) patient(target);
+    for (const place of patients) if (!place.roof) ring(place, amber);
+    for (const light of lights) visible.push({ light, d: markerDepth(light, visible) });
+    for (const { b, d, light } of visible.sort((a, b) => b.d - a.d)) {
+      if (light) {
+        if (light.roof) ring(light, amber);
+        rescueLight(light, lightColor);
+        if (!eye.rescue.aboard) patient(light);
       } else if (b.kind === 'tower') tower(b, Math.sqrt(d));
       else crossing(b, Math.sqrt(d));
     }
-    if (target) {
-      // A faint copy shows the way when buildings hide the light.
-      c.save();
-      c.globalAlpha = 0.3;
-      rescueLight(target, targetColor);
-      c.restore();
-    }
+    // A faint copy shows the way when buildings hide the light.
+    c.save();
+    c.globalAlpha = 0.3;
+    for (const light of lights) rescueLight(light, lightColor);
+    c.restore();
   }
   const inside = (polygon, x, z) => {
     let previous = polygon[polygon.length - 1];
