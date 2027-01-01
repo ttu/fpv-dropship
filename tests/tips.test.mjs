@@ -14,7 +14,7 @@ const ownBoundary = {
   city: 'Stay below 350 m.',
   harbor: 'Stay lower and closer to the harbor.',
 };
-for (const course of ['free', 'circuit', 'pad', 'descent', 'city', 'harbor']) {
+for (const course of ['free', 'circuit', 'longcircuit', 'pad', 'descent', 'city', 'harbor']) {
   test(`${missions[course].name}: full throttle out of the flight area shows how to stay inside`, () => {
     const o = { ...defaults, course },
       s = spawn(o);
@@ -41,6 +41,7 @@ test('other failed flights keep their tips', () => {
     ['circuit', 'Ground impact', generic],
     ['free', 'Terrain impact', 'Climb above the ridge or follow the valley floor.'],
     ['circuit', 'Gate strike', 'Line up with the center of the next gate.'],
+    ['longcircuit', 'Gate strike', 'Line up with the center of the next gate.'],
     ['pad', 'Off pad', 'Center the amber circle on the radar before descending.'],
     ['pad', 'Hard landing', 'Land level at 8 m/s down and 10 m/s across or less.'],
     ['descent', 'Outside Pad 07', 'Slow down over the amber circle before touching down.'],

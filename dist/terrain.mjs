@@ -47,7 +47,7 @@ function profile(course) {
       ? 'pass'
       : course === 'descent'
         ? 'descent'
-        : course === 'free' || course === 'harbor'
+        : course === 'free' || course === 'harbor' || course === 'longcircuit'
           ? course
           : 'valley';
 }
@@ -146,6 +146,8 @@ function shapeValley(x, z, kind, value, level) {
     margin = Math.min(Math.max(lane, z - 183, -100 - z), runway, base);
   } else if (kind === 'free') {
     margin = Math.max(Math.abs(x) - 8, Math.abs(z - 18) - 19);
+  } else if (kind === 'longcircuit') {
+    margin = Math.max(Math.abs(x - 64) - 100, Math.abs(z - 45) - 145);
   } else {
     margin = Math.min(
       Math.max(Math.abs(x - 37) - 53, Math.abs(z - 24) - 72),

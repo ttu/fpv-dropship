@@ -22,7 +22,8 @@ import {
   nextFlight,
   missionCopy,
 } from './missions.mjs';
-import { step, clamp, axesFor, spawn, rates, advance, gates } from './flight.mjs';
+import { step, clamp, axesFor, spawn, rates, advance } from './flight.mjs';
+import { tracks } from './gates.mjs';
 import { moveStick } from './keyboard.mjs';
 import {
   advanceSetup,
@@ -612,11 +613,13 @@ function telemetry(body) {
   readout('elapsed', format(sim.time - sim.last));
   visibility('tally', !earnsPoints(opt.course));
   readout('points', formatPoints(body.points));
-  visibility('counter', opt.course !== 'circuit');
-  readout(
-    'progress',
-    String(sim.started ? sim.next || gates.length : 0).padStart(2, '0') + ' / ' + gates.length,
-  );
+  const gates = tracks[opt.course];
+  visibility('counter', !gates);
+  if (gates)
+    readout(
+      'progress',
+      String(sim.started ? sim.next || gates.length : 0).padStart(2, '0') + ' / ' + gates.length,
+    );
 }
 function areaGuidance(cue, terrain) {
   if (!cue) return;
@@ -1225,7 +1228,7 @@ function keepScore(value) {
   const kind = flightKind;
   const cells = earnsPoints(kind.course)
     ? `<b class="flight">${pointsResult(sim)}</b> `
-    : scoreCell(kind.course === 'circuit' ? 'Last lap' : 'Time', format(value));
+    : scoreCell(tracks[kind.course] ? 'Last lap' : 'Time', format(value));
   lastResult = { kind, cells };
   showResult(value ? recordScore(store, kind, value, Date.now()) : loadScores(store, kind));
 }
@@ -1559,14 +1562,19 @@ $('cancelSetup').onclick = () => {
   visibility('setUp', false);
   $('setUp').focus();
 };
+// Flights without laps show the best lap of Gate circuit in the settings.
+const lapCourse = () => (tracks[opt.course] ? opt.course : 'circuit');
 function bestLap() {
-  const kind = scoreKind({ ...opt, course: 'circuit' });
+  const kind = scoreKind({ ...opt, course: lapCourse() });
   return bestScores(kind.course, loadScores(store, kind), Date.now()).ever;
 }
 function personal() {
   const b = bestLap();
   $('personal').textContent = b
-    ? 'Best circuit at ' + opt.speed + '× speed · ' + format(b.value)
+    ? (lapCourse() === 'circuit' ? 'Best circuit at ' : 'Best long circuit at ') +
+      opt.speed +
+      '× speed · ' +
+      format(b.value)
     : '';
 }
 function populate() {
