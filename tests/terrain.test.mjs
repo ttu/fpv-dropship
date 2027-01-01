@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, defaults, step, basis } from '../dist/flight.mjs';
+import { flightArea } from '../dist/bounds.mjs';
 import { tracks } from '../dist/gates.mjs';
 import { clearance, freeCanyon, landscape, heightAt, terrainWarning } from '../dist/terrain.mjs';
 import { passCenter, gateRoutes, canyon } from '../dist/defence.mjs';
@@ -45,6 +46,22 @@ test('free flight starts clear of the terrain edges and stays clear for three se
         assert.ok(!s.bump.count && !s.crash, label);
         if (start !== 'pad') assert.ok(clearance(s, o.course) > 1, label);
       }
+    }
+});
+test('mountains fill the whole flight area of Free flight and go on beyond the view at its limits', () => {
+  const { side } = flightArea('free', 1, 1),
+    view = 254; // The renderer draws the terrain up to this distance.
+  // No area as large as the view is flat.
+  for (let x = -side - view; x < side + view; x += 200)
+    for (let z = -side - view; z < side + view; z += 200) {
+      let highest = 0;
+      for (let u = 0; u <= 200; u += 8)
+        for (let v = 0; v <= 200; v += 8)
+          highest = Math.max(
+            highest,
+            heightAt('free', Math.min(x + u, side + view - 1), Math.min(z + v, side + view - 1)),
+          );
+      assert.ok(highest > 10, `${highest} at ${x}, ${z}`);
     }
 });
 test('a 34 m ridge blocks low flight and clears the same path one metre above the crest', () => {

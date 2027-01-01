@@ -106,9 +106,9 @@ export const missions = {
   free: {
     id: '',
     name: 'Free flight',
-    task: 'Fly the arch and the canyon, or land on the flat top.',
+    task: 'Fly the passes or skim the ridgelines.',
     brief:
-      'Fly between peaks and through a rock arch and a canyon. Land on the mountain with a flat top.',
+      'Fly around the mountains in any direction. Far out are an arch, a canyon and a flat mountaintop.',
     tip: 'Fly less than 10 m from any surface and faster than 20 km/h to earn points. Closer and faster earns more.',
     routes: [2],
   },

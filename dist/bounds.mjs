@@ -5,6 +5,7 @@ const openCity = () => ({ side: Infinity, back: -Infinity, front: Infinity });
 // Limits in layout units, where they differ from the defaults in flightArea().
 // The exit gate and the Wayfarer end their flights first, so they need no front limit.
 const limits = {
+  free: () => ({ side: 1100, back: -1100, front: 1100 }),
   port: () => ({ front: station.z + 128 }),
   narrows: () => ({ front: station.z + 128 }),
   valley: () => ({ front: Infinity }),

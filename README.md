@@ -112,7 +112,7 @@ Open [Long circuit](http://127.0.0.1:8080/?mission=longcircuit) or select it und
 
 ### Free flight
 
-Open [Free flight](http://127.0.0.1:8080/?mission=free) or select it under Practice. The ground around the start is open. A rock arch stands straight ahead, about 90 m from the start on Standard. The opening is about 23 m wide and 16 m high. Behind the arch, a winding canyon runs north between steep cliffs. It is 31 m wide at the near end and 9 m at the far end. The mountain ahead on the right has a flat top, 26 m above the start, where you can land. You can crash into all three, and you earn points close to them.
+Open [Free flight](http://127.0.0.1:8080/?mission=free) or select it under Practice. Fly around the mountains and through the valleys in any direction. The flight area is about 1240 m across on Standard and ends at a height of 350 m. The game shows a warning first. You can also find three places far from the start: a rock arch in the south-west, a winding canyon in the north-east and a mountain with a flat top in the south-east. You can land on the flat top. You earn points close to all surfaces.
 
 ### City Free Flight
 

@@ -15,6 +15,8 @@ import { inCity } from './urban.mjs';
 // Fixed world coordinates shared by drawing, ground clearance and collision tests.
 // Each cell is split along the line from its southeast to northwest corner.
 const mapRadius = 624;
+// Free flight ends 254 units before the edge of its mesh, so the edge is never in view.
+const freeRadius = 1360;
 const clamp = (t) => Math.max(0, Math.min(1, t));
 const ease = (t) => t * t * (3 - 2 * t);
 const profiles = new Map();
@@ -43,6 +45,8 @@ const valley = [
 ];
 const freePeaks = [
   [-48, 64, 34, 52, 54],
+  [64, 96, 46, 74, 65],
+  [0, 160, 18, 55, 44],
   [-112, -16, 48, 85, 90],
   [80, -32, 41, 71, 82],
   [0, -112, 64, 82, 72],
@@ -52,16 +56,26 @@ function openGround(value, margin) {
   const height = value * ease(clamp(margin / 28));
   return height < 0.18 ? 0 : height;
 }
-// Free flight also has a mountain with a flat top and a canyon through the northern mountains.
+// Far from the start, Free flight also has a rock arch, a mountain with a flat top and a canyon.
 // The foot is half the width of the canyon floor. The south end is wide and the north end is narrow.
-export const flatTop = { x: 96, z: 112, height: 46 };
+export const arch = { x: -480, z: -336 };
+export const flatTop = { x: 624, z: -384, height: 46 };
 export const freeCanyon = {
-  z0: 192,
-  z1: 416,
-  center: (z) => 30 * Math.sin((z - 192) / 38),
-  foot: (z) => 28 - (z - 192) / 11.2,
+  x: 320,
+  z0: 512,
+  z1: 736,
+  center: (z) => 320 + 30 * Math.sin((z - 512) / 38),
+  foot: (z) => 28 - (z - 512) / 11.2,
   wallRun: 5,
 };
+// The height of the mountains in Free flight, as a part of their usual height.
+// Far from the start, low valleys wind between higher ranges in both directions.
+function rangeHeight(x, z) {
+  const across = Math.abs(Math.sin(x / 190 + 0.9 * Math.sin(z / 210))),
+    along = Math.abs(Math.sin(z / 230 + 0.9 * Math.sin(x / 250) + 1)),
+    range = 0.12 + 1.2 * ease(clamp(1.6 * Math.min(across, along) - 0.3));
+  return 1 + (range - 1) * ease(clamp((Math.hypot(x, z) - 400) / 150));
+}
 function profile(course) {
   return toOutpost(course)
     ? course
@@ -164,11 +178,12 @@ function canyonHeight(x, z, outer, level) {
 }
 // This canyon bends more, so the lines farther out move with it, less and less.
 function freeLine(i, z, spacing) {
-  if (!alongCanyon(freeCanyon, z)) return i * spacing;
-  const { center, foot, wallRun } = freeCanyon;
-  return Math.abs(i) > 2
-    ? i * spacing + center(z) * clamp((12 - Math.abs(i)) / 10)
-    : wallLine(i, center(z), foot(z), wallRun);
+  const { x, center, foot, wallRun } = freeCanyon,
+    side = i - x / spacing;
+  if (!alongCanyon(freeCanyon, z) || Math.abs(side) >= 12) return i * spacing;
+  return Math.abs(side) > 2
+    ? i * spacing + ((center(z) - x) * (12 - Math.abs(side))) / 10
+    : wallLine(side, center(z), foot(z), wallRun);
 }
 // The height at a corner of the mesh in Free flight.
 function freeHeight(x, z, value) {
@@ -178,12 +193,13 @@ function freeHeight(x, z, value) {
     ring = Math.max(dx, dz, 0.7 * (dx + dz));
   if (ring <= 2.1) return flatTop.height;
   if (ring < 4) return flatTop.height * (0.2 + 0.2 * random(x, z, 311)) * clamp(4 - ring);
-  const { z1, center, foot, wallRun } = freeCanyon;
+  const { z0, z1, center, foot, wallRun } = freeCanyon;
   // Keep the start, the arch and both ends of the canyon open.
   const margin = Math.min(
     Math.max(Math.abs(x) - 8, Math.abs(z - 18) - 19),
-    Math.max(Math.abs(x + 4) - 48, Math.abs(z - 156) - 44),
-    Math.max(Math.abs(x - center(z1)) - 34, Math.abs(z - 440) - 24),
+    Math.max(Math.abs(x - arch.x) - 48, Math.abs(z - arch.z) - 44),
+    Math.max(Math.abs(x - center(z0)) - 44, Math.abs(z - z0 + 24) - 24),
+    Math.max(Math.abs(x - center(z1)) - 34, Math.abs(z - z1 - 24) - 24),
   );
   const height = openGround(value, margin);
   if (!alongCanyon(freeCanyon, z)) return height;
@@ -253,7 +269,7 @@ export const daylight = (nx, ny, nz) =>
 function build(kind, level) {
   // The canyon needs fine samples at the cliff feet, only along its narrow strip.
   const spacing = kind === 'pass' ? 4 : 16,
-    extent = (kind === 'descent' ? 832 : mapRadius) / spacing;
+    extent = ({ descent: 832, free: freeRadius }[kind] ?? mapRadius) / spacing;
   const last =
     kind === 'pass'
       ? Math.ceil((passes[level - 1].exit.z + 160) / spacing)
@@ -278,8 +294,9 @@ function build(kind, level) {
   ];
   // Add passes and knife-edge ridges beyond the named approach.
   // The harbor has only its own hills.
-  for (let i = kind === 'harbor' ? 7 : -6; i <= 6; i++)
-    for (let j = -6; j <= Math.max(6, Math.ceil((last * spacing) / 112)); j++) {
+  const sideways = kind === 'free' ? 13 : 6;
+  for (let i = kind === 'harbor' ? 7 : -sideways; i <= sideways; i++)
+    for (let j = -sideways; j <= Math.max(sideways, Math.ceil((last * spacing) / 112)); j++) {
       let x = i * 112 + (Math.round(random(i, j, 56) * 4) - 2) * spacing,
         z = j * 112 + (Math.round(random(i, j, 122) * 4) - 2) * spacing;
       if (
@@ -293,7 +310,8 @@ function build(kind, level) {
       peaks.push([
         x,
         z,
-        (33 + random(i, j, 4) * 92) * (toOutpost(kind) ? peakScale : 1),
+        (33 + random(i, j, 4) * 92) *
+          (toOutpost(kind) ? peakScale : kind === 'free' ? rangeHeight(x, z) : 1),
         86 + random(i, j, 91) * 50,
         82 + random(i, j, 83) * 64,
       ]);

@@ -1,57 +1,59 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import { arch, archDistance, archTiles } from '../dist/arch.mjs';
+import { archDistance, archTiles } from '../dist/arch.mjs';
 import { failedFlightTip } from '../dist/missions.mjs';
 import { navigation } from '../dist/navigation.mjs';
 import { addPoints } from '../dist/points.mjs';
 import { layoutPoint } from '../dist/scale.mjs';
-import { flatTop, freeCanyon, heightAt, onFlatTop, terrainWarning } from '../dist/terrain.mjs';
+import {
+  arch,
+  flatTop,
+  freeCanyon,
+  heightAt,
+  onFlatTop,
+  terrainWarning,
+} from '../dist/terrain.mjs';
 import { flyTo, steer } from './sticks.mjs';
 
 const settings = { ...defaults, course: 'free', start: 'hover' };
 const presets = [80, 142];
 const { z0, z1, center } = freeCanyon;
 
-// The way from the start through the arch and the canyon.
-function wayAt(z) {
-  if (z >= z0) return center(Math.min(z, z1));
-  return arch.x * (1 - Math.max(0, (z - arch.z) / (z0 - arch.z)));
-}
-test('a pilot with only the sticks flies from the start under the arch and through the canyon', () => {
-  for (const topSpeed of presets) {
-    const o = { ...settings, topSpeed },
-      s = spawn(o),
-      k = s.scale,
-      speed = 18 * k,
-      height = 9 * k,
-      points = { arch: 0, canyon: 0 };
-    let underArch = false;
-    for (let i = 0; i < 90 / step && s.z / k < z1 + 10; i++) {
-      if (i % 24 === 0) {
-        const z = s.z / k,
-          slope = (wayAt(z + 14) - wayAt(z + 6)) / 8,
-          vz = speed / Math.hypot(1, slope);
-        steer(
-          s,
-          o,
-          1.2 * (wayAt(z + 4) * k - s.x) + 2.4 * (slope * vz - s.vx),
-          2 * (height - s.y) - 2.4 * s.vy,
-          2 * (vz - s.vz),
-        );
+test('a pilot with only the sticks flies under the arch and through the canyon', () => {
+  const routes = [
+    { from: arch.z - 50, to: arch.z + 50, way: () => arch.x },
+    { from: z0 - 30, to: z1 + 10, way: (z) => center(Math.max(z0, Math.min(z, z1))) },
+  ];
+  for (const topSpeed of presets)
+    for (const { from, to, way } of routes) {
+      const o = { ...settings, topSpeed },
+        s = spawn(o),
+        k = s.scale,
+        speed = 18 * k,
+        height = 9 * k;
+      Object.assign(s, { x: way(from) * k, y: height, z: from * k });
+      for (let i = 0; i < 60 / step && s.z / k < to; i++) {
+        if (i % 24 === 0) {
+          const z = s.z / k,
+            slope = (way(z + 14) - way(z + 6)) / 8,
+            vz = speed / Math.hypot(1, slope);
+          steer(
+            s,
+            o,
+            1.2 * (way(z + 4) * k - s.x) + 2.4 * (slope * vz - s.vx),
+            2 * (height - s.y) - 2.4 * s.vy,
+            2 * (vz - s.vz),
+          );
+        }
+        advance(s, o);
+        addPoints(s, 'free', step);
+        assert.equal(s.bump.count, 0, `${s.bump.reason} at ${s.x / k}, ${s.z / k}`);
+        const { x, y, z } = layoutPoint(s);
+        if (Math.abs(z - arch.z) < 1) assert.ok(Math.abs(x - arch.x) < 18 && y < 28);
       }
-      const before = s.points;
-      advance(s, o);
-      addPoints(s, 'free', step);
-      assert.equal(s.bump.count, 0, `${s.bump.reason} at ${s.x / k}, ${s.z / k}`);
-      const { x, y, z } = layoutPoint(s);
-      if (Math.abs(z - arch.z) < 1) underArch ||= Math.abs(x - arch.x) < 18 && y < 28;
-      if (Math.abs(z - arch.z) < 12) points.arch += s.points - before;
-      else if (z > z0 && z < z1) points.canyon += s.points - before;
+      assert.ok(s.z / k >= to && s.points > 0);
     }
-    assert.ok(s.z / k >= z1 && underArch);
-    assert.ok(points.arch > 0 && points.canyon > 0);
-  }
 });
 test('a flight close below the top of the arch earns points', () => {
   const s = spawn(settings),
@@ -99,7 +101,8 @@ test('a pilot flies to the flat top, lands on it and takes off again', () => {
         advance(s, o);
       }
     };
-    fly(45, top + 5);
+    fly(250, 130 * k); // Above the mountains on the way.
+    fly(20, top + 5);
     assert.equal(s.bump.count, 0);
     fly(15, top, 1);
     assert.ok(s.ground && !s.crash && !s.bump.count);
@@ -123,7 +126,7 @@ test('over the flat top, ALT shows the height above it and no warning tells the 
       assert.ok(!terrainWarning(s, 'free'));
     }
     // Below the top, the same mountain is a cliff.
-    Object.assign(s, { x: 44 * k, y: top - 2, vx: 15, vy: 0 });
+    Object.assign(s, { x: (flatTop.x - 52) * k, y: top - 2, vx: 15, vy: 0 });
     assert.ok(terrainWarning(s, 'free'));
   }
 });
@@ -133,7 +136,12 @@ test('a fall on the flat top crashes, and its cliffs stop the ship', () => {
   Object.assign(s, { x: flatTop.x * k, y: flatTop.height * k + 1, z: flatTop.z * k, vy: -22 });
   for (let i = 0; i < 2 / step && !s.bump.count; i++) advance(s, settings);
   assert.equal(s.crash, 'Ground impact');
-  const beside = Object.assign(spawn(settings), { x: 44 * k, y: 30 * k, z: flatTop.z * k, vx: 15 });
+  const beside = Object.assign(spawn(settings), {
+    x: (flatTop.x - 52) * k,
+    y: 30 * k,
+    z: flatTop.z * k,
+    vx: 15,
+  });
   for (let i = 0; i < 2 / step && !beside.bump.count; i++) advance(beside, settings);
   assert.equal(beside.bump.reason, 'Terrain impact');
 });
@@ -216,4 +224,16 @@ test('a new player flies both ways around the start without contact', () => {
         assert.ok(!s.bump.count, s.bump.reason);
       }
     }
+});
+test('the start has open ground and plain hills, and no special place is in view', () => {
+  const start = layoutPoint(spawn(settings)),
+    view = 254;
+  for (const [x, z] of [
+    [arch.x, arch.z],
+    [flatTop.x, flatTop.z],
+    [freeCanyon.x, z0],
+  ])
+    assert.ok(Math.hypot(x - start.x, z - start.z) > view + 100);
+  assert.equal(heightAt('free', start.x, 0), 0);
+  assert.ok(heightAt('free', 64, 96) > 40 && heightAt('free', 0, 160) > 15);
 });

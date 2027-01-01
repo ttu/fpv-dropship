@@ -4,7 +4,14 @@ import { advance, defaults, spawn, step } from '../dist/flight.mjs';
 import { missions } from '../dist/missions.mjs';
 import { archTiles } from '../dist/arch.mjs';
 import { addPoints, earnsPoints, surfaceDistance } from '../dist/points.mjs';
-import { clearance, groundHeight, heightAt, landscape } from '../dist/terrain.mjs';
+import {
+  arch,
+  clearance,
+  freeCanyon,
+  groundHeight,
+  heightAt,
+  landscape,
+} from '../dist/terrain.mjs';
 import { steer } from './sticks.mjs';
 
 const settings = { ...defaults, course: 'free', start: 'hover' };
@@ -125,12 +132,14 @@ test('the distance is to the nearest ground in any direction', () => {
   for (const topSpeed of presets)
     for (let n = 0; n < 100; n++) {
       const s = spawn({ ...settings, topSpeed });
-      s.x = s.scale * (random() * 500 - 250);
-      s.z = s.scale * (random() * 500 - 250);
+      s.x = s.scale * (random() * 2200 - 1100);
+      s.z = s.scale * (random() * 2200 - 1100);
       // The last places are around the arch and in the canyon.
       if (n >= 60) {
-        s.x = s.scale * (random() * 100 - 50);
-        s.z = s.scale * (n % 2 ? 110 + random() * 70 : 190 + random() * 230);
+        const [x, z, length] =
+          n % 2 ? [arch.x, arch.z - 35, 70] : [freeCanyon.x, freeCanyon.z0, 224];
+        s.x = s.scale * (x + random() * 100 - 50);
+        s.z = s.scale * (z + random() * length);
       }
       s.y = groundHeight(s, 'free', s.x, s.z) + random() * 15 * (n < 60 ? 1 : 2);
       const distance = surfaceDistance(s, 'free'),

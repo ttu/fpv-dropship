@@ -1,9 +1,8 @@
 import { segmentDistance } from './contact.mjs';
 import { layoutPoint, radius } from './scale.mjs';
-import { daylight } from './terrain.mjs';
+import { arch, daylight } from './terrain.mjs';
 // The rock arch of Free flight. The ground has one height for each place, so the arch is a closed
 // mesh of its own. Drawing, collision and points use the same faces, in layout units.
-export const arch = { x: -8, z: 144 };
 const span = 32, // from the middle to the center of a foot
   rise = 38,
   buried = 1,
