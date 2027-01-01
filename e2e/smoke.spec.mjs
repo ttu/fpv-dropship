@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { test as base, expect } from '@playwright/test';
 import { missions } from '../dist/missions.mjs';
+import { landAtKestrel } from './kestrel.mjs';
 import { portableHTML } from '../scripts/portable.mjs';
 
 const test = base.extend({
@@ -142,12 +143,9 @@ test('Space launches after the mouse opened the mission list and Escape closed i
 });
 
 test('a landing at Kestrel shows more than the paint under the drone', async ({ page }) => {
+  await page.clock.install();
   await page.goto('/?mission=pad&level=1');
-  await page.keyboard.press('Space');
-  await page.keyboard.press('KeyS', { delay: 100 }); // Easy accepts 1 to 9% less throttle.
-  await expect(page.getByRole('heading', { level: 1, name: 'Touchdown' })).toBeVisible({
-    timeout: 15000,
-  });
+  await landAtKestrel(page);
   const paint = () =>
     page.locator('#world').evaluate((canvas) => {
       const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
@@ -157,6 +155,12 @@ test('a landing at Kestrel shows more than the paint under the drone', async ({ 
     });
   await expect.poll(paint).toBeGreaterThan(0.01);
   expect(await paint()).toBeLessThan(0.5);
+});
+
+test('the camera uptilt can change at Kestrel', async ({ page }) => {
+  await page.goto('/?mission=pad&level=1');
+  await page.getByRole('button', { name: 'Flight settings' }).click();
+  await expect(page.locator('#set-tilt')).toBeEnabled();
 });
 
 test('settings and the choice of mission are still there after a reload', async ({ page }) => {

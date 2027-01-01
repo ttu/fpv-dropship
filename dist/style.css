@@ -1187,6 +1187,20 @@ footer {
     top: max(13vh, calc(65px + env(safe-area-inset-top)));
   }
 }
+/* Between the radar and the crosshair, the text does not cover the Kestrel pad. */
+@media (orientation: landscape) {
+  #deck.outpost[data-state='flying'] #guidance {
+    position: fixed;
+    top: max(32vh, 116px);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #deck.outpost[data-state='flying'] .center {
+    transform: none;
+    width: 100%;
+    left: 0;
+  }
+}
 
 /* Flight deck */
 :root {

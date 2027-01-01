@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
 import { moveStick } from '../dist/keyboard.mjs';
+import { kestrel } from '../dist/missions.mjs';
+import { hoverAbove } from './sticks.mjs';
 
 const axes = ['thr', 'yaw', 'pitch', 'roll'];
 const rates = [30, 60, 144];
@@ -170,10 +172,11 @@ test('Shift makes a held throttle key fast only while it is down', () => {
   near(p.change(0.05), 1.2, 0.2);
 });
 
-test('short taps of S land on Easy Kestrel from the hover', () => {
+test('short taps of S land on Easy Kestrel from a hover over the pad', () => {
   const o = { ...defaults, course: 'pad' },
     s = spawn(o),
     p = pilot({ afterStep: () => s.complete || s.crash || advance(s, o) });
+  hoverAbove(s, o, kestrel.x * s.scale, kestrel.z * s.scale);
   s.input = p.input;
   p.input.thr = spawn(o).input.thr;
   for (let i = 0; i < 2; i++) {

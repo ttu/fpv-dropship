@@ -14,7 +14,6 @@ import {
   missions,
   approach,
   practiceCue,
-  practiceThrottle,
   failedFlightTip,
   levels,
   campaign,
@@ -643,6 +642,7 @@ function brief() {
   deck.classList.toggle('drop', !!sim.defence);
   $('weather').hidden = type !== 'port' || state !== 'flying';
   deck.classList.toggle('mountains', type === 'port');
+  deck.classList.toggle('outpost', type === 'pad');
   $('defence').hidden = state !== 'flying' || !sim.defence;
   $('guidance').hidden = !hasObjective(type);
   const title = m.id ? 'Mission ' + m.id : 'Practice';
@@ -659,13 +659,6 @@ function brief() {
   if (failed) $('missionName').textContent = sim.crash;
   else stencil($('missionName'), won ? m.finish : m.name);
   let goal = m.task;
-  if (type === 'pad' && opt.level === 1 && state === 'ready')
-    goal =
-      'You’re over the H. Ease throttle from ' +
-      opt.hover +
-      '% to ' +
-      practiceThrottle(opt.hover) +
-      '% and hold.';
   if (hold && type === 'carrier' && m.seconds)
     goal = clock(m.seconds - sim.time) + ' until jump · Ram the hatch at ' + m.ram + '+ km/h.';
   if (hold && type === 'courier')
@@ -1346,7 +1339,6 @@ function populate() {
   $('spaceNote').hidden = opt.course !== 'carrier';
   $('start').disabled = opt.course === 'descent' || opt.course === 'pad';
   $('landingNote')?.toggleAttribute('hidden', opt.course !== 'pad');
-  $('set-tilt').disabled = opt.course === 'pad';
   $('start').querySelector('[value=pad]').disabled = opt.course === 'carrier';
   $('dropNote').hidden = opt.course !== 'descent';
   const start =

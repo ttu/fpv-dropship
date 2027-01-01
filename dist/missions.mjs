@@ -9,10 +9,12 @@ import { inCity } from './urban.mjs';
 import { entry, colony, colonyObstacle } from './descent.mjs';
 export const levels = ['Easy', 'Medium', 'Hard'];
 export const kestrel = { x: 8, y: 0.14, z: 81, vx: 0, vy: 0, vz: 0 };
+// Start points relative to the pad, in layout units. A phone on its side shows about
+// 6 degrees below the horizon above the instruments, so the pad must not be far below.
 export const drills = [
-  { dx: 0, dz: 0, height: 8 },
-  { dx: 6, dz: -13, height: 19 },
-  { dx: -14, dz: -23, height: 24 },
+  { dx: 0, dz: -75, height: 7 },
+  { dx: -12, dz: -90, height: 8 },
+  { dx: 26, dz: -105, height: 10 },
 ];
 export const missions = {
   port: {
@@ -74,9 +76,9 @@ export const missions = {
   pad: {
     id: '',
     name: 'Kestrel Outpost',
-    task: 'Practice landing on the amber pad at {limit} m/s down or less.',
-    brief: 'Landing practice. Begin in a level hover and bring the dropship down over the H.',
-    tip: 'Center the pad, brake and level out. Touch down at {limit} m/s down and {drift} m/s across or less, within {tilt}° of level.',
+    task: 'Fly to the amber pad and land at {limit} m/s down or less.',
+    brief: 'Landing practice. Begin in a level hover, fly to the pad and set down on the H.',
+    tip: 'Pitch forward to fly to the pad. Pitch back to brake, then level out over it. Touch down at {limit} m/s down and {drift} m/s across or less, within {tilt}° of level.',
     finish: 'Touchdown',
     height: drills[0].height,
   },
@@ -265,10 +267,13 @@ export function approach(s, course) {
 // to the motor. The pilot controls the entire descent.
 export const practiceThrottle = (hover) => Math.round(0.91 * hover);
 export function practiceCue(s, a, hover) {
-  if (a.tilted) return 'Level the ship';
+  // The way to the pad needs more tilt and speed than the touchdown.
+  const far = a.offset > 40;
+  if (a.tilted && !far) return 'Level the ship';
   if (a.speed > a.limit) return 'Raise throttle to slow down';
+  if (far) return 'Approach the amber pad';
   if (a.drift > a.driftLimit) return 'Brake to ' + a.driftLimit + ' m/s';
-  if (!a.overPad) return a.offset > 31 ? 'Approach the amber pad' : 'Center the pad on radar';
+  if (!a.overPad) return 'Center the pad on radar';
   if (a.drift < 0.3 && Math.abs(s.vy) < 0.2) {
     return s.level === 1
       ? 'Ease throttle to ' + practiceThrottle(hover) + '%'
@@ -372,11 +377,9 @@ export function failedFlightTip(s, type) {
   else if (s.crash === 'Outside flight area') return 'Stay lower and closer to the course.';
   else return 'Level out and raise throttle to arrest the descent.';
 }
-// Only Kestrel landing practice has a downward tracking camera.
+// Only a completed Kestrel landing looks down, at the landing spot.
 export function cameraTilt(s, o) {
-  if (o.course !== 'pad') return o.tilt;
-  if (s.complete) return -90;
-  return -(42 + 43 * Math.max(0, 1 - approach(s, 'pad').offset / 20));
+  return o.course === 'pad' && s.complete ? -90 : o.tilt;
 }
 // At touchdown the camera almost touches the pad and sees only one color.
 // This view is level and above the landing spot. The height is in layout units.

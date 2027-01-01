@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { landAtKestrel } from './kestrel.mjs';
 
 const test = base.extend({
   page: async ({ page }, use) => {
@@ -26,23 +27,16 @@ async function openScores(page) {
   await page.getByRole('button', { name: 'Scores', exact: true }).click();
   await expect(page.locator('#scores')).toBeVisible();
 }
-async function land(page) {
-  await page.keyboard.press('Space');
-  await page.keyboard.press('KeyS', { delay: 100 });
-  await expect(page.getByRole('heading', { level: 1, name: 'Touchdown' })).toBeVisible({
-    timeout: 15000,
-  });
-}
-
 test('a landing shows its time and the bests, and the scores stay after a reload', async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto('/?mission=pad&level=1');
-  await land(page);
+  await landAtKestrel(page);
   await expect(page.locator('#bests')).toHaveText(
     /^Time (\d\d:\d\d\.\d\d) Today \1 7 days \1 Ever \1 $/,
   );
-  await land(page);
+  await landAtKestrel(page);
   await page.getByRole('button', { name: 'Reset flight' }).click();
   await expect(page.locator('#bests')).toBeHidden();
   await page.reload();
@@ -164,8 +158,9 @@ test('a landing still shows the result when the browser blocks storage', async (
         throw new Error('blocked');
       };
   });
+  await page.clock.install();
   await page.goto('/?mission=pad&level=1');
-  await land(page);
+  await landAtKestrel(page);
   await expect(page.locator('#bests')).toHaveText(/^Time (\S+) Today \1 7 days \1 Ever \1 $/);
   await openScores(page);
   await expect(page.getByText('No scores yet.')).toBeVisible();

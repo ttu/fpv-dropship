@@ -1,5 +1,5 @@
 import { layoutState } from '../dist/scale.mjs';
-import { steer, stickFor } from './sticks.mjs';
+import { flyTo, steer, stickFor } from './sticks.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults, axesFor, rad, thrust, rates } from '../dist/flight.mjs';
@@ -88,7 +88,7 @@ function landing(s, o) {
   const down = Math.min(3.2, 0.65 + s.y * 0.26);
   steer(s, o, brake(dx * s.scale, s.vx), (-down - s.vy) * 1.8, brake(dz * s.scale, s.vz));
 }
-test('Kestrel starts at rest, supports throttle-only practice and adds lateral approaches', () => {
+test('Kestrel starts at rest, and a pilot lands with the sticks on each level', () => {
   for (const level of [1, 2, 3]) {
     const o = { ...defaults, course: 'pad', level },
       s = spawn(o);
@@ -101,11 +101,14 @@ test('Kestrel starts at rest, supports throttle-only practice and adds lateral a
       near(hover.z, s.z);
     }
     const offset = approach(layoutState(s), o.course).offset;
-    if (level === 1) assert.equal(offset, 0);
-    else assert.ok(offset > (level === 2 ? 10 : 20));
-    for (let i = 0; i < 20 / step && !s.complete && !s.crash; i++) {
-      if (i % 24 === 0) landing(s, o);
-      if (level === 1) assert.ok(!s.input.roll && !s.input.pitch);
+    assert.ok(offset > [70, 85, 100][level - 1]);
+    for (let i = 0; i < 60 / step && !s.complete && !s.crash; i++) {
+      const { dx, dz, overPad } = approach(layoutState(s), o.course);
+      if (i % 24 === 0) {
+        if (overPad) landing(s, o);
+        else steer(s, o, flyTo(dx * s.scale, s.vx), -2 * s.vy, flyTo(dz * s.scale, s.vz));
+      }
+      if (level === 1) assert.equal(s.input.roll, 0);
       advance(s, o);
     }
     assert.ok(s.complete, s.crash);

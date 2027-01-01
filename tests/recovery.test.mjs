@@ -4,6 +4,7 @@ import { advance, spawn, step, defaults } from '../dist/flight.mjs';
 import { beginImpact } from '../dist/impact.mjs';
 import { urbanContact } from '../dist/urban.mjs';
 import { runs, wayfarer } from '../dist/boarding.mjs';
+import { kestrel } from '../dist/missions.mjs';
 import { lockDelay } from '../dist/defence.mjs';
 
 const city = { ...defaults, course: 'city', start: 'hover' };
@@ -75,6 +76,7 @@ test('one contact cannot drain the hull at 240 Hz, separate hits accumulate unti
 test('Kestrel practice still requires a new approach after a rough landing', () => {
   const o = { ...defaults, course: 'pad' },
     s = spawn(o);
+  Object.assign(s, { x: kestrel.x * s.scale, z: kestrel.z * s.scale });
   Object.assign(s, { y: 0.15, vy: -5.5, motor: 0 });
   s.input.thr = 0;
   ticks(s, o, 240);

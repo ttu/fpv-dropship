@@ -9,21 +9,26 @@ import {
   practiceThrottle,
   practiceCue,
   cameraTilt,
+  kestrel,
   touchdownView,
 } from '../dist/missions.mjs';
 import { layoutState } from '../dist/scale.mjs';
-import { steer } from './sticks.mjs';
+import { flyTo, hoverAbove, steer } from './sticks.mjs';
 import { descentCue } from '../dist/descent.mjs';
 
-function practice(o, throttle) {
+function hoverOverPad(o) {
   const s = spawn(o);
+  hoverAbove(s, o, kestrel.x * s.scale, kestrel.z * s.scale);
+  return s;
+}
+function practice(o, throttle) {
+  const s = hoverOverPad(o);
   s.input.thr = throttle / 100;
   for (let i = 0; i < 15 / step && !s.complete && !s.bump.count; i++) advance(s, o);
   return s;
 }
-test('Easy Kestrel accepts a broad throttle range from a level hover', () => {
+test('Easy Kestrel accepts a broad throttle range from a hover over the pad', () => {
   const o = { ...defaults, course: 'pad' };
-  assert.equal(spawn(o).y, 4.5);
   assert.equal(practiceThrottle(o.hover), 29);
   for (let throttle = 23; throttle <= 31; throttle++) {
     const s = practice(o, throttle);
@@ -40,12 +45,54 @@ function landAt(o, dx, dz) {
   for (let i = 0; i < 60 / step && !s.complete && !s.crash && !s.bump.count; i++) {
     if (i % 24 === 0) {
       const down = Math.hypot(x - s.x, z - s.z) < 0.5 ? 1.2 : 0;
-      steer(s, o, 0.5 * (x - s.x) - 1.4 * s.vx, 2 * (-down - s.vy), 0.5 * (z - s.z) - 1.4 * s.vz);
+      steer(s, o, flyTo(x - s.x, s.vx), 2 * (-down - s.vy), flyTo(z - s.z, s.vz));
     }
     advance(s, o);
   }
   return s;
 }
+test('Kestrel starts with the pad ahead, close to the horizon', () => {
+  let previous = 0;
+  for (const level of [1, 2, 3])
+    for (const topSpeed of [80, 142]) {
+      const o = { ...defaults, course: 'pad', topSpeed, level };
+      const s = layoutState(spawn(o)),
+        a = approach(s, 'pad');
+      assert.equal(s.fwd[2], 1);
+      assert.ok(Math.abs(a.dx) < a.dz * Math.tan(15 * rad));
+      // A phone on its side shows about 6 degrees below the horizon above the instruments.
+      assert.ok(-a.dy < a.dz * Math.tan(6 * rad));
+      if (topSpeed === 80) assert.ok(a.offset > previous);
+      previous = a.offset;
+      assert.equal(practiceCue(s, a, o.hover), 'Approach the amber pad');
+    }
+});
+test('at Kestrel the camera keeps the selected uptilt while the ship climbs and flies to the pad', () => {
+  for (const level of [1, 2, 3])
+    for (const tilt of [0, 20, 50]) {
+      const o = { ...defaults, course: 'pad', level, tilt },
+        s = spawn(o),
+        { x, y, z } = s;
+      assert.equal(cameraTilt(s, o), tilt);
+      s.input.thr = 0.5;
+      for (let i = 0; i < 1 / step; i++) advance(s, o);
+      assert.ok(s.y > y + 1 && s.x === x && s.z === z);
+      assert.equal(cameraTilt(s, o), tilt);
+      hoverAbove(s, o, kestrel.x * s.scale, kestrel.z * s.scale);
+      assert.ok(approach(layoutState(s), 'pad').overPad);
+      assert.equal(cameraTilt(s, o), tilt);
+    }
+});
+test('the Kestrel cue allows speed and tilt until the pad is near', () => {
+  const o = { ...defaults, course: 'pad', level: 3 },
+    s = layoutState(spawn(o));
+  Object.assign(s, { vz: 10, up: [0, Math.cos(35 * rad), Math.sin(35 * rad)] });
+  assert.equal(practiceCue(s, approach(s, 'pad'), o.hover), 'Approach the amber pad');
+  s.z = kestrel.z - 30;
+  assert.equal(practiceCue(s, approach(s, 'pad'), o.hover), 'Level the ship');
+  s.up = [0, 1, 0];
+  assert.equal(practiceCue(s, approach(s, 'pad'), o.hover), 'Brake to 3 m/s');
+});
 test('a Kestrel touchdown shows the landing spot from above and keeps the result', () => {
   for (const topSpeed of [80, 142])
     for (const level of [1, 2, 3])
@@ -75,7 +122,7 @@ test('the Easy hint works with both speeds and custom hover and thrust settings'
     for (const hover of [20, 32, 50])
       for (const power of [3, 5.5, 10]) {
         const o = { ...defaults, course: 'pad', topSpeed, hover, power };
-        const s = layoutState(spawn(o)),
+        const s = layoutState(hoverOverPad(o)),
           thr = practiceThrottle(hover);
         assert.ok(practiceCue(s, approach(s, 'pad'), hover).includes(thr + '%'));
         assert.ok(practice(o, thr).complete);
