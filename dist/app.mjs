@@ -1,5 +1,5 @@
 import { layoutState, metresText, courseScale } from './scale.mjs';
-import { chases } from './courier.mjs';
+import { chases, courierAt } from './courier.mjs';
 import { bendCue, approachGates, shotLead } from './defence.mjs';
 import { boardingCue, gapTiming } from './boarding.mjs';
 import { areaWarning } from './bounds.mjs';
@@ -1061,7 +1061,9 @@ function instruments(range, sim, body) {
             ? 'Too close · Brake'
             : behind
               ? 'Catch up · Near limit'
-              : 'Tracking · ' + Math.round(run.speed * 3.6 * sim.scale) + ' km/h',
+              : 'Tracking · ' +
+                Math.round(courierAt(sim.time, sim.level).speed * 3.6 * sim.scale) +
+                ' km/h',
     );
     $('guidance').classList.toggle('fast', closing || behind);
     return;

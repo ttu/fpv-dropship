@@ -68,7 +68,13 @@ export const missions = {
     finish: 'Hull breached',
     height: 0,
   },
-  courier: { id: '05', name: 'Follow the Leader', finish: 'Courier tracked', height: flightHeight },
+  courier: {
+    id: '05',
+    name: 'Follow the Leader',
+    finish: 'Courier tracked',
+    routes: [2, 2, 2],
+    height: flightHeight,
+  },
   rescue: {
     id: '06',
     name: 'Bring Them Home',
@@ -171,20 +177,20 @@ export function missionCopy(course, level = 1, k = standardScale) {
   const m = { ...missions[course], ...(course === 'pad' && landingCopy[level]) };
   if (m.tip) m.tip = m.tip.replace('{grid}', grid);
   if (course === 'courier') {
-    const { speed, seconds, range: units, grace } = chases[level - 1];
+    const { slow, fast, seconds, range: units, grace } = chases[level - 1];
     const range = metresText(units * k);
     const route = [
-      'wide turns along open avenues',
-      'tighter turns through the city',
-      'sharp turns between closely spaced towers',
+      'wide turns, a low bridge and a low roof',
+      'a bridge, a roof, a circle around a tower and a raised railway',
+      'steep climbs and dives, tight alleys and sudden braking',
     ][level - 1];
     return {
       ...m,
       seconds,
       range,
       task: `Track the amber ship for ${clock(seconds)}. Stay within ${range} m.`,
-      brief: `The courier flies at ${Math.round(speed * k * 3.6)} km/h. Expect ${route}.`,
-      tip: `Stay within ${range} m for ${clock(seconds)}. If you fall behind, catch up within ${grace} seconds and finish in range. Avoid contact.`,
+      brief: `The courier flies at ${Math.round(slow * k * 3.6)} to ${Math.round(fast * k * 3.6)} km/h. Expect ${route}.`,
+      tip: `Stay within ${range} m for ${clock(seconds)}. If you fall behind, catch up within ${grace} seconds and finish in range. Red engines mean that the courier brakes.`,
     };
   }
   if (course === 'valley') {
@@ -356,7 +362,9 @@ export function failedFlightTip(s, type) {
         ? 'Pitch back to brake. Leave room for the courier to turn.'
         : s.crash === 'Ground impact'
           ? 'Add throttle as you bank to hold altitude.'
-          : 'Follow the amber trail between buildings. Leave room to bank.';
+          : s.crash === 'Bridge strike'
+            ? 'Dive with the courier and aim below the lit edge.'
+            : 'Follow the amber trail between buildings. Leave room to bank.';
   } else if (type === 'carrier') {
     return s.crash === 'Time expired'
       ? 'The enemy ship jumped. Pitch forward earlier and cut inside the turns.'

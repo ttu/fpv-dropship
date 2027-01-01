@@ -53,6 +53,7 @@ test('other failed flights keep their tips', () => {
     ['harbor', 'Terrain impact', 'Climb above the rim or stay in the middle of the canyon.'],
     ['harbor', 'Ground impact', 'Add throttle to level off above the water.'],
     ['courier', 'Ground impact', 'Add throttle as you bank to hold altitude.'],
+    ['courier', 'Bridge strike', 'Dive with the courier and aim below the lit edge.'],
     ['carrier', 'Outside flight area', 'Stay with the convoy. Follow the green gates.'],
     ['port', 'Time expired', 'Time ran out. Cut through a gap between the peaks.'],
   ])
