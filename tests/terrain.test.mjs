@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, defaults, gates, step, basis } from '../dist/flight.mjs';
+import { advance, spawn, defaults, step, basis } from '../dist/flight.mjs';
+import { tracks } from '../dist/gates.mjs';
 import { clearance, landscape, heightAt, terrainWarning } from '../dist/terrain.mjs';
 import { passCenter } from '../dist/defence.mjs';
 import { settlement, colony } from '../dist/descent.mjs';
 
 test('height queries match both triangles of the rendered ridges in every landscape', () => {
-  for (const course of ['free', 'harbor', 'circuit', 'descent', 'valley', 'port']) {
+  for (const course of ['free', 'harbor', 'circuit', 'longcircuit', 'descent', 'valley', 'port']) {
     for (const tile of landscape(course).tiles)
       for (const {
         vertices: [a, b, c],
@@ -73,7 +74,8 @@ test('a broadside coast hits the lower slope but loses speed before the crest at
   }
 });
 test('gates, pad and settlement foundations are clear and descent peaks rise above cloud', () => {
-  for (const g of gates) assert.equal(heightAt('circuit', g.x, g.z), 0);
+  for (const [course, gates] of Object.entries(tracks))
+    for (const g of gates) assert.equal(heightAt(course, g.x, g.z), 0);
   for (let x = -12; x <= 12; x++)
     for (let z = -12; z <= 12; z++)
       assert.equal(heightAt('descent', colony.x + x, colony.z + z), 0);

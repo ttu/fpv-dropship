@@ -129,6 +129,7 @@ test('each flight, level, top speed and time scale has its own scores', () => {
   for (const changes of [{ level: 2 }, { topSpeed: 142 }, { speed: 0.8 }])
     assert.notEqual(scoresKey(kindOf('port', changes)), scoresKey(port));
   assert.equal(scoresKey(kindOf('circuit', { level: 3 })), scoresKey(circuit));
+  assert.ok(scoreKinds.some(({ course }) => course === 'longcircuit'));
   assert.ok(!scoreKinds.some(({ course }) => course === 'city'));
 });
 
@@ -218,7 +219,8 @@ test('an old best lap is a best ever without a date until the player erases it',
     undefined,
     25,
   ]);
-  assert.deepEqual(bests(store, port), [undefined, undefined, undefined]);
+  for (const kind of [port, kindOf('longcircuit')])
+    assert.deepEqual(bests(store, kind), [undefined, undefined, undefined]);
   for (let i = 0; i < 60; i++) recordScore(store, circuit, 40 + i, noon + i);
   assert.deepEqual(bests(store, circuit), [40, 40, 30]);
   assert.equal(store.read('vector.best.1.standard'), 30);
