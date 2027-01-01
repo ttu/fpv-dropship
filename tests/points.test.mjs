@@ -1,19 +1,42 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
+import { harborSolids } from '../dist/harbor.mjs';
 import { missions } from '../dist/missions.mjs';
-import { addPoints, earnsPoints } from '../dist/points.mjs';
-import { clearance, groundHeight } from '../dist/terrain.mjs';
+import { addPoints, earnsPoints, surfaceDistance } from '../dist/points.mjs';
+import { clearance, groundHeight, heightAt } from '../dist/terrain.mjs';
 import { steer } from './sticks.mjs';
 
 const settings = { ...defaults, course: 'free', start: 'hover' };
-const peak = { x: -27, z: 36 };
 const flat = { x: -4, z: -20 };
+const peak = { x: -27, z: 36 };
+const presets = [80, 142];
 
-// The points of one second at a constant height and speed.
-function pointsPerSecond({ x, z }, height, kmh) {
-  const s = Object.assign(spawn(settings), { x, z, vz: kmh / 3.6 });
-  s.y = groundHeight(s, 'free', x, z) + height;
+// The middle of a steep face of a mountain, in layout units. No other face is as near in front of it.
+const mountainside = { x: -117.3, z: -261.3 };
+
+// A place at a distance from the mountainside, straight out from it.
+function besideMountain(s, distance) {
+  const { x, z } = mountainside,
+    height = (dx, dz) => heightAt('free', x + dx, z + dz),
+    slopeX = height(0.5, 0) - height(-0.5, 0),
+    slopeZ = height(0, 0.5) - height(0, -0.5),
+    out = distance / Math.hypot(slopeX, 1, slopeZ);
+  return {
+    steepness: (Math.atan(Math.hypot(slopeX, slopeZ)) * 180) / Math.PI,
+    x: x * s.scale - out * slopeX,
+    y: height(0, 0) * s.scale + out,
+    z: z * s.scale - out * slopeZ,
+  };
+}
+
+// The points of one second at a constant distance and speed.
+function pointsPerSecond(place, distance, kmh, topSpeed = defaults.topSpeed) {
+  const s = Object.assign(spawn({ ...settings, topSpeed }), { vz: kmh / 3.6 });
+  if (place === 'mountainside') {
+    const { x, y, z } = besideMountain(s, distance);
+    Object.assign(s, { x, y, z });
+  } else s.y = distance; // The start is above flat ground.
   for (let i = 0; i < 1 / step; i++) addPoints(s, 'free', step);
   return Math.round(s.points);
 }
@@ -51,21 +74,88 @@ function circle(kmh, height, seconds = 30) {
   return { points: s.points, slope };
 }
 
-test('the points for a second depend on the height above the ground and on the speed', () => {
-  for (const place of [flat, peak]) {
-    assert.equal(pointsPerSecond(place, 2, 80), 142);
-    assert.equal(pointsPerSecond(place, 5, 80), 89);
-    assert.equal(pointsPerSecond(place, 2, 40), 36);
-    assert.equal(pointsPerSecond(place, 10, 80), 0);
-    assert.equal(pointsPerSecond(place, 2, 20.1), 9);
-    assert.equal(pointsPerSecond(place, 2, 19.9), 0);
+test('the points for a second depend on the distance to the surface and on the speed', () => {
+  for (const topSpeed of presets) {
+    const s = spawn({ ...settings, topSpeed }),
+      side = besideMountain(s, 3);
+    assert.ok(side.steepness > 60);
+    assert.ok(side.y - groundHeight(s, 'free', side.x, side.z) > 6);
+    for (const place of ['flat', 'mountainside']) {
+      assert.equal(pointsPerSecond(place, 2, 80, topSpeed), 142);
+      assert.equal(pointsPerSecond(place, 3, 80, topSpeed), 124);
+      assert.equal(pointsPerSecond(place, 5, 80, topSpeed), 89);
+      assert.equal(pointsPerSecond(place, 2, 40, topSpeed), 36);
+      assert.equal(pointsPerSecond(place, 10, 80, topSpeed), 0);
+      assert.equal(pointsPerSecond(place, 2, 20.1, topSpeed), 9);
+      assert.equal(pointsPerSecond(place, 2, 19.9, topSpeed), 0);
+    }
   }
 });
 
-test('a lower, a faster and a longer flight over the slopes each earn more', () => {
+// The nearest of many points on the ground and on the solids. It is a little too far, never too near.
+function sampledDistance(s, course) {
+  const k = s.scale,
+    reach = 10 / k,
+    p = [s.x / k, s.y / k, s.z / k];
+  let nearest = reach;
+  const sample = (x, y, z) =>
+    (nearest = Math.min(nearest, Math.hypot(x - p[0], y - p[1], z - p[2])));
+  for (let x = -reach; x <= reach; x += 0.25)
+    for (let z = -reach; z <= reach; z += 0.25)
+      sample(p[0] + x, heightAt(course, p[0] + x, p[2] + z), p[2] + z);
+  for (const b of course === 'harbor' ? harborSolids : []) {
+    if (b.cables) {
+      for (const [from, to] of b.cables)
+        for (let t = 0; t <= 1; t += 0.001) {
+          const [x, y, z] = from.map((v, i) => v + t * (to[i] - v)),
+            gap = Math.hypot(x - p[0], y - p[1], z - p[2]) - 0.4;
+          nearest = Math.min(nearest, gap);
+        }
+    } else
+      sample(
+        ...[
+          [b.x0, b.x1],
+          [b.base, b.height],
+          [b.z0, b.z1],
+        ].map(([low, high], i) => Math.max(low, Math.min(high, p[i]))),
+      );
+  }
+  return nearest * k;
+}
+
+test('the distance is to the nearest ground or solid in any direction', () => {
+  let seed = 39,
+    sideways = 0;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (const course of ['free', 'harbor'])
+    for (const topSpeed of presets)
+      for (let n = 0; n < 60; n++) {
+        const s = spawn({ ...settings, course, topSpeed }),
+          // Half of the places in the harbor are near a solid, and the rest are in the hills.
+          b = harborSolids[Math.floor(random() * harborSolids.length)],
+          near = course === 'harbor' && n % 2,
+          x = near ? b.x0 + random() * (b.x1 - b.x0) + random() * 30 - 15 : random() * 500 - 250,
+          z = near ? b.z0 + random() * (b.z1 - b.z0) + random() * 30 - 15 : random() * 500 - 250;
+        s.x = s.scale * (course === 'harbor' && !near ? x / 2 - 400 : x);
+        s.z = s.scale * z;
+        s.y = groundHeight(s, course, s.x, s.z) + random() * 15;
+        if (near) s.y = s.scale * (b.base + random() * (b.height - b.base + 15));
+        if (s.y < groundHeight(s, course, s.x, s.z)) continue;
+        const distance = surfaceDistance(s, course),
+          sampled = sampledDistance(s, course);
+        assert.ok(
+          distance <= sampled + 1e-9 && sampled - distance < 0.15,
+          `${distance} ${sampled}`,
+        );
+        if (distance < 9 && distance < clearance(s, course) - 1) sideways++;
+      }
+  assert.ok(sideways > 40, String(sideways));
+});
+
+test('a closer, a faster and a longer flight over the slopes each earn more', () => {
   const flight = circle(40, 3);
   assert.ok(flight.slope > 100);
-  assert.ok(circle(40, 1.5).points > flight.points * 1.2);
+  assert.ok(flight.points > circle(40, 5).points * 1.2);
   assert.ok(circle(70, 3).points > flight.points * 1.2);
   assert.ok(circle(40, 3, 60).points > flight.points * 1.5);
 });
