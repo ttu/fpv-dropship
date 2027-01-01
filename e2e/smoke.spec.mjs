@@ -56,6 +56,40 @@ for (const [key, text] of [
   });
 }
 
+for (const [width, height] of [
+  [360, 740],
+  [740, 360],
+  [1280, 800],
+]) {
+  test(`the cliff warning is a box, the bend text is not, and both fit on ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.clock.install();
+    await page.goto('/?mission=valley&level=1');
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await page.getByRole('button', { name: 'Launch' }).click();
+    const advice = page.locator('#advice');
+    const fits = async () => {
+      const text = await advice.boundingBox();
+      const buttons = await page.locator('nav').boundingBox();
+      expect(text.x).toBeGreaterThanOrEqual(4);
+      expect(text.x + text.width).toBeLessThanOrEqual(width - 4);
+      expect(text.x + text.width <= buttons.x || text.y >= buttons.y + buttons.height).toBe(true);
+    };
+    await page.clock.runFor(320);
+    await expect(advice).toHaveText('Bend 1/23 · Follow green lights');
+    await expect(advice).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await fits();
+    // With centered sticks, the drone flies straight at the left cliff after the first bend.
+    for (let i = 0; i < 80 && !/Cliff/.test(await advice.textContent()); i++)
+      await page.clock.runFor(96);
+    await expect(advice).toHaveText('Cliff left!');
+    await expect(advice).toHaveCSS('background-color', 'rgb(255, 195, 97)');
+    await fits();
+  });
+}
+
 test('a flight into the canyon wall shows a tip and can start again', async ({ page }) => {
   await page.goto('/?mission=valley&level=1');
   await page.keyboard.press('Space');

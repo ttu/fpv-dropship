@@ -190,6 +190,22 @@ export function passCenter(z, level = 1) {
   }
   return exit.x;
 }
+// Gives the text for the next bend. The position is in layout units and the velocity in m/s.
+export function bendCue({ x, z, scale, level, ...s }) {
+  const { bends, markers, rail } = passes[level - 1];
+  const vx = s.vx / scale,
+    vz = s.vz / scale;
+  // Target the flight path ahead of the nose, accounting for sideways drift.
+  const look = Math.max(19, Math.min(24, vz * 1.65));
+  const error = passCenter(z + look, level) - x - vx * 1.65;
+  const turn = Math.abs(error) > rail * 0.52 ? Math.sign(error) : 0;
+  // A bank against the next arrows only corrects drift. The green lights show that better.
+  const arrows = markers.find((marker) => marker.z > z);
+  const agrees = !arrows || arrows.turn === turn;
+  const tip = turn && agrees ? (turn < 0 ? 'Bank left' : 'Bank right') : 'Follow green lights';
+  const next = bends.findIndex((bend) => bend.z > z);
+  return next === -1 ? tip : 'Bend ' + (next + 1) + '/' + bends.length + ' · ' + tip;
+}
 export const defences = {
   valley: {},
   descent: { ceiling: descentCeiling },

@@ -408,12 +408,28 @@ export function groundHeight(s, course, x, z) {
   const k = s.scale ?? 1;
   return k * heightAt(course, x / k, z / k, s.level);
 }
+// Six steps along the current velocity vector cover the next 2.28 seconds.
+const warningStep = 0.38,
+  warningSteps = 6;
+function lowAfter(s, course, margin, t) {
+  const h = groundHeight(s, course, s.x + t * s.vx, s.z + t * s.vz);
+  return (h > 0.2 || course === 'valley') && s.y + s.vy * t - h < margin;
+}
 export function terrainWarning(s, course, margin = 6) {
   // Display a warning for rising ground along the current velocity vector.
-  for (let i = 0; i <= 6; i++) {
-    const t = i * 0.38,
-      h = groundHeight(s, course, s.x + t * s.vx, s.z + t * s.vz);
-    if ((h > 0.2 || course === 'valley') && s.y + s.vy * t - h < margin) return true;
-  }
+  for (let i = 0; i <= warningSteps; i++)
+    if (lowAfter(s, course, margin, i * warningStep)) return true;
   return false;
+}
+// Names the side of the cliff in the pass as the pilot sees it.
+// The ground between the green lights is the floor, not a cliff.
+export function cliffWarning(s, margin) {
+  for (let i = 0; i <= warningSteps; i++) {
+    const t = i * warningStep;
+    if (!lowAfter(s, 'valley', margin, t)) continue;
+    const offset = (s.x + t * s.vx) / s.scale - passCenter((s.z + t * s.vz) / s.scale, s.level);
+    if (Math.abs(offset) <= passes[s.level - 1].rail) continue;
+    return offset * s.right[0] < 0 ? 'Cliff left!' : 'Cliff right!';
+  }
+  return '';
 }

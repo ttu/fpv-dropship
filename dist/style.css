@@ -1444,6 +1444,15 @@ nav button:active,
 #guidance.fast #advice {
   color: #ffc361;
 }
+/* The box sets the cliff warning apart from a direction without color. The shadow does not move the text. */
+#guidance.alarm #advice {
+  width: fit-content;
+  margin-inline: auto;
+  color: #1a0d00;
+  background: #ffc361;
+  box-shadow: 0 0 0 4px #ffc361;
+  text-shadow: none;
+}
 #toast {
   border: 1px solid #708998;
   color: var(--a);
