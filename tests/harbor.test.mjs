@@ -308,18 +308,47 @@ test('scenery that is left out behind a tower is completely behind it', () => {
   assert.ok(left > 1000, String(left));
 });
 
-test('points count the height above the water, also over and under a bridge', () => {
-  const o = options();
-  const pointsAt = (y) =>
-    flyRoute(
-      o,
-      [
-        [0, y, -150],
-        [0, y, -70],
-      ],
-      12,
-    ).points;
-  assert.ok(pointsAt(6) > 100);
-  assert.ok(pointsAt(6) > pointsAt(12));
-  assert.equal(pointsAt(46), 0); // 3 units above the deck, but 26 m above the water.
+test('points rise close to the water, a bridge, a roof and a canyon wall, and stop far from them', () => {
+  // The canyon floor is more than 10 m below this route, so only the wall is near.
+  const wall = (offset) =>
+    [-136, -126, -116, -106, -96].map((z) => [canyonCenter(z) + offset, 24, z]);
+  const along = (x, y) => [
+    [x, y, -150],
+    [x, y, -70],
+  ];
+  const roof = (y) => [
+    [484, y, -80],
+    [484, y, 50],
+  ];
+  for (const topSpeed of speeds) {
+    const o = options({ topSpeed }),
+      k = spawn(o).scale,
+      pointsOf = (route) => flyRoute(o, route, 12).points;
+    assert.ok(pointsOf(along(0, 6)) > pointsOf(along(0, 12)));
+    assert.ok(pointsOf(along(0, 43 + 3 / k)) > 50, 'over the deck');
+    assert.ok(pointsOf(along(0, 40 - 3 / k)) > 50, 'under the deck');
+    assert.ok(pointsOf(roof(154 + 3 / k)) > 50, 'over a roof');
+    assert.equal(pointsOf(roof(154 + 14 / k)), 0);
+    assert.ok(pointsOf(wall(30)) > 50, 'beside a canyon wall');
+    assert.equal(pointsOf(wall(0)), 0);
+  }
+});
+
+test('a slide on a roof earns nothing after the touch', () => {
+  const o = options(),
+    s = hoverAt(o, [484, 154, 0]);
+  s.y += 1;
+  s.input.thr = 0;
+  for (let i = 0; i < 1 / step && !s.bump.count; i++) advance(s, o);
+  assert.equal(s.bump.reason, 'Building strike');
+  let fast = 0;
+  for (let i = 0; i < 1.5 / step; i++) {
+    if (i % 24 === 0) steer(s, o, 0, -3, 8);
+    advance(s, o);
+    addPoints(s, 'harbor', step);
+    if (s.vz * 3.6 > 20) fast += step;
+  }
+  assert.ok(fast > 0.3, String(fast));
+  assert.equal(s.crash, '');
+  assert.equal(s.points, 0);
 });

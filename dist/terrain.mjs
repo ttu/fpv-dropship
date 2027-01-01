@@ -1,6 +1,7 @@
 import { summits, station, peakScale } from './meridian.mjs';
 import { passCenter, passes } from './defence.mjs';
 import { hillHeight } from './harbor.mjs';
+import { segmentDistance } from './contact.mjs';
 import { inCity } from './urban.mjs';
 // Fixed world coordinates shared by drawing, ground clearance and collision tests.
 // Each cell is split along the line from its southeast to northwest corner.
@@ -299,6 +300,49 @@ export function heightAt(course, x, z, level = 1) {
     C = points[n + stride][1],
     D = points[n + stride + 1][1];
   return u + v <= 1 ? A * (1 - u - v) + B * u + C * v : D * (u + v - 1) + C * (1 - u) + B * (1 - v);
+}
+// The distance to one face of the terrain mesh, or Infinity if its nearest point is on an edge.
+// The corner has the right angle. `way` is 1 if the other corners are at larger x and z, or -1.
+function faceDistance(x, y, z, corner, besideX, besideZ, way, spacing) {
+  const slopeX = (way * (besideX[1] - corner[1])) / spacing,
+    slopeZ = (way * (besideZ[1] - corner[1])) / spacing,
+    gap = y - corner[1] - slopeX * (x - corner[0]) - slopeZ * (z - corner[2]),
+    steepness = 1 + slopeX * slopeX + slopeZ * slopeZ;
+  const u = (way * (x + (slopeX * gap) / steepness - corner[0])) / spacing,
+    v = (way * (z + (slopeZ * gap) / steepness - corner[2])) / spacing;
+  return u >= 0 && v >= 0 && u + v <= 1 ? Math.abs(gap) / Math.sqrt(steepness) : Infinity;
+}
+// The distance to the nearest ground in layout units, or `limit` if no ground is nearer.
+// Use it only for Free flight and Harbor Free Flight. Their meshes have square cells
+// and no ground below 0, so the height above the ground covers the flat areas.
+export function groundDistance(course, x, y, z, limit) {
+  let nearest = Math.min(limit, Math.max(0, y - heightAt(course, x, z)));
+  const { points, spacing, extent, stride } = landscape(course),
+    across = (stride - 1) / 2,
+    last = points.length / stride - 2;
+  const startI = Math.max(0, Math.floor((x - nearest) / spacing) + across),
+    endI = Math.min(stride - 2, Math.floor((x + nearest) / spacing) + across),
+    startJ = Math.max(0, Math.floor((z - nearest) / spacing) + extent),
+    endJ = Math.min(last, Math.floor((z + nearest) / spacing) + extent);
+  for (let j = startJ; j <= endJ; j++)
+    for (let i = startI; i <= endI; i++) {
+      const n = j * stride + i,
+        A = points[n],
+        B = points[n + 1],
+        C = points[n + stride],
+        D = points[n + stride + 1];
+      if (y - Math.max(A[1], B[1], C[1], D[1]) >= nearest) continue;
+      // The next cells own the other two edges.
+      nearest = Math.min(
+        nearest,
+        faceDistance(x, y, z, A, B, C, 1, spacing),
+        faceDistance(x, y, z, D, C, B, -1, spacing),
+        segmentDistance(x, y, z, A, B),
+        segmentDistance(x, y, z, A, C),
+        segmentDistance(x, y, z, B, C),
+      );
+    }
+  return nearest;
 }
 export function clearance(s, course) {
   return Math.max(0, s.y - groundHeight(s, course, s.x, s.z));
