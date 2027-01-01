@@ -133,20 +133,23 @@ test('each flight, level, top speed and time scale has its own scores', () => {
   assert.ok(!scoreKinds.some(({ course }) => course === 'city'));
 });
 
-test('only Breach the Planet’s Defenses on Easy starts a new list, and its old scores stay saved', () => {
+test('only the levels with a new route start a new list, and their old scores stay saved', () => {
   const key = (course, level) => `vector.scores.${course}.${level}.80.1`,
     old = [{ value: 90, at: noon }],
-    store = memoryStore({ [key('descent', 1)]: old }),
-    easy = kindOf('descent');
+    changed = [kindOf('descent'), kindOf('pad', { level: 2 }), kindOf('pad', { level: 3 })];
   for (const kind of scoreKinds.filter(({ topSpeed, speed }) => topSpeed === 80 && speed === 1))
-    if (kind.course !== 'descent' || kind.level !== 1)
+    if (!changed.some(({ course, level }) => kind.course === course && kind.level === level))
       assert.equal(scoresKey(kind), key(kind.course, kind.level));
-  assert.deepEqual(loadScores(store, easy), []);
-  recordScore(store, easy, 120, noon);
-  assert.deepEqual(bests(store, easy), [120, 120, 120]);
-  eraseAllScores(store);
-  assert.deepEqual(loadScores(store, easy), []);
-  assert.deepEqual(store.read(key('descent', 1)), old);
+  for (const kind of changed) {
+    const oldKey = key(kind.course, kind.level),
+      store = memoryStore({ [oldKey]: old });
+    assert.deepEqual(loadScores(store, kind), []);
+    recordScore(store, kind, 120, noon);
+    assert.deepEqual(bests(store, kind), [120, 120, 120]);
+    eraseAllScores(store);
+    assert.deepEqual(loadScores(store, kind), []);
+    assert.deepEqual(store.read(oldKey), old);
+  }
 });
 
 test('Harbor Free Flight gives no score, and its old scores stay saved', () => {

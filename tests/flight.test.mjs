@@ -6,7 +6,7 @@ import { advance, spawn, step, defaults, axesFor, rad, thrust, rates } from '../
 import { bendCue, passCenter, passes } from '../dist/defence.mjs';
 import { areaWarning } from '../dist/bounds.mjs';
 import { clearance, cliffWarning, terrainWarning } from '../dist/terrain.mjs';
-import { contact, approach } from '../dist/missions.mjs';
+import { contact, approach, landingFloor } from '../dist/missions.mjs';
 
 const near = (x, y, tol = 1e-6) => assert.ok(Math.abs(x - y) < tol, `${x} differs from ${y}`);
 function fly(course, commands = [], duration = 16, settings = {}, stopAtContact = false) {
@@ -85,7 +85,8 @@ test('Meridian blocks a straight run at cruise height', () => {
 function landing(s, o) {
   const { dx, dz } = approach(layoutState(s), o.course);
   const brake = (error, v) => Math.max(-5, Math.min(5, error - 1.9 * v));
-  const down = Math.min(3.2, 0.65 + s.y * 0.26);
+  const height = s.y - landingFloor(s, o.course),
+    down = Math.min(3.2, 0.65 + height * 0.26);
   steer(s, o, brake(dx * s.scale, s.vx), (-down - s.vy) * 1.8, brake(dz * s.scale, s.vz));
 }
 test('Kestrel starts at rest, and a pilot lands with the sticks on each level', () => {

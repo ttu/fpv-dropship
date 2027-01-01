@@ -29,6 +29,7 @@ import { landscape, heightAt } from './terrain.mjs';
 import { atmosphere } from './weather.mjs';
 import { settlement, weather } from './descent.mjs';
 import { receiver, displayScale } from './video.mjs';
+import { landingSites } from './landing.mjs';
 import { approach, hasObjective, cameraTilt, touchdownView, limits } from './missions.mjs';
 import { clamp, rad } from './flight.mjs';
 import { tracks, gateW as W, gateH as H, cut, depth } from './gates.mjs';
@@ -1478,7 +1479,56 @@ export function renderer(canvas) {
         line(at(k * 0.09, -Y, 0), at(k * 0.09, Y, 0), '#0c1820', 2);
       }
     }
+    // Boxes that stand on the ground or on each other, from far to near.
+    function siteBlocks({ blocks }) {
+      const beside = (dist, size) => Math.max(0, Math.abs(dist) - size / 2);
+      // The pilot sees the underside of a raised box behind the boxes below it.
+      const depth = (b) =>
+        b.y0 > eye.y ? Infinity : Math.hypot(beside(a.dx + b.x, b.w), beside(a.dz + b.z, b.d));
+      for (const b of blocks.slice().sort((b, d) => depth(d) - depth(b) || 0)) siteBlock(b);
+    }
+    function siteBlock({ x, z, w, d, y0, y1, kind }) {
+      const low = y0 - p.y,
+        high = y1 - p.y,
+        front = z - d / 2,
+        inFront = a.dz + front > 0;
+      if (kind === 'glass') {
+        const [left, right] = [x - w / 2, x + w / 2];
+        const pane = [at(left, low, z), at(right, low, z), at(right, high, z), at(left, high, z)];
+        face(pane, '#7fd4ff1c');
+        for (let i = 0; i <= 4; i++) {
+          const u = left + (i * w) / 4;
+          line(at(u, low, z), at(u, high, z), '#8fd9f5', e * 0.8);
+        }
+        beam([left, high, z], [right, high, z], ice, 1.1);
+        return;
+      }
+      // From below, the box hides the lamps that are not on its near sides.
+      const cornerLamps = (ends) => {
+        for (const i of [-1, 1])
+          for (const j of ends)
+            if (eye.y > y1 || i * (-a.dx - x) > w / 2 || j * (-a.dz - z) > d / 2)
+              lamp(x + (i * w) / 2, high, z + (j * d) / 2, red);
+      };
+      box(x, (low + high) / 2, z, w, high - low, d);
+      if (kind === 'deck') {
+        if (inFront) caution(x - w / 2, low, front - 0.02, w, high - low);
+        cornerLamps([-1, 1]);
+        return;
+      }
+      if (inFront)
+        for (let y = high - 2; y > low + 1; y -= 3)
+          windows(x, y, front - 0.02, w * 0.85, Math.ceil(w * 0.6), '#b3e9f9');
+      if (kind === 'building') cornerLamps([-1]);
+    }
     function pad() {
+      const site = landingSites[eye.level - 1];
+      if (site.height) siteBlocks(site);
+      else if (eye.level === 1) outpost();
+      if (eye.y > p.y) padMarkings();
+      if (!site.height) siteBlocks(site);
+    }
+    function outpost() {
       const rim = limits(course, eye.level).padRadius;
       for (let side of [-1, 1]) {
         let x = side * 18;
@@ -1496,6 +1546,9 @@ export function renderer(canvas) {
           lamp(dx, 3.2, dz, accent, 1.3);
         }
       }
+    }
+    function padMarkings() {
+      const rim = limits(course, eye.level).padRadius;
       const onPad = (r, j) => at(r * cos((j * tau) / 48), -0.08, r * sin((j * tau) / 48));
       for (let j = 0; j < 48; j++) {
         face([at(0, -0.08, 0), onPad(rim, j), onPad(rim, j + 1)], '#0e1e2b', '#0e1e2b', 1);
@@ -1506,7 +1559,7 @@ export function renderer(canvas) {
           e * 0.9,
         );
       }
-      for (const r of [6.8, rim]) {
+      for (const r of [Math.min(6.8, rim - 2.5), rim]) {
         c.beginPath();
         for (let j = 0; j < 48; j++) segment(onPad(r, j), onPad(r, j + 1));
         stroke('#ffaa383b', e * 9);

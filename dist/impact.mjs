@@ -1,5 +1,6 @@
 import { integrate, clamp } from './flight.mjs';
 import { navigation } from './navigation.mjs';
+import { landingFloor } from './missions.mjs';
 import { groundHeight } from './terrain.mjs';
 
 const misses = new Set([
@@ -18,7 +19,10 @@ export function beginImpact(s, course, reduced = false) {
     return null;
   const body = { ...s, q: s.q.slice(), motor: 0, input: { thr: 0, roll: 0, pitch: 0, yaw: 0 } };
   const space = course === 'carrier';
-  const ground = space ? () => -Infinity : (x, z) => groundHeight(s, course, x, z) + 0.14;
+  const ground = space
+    ? () => -Infinity
+    : (x, z) =>
+        Math.max(groundHeight(s, course, x, z), landingFloor({ ...body, x, z }, course)) + 0.14;
   // Use actual impact speed consistently across courses.
   // A destroyed hull still tumbles from the blast even when hovering.
   const force = s.crash === 'Hull destroyed' ? 1 : clamp(navigation(s, course).kmh / 320);
