@@ -55,10 +55,10 @@ export const missions = {
     id: '03',
     name: 'Breach the Planet’s Defenses',
     task: `Fly through ${approachGates.length} gates to evade enemy fire. Land on Pad 07.`,
-    brief: 'Drop from orbit through enemy air defenses. Reach the medics on Pad 07 at the colony.',
+    brief: 'Drop from orbit through enemy air defenses. Follow the canyon to the medics on Pad 07.',
     tip: `Miss a gate and the batteries lock on. Clear the next gate or drop below {grid} m. Touch down inside Pad 07 with any hull remaining. Hard landings can damage the ship.`,
     finish: 'Medics reached',
-    routes: [2, 1, 1],
+    routes: [3, 2, 2],
     height: entry.y,
   },
   carrier: {

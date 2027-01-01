@@ -1444,7 +1444,7 @@ nav button:active,
 #guidance.fast #advice {
   color: #ffc361;
 }
-/* The box sets the cliff warning apart from a direction without color. The shadow does not move the text. */
+/* The box sets a cliff or canyon wall warning apart from a direction without color. The shadow does not move the text. */
 #guidance.alarm #advice {
   width: fit-content;
   margin-inline: auto;

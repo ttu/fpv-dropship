@@ -1,6 +1,6 @@
 import { layoutState, metresText, courseScale } from './scale.mjs';
 import { chases } from './courier.mjs';
-import { bendCue, approachGates, shotLead } from './defence.mjs';
+import { bendCue, approachGates, canyonTurn, shotLead } from './defence.mjs';
 import { boardingCue, gapTiming } from './boarding.mjs';
 import { areaWarning } from './bounds.mjs';
 import { beginImpact, beginBreach, advanceImpact } from './impact.mjs';
@@ -598,6 +598,7 @@ function telemetry(body) {
             : body.bump.landingReason + ' · Lift above 1 m',
         );
         $('guidance').classList.add('fast');
+        $('guidance').classList.remove('alarm');
       }
     }
     return;
@@ -1132,7 +1133,9 @@ function instruments(range, sim, body) {
     tip = gateGuidance(tip, sim);
   } else tip = practiceCue(sim, a, opt.hover);
   const danger = terrainWarning(body, opt.course);
-  if (danger) tip = 'Terrain · Climb';
+  const turn = danger && opt.course === 'descent' && canyonTurn(sim);
+  if (danger) tip = 'Terrain · ' + (turn || 'Climb');
+  $('guidance').classList.toggle('alarm', !!turn);
   $('guidance').classList.toggle(
     'fast',
     danger ||

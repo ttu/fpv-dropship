@@ -3,9 +3,9 @@ import { flyTo, steer, stickFor } from './sticks.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults, axesFor, rad, thrust, rates } from '../dist/flight.mjs';
-import { bendCue, passCenter, passes } from '../dist/defence.mjs';
+import { bendCue, canyonTurn, passCenter, passes } from '../dist/defence.mjs';
 import { areaWarning } from '../dist/bounds.mjs';
-import { clearance, cliffWarning, terrainWarning } from '../dist/terrain.mjs';
+import { clearance, cliffWarning, groundHeight, terrainWarning } from '../dist/terrain.mjs';
 import { contact, approach, landingFloor } from '../dist/missions.mjs';
 
 const near = (x, y, tol = 1e-6) => assert.ok(Math.abs(x - y) < tol, `${x} differs from ${y}`);
@@ -179,53 +179,85 @@ function onPhone(s, o, p) {
     y: (f * (up * Math.cos(tilt) - ahead * Math.sin(tilt))) / depth,
   };
 }
-test('flights through all fourteen windows can touch down at every level', () => {
-  for (const level of [1, 2, 3]) {
-    const o = { ...defaults, course: 'descent', level },
-      s = spawn(o);
-    const points = [
-      { x: s.x, y: s.y, z: s.z },
-      ...s.defence.gates.map((g) => ({ x: g.x * s.scale, y: g.y * s.scale, z: g.z * s.scale })),
-    ];
-    function line(z) {
-      const n = points.findIndex((g) => g.z >= z);
-      if (n === 0) return points[0].x;
-      if (n === -1) return points.at(-1).x;
-      const a = points[n - 1],
-        b = points[n];
-      const t = (z - a.z) / (b.z - a.z);
-      return a.x + (b.x - a.x) * (0.5 - 0.5 * Math.cos(t * Math.PI));
-    }
-    for (let i = 0; i < 110 / step && !s.complete && !s.crash; i++) {
-      if (i % 24 === 0) {
-        const j = s.defence.next;
-        if (j === s.defence.gates.length) landing(s, o);
-        else {
-          const a = points[j],
-            b = points[j + 1];
-          const slope = (b.y - a.y) / (b.z - a.z);
-          const target = a.y + slope * (s.z - a.z);
-          const x = (t) => line(s.z + (t + 0.1) * s.vz);
-          const vx = (x(0.6) - x(-0.6)) / 1.2;
-          const ax = (x(0.6) + x(-0.6) - 2 * x(0)) / 0.36;
+// Follows the gates with the sticks, then lands. `move` changes the route, for a pilot who misses.
+function pilotDescent(o, { move = (g) => g, each = () => {} } = {}) {
+  const s = spawn(o);
+  const points = [
+    { x: s.x, y: s.y, z: s.z },
+    ...s.defence.gates
+      .map(move)
+      .map((g) => ({ x: g.x * s.scale, y: g.y * s.scale, z: g.z * s.scale })),
+  ];
+  function line(z) {
+    const n = points.findIndex((g) => g.z >= z);
+    if (n === 0) return points[0].x;
+    if (n === -1) return points.at(-1).x;
+    const a = points[n - 1],
+      b = points[n];
+    const t = (z - a.z) / (b.z - a.z);
+    return a.x + (b.x - a.x) * (0.5 - 0.5 * Math.cos(t * Math.PI));
+  }
+  for (let i = 0; i < 110 / step && !s.complete && !s.crash; i++) {
+    if (i % 24 === 0) {
+      const j = s.defence.next;
+      if (j === s.defence.gates.length) {
+        const { dx, dz, overPad } = approach(layoutState(s), o.course);
+        // Glide to the pad first. The colony is close below.
+        if (overPad) landing(s, o);
+        else
           steer(
             s,
             o,
-            ax + 2 * (x(-0.1) - s.x) + 2.6 * (vx - s.vx),
-            2 * (target - s.y) + 2.6 * (slope * s.vz - s.vy),
-            11 * Math.sqrt(s.scale) - s.vz,
+            flyTo(dx * s.scale, s.vx),
+            2 * (10 * s.scale - s.y) - 2.8 * s.vy,
+            flyTo(dz * s.scale, s.vz),
           );
-        }
-      }
-      const { next, gates } = s.defence;
-      advance(s, o);
-      assert.equal(areaWarning(s), '');
-      if (level === 1 && s.defence.next > next && gates[next + 1]) {
-        const { depth, x, y } = onPhone(layoutState(s), o, gates[next + 1]);
-        // The instruments start 140 px below the middle of the view.
-        assert.ok(depth > 0 && Math.abs(x) < 180 && Math.abs(y) < 140, `gate ${next + 2}`);
+      } else {
+        const a = points[j],
+          b = points[j + 1];
+        const slope = (b.y - a.y) / (b.z - a.z);
+        const target = a.y + slope * (s.z - a.z);
+        const x = (t) => line(s.z + (t + 0.1) * s.vz);
+        const vx = (x(0.6) - x(-0.6)) / 1.2;
+        const ax = (x(0.6) + x(-0.6) - 2 * x(0)) / 0.36;
+        steer(
+          s,
+          o,
+          ax + 2 * (x(-0.1) - s.x) + 2.6 * (vx - s.vx),
+          2 * (target - s.y) + 2.6 * (slope * s.vz - s.vy),
+          11 * Math.sqrt(s.scale) - s.vz,
+        );
       }
     }
+    const { next } = s.defence;
+    advance(s, o);
+    each(s, s.defence.next > next ? s.defence.gates[next + 1] : undefined);
+  }
+  return s;
+}
+// True if no ground hides the point, in layout units, from the drone.
+function inSight(s, o, p) {
+  for (let t = 0; t < 1; t += 0.02) {
+    const at = (axis) => s[axis] + t * (p[axis] * s.scale - s[axis]);
+    if (groundHeight(s, o.course, at('x'), at('z')) > at('y')) return false;
+  }
+  return true;
+}
+test('flights through all fourteen windows can touch down at every level', () => {
+  for (const level of [1, 2, 3]) {
+    const o = { ...defaults, course: 'descent', level };
+    const s = pilotDescent(o, {
+      each(s, following) {
+        assert.equal(areaWarning(s), '');
+        if (!following) return;
+        const gate = `level ${level}, gate ${s.defence.next + 1}`,
+          { depth, x, y } = onPhone(layoutState(s), o, following);
+        // The instruments start 140 px below the middle of the view.
+        assert.ok(depth > 0 && Math.abs(x) < 180 && Math.abs(y) < 140, gate);
+        assert.ok(inSight(s, o, following), gate);
+      },
+    });
+    assert.equal(s.bump.count, 0);
     const a = approach(layoutState(s), 'descent');
     assert.equal(s.defence.cleared, 14);
     assert.equal(s.defence.hull, 100);
@@ -233,6 +265,49 @@ test('flights through all fourteen windows can touch down at every level', () =>
     assert.ok(a.offset < 2);
     assert.ok(s.touchdownSpeed < a.limit && a.drift < a.driftLimit);
   }
+});
+test('a pilot who misses a canyon gate can clear the next one or land', () => {
+  for (const topSpeed of [80, 142])
+    for (const level of [1, 2, 3]) {
+      const o = { ...defaults, course: 'descent', level, topSpeed };
+      const routes = {
+        // Wide of the last gate before the canyon.
+        wide: [1, (g, i) => (i === 9 ? { ...g, x: g.x + 30 } : g)],
+        ...Object.fromEntries(
+          // Above one gate in the canyon. The last one is missed below it, out of the lock.
+          [10, 11, 12, 13].map((n) => [
+            `gate ${n + 1}`,
+            [1, (g, i) => (i === n ? { ...g, y: n === 13 ? 7 : g.y + g.halfHeight + 4 } : g)],
+          ]),
+        ),
+        // Below all gates in the canyon.
+        low: [3, (g, i) => (i > 10 ? { ...g, y: 8 } : g)],
+      };
+      for (const [name, [missed, move]] of Object.entries(routes)) {
+        const s = pilotDescent(o, { move }),
+          label = `${name}, level ${level}, ${topSpeed} km/h: ${s.crash}`;
+        assert.ok(s.complete, label);
+        assert.equal(s.defence.cleared, 14 - missed, label);
+      }
+    }
+});
+test('a pilot who does not turn in the canyon hits a wall, and the warning names the turn', () => {
+  for (const level of [1, 2, 3])
+    for (const side of [-1, 1]) {
+      const o = { ...defaults, course: 'descent', level };
+      let hit, cue;
+      const s = pilotDescent(o, {
+        move: (g, i) => (i > 10 ? { ...g, x: g.x + side * 40 } : g),
+        each(s) {
+          if (hit) return;
+          if (s.bump.count) hit = { reason: s.bump.reason, z: s.z / s.scale };
+          else if (terrainWarning(s, 'descent')) cue = canyonTurn(layoutState(s));
+        },
+      });
+      assert.equal(hit.reason, 'Terrain impact');
+      assert.ok(hit.z > 38 && hit.z < 143 && s.defence.hull < 100);
+      assert.equal(cue, side > 0 ? 'Bank left' : 'Bank right');
+    }
 });
 test('colony obstacles block landing but survivable hard contacts count', () => {
   for (const [x, y, z, vy, vx, reason] of [
