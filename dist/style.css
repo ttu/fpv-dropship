@@ -1915,12 +1915,14 @@ footer {
 }
 #choices button b {
   display: flex;
+  gap: 10px;
   justify-content: space-between;
 }
 #choices button b em {
   font: bold 0.77rem var(--mono);
   color: var(--a);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 @media (orientation: landscape) and (max-height: 480px) {
   #flightTabs {

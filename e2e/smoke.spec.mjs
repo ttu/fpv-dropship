@@ -64,7 +64,7 @@ test('a flight into the canyon wall shows a tip and can start again', async ({ p
   await expect(deck(page)).toHaveAttribute('data-state', 'flying');
 });
 
-test('Board the Wayfarer warns before the drone reaches the top of the flight area', async ({
+test('Board the Enemy Ship warns before the drone reaches the top of the flight area', async ({
   page,
 }) => {
   await page.goto('/?mission=carrier&level=1');
@@ -406,9 +406,9 @@ test('the keyboard changes the flight tab and starts a mission', async ({ page }
     await page.keyboard.press(key);
     await expect(tab(page, name)).toHaveAttribute('aria-pressed', 'true');
   }
-  await tabTo(page, page.getByRole('button', { name: /Race to Meridian/ }));
+  await tabTo(page, page.getByRole('button', { name: /Race to the Outpost/ }));
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: 'Race to Meridian' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Race to the Outpost' })).toBeVisible();
 });
 
 test('the flight tabs and a flight fit on each screen', async ({ page }) => {

@@ -1,5 +1,5 @@
 // Draws the picture that chat apps show for a shared link: dist/og-image.jpg, 1200x630.
-// The view is a real flight in Breach Sable's Defenses. Run it from the repo root:
+// The view is a real flight in Breach the Planet’s Defenses. Run it from the repo root:
 // `node scripts/og-image.mjs`. The picture is different on each run, so look at it before you commit it.
 import { readFileSync, statSync } from 'node:fs';
 import { chromium } from '@playwright/test';

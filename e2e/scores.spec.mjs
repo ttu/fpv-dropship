@@ -81,7 +81,7 @@ test('the player erases one score and then all scores, and the Clear mark stays'
   await openWith(page, saved);
   await openScores(page);
   const press = (button) => (info.project.name === 'phone' ? button.tap() : button.click());
-  const race = page.locator('details', { hasText: 'Race to Meridian' });
+  const race = page.locator('details', { hasText: 'Race to the Outpost' });
   const lap = page.locator('details', { hasText: 'Gate circuit' });
   await expect(page.locator('#scoreList details')).toHaveCount(2);
   await expect(race.locator('.bests')).toHaveText(
