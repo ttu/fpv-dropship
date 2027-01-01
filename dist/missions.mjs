@@ -19,11 +19,10 @@ export const drills = [
 export const missions = {
   port: {
     id: '01',
-    name: 'Race to Meridian',
+    name: 'Race to the Outpost',
     task: 'Reach the cyan diamond within {time}. Stay low between peaks.',
-    brief:
-      'Find a route through the mountains to Meridian Station. Restore the uplink within {time}.',
-    tip: 'The cyan diamond marks Meridian. Gusts build near the slopes. Expect strong turbulence above the peaks.',
+    brief: 'Find a route through the mountains to the outpost. Restore the uplink within {time}.',
+    tip: 'The cyan diamond marks the outpost. Gusts build near the slopes. Expect strong turbulence above the peaks.',
     finish: 'Uplink restored',
     height: 26,
   },
@@ -38,19 +37,18 @@ export const missions = {
   },
   descent: {
     id: '03',
-    name: 'Breach Sable’s Defenses',
+    name: 'Breach the Planet’s Defenses',
     task: `Fly through ${approachGates.length} gates to evade enemy fire. Land on Pad 07.`,
-    brief:
-      'Drop from orbit through enemy air defenses. Reach the medics on Pad 07 at Sable Colony.',
+    brief: 'Drop from orbit through enemy air defenses. Reach the medics on Pad 07 at the colony.',
     tip: `Miss a gate and the batteries lock on. Clear the next gate or drop below {grid} m. Touch down inside Pad 07 with any hull remaining. Hard landings can damage the ship.`,
     finish: 'Medics reached',
     height: entry.y,
   },
   carrier: {
     id: '04',
-    name: 'Board the Wayfarer',
+    name: 'Board the Enemy Ship',
     task: 'Time the green gaps. Ram the amber hatch at {ram}+ km/h.',
-    brief: 'Carry the boarding team through the escort fleet and breach the Wayfarer.',
+    brief: 'Carry the boarding team through the escort fleet and breach the enemy ship.',
     tip: 'Pitch forward for speed. Use throttle to hold height. Cross on green. Each miss costs 25% hull. Ram at {ram}+ km/h.',
     finish: 'Hull breached',
     height: 0,
@@ -194,7 +192,7 @@ export function missionCopy(course, level = 1, k = standardScale) {
         ram,
         seconds,
         task: `Jump in ${seconds}s. Time ${crossings} gaps and ram the hatch at ${ram}+ km/h.`,
-        brief: `Board the Wayfarer before it jumps in ${seconds} seconds.`,
+        brief: `Board the enemy ship before it jumps in ${seconds} seconds.`,
         tip: `Pitch back to brake and time each green opening. Add throttle in turns to hold height. Each missed gate costs 25% hull. Ram at ${ram}+ km/h.`,
       };
     return { ...m, ram, task: m.task.replace('{ram}', ram), tip: m.tip.replace('{ram}', ram) };
@@ -243,7 +241,7 @@ export function approach(s, course) {
   const overPad = offset <= rules.padRadius + 1e-8;
   const tilted = s.up[1] < Math.cos((rules.tiltLimit * Math.PI) / 180);
   const fast = speed > rules.limit || drift > rules.driftLimit;
-  // The limits define a clean touchdown. On Sable they only affect
+  // The limits define a clean touchdown. In mission 3 they only affect
   // the damage estimate, never mission eligibility.
   const clean = !fast && !tilted;
   const loss = clean ? 0 : Math.max(0, impactSeverity(speed * 3.6) - (s.bump?.peak ?? 0));
@@ -325,7 +323,7 @@ export function failedFlightTip(s, type) {
           : 'Follow the amber trail between buildings. Leave room to bank.';
   } else if (type === 'carrier') {
     return s.crash === 'Time expired'
-      ? 'The Wayfarer jumped. Pitch forward earlier and cut inside the turns.'
+      ? 'The enemy ship jumped. Pitch forward earlier and cut inside the turns.'
       : s.crash === 'Ram too slow'
         ? 'Pitch forward and add throttle. Hit the hatch at ' + m.ram + ' km/h or faster.'
         : s.crash === 'Hull strike' || s.crash === 'Missed approach'

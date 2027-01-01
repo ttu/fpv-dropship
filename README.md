@@ -104,7 +104,7 @@ Each flight, level, top speed and time scale has its own scores. The game keeps 
 
 In mission 3, touch down inside Pad 07 with any hull remaining. The radar turns green over the pad when the ship can survive the current descent rate. A hard touchdown can still damage or destroy the hull. Surviving with even 1% hull completes the mission immediately. The display shows descent and drift in m/s.
 
-In Landing practice, the radar turns green when position, tilt, descent rate and horizontal speed meet the limits for the level. After a rough touchdown in practice, climb above 1 m and try again. A slow hit on the Wayfarer hatch lets you back away and make another run. Resetting restores the hull.
+In Landing practice, the radar turns green when position, tilt, descent rate and horizontal speed meet the limits for the level. After a rough touchdown in practice, climb above 1 m and try again. In mission 4, a slow hit on the hatch of the enemy ship lets you back away and make another run. Resetting restores the hull.
 
 ### City Free Flight
 
@@ -130,22 +130,22 @@ The distances are for Standard. The time of a patient runs until the clinic. An 
 
 ### Course scale
 
-Standard uses 0.5625 metres per layout unit. Original uses 1 metre per layout unit. The drone retains its physical size, gravity, thrust and stick rates. The HUD uses actual flight metres throughout the approach, including the orbital section at Sable. On Standard, the Shadow Pass radar ceiling is 11.2 m on Easy and 8.4 m on Medium and Hard. On Original, it is 20 m and 15 m respectively. The game rounds distance limits down to one decimal. Sable keeps the lower ceiling on every difficulty. Scores are stored separately for each preset.
+Standard uses 0.5625 metres per layout unit. Original uses 1 metre per layout unit. The drone retains its physical size, gravity, thrust and stick rates. The HUD uses actual flight metres throughout the approach, including the orbital section of mission 3. On Standard, the Shadow Pass radar ceiling is 11.2 m on Easy and 8.4 m on Medium and Hard. On Original, it is 20 m and 15 m respectively. The game rounds distance limits down to one decimal. Mission 3 keeps the lower ceiling on every difficulty. Scores are stored separately for each preset.
 
 Mission timers and patrol windows are unchanged. Moving ships traverse their scaled routes on the original schedule. On Standard, the flying start in Follow the Leader matches the courier on the opening straight. The controller has full authority from launch.
 
-### Meridian wind
+### Mountain wind
 
-On Standard, strong winds over the valley start building at 45 m above the launch reference and reach full strength at 72 m. On Original, these heights are 80 m and 128 m. Local turbulence also depends on proximity to the slopes and height relative to the nearest summit. Follow the cyan marker between the peaks.
+In mission 1 on Standard, strong winds over the valley start building at 45 m above the launch reference and reach full strength at 72 m. On Original, these heights are 80 m and 128 m. Local turbulence also depends on proximity to the slopes and height relative to the nearest summit. Follow the cyan marker between the peaks.
 
 ### Campaign links
 
 | Mission | Local link |
 | --- | --- |
-| 01 | [Race to Meridian](http://127.0.0.1:8080/?mission=port&level=1) |
+| 01 | [Race to the Outpost](http://127.0.0.1:8080/?mission=port&level=1) |
 | 02 | [Fly Under the Radar](http://127.0.0.1:8080/?mission=valley&level=1) |
-| 03 | [Breach Sable’s Defenses](http://127.0.0.1:8080/?mission=descent&level=1) |
-| 04 | [Board the Wayfarer](http://127.0.0.1:8080/?mission=carrier&level=1) |
+| 03 | [Breach the Planet’s Defenses](http://127.0.0.1:8080/?mission=descent&level=1) |
+| 04 | [Board the Enemy Ship](http://127.0.0.1:8080/?mission=carrier&level=1) |
 | 05 | [Follow the Leader](http://127.0.0.1:8080/?mission=courier&level=1) |
 | 06 | [Bring Them Home](http://127.0.0.1:8080/?mission=rescue&level=1) |
 
