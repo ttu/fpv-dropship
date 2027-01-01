@@ -718,6 +718,10 @@ function brief() {
       ' m from center';
   }
   $('objective').textContent = goal;
+  $('firstFlight').textContent =
+    type === 'free'
+      ? 'New? Free flight is already selected.'
+      : 'New? Start with Free flight practice.';
   $('go').querySelector('span').textContent = hold
     ? 'Resume'
     : failed
@@ -1059,8 +1063,7 @@ function selectMission(type, level = opt.level) {
   $('picker').close();
 }
 function pickLevel(level) {
-  const el = $('choices'),
-    completed = read('vector.completed', {});
+  const completed = read('vector.completed', {});
   for (const [i, b] of [...$('levels').children].entries())
     b.setAttribute('aria-pressed', String(level === i + 1));
   $('levelInfo').textContent = [
@@ -1068,14 +1071,8 @@ function pickLevel(level) {
     'Tighter bends, smaller gates and lower landing speeds.',
     'The narrowest pass, sharp turns and precision landings.',
   ][level - 1];
-  el.replaceChildren();
-  for (const [title, courses] of [
-    ['Campaign', campaign],
-    ['Practice', practice],
-  ]) {
-    const heading = document.createElement('h2');
-    heading.textContent = title;
-    el.append(heading);
+  for (const [id, courses] of Object.entries({ campaign, practice })) {
+    $(id).replaceChildren();
     for (const key of courses) {
       const m = missionCopy(key, level, courseScale(opt)),
         b = document.createElement('button');
@@ -1095,10 +1092,10 @@ function pickLevel(level) {
         '</p>' +
         (m.tip ? '<small>' + m.tip + '</small>' : '');
       b.onclick = () => selectMission(key, level);
-      el.append(b);
+      $(id).append(b);
     }
   }
-  el.scrollTop = 0;
+  $('choices').scrollTop = 0;
 }
 levels.forEach((name, i) => {
   const b = document.createElement('button');
@@ -1106,8 +1103,21 @@ levels.forEach((name, i) => {
   b.onclick = () => pickLevel(i + 1);
   $('levels').append(b);
 });
+function showTab(tabs, id) {
+  for (const item of $(tabs).children) {
+    const shown = item.dataset.id === id;
+    item.classList.toggle('selected', shown);
+    item.setAttribute('aria-pressed', String(shown));
+    $(item.dataset.id).hidden = !shown;
+  }
+  $(id).closest('.scroll').scrollTop = 0;
+}
+for (const tabs of ['tabs', 'flightTabs'])
+  for (const b of $(tabs).children) b.onclick = () => showTab(tabs, b.dataset.id);
+showTab('tabs', 'quad');
 $('pick').onclick = () => {
   pickLevel(opt.level);
+  showTab('flightTabs', campaign.includes(opt.course) ? 'campaign' : 'practice');
   $('picker').showModal();
 };
 $('back').onclick = () => $('picker').close();
@@ -1375,14 +1385,6 @@ function populate() {
   gestures();
   personal();
 }
-for (let b of $('tabs').children)
-  b.onclick = () => {
-    for (let item of $('tabs').children) {
-      item.classList.toggle('selected', item === b);
-      $(item.dataset.id).hidden = item !== b;
-    }
-    panel.querySelector('.scroll').scrollTop = 0;
-  };
 $('tune').onclick = () => {
   pause();
   before = copy(opt);

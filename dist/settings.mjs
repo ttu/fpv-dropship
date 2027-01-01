@@ -1,7 +1,14 @@
 import { defaults } from './flight.mjs';
 import { levels, missions } from './missions.mjs';
 import { standardKmh } from './scale.mjs';
-export const preset = { ...defaults, horizon: 'both', video: 'weak', graphics: 'balanced' };
+// A new player starts with Free flight, not with the first mission.
+export const preset = {
+  ...defaults,
+  course: 'free',
+  horizon: 'both',
+  video: 'weak',
+  graphics: 'balanced',
+};
 // Key, label, minimum, maximum, step and unit of each slider.
 export const ranges = [
   ['tilt', 'Camera uptilt', 0, 50, 1, '°'],
