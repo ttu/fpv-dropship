@@ -2301,6 +2301,8 @@ footer {
   color: var(--a);
 }
 #installNow,
+#setUp,
+#cancelSetup,
 #saveGame {
   display: block;
   width: 100%;
@@ -2314,16 +2316,22 @@ footer {
 }
 #installNow:hover,
 #installNow:focus-visible,
+#setUp:hover,
+#setUp:focus-visible,
+#cancelSetup:hover,
+#cancelSetup:focus-visible,
 #saveGame:hover,
 #saveGame:focus-visible {
   background: #213e50;
 }
-#phones {
+#phones,
+.choice {
   display: flex;
   gap: 8px;
   margin: 12px 0;
 }
-#phones button {
+#phones button,
+.choice button {
   flex: 1;
   min-height: 44px;
   border: 1px solid #49606c;
@@ -2332,7 +2340,8 @@ footer {
   color: #bccfd9;
   font-size: 0.88rem;
 }
-#phones [aria-pressed='true'] {
+#phones [aria-pressed='true'],
+.choice [aria-pressed='true'] {
   border-color: var(--a);
   color: var(--a);
 }
@@ -2774,4 +2783,59 @@ footer {
 #confirm #erase {
   border-color: #ffb69e;
   color: #ffb69e;
+}
+
+.choice {
+  flex-wrap: wrap;
+}
+#controllerList button {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+#controllerTypes h3,
+#reverse h3 {
+  margin: 14px 0 0;
+  color: #bccfd9;
+  font-size: 0.94rem;
+  font-weight: normal;
+}
+#reverse button {
+  text-transform: capitalize;
+}
+.setupActions {
+  display: flex;
+  gap: 8px;
+}
+#setUp:disabled {
+  opacity: 0.45;
+}
+#monitor {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 14px;
+}
+#monitor div {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 1px solid #49606c;
+  border-radius: 3px;
+  background: var(--screen);
+}
+#monitor i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--a);
+}
+#controllerStatus {
+  scroll-margin-top: 12px;
+}
+/* On a phone on its side, the normal place covers the guidance. This text can stay for a while. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #toast.waiting {
+    top: 81%;
+  }
 }

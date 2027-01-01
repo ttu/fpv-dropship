@@ -24,6 +24,29 @@ import {
 } from './missions.mjs';
 import { step, clamp, axesFor, spawn, rates, advance, gates } from './flight.mjs';
 import { moveStick } from './keyboard.mjs';
+import {
+  advanceSetup,
+  beginSetup,
+  confirmEdges,
+  confirmMiddle,
+  controllerFor,
+  controllerName,
+  flySticks,
+  isRadio,
+  isStandardGamepad,
+  loadControllers,
+  newThrottle,
+  newWatch,
+  pushCount,
+  pushedChannel,
+  readSticks,
+  setupSticks,
+  setupType,
+  throttleCue,
+  usablePads,
+  watchControllers,
+  withController,
+} from './gamepad.mjs';
 import { preset, ranges, rateLimits, loadSettings } from './settings.mjs';
 import {
   bestScores,
@@ -44,7 +67,8 @@ const $ = (id) => document.getElementById(id),
   deck = $('deck'),
   panel = $('panel');
 const copy = (o) => JSON.parse(JSON.stringify(o)),
-  storeName = 'vector.flight.1';
+  storeName = 'vector.flight.1',
+  controllersKey = 'vector.controllers';
 function read(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -100,10 +124,19 @@ const sides = [$('left'), $('right')],
     pointer: null,
   })),
   keys = new Map(); // the hold time of each pressed key, for moveStick
-function msg(text) {
+const watch = newWatch();
+let controllers = loadControllers(read(controllersKey, [])),
+  throttle = newThrottle(),
+  flown = null, // the type and the stick positions of the controller that flies, read once per frame
+  waiting = false, // The toast shows where to move the throttle stick.
+  polling = false,
+  setup = null,
+  shownController = null; // its index, in the settings
+function msg(text, ms = 1750) {
   clearTimeout(toastId);
   $('toast').textContent = text;
-  if (text) toastId = setTimeout(() => msg(''), 1750);
+  $('toast').classList.remove('waiting');
+  if (text) toastId = setTimeout(() => msg(''), ms);
 }
 function format(t) {
   const ticks = Math.floor(t * 100),
@@ -216,6 +249,7 @@ function audio() {
 function change(to) {
   if (to !== 'impact' && to !== 'crashed') impact = null;
   state = to;
+  throttle = newThrottle();
   deck.dataset.state = to;
   $('tune').disabled = to === 'impact';
   if (to !== 'flying') {
@@ -457,6 +491,68 @@ function keyboard(dt) {
     moveStick(sim.input, p.y, keys, dt);
   }
 }
+function moveSticks(dt) {
+  if (flown) flySticks(sim.input, flown.type, flown.values, throttle, opt, sim.ground);
+  else keyboard(dt);
+}
+function connectedControllers() {
+  try {
+    return usablePads(navigator.getGamepads?.() ?? []);
+  } catch {
+    // A page inside another site can block controllers. Touch and keyboard still work.
+    return [];
+  }
+}
+function announce(controller) {
+  if (!controller.sticks) msg('Set up controller in settings', 5000);
+  else msg(controller.type === 'gamepad' ? 'Gamepad ready' : 'RC transmitter ready');
+}
+function pressController(action) {
+  if (action === 'reset') reset();
+  else if (state !== 'flying') start();
+  else if (action === 'toggle') pause();
+}
+function readControllers() {
+  const found = connectedControllers(),
+    last = watch.active,
+    busy = keys.size > 0 || pads.some((p) => p.pointer !== null);
+  const { connected, lost, actions } = watchControllers(watch, found, controllers, busy);
+  if (watch.active !== last) throttle = newThrottle();
+  const active = found.find((controller) => controller.index === watch.active);
+  flown = null;
+  if (active) {
+    const controller = controllerFor(controllers, active);
+    flown = { type: controller.type, values: readSticks(active, controller, padAxes) };
+  }
+  if (lost) {
+    pause();
+    msg('Controller disconnected');
+  }
+  for (const controller of connected) announce(controllerFor(controllers, controller));
+  if (document.hasFocus() && !document.querySelector('dialog[open]'))
+    actions.forEach(pressController);
+  if (panel.open) showControllers(found);
+}
+// The main loop reads the controllers during a flight. This loop reads them on all other screens.
+function pollControllers() {
+  polling = false;
+  if (state !== 'flying') readControllers();
+  if (watch.seen.size || connectedControllers().length) startPolling();
+}
+function startPolling() {
+  if (polling) return;
+  polling = true;
+  requestAnimationFrame(pollControllers);
+}
+window.addEventListener('gamepadconnected', startPolling);
+function showThrottleCue() {
+  const cue = flown ? throttleCue(sim.input, flown.type, flown.values, throttle) : '';
+  if (cue && $('toast').textContent !== cue) {
+    msg(cue);
+    $('toast').classList.add('waiting');
+  } else if (!cue && waiting) msg('');
+  waiting = cue !== '';
+}
 function readout(id, value) {
   const el = $(id),
     next = String(value);
@@ -542,11 +638,12 @@ $('picker').addEventListener('close', refresh);
 const due = frameClock();
 function loop(t) {
   rafId = null;
+  if (state === 'flying') readControllers();
   if (state === 'flying') {
     elapsed += Math.min(0.1, (t - (previous ?? t)) / 1000) * opt.speed;
     previous = t;
     while (elapsed >= step) {
-      keyboard(step);
+      moveSticks(step);
       const last = sim.next,
         hits = sim.defence?.hits,
         contacts = sim.bump.count;
@@ -590,6 +687,7 @@ function loop(t) {
         msg((!best || best.value > sim.lap ? 'New best  ' : 'Lap  ') + format(sim.lap));
       }
     }
+    if (state === 'flying') showThrottleCue();
     audio();
   } else if (state === 'impact') {
     const dt = Math.min(0.18, (t - previous) / 1000);
@@ -1335,6 +1433,145 @@ function gestures() {
       ? 'Drag from your first touch on either side. Pick the throttle back up anywhere without a jump.'
       : 'Each stick follows your finger’s position on its dial. Touch the throttle knob before moving.';
 }
+const channelAxis = (i) => axesFor(opt.mode)[i],
+  axisName = (axis) => (axis === 'thr' ? 'throttle' : axis),
+  channelName = (i) => axisName(channelAxis(i));
+const pushText = (i) =>
+  `Push the ${i < 2 ? 'left' : 'right'} stick ${i % 2 ? 'up' : 'to the right'}, all the way (${channelName(i)}).`;
+const throttleChannel = () => axesFor(opt.mode).indexOf('thr');
+function controllerStatus(found, pad, controller) {
+  if (!navigator.getGamepads) return 'This browser does not support controllers.';
+  if (!pad)
+    return 'No controller found. Connect it by USB or Bluetooth, then press a button or move a stick.';
+  if (setup?.step === 'middle') return 'Put both sticks in the middle. Then press Next.';
+  if (setup?.step === 'push')
+    return `Step ${setup.push + 1} of ${pushCount}. ${pushText(pushedChannel(setup))}`;
+  if (setup?.step === 'release')
+    return `Pull the ${throttleChannel() < 2 ? 'left' : 'right'} stick all the way down and let go. Then press Save.`;
+  if (setup)
+    return `Move both sticks around all their edges. Then press ${setup.findType ? 'Next' : 'Save'}.`;
+  const name = controllerName(pad.id);
+  return controller.sticks ? name + ' is ready.' : name + ' needs a setup. Move each stick once.';
+}
+function controllerNote({ type }, pad) {
+  if (type === 'transmitter')
+    return 'The stick position is the throttle. At launch, move the stick to the throttle of the drone to take over. Launch with Space or on the screen.';
+  const buttons = isStandardGamepad(pad)
+    ? ' A or ✕ launches. Start launches, pauses or resumes. Back or Select resets.'
+    : '';
+  return 'The stick position is the throttle. The center is the hover throttle.' + buttons;
+}
+function listControllers(found, pad) {
+  const list = $('controllerList'),
+    names = found.map(({ id, index }) => index + ' ' + id).join('\n');
+  if (list.dataset.names !== names) {
+    list.dataset.names = names;
+    list.replaceChildren(
+      ...found.map(({ id, index }) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = controllerName(id);
+        b.onclick = () => {
+          shownController = index;
+          setup = null;
+        };
+        return b;
+      }),
+    );
+  }
+  visibility('controllerList', found.length < 2);
+  found.forEach((controller, i) =>
+    list.children[i].setAttribute('aria-pressed', String(controller === pad)),
+  );
+}
+function showMonitor(pad, controller) {
+  const values = readSticks(pad, controller, axesFor(opt.mode));
+  for (const [side, el] of [...$('monitor').children].entries()) {
+    const x = values[channelAxis(side * 2)],
+      y = values[channelAxis(side * 2 + 1)];
+    el.firstElementChild.style.transform = `translate(${x * 30}px, ${-y * 30}px)`;
+  }
+}
+// Runs once per frame while the settings are open and a controller is connected.
+function showControllers(found) {
+  const pad =
+    found.find(({ index }) => index === (shownController ?? watch.active)) ?? found[0] ?? null;
+  if (setup && pad?.index !== setup.index) setup = null;
+  shownController = pad && pad.index;
+  const controller = pad && controllerFor(controllers, pad);
+  if (setup) advanceSetup(setup, pad.axes);
+  readout('controllerStatus', controllerStatus(found, pad, controller));
+  visibility('controller', !pad);
+  if (!pad) return;
+  listControllers(found, pad);
+  for (const b of $('controllerType').children)
+    b.setAttribute('aria-pressed', String(b.dataset.type === controller.type));
+  const ready = !setup && !!controller.sticks;
+  visibility('controllerNote', !ready);
+  visibility('monitor', !ready);
+  visibility('reverse', !ready);
+  visibility('controllerTypes', !ready || isRadio(pad));
+  if (ready) {
+    readout('controllerNote', controllerNote(controller, pad));
+    showMonitor(pad, controller);
+    for (const [i, b] of [...$('reverse').querySelectorAll('button')].entries()) {
+      if (b.textContent !== channelName(i)) b.textContent = channelName(i);
+      b.setAttribute('aria-pressed', String(controller.sticks[i].reversed));
+    }
+  }
+  visibility('setUp', setup?.step === 'push');
+  visibility('cancelSetup', !setup);
+  readout('setUp', !setup ? 'Set up the sticks' : nextStep() ? 'Next' : 'Save');
+  const complete = nextStep() ? setupSticks(setup) : setup && finishedSetup(pad);
+  $('setUp').disabled = !!setup && setup.step !== 'middle' && !complete;
+}
+// The setup of an unknown controller has one more step after the edges.
+const nextStep = () => setup?.step === 'middle' || (setup?.step === 'edges' && setup.findType);
+// The channels and the type that the setup found, or null before it is complete.
+function finishedSetup(pad) {
+  const sticks = setupSticks(setup),
+    type = setup.findType ? setupType(setup, pad.axes, throttleChannel()) : 'transmitter';
+  return sticks && type && { sticks, type };
+}
+function changeController(change) {
+  const pad = connectedControllers().find(({ index }) => index === shownController);
+  if (!pad) return;
+  controllers = withController(controllers, change(controllerFor(controllers, pad)));
+  save(controllersKey, controllers);
+}
+for (const b of $('controllerType').children)
+  b.onclick = () => changeController((controller) => ({ ...controller, type: b.dataset.type }));
+for (const [i, b] of [...$('reverse').querySelectorAll('button')].entries())
+  b.onclick = () =>
+    changeController((controller) => ({
+      ...controller,
+      sticks: controller.sticks.map((stick, channel) =>
+        channel === i ? { ...stick, reversed: !stick.reversed } : stick,
+      ),
+    }));
+$('setUp').onclick = () => {
+  const pad = connectedControllers().find(({ index }) => index === shownController);
+  if (!pad) return;
+  if (!setup) setup = { ...beginSetup(!isRadio(pad)), index: pad.index };
+  else if (setup.step === 'middle') {
+    confirmMiddle(setup, pad.axes);
+    $('cancelSetup').focus(); // Next disappears during the pushes.
+  } else if (nextStep()) confirmEdges(setup);
+  else {
+    const finished = finishedSetup(pad);
+    if (!finished) return;
+    setup = null;
+    changeController((controller) => ({ ...controller, ...finished }));
+  }
+  showControllers(connectedControllers());
+  // The next instruction can be above the visible part on a small screen.
+  $('controllerStatus').scrollIntoView({ block: 'start' });
+};
+$('cancelSetup').onclick = () => {
+  setup = null;
+  visibility('setUp', false);
+  $('setUp').focus();
+};
 function bestLap() {
   const kind = scoreKind({ ...opt, course: 'circuit' });
   return bestScores(kind.course, loadScores(store, kind), Date.now()).ever;
@@ -1384,6 +1621,7 @@ function populate() {
   rateTable();
   gestures();
   personal();
+  showControllers(connectedControllers());
 }
 $('tune').onclick = () => {
   pause();
@@ -1398,6 +1636,7 @@ $('defaults').onclick = () => {
 $('close').onclick = () => panel.close();
 $('done').onclick = () => panel.close();
 panel.onclose = () => {
+  setup = null;
   save(storeName, opt);
   layout();
   if (opt.video !== before.video) cockpit($('frame'), opt.video);
@@ -1413,3 +1652,4 @@ panel.onclose = () => {
 layout();
 resize();
 change('ready');
+startPolling();

@@ -62,9 +62,30 @@ For development, serve the modules in `dist/` over HTTP. With Python 3 you can a
 | Space | Launch, pause or resume. After Tab, press the focused button |
 | R | Reset flight |
 
-Use the on-screen sticks for touch control. Flight settings include stick mode, rates, camera tilt and video signal. Settings, completed missions and scores are stored in the browser for each site address. A local copy starts with its own progress.
+Use the on-screen sticks for touch control, or [connect a gamepad or an RC transmitter](#gamepad-or-rc-transmitter). Flight settings include stick mode, rates, camera tilt and video signal. Settings, completed missions and scores are stored in the browser for each site address. A local copy starts with its own progress.
 
 In **Flight settings → Top speed**, Standard gives about 80 km/h in level flight at the default thrust setting. Original gives about 142 km/h. The extra drag builds above 50 km/h. Wind, dives and power settings can change the measured speed. Switching presets restarts the flight.
+
+### Gamepad or RC transmitter
+
+Connect the controller by USB or Bluetooth, then press a button or move a stick. The browser does not show a controller to the game before that. The sticks follow the stick layout, rates and deadband from Flight settings.
+
+| | Gamepad | RC transmitter |
+| --- | --- | --- |
+| Throttle stick when you let go | Springs back to the center | Stays where you leave it |
+| Setup | Not needed for a standard gamepad | Needed once, before the sticks fly |
+| Throttle | The stick position is the throttle. The center is **Hover throttle** from Flight settings | The stick position is the throttle |
+| Launch | A or ✕ | Space or the Launch button on the screen |
+| Launch, pause or resume | Start | Space or the buttons on the screen |
+| Reset | Back or Select | R or the reset button on the screen |
+
+To set up a controller, set the transmitter to USB joystick mode and connect it. Open **Flight settings → Controls → Set up the sticks** and follow the steps. There you can also reverse an axis.
+
+The game finds the controller type. It recognises EdgeTX and OpenTX radios, for example a RadioMaster Pocket. For other controllers, the last step of the setup shows if the throttle stick springs back. If the type is wrong, set up the sticks again or change it below the setup. The browser remembers the setup for each controller.
+
+At launch and after a pause, the throttle of a transmitter waits. The game shows where to move the stick. The stick takes over when it meets the throttle of the drone, so the drone does not jump. The throttle of a gamepad follows the stick at once. Only on the ground, it waits until you move the throttle stick.
+
+The last input that you used flies. A flight key or a touch takes over at once. A controller takes over when you move a stick or press one of its game buttons. If the controller that flies disconnects, the game pauses. If the drone turns when you release the sticks, raise **Stick deadband** or set up the sticks again.
 
 ### Scores
 
@@ -141,6 +162,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/index.html`, `dist/style.css`, `dist/app.mjs` | Page, controls, UI and main loop |
 | `dist/flight.mjs`, `dist/navigation.mjs`, `dist/scale.mjs` | Shared flight physics, instruments and layout conversions |
 | `dist/keyboard.mjs` | Rule for how a held key moves a stick |
+| `dist/gamepad.mjs` | Rules for gamepads and RC transmitters: channels, setup, throttle, buttons and which input flies |
 | `dist/missions.mjs` | Mission list, objectives and progression |
 | `dist/meridian.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs`, `dist/rescue.mjs` | Mission logic and routes |
 | `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
@@ -156,7 +178,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `scripts/portable.mjs`, `scripts/version.mjs` | Self-contained HTML export and versioned assets |
 | `scripts/og-image.mjs` | Draws `dist/og-image.jpg`, the picture for shared links |
 | `tests/` | Node tests, including simulated flights using stick inputs |
-| `e2e/` | Browser tests that open and launch every mission and use the held keys, the Scores page, the points and the install steps |
+| `e2e/` | Browser tests that open and launch every mission and use the held keys, fake controllers, the Scores page, the points and the install steps |
 
 Run `npm install` once to get the development tools. After editing, run `npm run format` to format the code and `npm run lint` to find mistakes. `npm run e2e` opens every mission in a browser. It needs `npx playwright install chromium` once.
 
