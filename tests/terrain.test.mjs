@@ -3,18 +3,19 @@ import assert from 'node:assert/strict';
 import { advance, spawn, defaults, step, basis } from '../dist/flight.mjs';
 import { tracks } from '../dist/gates.mjs';
 import { clearance, landscape, heightAt, terrainWarning } from '../dist/terrain.mjs';
-import { passCenter } from '../dist/defence.mjs';
+import { passCenter, gateRoutes, canyon } from '../dist/defence.mjs';
 import { settlement, colony } from '../dist/descent.mjs';
 
 test('height queries match both triangles of the rendered ridges in every landscape', () => {
   for (const course of ['free', 'harbor', 'circuit', 'longcircuit', 'descent', 'valley', 'port']) {
-    for (const tile of landscape(course).tiles)
-      for (const {
-        vertices: [a, b, c],
-      } of tile.faces) {
-        const [x, y, z] = a.map((v, i) => 0.5 * v + 0.4 * b[i] + 0.1 * c[i]);
-        assert.ok(Math.abs(heightAt(course, x, z) - y) < 1e-8);
-      }
+    for (const level of course === 'descent' ? [1, 2, 3] : [1])
+      for (const tile of landscape(course, level).tiles)
+        for (const {
+          vertices: [a, b, c],
+        } of tile.faces) {
+          const [x, y, z] = a.map((v, i) => 0.5 * v + 0.4 * b[i] + 0.1 * c[i]);
+          assert.ok(Math.abs(heightAt(course, x, z, level) - y) < 1e-8);
+        }
   }
 });
 test('free flight starts clear of the terrain edges and stays clear for three seconds', () => {
@@ -88,6 +89,28 @@ test('gates, pad and settlement foundations are clear and descent peaks rise abo
         );
       }
   assert.ok(heightAt('descent', -96, 128) > 150 && heightAt('descent', 128, 160) > 150);
+});
+
+test('the last four gates stand between rock walls, closer together on each level', () => {
+  const widths = gateRoutes.map((gates, i) => {
+    const height = (x, z) => heightAt('descent', x, z, i + 1);
+    for (const g of gates.slice(-4)) {
+      for (let u = -g.halfWidth; u <= g.halfWidth; u++) assert.equal(height(g.x + u, g.z), 0);
+      for (const side of [-1, 1]) {
+        const wall = g.x + side * (canyon.feet[i] + canyon.wallRun + 4);
+        assert.ok(height(wall, g.z) > g.y + g.halfHeight);
+      }
+    }
+    // The colony side is open and level, with room to brake before the pad.
+    const last = gates.at(-1);
+    assert.ok(colony.z - last.z > 90);
+    for (let z = canyon.z1 + 16; z <= colony.z; z++)
+      for (let x = -20; x <= 70; x++) assert.equal(height(x, z), 0);
+    let width = 0;
+    while (height(last.x + width, last.z) < last.y) width += 0.1;
+    return width;
+  });
+  assert.ok(widths[0] > widths[1] + 2 && widths[1] > widths[2] + 2);
 });
 
 test('the launch pad remains usable and a low pass collides with the first crest', () => {

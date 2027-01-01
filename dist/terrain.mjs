@@ -1,5 +1,5 @@
 import { summits, station, peakScale } from './meridian.mjs';
-import { passCenter, passes } from './defence.mjs';
+import { passCenter, passes, canyon, gatePath } from './defence.mjs';
 import { hillHeight } from './harbor.mjs';
 import { segmentDistance } from './contact.mjs';
 import { inCity } from './urban.mjs';
@@ -121,6 +121,22 @@ function passHeight(x, z, outer, level) {
   }
   return (1 - shoulder) * (bed * run + bank) + shoulder * Math.max(outer, summit * ridge);
 }
+const inCanyon = (z) => z >= canyon.z0 && z <= canyon.z1;
+// The canyon is narrower than its cells. Move the grid lines beside its center
+// onto the walls, so that the mesh needs no more cells.
+function canyonLine(i, z, spacing, level) {
+  if (!inCanyon(z) || Math.abs(i) > 2) return i * spacing;
+  const foot = canyon.feet[level - 1];
+  return gatePath(z, level).x + Math.sign(i) * [0, foot, foot + canyon.wallRun][Math.abs(i)];
+}
+// The rims are above the gates. Outside them, the rock slopes down to the mountains.
+function canyonHeight(x, z, outer, level) {
+  const path = gatePath(z, level),
+    outside = Math.abs(x - path.x) - canyon.feet[level - 1];
+  if (outside < 0.01) return 0;
+  const rim = path.y + 18 + 10 * random(x, z, 311);
+  return Math.max(outer, rim * clamp(1 - (outside - canyon.wallRun) / 96));
+}
 function shapeValley(x, z, kind, value, level) {
   if (kind === 'harbor') return hillHeight(x, z);
   if (kind === 'port') {
@@ -140,6 +156,7 @@ function shapeValley(x, z, kind, value, level) {
   // Keep the settlement foundations and the existing courses clear.
   let margin;
   if (kind === 'descent') {
+    if (inCanyon(z)) return canyonHeight(x, z, value, level);
     const lane = z <= 132 ? Math.abs(x) - 10 : Math.abs(x - 10) - 15;
     const runway = Math.max(Math.abs(x - 27) - 63, Math.abs(z - 218) - 58);
     const base = Math.max(Math.abs(x - 27) - 103, Math.abs(z - 266) - 74);
@@ -241,7 +258,7 @@ function build(kind, level) {
   function triangle(a, b, c) {
     const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
     const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-    const ny = spacing * spacing;
+    const ny = Math.abs((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]));
     const lighting = clamp(0.24 + (-0.74 * nx + 0.39 * ny + 0.19 * nz) / Math.hypot(nx, ny, nz));
     return {
       vertices: [a, b, c],
@@ -253,8 +270,9 @@ function build(kind, level) {
   }
   for (let j = -extent; j <= last; j++)
     for (let i = -across; i <= across; i++) {
-      const x = i * spacing + centers[j + extent],
-        z = j * spacing;
+      const z = j * spacing,
+        x =
+          kind === 'descent' ? canyonLine(i, z, spacing, level) : i * spacing + centers[j + extent];
       points.push([x, shapeValley(x, z, kind, heights[points.length], level), z]);
     }
   for (let j = 0; j < rowCount - 1; j++)
@@ -271,19 +289,23 @@ function build(kind, level) {
       if (kind === 'pass' || A[1] + B[1] + C[1]) faces.push(triangle(A, C, B));
       if (kind === 'pass' || B[1] + C[1] + D[1]) faces.push(triangle(D, B, C));
       const centerY = (peak + Math.min(A[1], B[1], C[1], D[1])) / 2;
-      const halfX = (spacing + Math.abs(C[0] - A[0])) / 2;
+      const centerX = (A[0] + D[0]) / 2,
+        halfX = Math.max(D[0] - centerX, Math.abs(B[0] - centerX), Math.abs(C[0] - centerX));
       const radius = Math.sqrt(halfX * halfX + (spacing * spacing) / 4 + (peak - centerY) ** 2);
-      tiles.push({ x: (A[0] + D[0]) / 2, z: A[2] + spacing / 2, centerY, radius, peak, faces });
+      tiles.push({ x: centerX, z: A[2] + spacing / 2, centerY, radius, peak, faces });
     }
   rows.push(tiles.length);
   return { points, tiles, rows, centers, spacing, extent, stride, level, peaks };
 }
 export function landscape(course, level = 1) {
   const key = profile(course);
-  if (!profiles.has(key) || (key === 'pass' && profiles.get(key).level !== level))
+  const changes = key === 'pass' || key === 'descent';
+  if (!profiles.has(key) || (changes && profiles.get(key).level !== level))
     profiles.set(key, build(key, level));
   return profiles.get(key);
 }
+// The x of a grid line between two rows of the mesh.
+const lineX = (points, n, stride, v) => (1 - v) * points[n][0] + v * points[n + stride][0];
 export function heightAt(course, x, z, level = 1) {
   if (course === 'courier' || inCity(course)) return 0;
   const { points, spacing, extent, stride, centers } = landscape(course, level);
@@ -292,16 +314,21 @@ export function heightAt(course, x, z, level = 1) {
   if (j < 0 || j >= centers.length - 1) return 0;
   const v = gz - j,
     center = centers[j] + v * (centers[j + 1] - centers[j]);
-  const gx = (x - center) / spacing + (stride - 1) / 2,
-    i = Math.floor(gx);
+  const gx = (x - center) / spacing + (stride - 1) / 2;
+  let i = Math.floor(gx);
   if (i < 0 || i >= stride - 1) return 0;
-  const u = gx - i,
-    n = j * stride + i;
-  const A = points[n][1],
-    B = points[n + 1][1],
-    C = points[n + stride][1],
-    D = points[n + stride + 1][1];
-  return u + v <= 1 ? A * (1 - u - v) + B * u + C * v : D * (u + v - 1) + C * (1 - u) + B * (1 - v);
+  // The grid lines are not evenly spaced in the canyon of mission 3.
+  const row = j * stride;
+  while (i > 0 && x < lineX(points, row + i, stride, v)) i--;
+  while (i < stride - 2 && x >= lineX(points, row + i + 1, stride, v)) i++;
+  const A = points[row + i],
+    B = points[row + i + 1],
+    C = points[row + stride + i],
+    D = points[row + stride + i + 1];
+  const u = (x - lineX(points, row + i, stride, v)) / (B[0] - A[0]);
+  if (u + v <= 1) return A[1] * (1 - u - v) + B[1] * u + C[1] * v;
+  const w = (lineX(points, row + i + 1, stride, v) - x) / (D[0] - C[0]);
+  return D[1] * (v - w) + C[1] * w + B[1] * (1 - v);
 }
 // The distance to one face of the terrain mesh, or Infinity if its nearest point is on an edge.
 // The corner has the right angle. `way` is 1 if the other corners are at larger x and z, or -1.

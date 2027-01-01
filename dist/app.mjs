@@ -1,6 +1,6 @@
 import { layoutState, metresText, courseScale } from './scale.mjs';
 import { chases } from './courier.mjs';
-import { passCenter, passes, approachGates, shotLead } from './defence.mjs';
+import { passCenter, passes, approachGates, canyonTurn, shotLead } from './defence.mjs';
 import { boardingCue, gapTiming } from './boarding.mjs';
 import { areaWarning } from './bounds.mjs';
 import { beginImpact, beginBreach, advanceImpact } from './impact.mjs';
@@ -1132,7 +1132,7 @@ function instruments(range, sim, body) {
     tip = gateGuidance(tip, sim);
   } else tip = practiceCue(sim, a, opt.hover);
   const danger = terrainWarning(body, opt.course);
-  if (danger) tip = 'Terrain · Climb';
+  if (danger) tip = 'Terrain · ' + ((opt.course === 'descent' && canyonTurn(sim)) || 'Climb');
   $('guidance').classList.toggle(
     'fast',
     danger ||
