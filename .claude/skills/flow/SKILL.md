@@ -58,8 +58,7 @@ are in "Grade the PRs" in the tick.
 ## Up to date with `main`
 
 A PR must not merge if `main` has a commit that the PR branch does not have. Its
-tests did not run with that commit. Every game change also rebuilds the same
-generated files, so two open game PRs always conflict after one of them merges.
+tests did not run with that commit.
 
 Check it with Git. GitHub reports `BEHIND` only if branch protection is on:
 
@@ -68,16 +67,8 @@ git merge-base --is-ancestor origin/main origin/<branch> && echo "up to date"
 ```
 
 After each merge, every other open `agent/` PR is out of date. Update each one:
-1. If `main` did not change `dist/` or `scripts/` since the branch started, and there
-   is no conflict, run `gh pr update-branch N`. This needs no agent.
-2. If only `dist/offline.json` or version stamps conflict, or the generated files are
-   out of date, update the branch directly in a separate worktree:
-   - Merge `origin/main`. Resolve the generated files as "Setup" in
-     `.claude/agents/flow-implementer.md` says.
-   - Run `npm run offline` and `npm test`. Both must pass.
-   - Commit and push. Then remove the worktree.
-3. For any other conflict or a failed test, start a `flow-implementer` in **revise**
-   mode.
+1. If there is no conflict, run `gh pr update-branch N`. This needs no agent.
+2. For a conflict or a failed test, start a `flow-implementer` in **revise** mode.
 
 CI must then pass again on the new head commit.
 
@@ -277,8 +268,7 @@ line has the PR, its head commit and its lowest level. For each one:
 ### 5. Pick up ready issues
 Run `gh issue list --label agent:ready --state open --json number,title,createdAt`
 and take the oldest first. Run at most **2** implementers at the same time (or
-the number passed as `/flow tick max=N`). Conflicts in the generated files alone are
-not a reason to hold an issue. For each free slot:
+the number passed as `/flow tick max=N`). For each free slot:
 1. Claim the issue: `gh issue edit N --remove-label agent:ready --add-label agent:working`.
    Comment (with the marker) "Picked up, working on it."
    - If the issue still has open questions and no newer human answers, use the

@@ -16,13 +16,6 @@ const file = (filename, change = {}) => ({
   ...change,
 });
 const level = (...files) => lowestLevel(files).level;
-const stamps = file('dist/index.html', {
-  patch:
-    '@@ -1 +1 @@\n-<link href="style.css?v=06365b31abce">\n+<link href="style.css?v=54a5958ec31b">',
-});
-const revision = file('dist/sw.js', {
-  patch: "-const revision='06365b31abce';\n+const revision='54a5958ec31b';",
-});
 
 test('docs and added tests need no review, game code needs a quick one', () => {
   assert.equal(
@@ -33,23 +26,6 @@ test('docs and added tests need no review, game code needs a quick one', () => {
   // One added line can skip a whole test.
   assert.equal(level(file('tests/flight.test.mjs', { deletions: 0 })), 'review:quick');
   assert.equal(level(file('dist/flight.mjs'), file('README.md')), 'review:quick');
-});
-test('the files that npm run offline rewrites do not raise the level of a game change', () => {
-  assert.equal(
-    level(
-      file('dist/flight.mjs'),
-      stamps,
-      revision,
-      file('dist/offline.json', { patch: undefined }),
-    ),
-    'review:quick',
-  );
-  for (const f of [stamps, revision])
-    assert.equal(level({ ...f, patch: f.patch + '\n+<script>other()</script>' }), 'review:full');
-  assert.equal(level({ ...stamps, patch: undefined }), 'review:full');
-  const moved = '-<script src="install.js"></script>\n <main>\n+<script src="install.js"></script>';
-  assert.equal(level({ ...stamps, patch: moved }), 'review:full');
-  assert.equal(level({ ...stamps, patch: '-a\n-b\n+b\n+a' }), 'review:full');
 });
 test('protected files, saved data and unknown files need a full review', () => {
   for (const path of [

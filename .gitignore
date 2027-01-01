@@ -1,6 +1,8 @@
 .DS_Store
 Thumbs.db
 node_modules/
+# Written by npm run offline
+build/
 coverage/
 *.log
 .env

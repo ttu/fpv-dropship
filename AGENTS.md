@@ -17,18 +17,18 @@ npm run e2e                              # browser tests on a phone and a deskto
 npm run e2e -- --grep "<text>"           # browser tests by title
 npm run format                           # format the code with Prettier
 npm run lint                             # find mistakes with ESLint
-npm run offline                          # rebuild the generated files
+npm run offline                          # write the published files to build/
 ```
 
 - Open one flight with a link: `/?mission=<key>&level=<1-3>`. The keys are in `dist/missions.mjs`.
-- After the last edit in `dist/` or `scripts/`, run `npm run format`, then `npm run offline`. Commit the changed files in `dist/` with your change. A test fails if you forget.
-- CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It checks the format, runs ESLint, `npm test` and the browser tests, checks that the generated files are current, and scans the history for secrets.
-- Cloudflare Workers Builds serves `dist/` as it is (`wrangler.jsonc`). It has no build step. Each PR gets a preview at `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
+- After the last edit in `dist/` or `scripts/`, run `npm run format`.
+- CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It checks the format, runs ESLint, `npm test` and the browser tests, runs the build, and scans the history for secrets.
+- Cloudflare Workers Builds runs `scripts/version.mjs` before each deploy and serves `build/` (`wrangler.jsonc`). Each PR gets a preview at `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
 - Every file in `dist/` is public. Do not put notes or test files there.
 
 ## Code layout
 
-`dist/` is the source. There is no compile step. `README.md` ("Develop and publish") lists what each file does. These facts are not in that list:
+`dist/` is the source. The build copies it to `build/` and adds the generated parts. `README.md` ("Develop and publish") lists what each file does. These facts are not in that list:
 
 - `app.mjs` owns the page, the input and the main loop. The other modules do not touch the page, except the drawing modules, which use a canvas.
 - `flight.mjs` `advance()` moves the simulation by one fixed step of 1/240 s. The frame rate must never change the result.
@@ -38,7 +38,8 @@ npm run offline                          # rebuild the generated files
 
 ## Traps
 
-- `npm run offline` writes `dist/offline.json`, the import map and version stamps in `dist/index.html`, and the revision in `dist/sw.js`. Do not edit these by hand.
+- `scripts/version.mjs` makes `offline.json`, the import map and version stamps in `index.html`, and the revision in `sw.js`. Git does not contain these parts. Do not add them to `dist/`.
+- `npm start` makes the same parts for each request. It does not read `build/`.
 - `scripts/portable.mjs` joins the modules with regular expressions. Write each import as `import { a, b } from './file.mjs';`. Export only `const` and `function` declarations. Do not make circular imports.
 - Prettier does not format `dist/index.html`, because the build scripts match its exact markup.
 - A new module in `dist/` needs an import from another module. Restart the local server after you add a file.
@@ -80,7 +81,7 @@ npm run offline                          # rebuild the generated files
 - Never put a key or a password in the repo, an issue or a PR. The repo is public.
 - Never use `--no-verify`, `git reset --hard`, `git clean -fd` or `git push --force`. You may use `--force-with-lease` on your own `agent/` branch.
 - Commit messages: a lowercase type, an optional scope and a plain sentence for the player, e.g. `fix(landing): show the correct tip after a hard landing`.
-- A task is done when the tests pass, the generated files are current and you looked at each visible change. In your report, say what you did not check.
+- A task is done when the tests pass and you looked at each visible change. In your report, say what you did not check.
 
 ## Writing
 
@@ -98,6 +99,6 @@ Do not rewrite old comments only to follow this rule. Change them when you chang
 
 Issues and PRs go through the `/flow` skill (`.claude/skills/flow/SKILL.md`) with the agents in `.claude/agents/`. Agents in this flow never push to `main` and never merge. They work on a branch and open a PR.
 
-A PR must contain the latest commit of `main` before it merges. If `main` changed, update the branch, run `npm run offline` and `npm test`, and wait for CI again.
+A PR must contain the latest commit of `main` before it merges. If `main` changed, update the branch, run `npm test`, and wait for CI again.
 
 Each agent PR gets a `review:*` label that says how much review it needs. The file rules are in `.claude/skills/flow/review-level.mjs`. A file with no rule means `review:full`.

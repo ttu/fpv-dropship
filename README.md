@@ -47,7 +47,7 @@ npm start
 
 Open [the local game](http://127.0.0.1:8080/) in a modern browser. Press Ctrl+C in the terminal to stop the server. If the port is busy, use `PORT=8081 npm start` on macOS or Linux.
 
-For development, serve the modules in `dist/` over HTTP. With Python 3 you can also run `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist`.
+The server adds the version stamps and the offline copy to the files in `dist/`. Reload the page to see an edit.
 
 ## Fly
 
@@ -153,7 +153,7 @@ Change `level=1` to `level=2` or `level=3` for Medium or Hard. The mission keys 
 
 ## Develop and publish
 
-Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy of the complete game. Keep it tracked in Git.
+Edit the game in `dist/`. The files that players get also have version stamps and a copy of the complete game for offline play. Scripts make these parts, and Git does not contain them.
 
 | File | Purpose |
 | --- | --- |
@@ -173,20 +173,20 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/scenery.mjs` | Far-to-near drawing order for the harbor |
 | `dist/view.mjs`, `dist/terrain.mjs`, `dist/video.mjs` | World rendering, terrain and analog video |
 | `dist/sw.js`, `dist/install.js`, `dist/manifest.json` | Browser offline cache, readiness, install steps, installation metadata |
-| `scripts/portable.mjs`, `scripts/version.mjs` | Page for offline play and versioned assets |
+| `scripts/portable.mjs`, `scripts/version.mjs` | Page for offline play, and the build that writes the published files to `build/` |
 | `scripts/og-image.mjs` | Draws `dist/og-image.jpg`, the picture for shared links |
 | `tests/` | Node tests, including simulated flights using stick inputs |
 | `e2e/` | Browser tests that open and launch every mission and use the held keys, fake controllers, the Scores page, the points, the install steps and offline play |
 
 Run `npm install` once to get the development tools. After editing, run `npm run format` to format the code and `npm run lint` to find mistakes. `npm run e2e` opens every mission in a browser. It needs `npx playwright install chromium` once.
 
-After editing game files, run `npm run offline` to refresh the versioned assets and the offline cache. Commit changes under `dist/` including the generated offline JSON. Run `npm test` to verify the game and offline behavior. Restart the local server after adding new files.
+Run `npm test` to verify the game and offline behavior. Restart the local server after adding new files.
 
-GitHub Actions runs the tests on every pull request and every push to `main`. It also checks that the generated files are current and that the history has no secrets.
+GitHub Actions runs the tests on every pull request and every push to `main`. It also runs the build and checks that the history has no secrets.
 
-Cloudflare Workers Builds serves `dist/` as static files ([`wrangler.jsonc`](wrangler.jsonc)). A push to `main` updates the live game at [fpvdropship.app](https://fpvdropship.app). Each pull request gets a preview URL in a bot comment, in the form `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
+Cloudflare Workers Builds runs `scripts/version.mjs` and serves `build/` as static files ([`wrangler.jsonc`](wrangler.jsonc)). If the build fails, the old version stays online. A push to `main` updates the live game at [fpvdropship.app](https://fpvdropship.app). Each pull request gets a preview URL in a bot comment, in the form `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
 
-To deploy somewhere else, publish only the contents of `dist/` on a static host with JavaScript MIME support for `.mjs`. Keep the repository root and `.git` outside the public directory.
+To deploy somewhere else, run `npm run offline` and publish only the contents of `build/` on a static host with JavaScript MIME support for `.mjs`. Keep the repository root and `.git` outside the public directory.
 
 ## Contact
 
