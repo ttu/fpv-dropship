@@ -1,8 +1,10 @@
+import { tracks } from './gates.mjs';
 import { hasObjective, levels, missions } from './missions.mjs';
 import { earnsPoints } from './points.mjs';
 import { courseScale } from './scale.mjs';
 import { choices } from './settings.mjs';
 const latest = 50;
+// Only this flight has best laps from older versions.
 const lapCourse = 'circuit';
 // Follow the Leader ends at a fixed time, so a longer flight is better there.
 const longerIsBetter = (course) => course === 'courier';
@@ -16,7 +18,7 @@ export const scoreKind = ({ course, level, topSpeed, speed }) => ({
   speed,
 });
 export const scoreKinds = Object.keys(missions)
-  .filter((course) => hasObjective(course) || course === lapCourse || earnsPoints(course))
+  .filter((course) => hasObjective(course) || tracks[course] || earnsPoints(course))
   .flatMap((course) =>
     (hasObjective(course) ? levels : levels.slice(0, 1)).flatMap((_, i) =>
       choices.topSpeed.flatMap((topSpeed) =>

@@ -15,6 +15,7 @@ import { checkConvoy } from './boarding.mjs';
 import { flightArea, outsideArea } from './bounds.mjs';
 import { newDefence, updateDefence } from './defence.mjs';
 import { entry } from './descent.mjs';
+import { tracks, gateW, gateH, cut, depth } from './gates.mjs';
 import { mountainWind, remaining, sectors } from './meridian.mjs';
 import { heightAt, landscape } from './terrain.mjs';
 import { campaign, missions, contact, kestrel, drills, hasObjective } from './missions.mjs';
@@ -56,28 +57,6 @@ export function rates(value, axis, opt) {
   const rc = a + 14.54 * Math.max(a - 2, 0);
   return clamp((200 * rc * x * (1 - e + e * u ** 3)) / Math.max(0.01, 1 - u * b), -1998, 1998);
 }
-const layout = [
-  [0, 3.55, 16, 0],
-  [1.0, 3.65, 38, 7],
-  [9.2, 5.25, 61, 28],
-  [26, 6.6, 78, 59],
-  [51, 5, 81, 101],
-  [71, 3.55, 67, 144],
-  [76, 4.4, 41, 187],
-  [63, 6.5, 18, 216],
-  [47, 5.5, -2, 211],
-  [37, 3.65, -26, 225],
-  [14, 4.2, -34, 286],
-  [0, 3.55, -18, 345],
-];
-export const gateW = 3.35,
-  gateH = 2.53,
-  cut = 0.46,
-  depth = 0.68;
-export const gates = layout.map(([x, y, z, heading], id) => {
-  let angle = heading * rad;
-  return { x, y, z, s: Math.sin(angle), c: Math.cos(angle), angle, id };
-});
 export const axesFor = (mode) =>
   ['yaw', 'thr', 'roll', 'pitch'].map(
     (_, i) =>
@@ -132,7 +111,7 @@ export function spawn(o, index = 0) {
   const drop = o.course === 'descent',
     space = o.course === 'carrier';
   const practice = o.course === 'pad';
-  const target = gates[index],
+  const target = (tracks[o.course] ?? tracks.circuit)[index],
     ground = !practice && !drop && !space && o.start === 'pad';
   const flying = !practice && !ground && (drop || o.start !== 'hover');
   const k = courseScale(o);
@@ -217,7 +196,7 @@ export function spawn(o, index = 0) {
   basis(s);
   return s;
 }
-function collision(body, oldX, oldZ) {
+function collision(body, gates, oldX, oldY, oldZ) {
   const s = layoutPoint(body),
     r = radius(body);
   for (const a of gates) {
@@ -225,25 +204,33 @@ function collision(body, oldX, oldZ) {
       z = s.z - a.z,
       y = s.y - a.y;
     if (Math.abs(x) > 5 || Math.abs(z) > 5) continue;
-    const d = x * a.s + z * a.c,
-      across = x * a.c - z * a.s,
-      prev = (oldX - a.x) * a.s + (oldZ - a.z) * a.c;
+    const across = x * a.c - z * a.s,
+      u = Math.abs(across),
+      leg = y < a.legTop && Math.abs(u - gateW - 0.16) < 0.15 + r;
+    // The legs of a dive gate are upright below its flat frame.
+    const [nx, ny, nz] = leg ? a.ahead : a.normal,
+      d = x * nx + z * nz + y * ny,
+      prev = (oldX - a.x) * nx + (oldZ - a.z) * nz + (oldY - a.y) * ny;
     if (Math.min(d, prev) > depth + r || Math.max(d, prev) < -r) continue;
-    const u = Math.abs(across),
-      v = Math.abs(y);
+    const [upX, upY, upZ] = a.up,
+      height = x * upX + z * upZ + y * upY,
+      v = Math.abs(height);
     const opening = Math.max(u - gateW, v - gateH, (u + v - (gateW + gateH - cut)) * 0.707107);
-    if (
-      (opening >= -r - 0.005 && opening < 0.4 + r) ||
-      (y < -gateH && Math.abs(u - gateW - 0.16) < 0.15 + r)
-    ) {
+    if (leg || (opening >= -r - 0.005 && opening < 0.4 + r)) {
       // Choose the nearer face of the frame or its bevel in gate coordinates.
-      let face = d < depth / 2 ? [-a.s, 0, -a.c, d + r] : [a.s, 0, a.c, depth + r - d];
+      let face = d < depth / 2 ? [-nx, -ny, -nz, d + r] : [nx, ny, nz, depth + r - d];
       const sx = Math.sign(across),
-        sy = Math.sign(y);
+        sy = Math.sign(height);
       const side = (horizontal, vertical, distance) => {
-        if (distance < face[3]) face = [a.c * horizontal, vertical, -a.s * horizontal, distance];
+        if (distance < face[3])
+          face = [
+            a.c * horizontal + upX * vertical,
+            upY * vertical,
+            upZ * vertical - a.s * horizontal,
+            distance,
+          ];
       };
-      if (y < -gateH && Math.abs(u - gateW - 0.16) < 0.15 + r) {
+      if (leg) {
         side(sx * Math.sign(u - gateW - 0.16 || 1), 0, 0.15 + r - Math.abs(u - gateW - 0.16));
       } else {
         const h = opening === u - gateW ? 1 : opening === v - gateH ? 0 : Math.SQRT1_2;
@@ -378,6 +365,7 @@ export function advance(s, o, dt = step) {
     s.vz *= Math.exp(-dt * 12);
     s.ground = s.vy === 0;
   }
-  if (o.course === 'circuit') collision(s, ox / k, oz / k);
+  const gates = tracks[o.course];
+  if (gates) collision(s, gates, ox / k, oy / k, oz / k);
   if (outsideArea(s)) s.crash = 'Outside flight area';
 }
