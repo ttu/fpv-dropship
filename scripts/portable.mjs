@@ -1,7 +1,6 @@
-// The same document serves offline navigations and the downloadable game.
-// Local HTML readers may run scripts without supporting module loaders.
-import { readFileSync, writeFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+// Builds the page that the service worker shows when there is no connection.
+// It is one document, so the browser cannot mix files from two versions.
+import { readFileSync } from 'node:fs';
 const root = new URL('../dist/', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), 'utf8');
 
@@ -35,27 +34,9 @@ function bundle() {
     const names = [...(used.get(name) ?? [])];
     code.push('modules["' + name + '"]=(()=>{', body, 'return {' + names.join(',') + '};', '})();');
   }
-  code.push('document.getElementById("openHelp").remove();', '})();');
+  code.push('})();');
   return code.join('\n').replace(/<\/script/gi, '<\\/script');
 }
-
-// Show real instructions by default, even when a preview strips scripts.
-// Preserve the deck's dimensions so canvas and touch controls initialize.
-const help = `<aside id="openHelp">
- <article>
-  <b>FPV DROPSHIP</b>
-  <h1>Open the game to fly</h1>
-  <p>This preview hasn’t started the game. The controls need JavaScript.</p>
-  <p><strong>On iPhone or iPad</strong><br>Choose Share → Save to Files → On My iPhone or iPad. Import the file into a JavaScript-enabled HTML viewer such as Sitecase.</p>
-  <p><strong>On a computer</strong><br>Save this file and open it in a browser.</p>
- </article>
-</aside>`;
-const helpStyle = `#openHelp~main{visibility:hidden}
-#openHelp{position:fixed;inset:0;display:grid;overflow:auto;padding:24px;color:#d9ecf4;background:#060f18;line-height:1.55}
-#openHelp article{margin:auto;max-width:28rem;border-top:2px solid #78f7c7;padding:20px 0}
-#openHelp b{font:bold 1rem var(--mono);letter-spacing:.13em;color:#78f7c7}
-#openHelp h1{font-size:1.5rem;line-height:1.2}
-#openHelp strong{color:#92d8ee}`;
 
 export function portableHTML() {
   const result = read('index.html')
@@ -66,11 +47,7 @@ export function portableHTML() {
       () =>
         'href="data:image/svg+xml;base64,' + Buffer.from(read('mark.svg')).toString('base64') + '"',
     )
-    .replace(
-      /<link rel="stylesheet"[^>]+>/,
-      () => '<style>' + read('style.css') + '</style>\n<style>' + helpStyle + '</style>',
-    )
-    .replace('<body>', '<body>\n' + help)
+    .replace(/<link rel="stylesheet"[^>]+>/, () => '<style>' + read('style.css') + '</style>')
     .replace(
       /<div id="offline">[\s\S]*?<\/div>/,
       '<div id="offline"><h2>Offline play</h2><p id="offlineStatus" data-ready>All missions and practice flights are available offline.</p></div>',
@@ -86,7 +63,4 @@ export function portableHTML() {
   )
     throw Error('Unbundled game asset');
   return result;
-}
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  writeFileSync(process.argv[2] ?? 'fpv-dropship-offline.html', portableHTML());
 }

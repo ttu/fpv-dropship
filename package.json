@@ -13,7 +13,7 @@
     "dev": "node scripts/serve.mjs",
     "test": "node --test",
     "e2e": "playwright test",
-    "offline": "node scripts/version.mjs && node scripts/portable.mjs",
+    "offline": "node scripts/version.mjs",
     "version-assets": "node scripts/version.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

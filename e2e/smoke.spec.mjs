@@ -429,7 +429,7 @@ test('the flight tabs and a flight fit on each screen', async ({ page }) => {
   }
 });
 
-test('the standalone file works without a server', async ({ page }, info) => {
+test('the offline page works without a server', async ({ page }, info) => {
   const file = info.outputPath('offline.html');
   writeFileSync(file, portableHTML());
   await page.goto(pathToFileURL(file).href);
