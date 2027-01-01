@@ -765,7 +765,7 @@ function brief() {
   if (hold && type === 'carrier' && m.seconds)
     goal = clock(m.seconds - sim.time) + ' until jump · Ram the hatch at ' + m.ram + '+ km/h.';
   if (hold && type === 'courier')
-    goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the courier.';
+    goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the leader.';
   if (hold && type === 'port')
     goal = clock(remaining(sim)) + ' left. Follow the cyan diamond to the outpost.';
   if (hold && type === 'rescue')
@@ -1049,12 +1049,12 @@ function instruments(range, sim, body) {
       behind = range > limit * 0.8;
     readout(
       'range',
-      clock(left) + ' · Courier ' + range.toFixed(1) + ' / ' + metresText(limit) + ' m',
+      clock(left) + ' · Leader ' + range.toFixed(1) + ' / ' + metresText(limit) + ' m',
     );
     readout(
       'advice',
       sim.launchDelay
-        ? 'Accelerate · Courier leaves in ' + Math.ceil(sim.launchDelay) + ' s'
+        ? 'Accelerate · Leader leaves in ' + Math.ceil(sim.launchDelay) + ' s'
         : sim.lost
           ? 'Catch up · ' + Math.min(left, run.grace - sim.lost).toFixed(1) + ' s'
           : closing

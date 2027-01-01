@@ -39,7 +39,7 @@ for (const [key, { name }] of Object.entries(missions)) {
 for (const [key, text] of [
   ['valley', /^EXIT 1\.\d km · AGL \d+\.\dm · GRID 8\.4m$/],
   ['rescue', /^01:1\d · Patient 1\/3 · \d+ m$/],
-  ['courier', /^\d\d:\d\d · Courier \d+\.\d \/ 19\.6 m$/],
+  ['courier', /^\d\d:\d\d · Leader \d+\.\d \/ 19\.6 m$/],
 ]) {
   test(`${missions[key].name} shows distances with at most one decimal in flight`, async ({
     page,

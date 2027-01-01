@@ -284,7 +284,7 @@ export function courierAt(time, level = 1) {
   };
 }
 
-const strikes = { bridge: 'Bridge strike', rail: 'Bridge strike', pier: 'Pillar strike' };
+const strikes = { bridge: 'Bridge strike', rail: 'Railway strike', pier: 'Pillar strike' };
 export function checkChase(s, dist, dt) {
   const run = chases[s.level - 1],
     p = layoutPoint(s),
@@ -309,15 +309,15 @@ export function checkChase(s, dist, dt) {
     const speed = s.launchDelay
       ? 0
       : (s.scale * ((next.x - c.x) * x + (next.y - c.y) * y + (next.z - c.z) * z)) / dt;
-    resolveContact(s, 'Courier strike', [x, y, z, (2 - dist) * s.scale, speed]);
+    resolveContact(s, 'Leader strike', [x, y, z, (2 - dist) * s.scale, speed]);
     if (s.crash) return;
   }
   if (s.launchDelay) return;
   s.lost = dist > run.range ? s.lost + dt : 0;
-  if (s.lost >= run.grace - 1e-8) s.crash = 'Courier escaped';
+  if (s.lost >= run.grace - 1e-8) s.crash = 'Leader escaped';
   if (s.time >= run.seconds - 1e-8) {
     s.time = run.seconds;
-    if (s.lost) s.crash = 'Courier escaped';
+    if (s.lost) s.crash = 'Leader escaped';
     else s.complete = true;
   }
 }

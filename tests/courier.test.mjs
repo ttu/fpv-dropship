@@ -136,7 +136,7 @@ test('the drone hits a bridge, a pillar and a roof exactly at their edges', () =
   };
   for (const [kind, reason] of [
     ['bridge', 'Bridge strike'],
-    ['rail', 'Bridge strike'],
+    ['rail', 'Railway strike'],
     ['pier', 'Pillar strike'],
     ['roof', 'Building strike'],
   ]) {
@@ -166,7 +166,7 @@ test('recovering before timeout restores tracking, losing it ends the flight wit
   assert.equal(s.lost, 0);
   s.z = -45;
   for (let i = 0; i < chases[2].grace / step; i++) advance(s, o);
-  assert.equal(s.crash, 'Courier escaped');
+  assert.equal(s.crash, 'Leader escaped');
   assert.equal(beginImpact(s, o.course), null);
 });
 test('contact with the courier or a tower registers a recoverable contact', () => {
@@ -174,7 +174,7 @@ test('contact with the courier or a tower registers a recoverable contact', () =
     s = spawn(o);
   s.z = lead * s.scale;
   advance(s, o);
-  assert.equal(s.bump.reason, 'Courier strike');
+  assert.equal(s.bump.reason, 'Leader strike');
   assert.ok(!s.crash);
   const other = spawn(o),
     b = cityAt(3).solids.find((b) => b.z0 === 0);
@@ -205,6 +205,6 @@ test('finishing outside range fails even during the recovery countdown', () => {
     s = spawn(o);
   s.time = chases[0].seconds - step;
   advance(s, o);
-  assert.equal(s.crash, 'Courier escaped');
+  assert.equal(s.crash, 'Leader escaped');
   assert.ok(!s.complete);
 });
