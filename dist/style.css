@@ -1864,27 +1864,47 @@ footer {
   }
 }
 
+/* The choice between missions and practice comes first, so only its tabs are filled. */
+#flightTabs {
+  padding: 14px 20px 4px;
+  gap: 8px;
+  border: none;
+  flex-shrink: 0;
+}
+#flightTabs button {
+  flex: 1;
+  min-height: 52px;
+  border: 1px solid #6f8d99;
+  border-radius: 2px;
+  background: var(--screen);
+  color: var(--paper);
+  font-size: 1.12rem;
+  font-weight: bold;
+}
+#flightTabs button.selected {
+  background: var(--a);
+  border-color: #adffdf;
+  color: #051b20;
+}
 #levels {
   display: flex;
-  padding: 10px 20px 4px;
+  padding: 4px 20px;
   gap: 6px;
   flex-shrink: 0;
 }
 #levels button {
   flex: 1;
-  background: #0b1a23;
-  border: 1px solid #536a74;
-  color: #c3d6e0;
+  border: 1px solid transparent;
+  color: #a9bec9;
   border-radius: 2px;
   min-height: 40px;
   padding: 4px 0;
-  font: bold 0.87rem var(--mono);
+  font: 0.82rem var(--mono);
   text-transform: uppercase;
 }
 #levels button[aria-pressed='true'] {
-  background: var(--a);
-  border-color: #adffdf;
-  color: #051b20;
+  border-color: #6f8d99;
+  color: var(--paper);
 }
 #levelInfo {
   font:
@@ -1903,8 +1923,14 @@ footer {
   text-transform: uppercase;
 }
 @media (orientation: landscape) and (max-height: 480px) {
+  #flightTabs {
+    padding: 8px 16px 6px;
+  }
+  #flightTabs button {
+    min-height: 44px;
+  }
   #levels {
-    padding: 6px 16px 0;
+    padding: 0 16px;
   }
   #levels button {
     min-height: 32px;
@@ -1914,8 +1940,11 @@ footer {
   }
 }
 @media (max-width: 390px) {
+  #flightTabs {
+    padding: 12px 12px 4px;
+  }
   #levels {
-    padding: 10px 12px 4px;
+    padding: 4px 12px;
   }
   #levelInfo {
     margin: 4px 14px;
