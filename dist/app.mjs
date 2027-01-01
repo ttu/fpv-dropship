@@ -762,7 +762,7 @@ function brief() {
   if (hold && type === 'courier')
     goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the courier.';
   if (hold && type === 'port')
-    goal = clock(remaining(sim)) + ' left. Follow the cyan diamond to Meridian.';
+    goal = clock(remaining(sim)) + ' left. Follow the cyan diamond to the outpost.';
   if (hold && type === 'rescue')
     goal = clock(patientTime(sim)) + ' left to reach the clinic with this patient.';
   if (hold && earnsPoints(type)) goal = pointsResult(sim);
@@ -783,7 +783,7 @@ function brief() {
       boardingCue(sim).closing +
       ' km/h at impact';
   } else if (won && type === 'port') {
-    goal = 'Meridian reached in ' + format(sim.time) + '  ·  ' + clock(remaining(sim)) + ' left';
+    goal = 'Outpost reached in ' + format(sim.time) + '  ·  ' + clock(remaining(sim)) + ' left';
   } else if (won && type === 'valley') {
     goal =
       format(sim.time) +
@@ -956,7 +956,7 @@ function meridianGuidance(range, sim, body) {
   const direction = Math.atan2(wind.vx, wind.vz) - Math.atan2(sim.fwd[0], sim.fwd[2]);
   $('drift').style.transform = 'rotate(' + direction + 'rad)';
   $('air').classList.toggle('urgent', wind.shear > 0.07 || wind.exposure > 0.38);
-  readout('range', 'Meridian · ' + distance(Math.hypot(range, dy * sim.scale)));
+  readout('range', 'Outpost · ' + distance(Math.hypot(range, dy * sim.scale)));
   const rock = terrainWarning(body, 'port');
   let cue = '';
   if (rock) cue = 'Terrain · Bank away';

@@ -7,6 +7,8 @@ import {
   campaign,
   practice,
   hasObjective,
+  missions,
+  failedFlightTip,
   nextFlight,
   missionCopy,
   approach,
@@ -15,6 +17,23 @@ import {
 import { navigation, distance } from '../dist/navigation.mjs';
 import { rescues } from '../dist/rescue.mjs';
 import { flightPhase } from '../dist/descent.mjs';
+
+test('missions 1, 3 and 4 have names that say what the player does', () => {
+  assert.equal(missions.port.name, 'Race to the Outpost');
+  assert.equal(missions.descent.name, 'Breach the Planet’s Defenses');
+  assert.equal(missions.carrier.name, 'Board the Enemy Ship');
+  for (const course of campaign)
+    for (const level of [1, 2, 3]) {
+      const texts = [
+        ...Object.values(missionCopy(course, level)),
+        failedFlightTip(
+          { ...spawn({ ...defaults, course, level }), crash: 'Time expired' },
+          course,
+        ),
+      ];
+      assert.doesNotMatch(texts.join(' '), /Meridian|Sable|Wayfarer/i, `${course} ${level}`);
+    }
+});
 
 test('six missions progress from Easy to Hard, then start a fresh run', () => {
   assert.deepEqual(campaign, ['port', 'valley', 'descent', 'carrier', 'courier', 'rescue']);
