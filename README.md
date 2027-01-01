@@ -100,7 +100,7 @@ Each flight, level, top speed and time scale has its own scores. A level with a 
 
 ### Landing practice
 
-[Landing practice on Easy](http://127.0.0.1:8080/?mission=pad&level=1) starts in a level hover at 3.9 m, with the pad 42 m ahead on Standard. Medium and Hard start farther away and to one side. Pitch forward to fly to the pad, and pitch back to brake. Close to the pad, it leaves the picture and the radar shows it. When you hover over the H with default settings, ease throttle to 29% and hold. Leave pitch and roll centered. The HUD adapts the suggested throttle to your hover setting.
+[Landing practice on Easy](http://127.0.0.1:8080/?mission=pad&level=1) starts in a level hover at 3.9 m, with the pad 42 m ahead on Standard. Medium and Hard start farther away and to one side. On Medium, the pad is on a tower, and a landing beside the pad does not count. On Hard, a small pad lies between buildings, behind a glass wall. Fly over the wall, then descend steeply. ALT shows the height above the surface below the drone. That surface is the ground or the top of the tower. Pitch forward to fly to the pad, and pitch back to brake. Close to the pad, it leaves the picture and the radar shows it. When you hover over the H with default settings, ease throttle to 29% and hold. Leave pitch and roll centered. The HUD adapts the suggested throttle to your hover setting.
 
 In mission 3, touch down inside Pad 07 with any hull remaining. The radar turns green over the pad when the ship can survive the current descent rate. A hard touchdown can still damage or destroy the hull. Surviving with even 1% hull completes the mission immediately. The display shows descent and drift in m/s.
 
@@ -168,6 +168,7 @@ Edit the game in `dist/`. The files that players get also have version stamps an
 | `dist/gamepad.mjs` | Rules for gamepads and RC transmitters: channels, setup, throttle, buttons and which input flies |
 | `dist/missions.mjs` | Mission list, objectives and progression |
 | `dist/meridian.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs`, `dist/rescue.mjs` | Mission logic and routes |
+| `dist/landing.mjs` | The pads of Landing practice: tower, buildings, glass wall and their collision geometry |
 | `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
 | `dist/points.mjs` | Rule for the points in Free flight |
 | `dist/scores.mjs` | Rules for scores: which count, the bests, the limit, the check of saved scores and erasing |

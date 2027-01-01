@@ -1,5 +1,5 @@
 import { speedScale } from './boarding.mjs';
-import { destination } from './missions.mjs';
+import { destination, landingFloor } from './missions.mjs';
 import { clearance } from './terrain.mjs';
 
 // Course targets are authored in layout units. Convert them to metres
@@ -22,7 +22,7 @@ export function navigation(s, course) {
       ? range
       : course === 'descent' || course === 'valley'
         ? s.y
-        : clearance(s, course);
+        : clearance(s, course) - landingFloor(s, course);
   return { height, range, kmh };
 }
 export function distance(metres) {
