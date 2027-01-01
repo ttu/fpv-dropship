@@ -134,9 +134,10 @@ test('reduced motion gives a brief impact cue with a stationary camera', () => {
 });
 
 test('the crash effects, physics and all camera modules load from the same build', async () => {
-  const { readFile, readdir } = await import('node:fs/promises');
+  const { readdir } = await import('node:fs/promises');
+  const { generatedFiles } = await import('../scripts/version.mjs');
   const dist = new URL('../dist/', import.meta.url);
-  const html = await readFile(new URL('index.html', dist), 'utf8');
+  const html = generatedFiles()['index.html'];
   const version = html.match(/app\.mjs\?v=(\w+)/)[1];
   const { imports } = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
   for (const file of await readdir(dist)) {

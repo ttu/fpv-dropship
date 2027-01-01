@@ -54,7 +54,7 @@ export function portableHTML() {
     )
     .replace(/<script defer src="install\.js[^"]*"><\/script>\n/, '')
     .replace(
-      /<script type="importmap">[\s\S]*?<\/script>\s*<script type="module"[^>]*><\/script>/,
+      /<script type="module"[^>]*><\/script>/,
       () => '<script>\n' + bundle() + '\n</script>',
     );
   if (

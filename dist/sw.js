@@ -1,6 +1,6 @@
-// Versioned by scripts/version.mjs. Only the static game is cached. Never
+// scripts/version.mjs replaces 'dev' in the published file. Only the static game is cached. Never
 // store responses to page navigations, account requests or login redirects.
-const revision = 'e8f74181fe79';
+const revision = 'dev';
 const base = new URL('./', self.location.href);
 const prefix = 'fpv-dropship:' + base.pathname + ':';
 const cacheName = prefix + revision;
