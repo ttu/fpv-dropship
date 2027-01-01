@@ -58,6 +58,7 @@ test('other failed flights keep their tips', () => {
     ['courier', 'Pillar strike', 'Fly beside the railway, like the leader.'],
     ['carrier', 'Outside flight area', 'Stay with the convoy. Follow the green gates.'],
     ['port', 'Time expired', 'Time ran out. Cut through a gap between the peaks.'],
+    ['narrows', 'Time expired', 'Time ran out. The slot at the radio tower is the shortest way.'],
   ])
     assert.equal(tip(course, crash), expected, `${course}: ${crash}`);
 });

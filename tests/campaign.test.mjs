@@ -35,8 +35,16 @@ test('missions 1, 3 and 4 have names that say what the player does', () => {
     }
 });
 
-test('six missions progress from Easy to Hard, then start a fresh run', () => {
-  assert.deepEqual(campaign, ['port', 'valley', 'descent', 'carrier', 'courier', 'rescue']);
+test('seven missions progress from Easy to Hard, then start a fresh run', () => {
+  assert.deepEqual(campaign, [
+    'port',
+    'valley',
+    'descent',
+    'carrier',
+    'courier',
+    'rescue',
+    'narrows',
+  ]);
   let at = { course: defaults.course, level: defaults.level };
   for (let level = 1; level <= 3; level++) {
     for (const [i, course] of campaign.entries()) {
@@ -44,7 +52,7 @@ test('six missions progress from Easy to Hard, then start a fresh run', () => {
       const m = missionCopy(course, level);
       assert.equal(+m.id, i + 1);
       assert.doesNotMatch(m.tip + m.task, /[{}]/);
-      if (course === 'port') {
+      if (course === 'port' || course === 'narrows') {
         assert.ok(m.seconds > 0);
         if (level > 1) assert.ok(m.seconds < missionCopy(course, level - 1).seconds);
         assert.doesNotMatch(m.task + m.tip, /dock|gate/i);
@@ -130,7 +138,17 @@ test('drone speed stays independent of the pass distance scale and stops in a ho
   const current = navigation(s, 'valley');
   assert.ok(current.kmh > 40 && current.kmh < 50);
   assert.ok(Math.abs(initial.range - current.range - s.z) < 1e-6);
-  for (const course of ['valley', 'port', 'pad', 'carrier', 'free', 'city', 'harbor', 'circuit']) {
+  for (const course of [
+    'valley',
+    'port',
+    'narrows',
+    'pad',
+    'carrier',
+    'free',
+    'city',
+    'harbor',
+    'circuit',
+  ]) {
     assert.equal(navigation(spawn({ ...defaults, course, start: 'hover' }), course).kmh, 0);
   }
 });
