@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults, rad } from '../dist/flight.mjs';
 import { areaWarning } from '../dist/bounds.mjs';
+import { hides } from '../dist/scenery.mjs';
 import { steer } from './sticks.mjs';
 import {
   checkConvoy,
@@ -126,7 +127,7 @@ test('a ram requires forward closing speed at the marked hatch', () => {
 });
 // Use only stick inputs, like the ground course tests. Bank through
 // each bend, use throttle for the altitude changes and lead the hatch.
-function pilot(level, rush = false, topSpeed = defaults.topSpeed) {
+function pilot(level, rush = false, topSpeed = defaults.topSpeed, watch = () => {}) {
   const o = { ...opts, level, topSpeed },
     s = spawn(o),
     run = runs[level - 1],
@@ -134,12 +135,13 @@ function pilot(level, rush = false, topSpeed = defaults.topSpeed) {
   const point = (p) => ({ x: p.x * k, y: p.y * k, z: p.z * k });
   const gates = run.gates.map((g) => ({ ...g, ...point(g) })),
     end = run.end * k;
-  const points = [{ x: 0, y: 0, z: 0 }, ...gates];
+  // Fly straight on until the end of the wreck, then turn to the hatch.
+  const wreck = run.objects.find((b) => b.kind === 'wreck');
+  const points = [{ x: 0, y: 0, z: 0 }, ...gates, point({ ...wreck, z: wreck.z1 })];
   for (let i = 0; i < 105 / step && !s.crash && !s.complete; i++) {
     if (i % 24 === 0) {
       const n = s.defence.next;
-      const pace =
-        k === 1 ? [17, 16, 11, 14, 14, 14, 12.5, 14, 15] : [16, 15, 10.5, 14, 14, 14, 12.5, 14, 15];
+      const pace = [k === 1 ? 17 : 16, k === 1 ? 16 : 15, 11, 14, 14, 14, 14, 14, 12.5, 14, 15];
       const speed = rush
         ? 18 * k
         : n === gates.length
@@ -167,10 +169,12 @@ function pilot(level, rush = false, topSpeed = defaults.topSpeed) {
           2 * (pos(-0.15) - s[axis])
         );
       };
-      steer(s, o, follow('x'), follow('y'), speed - s.vz);
+      // Speed up gently, so the camera does not point at the floor of the wreck.
+      steer(s, o, follow('x'), follow('y'), Math.min(4, speed - s.vz));
     }
     const next = s.defence.next;
     advance(s, o);
+    watch(s);
     if (!rush) assert.equal(areaWarning(s), '');
     if (rush && s.bump.count) break;
     if (next !== s.defence.next && gates[next].patrol)
@@ -189,6 +193,7 @@ test('a pilot can time all the patrols and ram the Wayfarer on every level', () 
       if (level === 3) assert.ok(s.time < runs[2].seconds);
       assert.equal(s.defence.cleared, s.defence.gates.length);
       assert.equal(s.defence.hull, 100);
+      assert.equal(s.bump.count, 0);
       assert.ok(boardingCue(s).closing >= runs[level - 1].ram);
     }
 });
@@ -204,7 +209,7 @@ test('convoy collision follows the frigate silhouette and the cargo', () => {
         advance(s, o);
         assert.equal(s.bump.reason, 'Cargo strike');
         assert.ok(!s.crash);
-      } else {
+      } else if (b.type === 'escort') {
         const p = escortAt(b, step),
           { length, height, beam } = b.size;
         const hit = (u, v) =>
@@ -231,6 +236,130 @@ test('convoy collision follows the frigate silhouette and the cargo', () => {
   }
 });
 
+const passages = (run) => run.objects.filter((b) => b.type === 'passage');
+const at = (x, y, z) => ({ x0: x, x1: x, base: y, height: y, z0: z, z1: z });
+const clearView = (run, eye, target) =>
+  passages(run).every(({ solids }) => !solids.some((b) => hides(b, eye, target)));
+// The camera sees a point if it is on the screen, as in `draw` in view.mjs.
+function onScreen(s, [w, h], x, y, z) {
+  const tilt = defaults.tilt * rad,
+    k = s.scale,
+    d = [x - s.x / k, y - s.y / k, z - s.z / k],
+    dot = (v) => d[0] * v[0] + d[1] * v[1] + d[2] * v[2],
+    up = dot(s.up) * Math.cos(tilt) - dot(s.fwd) * Math.sin(tilt),
+    ahead = dot(s.fwd) * Math.cos(tilt) + dot(s.up) * Math.sin(tilt),
+    f =
+      (w > h ? Math.min(w, h * 2.15) : Math.min(w * 1.31, h)) /
+      (2 * Math.tan((defaults.view * rad) / 2)),
+    px = w / 2 + (f * dot(s.right)) / ahead,
+    py = (w > h ? 0.5 : 0.39) * h - (f * up) / ahead;
+  return ahead > 0 && px > 0 && px < w && py > 0 && py < h;
+}
+
+test('the drone hits a big ship exactly where the ship is', () => {
+  for (const [tier, run] of runs.entries())
+    for (const { solids, kind } of passages(run))
+      for (const b of solids) {
+        const lows = [b.x0, b.base, b.z0],
+          highs = [b.x1, b.height, b.z1];
+        for (let axis = 0; axis < 3; axis++)
+          for (const end of [0, 1])
+            for (const u of [0.1, 0.5, 0.9]) {
+              const strike = (gap) => {
+                const s = spawn({ ...opts, level: tier + 1 });
+                const p = lows.map((low, i) => low + u * (highs[i] - low));
+                p[axis] = end ? highs[axis] + gap : lows[axis] - gap;
+                const beside = solids.some(
+                  (o) =>
+                    o !== b &&
+                    p[0] > o.x0 - 0.5 &&
+                    p[0] < o.x1 + 0.5 &&
+                    p[1] > o.base - 0.5 &&
+                    p[1] < o.height + 0.5 &&
+                    p[2] > o.z0 - 0.5 &&
+                    p[2] < o.z1 + 0.5,
+                );
+                if (beside) return null;
+                Object.assign(s, { x: p[0] * s.scale, y: p[1] * s.scale, z: p[2] * s.scale });
+                checkConvoy(s, s.z);
+                return s.bump.reason;
+              };
+              const near = strike(0.2);
+              if (near === null) continue;
+              assert.equal(near, kind === 'wreck' ? 'Wreck strike' : 'Ship strike');
+              assert.equal(strike(0.3), '');
+            }
+      }
+});
+
+test('crossing ships and cargo never touch the big ships', () => {
+  for (const run of runs)
+    for (const b of run.objects) {
+      if (b.type === 'passage') continue;
+      const reach =
+        b.type === 'cargo'
+          ? [-b.d / 2, b.d / 2]
+          : [-(escortHull.depth + 55 * rake) * b.size.beam, escortHull.depth * b.size.beam];
+      for (const p of passages(run))
+        assert.ok(b.z + reach[1] < p.z0 || b.z + reach[0] > p.z1, `${b.type} at ${b.z}`);
+    }
+});
+
+test('the route lights between the gates never lead into a big ship', () => {
+  for (const run of runs)
+    for (const [i, b] of run.gates.entries())
+      if (i) assert.ok(clearView(run, run.gates[i - 1], at(b.x, b.y, b.z)), `gate ${i + 1}`);
+});
+
+test('the route leads past a big ship, through a trench and a wreck, and the way out shows', () => {
+  for (const [tier, run] of runs.entries()) {
+    const kinds = passages(run).map((p) => p.kind);
+    assert.deepEqual(kinds, [...(tier ? ['trench'] : []), 'ships', 'wreck']);
+    const wreck = passages(run).at(-1),
+      seconds = Object.fromEntries(kinds.map((kind) => [kind, 0]));
+    let engines = 0;
+    pilot(tier + 1, false, defaults.topSpeed, (s) => {
+      const [x, y, z] = [s.x / s.scale, s.y / s.scale, s.z / s.scale];
+      for (const { kind, solids } of passages(run)) {
+        // The parts of the ships at the height of the drone, on its left and right.
+        const walls = solids.filter((b) => z > b.z0 && z < b.z1 && y > b.base && y < b.height);
+        if (!walls.some((b) => b.x1 < x) || !walls.some((b) => b.x0 > x)) continue;
+        seconds[kind] += step;
+        if (walls.every((b) => b.kind === 'engine')) engines += step;
+      }
+      if (z > wreck.z0 && z < wreck.z1 - 3) {
+        assert.ok(clearView(run, { x, y, z }, at(wreck.x, wreck.y, wreck.z1)));
+        for (const size of [
+          [360, 740],
+          [740, 360],
+          [1280, 800],
+        ])
+          assert.ok(onScreen(s, size, wreck.x, wreck.y, wreck.z1), `L${tier + 1} ${size} z ${z}`);
+      }
+    });
+    for (const kind of kinds) assert.ok(seconds[kind] > 0.5, kind + ' ' + seconds[kind]);
+    if (tier) assert.ok(engines > 0.5);
+  }
+});
+
+test('on Easy the next gate shows on a phone 2 to 3 seconds before each turn', () => {
+  const run = runs[0],
+    flight = [],
+    passed = [];
+  pilot(1, false, defaults.topSpeed, (s) => {
+    if (s.defence.next > passed.length) passed.push(s.time);
+    flight.push({ ...s });
+  });
+  for (const [i, time] of passed.slice(0, -1).entries()) {
+    const { x, y, z } = run.gates[i + 1];
+    for (const s of flight.filter((s) => s.time >= time - 3 && s.time <= time - 2)) {
+      assert.ok(onScreen(s, [360, 740], x, y, z), `gate ${i + 2}`);
+      const eye = { x: s.x / s.scale, y: s.y / s.scale, z: s.z / s.scale };
+      assert.ok(clearView(run, eye, at(x, y, z)), `gate ${i + 2} is behind a ship`);
+    }
+  }
+});
+
 test('only Hard has a jump deadline and hovering cannot postpone it', () => {
   for (const level of [1, 2, 3]) {
     const o = { ...opts, level, start: 'hover' },
@@ -253,7 +382,7 @@ test('only Hard has a jump deadline and hovering cannot postpone it', () => {
 test('Hard requires precision, changes altitude and cannot be finished at launch speed', () => {
   const hard = runs[2],
     medium = runs[1];
-  assert.equal(hard.gates.length, 9);
+  assert.equal(hard.gates.length, 11);
   assert.ok(
     hard.gates.every(
       (g) =>

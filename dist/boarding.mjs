@@ -123,9 +123,9 @@ function insideProfile(outline, u, v) {
 // Sparse traffic by gate index. Empty stretches let the pilot line up
 // before the next crossing. Hard adds a second ship behind each opening.
 const traffic = [
-  { 1: [23, 'right'], 3: [51, 'down'] },
-  { 1: [23, 'left'], 2: [36, 'up'], 4: [62, 'right'] },
-  { 1: [10.4, 'right'], 2: [19.3, 'left'], 4: [27.1, 'up'], 6: [41.2, 'down'], 8: [49.5, 'right'] },
+  { 1: [23, 'right'], 4: [51, 'down'] },
+  { 1: [23, 'left'], 2: [36, 'up'], 6: [64, 'right'] },
+  { 1: [10.4, 'right'], 2: [19.3, 'left'], 4: [27.1, 'up'], 7: [41.2, 'down'], 9: [49.5, 'right'] },
 ];
 export function gapTiming(g, time) {
   const p = g.patrol;
@@ -201,17 +201,89 @@ function formation(g, tier, index, objects) {
   }
 }
 
+// Half the width and height of the way past the big ships, for each level.
+const openings = [
+  [12, 9],
+  [8, 6.5],
+  [5.2, 4.2],
+];
+// Each row is a solid part: kind, x0, x1, base, height, z0, z1. The offsets start at
+// the center of the way. No two parts overlap, because the drawing order needs that.
+// An engine is a little farther from the center than the wall before it, so a drone
+// that slides along the wall does not hit the front of the engine.
+function sideShip(side, w, start, end) {
+  return [
+    ['hull', 3, 15, -11, 5, start, start + 10],
+    ['plate', 0, 20, -14, 10, start + 10, end - 8],
+    ['hull', 3, 16, -22, -14, start + 14, end - 12],
+    ['tower', 4, 12, 10, 25, start + 20, end - 12],
+    ['engine', 2, 11, -10, 6, end - 8, end],
+  ].map(([kind, near, far, ...rest]) => {
+    const [a, b] = [side * (w + near), side * (w + far)];
+    return [kind, Math.min(a, b), Math.max(a, b), ...rest];
+  });
+}
+function trenchShip(w, h, start, end) {
+  const stern = end - 18;
+  return [
+    ['hull', -w - 7, w + 7, -h - 8, -h - 2, start, start + 12],
+    ['hull', -w - 11, w + 11, -h - 10, -h, start + 12, stern],
+    ['plate', -w - 11, -w, -h, h, start + 16, stern],
+    ['plate', w, w + 11, -h, h, start + 16, stern],
+    ['hull', -w - 9, -w - 3, h, h + 3, start + 22, start + 34],
+    ['tower', w + 3, w + 10, h, h + 12, stern - 24, stern - 6],
+    ['engine', -w - 10, -w - 0.5, -h - 3, h + 4, stern, end],
+    ['engine', w + 0.5, w + 10, -h - 3, h + 4, stern, end],
+  ];
+}
+function wreck(w, h, start, end) {
+  const middle = (start + end) / 2;
+  return [
+    ['wreck', -w - 5, w + 5, -h - 5, -h, start, end],
+    ['wreck', -w - 4, -w, -h, h, start, end - 5],
+    ['wreck', w, w + 4, -h, h, start + 5, end],
+    ['wreck', -w - 5, w + 5, h, h + 4, start + 3, middle - 2],
+    ['wreck', -w - 5, w + 5, h, h + 4, middle + 2, end],
+    ['wreck', -w - 2, w - 2, h + 4, h + 9, start + 6, middle - 4],
+    ['wreck', w + 9, w + 13, -h, -h + 5, start + 2, start + 9],
+    ['wreck', -w - 14, -w - 9, h - 2, h + 3, middle, middle + 6],
+  ];
+}
+function passage(kind, x, y, rows) {
+  const solids = rows.map(([kind, x0, x1, base, height, z0, z1]) => ({
+    kind,
+    x0: x + x0,
+    x1: x + x1,
+    base: y + base,
+    height: y + height,
+    z0,
+    z1,
+  }));
+  const z0 = Math.min(...solids.map((b) => b.z0)),
+    z1 = Math.max(...solids.map((b) => b.z1));
+  return { type: 'passage', kind, x, y, z: (z0 + z1) / 2, z0, z1, solids };
+}
+
+// A gate is x, y and the distance z from launch along the convoy axis. A gate
+// with `true` is between or inside the big ships, so it has the size of the opening.
 export const runs = [
   {
     gap: 26,
     ram: 30,
     width: 9,
     height: 6,
+    end: 546,
     turns: [
-      [16, 0],
-      [-15, 0],
-      [16, 0],
-      [-15, 0],
+      [16, 0, 92],
+      [-15, 0, 202],
+      [4, 0, 250, true],
+      [4, 0, 375, true],
+      [-15, 0, 422],
+      [0, 0, 458, true],
+    ],
+    passages: ([w, h]) => [
+      passage('ships', 4, 0, [...sideShip(1, w, 234, 352), ...sideShip(-1, w, 290, 385)]),
+      passage('wreck', 0, 0, wreck(w, h, 458, 504)),
     ],
   },
   {
@@ -219,47 +291,68 @@ export const runs = [
     ram: 40,
     width: 7.5,
     height: 5,
+    end: 640,
     turns: [
-      [17, 0],
-      [-17, 6],
-      [17, -6],
-      [-17, 5],
-      [16, 0],
+      [17, 0, 92],
+      [-17, 6, 194],
+      [17, -6, 296],
+      [2, 4, 346, true],
+      [2, 4, 418, true],
+      [-10, 0, 462, true],
+      [16, 0, 516],
+      [0, 0, 552, true],
+    ],
+    passages: ([w, h]) => [
+      passage('trench', 2, 4, trenchShip(w, h, 328, 418)),
+      passage('ships', -10, 0, [...sideShip(1, w, 438, 476), ...sideShip(-1, w, 430, 488)]),
+      passage('wreck', 0, 0, wreck(w, h, 552, 592)),
     ],
   },
   // Hard alternates switchbacks with two same-side vertical reversals.
-  // Third coordinate is the distance from launch along the convoy axis.
   {
     gap: 22,
     ram: 58,
     width: 4.2,
     height: 2.9,
     seconds: 60,
+    end: 786,
     turns: [
       [-20, 6, 92],
       [21, -12, 175],
       [-18, 14, 254],
       [-12, -15, 316],
       [24, 8, 388],
-      [-22, -9, 478],
-      [17, 16, 558],
-      [12, -13, 620],
-      [-19, 7, 696],
+      [8, -4, 440, true],
+      [8, -4, 502, true],
+      [-12, 12, 558],
+      [6, -10, 620, true],
+      [-10, 5, 696],
+      [1, -1, 728, true],
+    ],
+    passages: ([w, h]) => [
+      passage('trench', 8, -4, trenchShip(w, h, 422, 502)),
+      passage('ships', 6, -10, [...sideShip(1, w, 584, 656), ...sideShip(-1, w, 600, 640)]),
+      passage('wreck', 1, -1, wreck(w, h, 728, 754)),
     ],
   },
-].map((run, tier) => {
-  const objects = [],
+].map(({ passages, ...run }, tier) => {
+  const objects = passages(openings[tier]),
     gates = [];
-  for (const [i, [x, y, z = 92 + i * (110 - 8 * tier)]] of run.turns.entries()) {
-    const side = -Math.sign(x);
-    const gate = { x, y, z, halfWidth: [13, 10.5, 4.5][tier], halfHeight: [10, 8, 3.4][tier] };
+  for (const [i, [x, y, z, inside]] of run.turns.entries()) {
+    const [halfWidth, halfHeight] = inside
+      ? openings[tier].map((half) => half - 1)
+      : [
+          [13, 10],
+          [10.5, 8],
+          [4.5, 3.4],
+        ][tier];
+    const gate = { x, y, z, halfWidth, halfHeight };
     gates.push(gate);
     formation(gate, tier, i, objects);
-    if (!gate.patrol) {
-      const edge = x - side * (run.gap + 9);
+    if (!gate.patrol && !inside) {
       objects.push({
         type: 'cargo',
-        x: edge,
+        x: x + Math.sign(x) * (run.gap + 9),
         y: y + (i % 2 ? -26 : 19),
         z: z + 30,
         w: 14,
@@ -268,15 +361,14 @@ export const runs = [
       });
     }
   }
-  const end = gates.at(-1).z + (tier === 2 ? 90 : 124);
-  return { ...run, objects, gates, end };
+  return { ...run, objects, gates };
 });
 
 // The flagship maintains a steady diagonal course through the final run.
 export function wayfarer(t, level = 1) {
   const [arrival, duration, vx, vy] = [
     [58, 115, 0.32, -0.12],
-    [68, 100, -0.54, 0.18],
+    [70, 100, -0.54, 0.18],
     [54, 60, 1.15, -0.52],
   ][level - 1];
   const elapsed = Math.min(duration, t) - arrival;
@@ -303,6 +395,21 @@ export function boardingCue(s) {
   return { run, target, next, aim: run.gates[next] ?? target, closing };
 }
 
+function passageFace({ solids, z0, z1 }, p, k, r) {
+  if (p.z < z0 - r || p.z > z1 + r) return null;
+  for (const b of solids)
+    if (
+      p.x > b.x0 - r &&
+      p.x < b.x1 + r &&
+      p.y > b.base - r &&
+      p.y < b.height + r &&
+      p.z > b.z0 - r &&
+      p.z < b.z1 + r
+    )
+      return boxFace(p, k, r, b.x0, b.x1, b.base, b.height, b.z0, b.z1);
+  return null;
+}
+
 // The shared FPV integrator has already moved the dropship this tick.
 export function checkConvoy(s, oldZ) {
   const run = runs[s.level - 1];
@@ -318,6 +425,10 @@ export function checkConvoy(s, oldZ) {
       if (Math.abs(pos.z - b.z) > 16 * b.size.beam || !escortHit(escortAt(b, s.time), pos))
         continue;
       resolveContact(s, 'Escort strike', escortFace(escortAt(b, s.time), pos, s.scale));
+    } else if (b.type === 'passage') {
+      const face = passageFace(b, pos, s.scale, r);
+      if (!face) continue;
+      resolveContact(s, b.kind === 'wreck' ? 'Wreck strike' : 'Ship strike', face);
     } else {
       if (
         Math.abs(pos.z - b.z) > b.d / 2 + r ||

@@ -136,7 +136,12 @@ test('each flight, level, top speed and time scale has its own scores', () => {
 test('only the levels with a new route start a new list, and their old scores stay saved', () => {
   const key = (course, level) => `vector.scores.${course}.${level}.80.1`,
     old = [{ value: 90, at: noon }],
-    changed = [kindOf('descent'), kindOf('pad', { level: 2 }), kindOf('pad', { level: 3 })];
+    changed = [
+      kindOf('descent'),
+      kindOf('pad', { level: 2 }),
+      kindOf('pad', { level: 3 }),
+      ...[1, 2, 3].map((level) => kindOf('carrier', { level })),
+    ];
   for (const kind of scoreKinds.filter(({ topSpeed, speed }) => topSpeed === 80 && speed === 1))
     if (!changed.some(({ course, level }) => kind.course === course && kind.level === level))
       assert.equal(scoresKey(kind), key(kind.course, kind.level));

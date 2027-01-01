@@ -8,7 +8,7 @@ import {
   cableRadius,
   canyonCenter,
 } from './harbor.mjs';
-import { harborScene, farToNear, hides } from './scenery.mjs';
+import { harborScene, orderTree, farToNear, hides } from './scenery.mjs';
 import { nearbyBlocks, blockSize, inCity } from './urban.mjs';
 import { clinic, rescues, rescueTarget } from './rescue.mjs';
 import { courierAt, chases, cityAt } from './courier.mjs';
@@ -277,6 +277,20 @@ for (const [x, z] of river)
 for (let x = -170; x < 300; x += 24)
   harborReflections.push([x, 41, -110, amber], [x, 34, 170, ice], [x, 56, 170, ice]);
 for (let z = -280; z < 300; z += 24) harborReflections.push([railX, 18.5, z, ice]);
+// The big ships in the convoy: side, front, top and edge color, and the color of the lights.
+const shipStyles = {
+  hull: ['#0c2433', '#0f2b3c', '#16384b', '#5f98ab', blue],
+  plate: ['#0f2c3e', '#143447', '#1a4054', '#92dfef', ice],
+  tower: ['#173647', '#1d4154', '#26526a', '#92dfef', ice],
+  engine: ['#10283c', '#16344c', '#1d4463', '#6fb4ff', blue],
+  wreck: ['#2a2322', '#352b27', '#40342d', '#b98a63', amber],
+};
+// The parts of a passage never change, so each passage needs its drawing order only once.
+const shipOrders = new Map(
+  runs.flatMap(({ objects }) =>
+    objects.filter((b) => b.type === 'passage').map((b) => [b, orderTree(b.solids)]),
+  ),
+);
 // These plates are drawn in hull coordinates so they mirror with the ship.
 const prow = [
   [1, 0],
@@ -2024,10 +2038,12 @@ export function renderer(canvas) {
     c.restore();
     // Hulls are much longer than their separation along the route. Sort
     // by depth rather than distance to a bow that may be far off screen.
-    const distanceTo = (b) => Math.abs(b.z - eye.z);
+    const distanceTo = (b) =>
+      b.type === 'passage' ? Math.max(b.z0 - eye.z, eye.z - b.z1, 0) : Math.abs(b.z - eye.z);
     const visible = run.objects
       .map((b) => (b.type === 'escort' ? escortAt(b, eye.time) : b))
       .filter((b) => {
+        if (b.type === 'passage') return boundsVisible(shipOrders.get(b));
         if (b.type !== 'escort') return cam(b.x, b.y, b.z)[2] > -12;
         const half = 27.5 * b.size.length;
         return cam(b.x + b.side * half, b.y, b.z)[2] > -half - 22;
@@ -2038,8 +2054,82 @@ export function renderer(canvas) {
       if (!alpha) continue;
       c.save();
       c.globalAlpha = alpha;
-      mission('carrier', playing, b);
+      if (b.type === 'passage') passage(b);
+      else mission('carrier', playing, b);
       c.restore();
+    }
+  }
+  function passage(p) {
+    // The way out of the wreck is lit, so it shows from the other end.
+    const exit = p.kind === 'wreck' && cam(p.x, p.y, p.z1);
+    if (exit) glow(exit, clamp((f * 14) / exit[2], 4, 0.5 * w), mint);
+    farToNear(shipOrders.get(p), eye, boundsVisible, shipPart);
+    if (exit && eye.z < p.z1) {
+      const [floor, left, right, roof] = p.solids;
+      const corner = (x, y) => cam(x, y, p.z1);
+      face(
+        [
+          corner(left.x1, floor.height),
+          corner(right.x0, floor.height),
+          corner(right.x0, roof.base),
+          corner(left.x1, roof.base),
+        ],
+        null,
+        mint,
+        2.4,
+      );
+    }
+  }
+  // Draws the sides of a box that face the eye, with lights and ribs that show the speed.
+  function shipPart({ x0, x1, base, height, z0, z1, kind }) {
+    const [side, front, top, edge, light] = shipStyles[kind],
+      away = Math.max(z0 - eye.z, eye.z - z1, 0),
+      lw = clamp((f * 0.2) / (away + 1), 0.7, 1.6);
+    const ribs = (from, to) => {
+      if (away > 90) return;
+      c.beginPath();
+      for (let z = Math.ceil(z0 / 6) * 6; z < z1; z += 6) segment(from(z), to(z));
+      stroke(edge + '70', lw);
+    };
+    const exhaust = () => {
+      const p = cam((x0 + x1) / 2, (base + height) / 2, z1);
+      if (kind === 'engine') glow(p, clamp((f * 18) / p[2], 4, w), blue);
+    };
+    // From ahead, the engine hides the middle of its exhaust.
+    if (eye.z <= z1) exhaust();
+    for (const z of [z0, z1])
+      if (z === z0 ? eye.z < z0 : eye.z > z1)
+        face(
+          [cam(x0, base, z), cam(x1, base, z), cam(x1, height, z), cam(x0, height, z)],
+          front,
+          edge,
+          lw,
+        );
+    if (eye.z > z1) exhaust();
+    for (const x of [x0, x1]) {
+      if (x === x0 ? eye.x >= x0 : eye.x <= x1) continue;
+      face(
+        [cam(x, base, z0), cam(x, base, z1), cam(x, height, z1), cam(x, height, z0)],
+        side,
+        edge,
+        lw,
+      );
+      ribs(
+        (z) => cam(x, base, z),
+        (z) => cam(x, height, z),
+      );
+      for (const t of kind === 'engine' || kind === 'tower' ? [0.25, 0.5, 0.75] : [0.5]) {
+        const y = base + t * (height - base);
+        line(cam(x, y, z0), cam(x, y, z1), light, 1.6 * lw);
+      }
+    }
+    for (const y of [base, height]) {
+      if (y === base ? eye.y >= base : eye.y <= height) continue;
+      face([cam(x0, y, z0), cam(x1, y, z0), cam(x1, y, z1), cam(x0, y, z1)], top, edge, lw);
+      ribs(
+        (z) => cam(x0, y, z),
+        (z) => cam(x1, y, z),
+      );
     }
   }
   function approachHud() {

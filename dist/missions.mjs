@@ -66,6 +66,7 @@ export const missions = {
     brief: 'Carry the boarding team through the escort fleet and breach the enemy ship.',
     tip: 'Pitch forward for speed. Use throttle to hold height. Cross on green. Each miss costs 25% hull. Ram at {ram}+ km/h.',
     finish: 'Hull breached',
+    routes: [2, 2, 2],
     height: 0,
   },
   courier: { id: '05', name: 'Follow the Leader', finish: 'Courier tracked', height: flightHeight },
@@ -368,9 +369,11 @@ export function failedFlightTip(s, type) {
             ? 'Avoid the escorts and fly through the green frames.'
             : s.crash === 'Escort strike'
               ? 'Pitch back to brake. Adjust throttle to hold height until the gap opens.'
-              : s.crash === 'Outside flight area'
-                ? 'Stay with the convoy. Follow the green gates.'
-                : 'Bank toward the green gate. Level out as you clear the gap.';
+              : s.crash === 'Ship strike' || s.crash === 'Wreck strike'
+                ? 'Slow down before the opening. Line up with the green gate at its entrance.'
+                : s.crash === 'Outside flight area'
+                  ? 'Stay with the convoy. Follow the green gates.'
+                  : 'Bank toward the green gate. Level out as you clear the gap.';
   } else if (type === 'port') {
     return s.crash === 'Time expired'
       ? 'Time ran out. Cut through a gap between the peaks.'
