@@ -71,7 +71,7 @@ export const missions = {
     name: 'Free flight',
     task: 'Fly the passes or skim the ridgelines.',
     brief: 'Fly between peaks and practice low passes. Watch your clearance over the slopes.',
-    tip: 'Fly below 10 m and faster than 20 km/h to earn points. Lower and faster earns more.',
+    tip: 'Fly less than 10 m from any surface and faster than 20 km/h to earn points. Closer and faster earns more.',
   },
   pad: {
     id: '',
@@ -102,7 +102,7 @@ export const missions = {
     task: 'Fly under the tall bridges, along the track and through the canyon.',
     brief:
       'Explore an open harbor at night. Fly under the tall bridges, along the raised train track and through the canyon in the west.',
-    tip: 'Fly below 10 m and faster than 20 km/h to earn points. Lower and faster earns more.',
+    tip: 'Fly less than 10 m from any surface and faster than 20 km/h to earn points. Closer and faster earns more.',
     height: 12,
   },
 };

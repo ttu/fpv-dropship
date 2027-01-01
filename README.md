@@ -75,7 +75,7 @@ After a flight, the game shows its time or points and the best of today, of the 
 - Free flight scores points. A crash, leaving the flight area, a reset or choosing another flight ends the flight, and its points always count. All difficulty levels share one list.
 - City Free Flight has no score.
 
-In Free flight and Harbor Free Flight, each metre flown earns (10 − height in m) × (speed in km/h ÷ 100) points. The height is ALT on the display. You earn no points at 10 m or higher, below 20 km/h, or while the drone touches the ground and for a moment after.
+In Free flight and Harbor Free Flight, each metre flown earns (10 − distance in m) × (speed in km/h ÷ 100) points. The distance goes to the nearest surface in any direction, so a mountainside counts like flat ground. ALT still shows the height above the ground. You earn no points at 10 m or more from every surface, below 20 km/h, or while the drone touches a surface and for a moment after.
 
 Each flight, level, top speed and time scale has its own scores. The game keeps the latest 50 of each, and also the current bests. A best lap from an older version has no date, so it counts only as best ever.
 
@@ -95,7 +95,7 @@ A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 se
 
 ### Harbor Free Flight
 
-Open [Harbor Free Flight](http://127.0.0.1:8080/?mission=harbor) or select it under Practice. It is one fixed place, about 600 m across on Standard. The flight starts in an avenue between tall buildings and leads out over the water. Tall bridges cross open water, and a raised train track runs from south to north. In the west, a small canyon runs between rocky hills, with bridges from rim to rim. The flight area ends about 310 m from the center on Standard, and at a height of 350 m. The game shows a warning first. Points count the height above the ground or the water, not above a bridge.
+Open [Harbor Free Flight](http://127.0.0.1:8080/?mission=harbor) or select it under Practice. It is one fixed place, about 600 m across on Standard. The flight starts in an avenue between tall buildings and leads out over the water. Tall bridges cross open water, and a raised train track runs from south to north. In the west, a small canyon runs between rocky hills, with bridges from rim to rim. The flight area ends about 310 m from the center on Standard, and at a height of 350 m. The game shows a warning first. Points also count the distance to roofs, walls, bridges and all other solid objects.
 
 ### Bring Them Home
 

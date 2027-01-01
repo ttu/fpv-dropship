@@ -73,3 +73,16 @@ export function boxFace(p, k, r, x0, x1, y0, y1, z0, z1) {
   face[i >> 1] = i % 2 ? 1 : -1;
   return face;
 }
+
+// The distance from the point x, y, z to the straight line that starts at a and ends at b.
+export function segmentDistance(x, y, z, a, b) {
+  const dx = b[0] - a[0],
+    dy = b[1] - a[1],
+    dz = b[2] - a[2],
+    along = (x - a[0]) * dx + (y - a[1]) * dy + (z - a[2]) * dz,
+    t = Math.max(0, Math.min(1, along / (dx * dx + dy * dy + dz * dz))),
+    ox = x - a[0] - t * dx,
+    oy = y - a[1] - t * dy,
+    oz = z - a[2] - t * dz;
+  return Math.sqrt(ox * ox + oy * oy + oz * oz);
+}
