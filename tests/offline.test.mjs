@@ -33,6 +33,16 @@ test('offline document embeds the current module graph, style and icon without n
   );
 });
 
+test('the offline game does not offer to install the app', () => {
+  assert.ok(index.includes('id="install"') && index.includes('id="installHelp"'));
+  assert.doesNotMatch(
+    pack.html,
+    /id="install|Install the app|Install now|Plays offline too|Add to Home|Website only/,
+  );
+  assert.match(pack.html, /<section id="app" hidden>\s*<div id="offline"><h2>Offline play<\/h2>/);
+  assert.ok(pack.html.includes('id="warning"'));
+});
+
 test('the offline script loads all bundled dependencies without a module loader', () => {
   const script = pack.html.match(/<script>\n([\s\S]*)\n<\/script>/)[1];
   // Stop just before the UI entry point, after executing the actual bundle.

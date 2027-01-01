@@ -16,11 +16,28 @@ For the lightest load, combine Eco with **Video signal → Clean**. Select Balan
 
 ## Play offline
 
-In the hosted game, choose **Flight settings → Flight → Download offline game**, or build the file with `npm run offline`. Open `fpv-dropship-offline.html` in a current desktop browser. It includes all missions and practice modes. No server, network connection or Node.js installation is needed for this file. Local progress and settings are separate from the website and depend on browser storage for local files. Keep the file in the same location.
+On a phone or tablet, install the game as an app. The app opens without the bars of the browser and also works offline. **Flight settings → App → Install the app** shows the steps for your device.
 
-On an iPhone or iPad, save the HTML to local storage in Files. Import it into an HTML reader that runs JavaScript, such as Sitecase. A static attachment preview can only show opening instructions. When the game is running, the mission name and terrain appear and you can tap the list beside Launch. Storage restrictions may prevent settings and progress from persisting.
+On an iPhone or iPad:
 
-For browser caching, open the hosted game over HTTPS or on localhost while online. Check **Flight settings → Flight → Offline play** for **Ready offline**. Open the same URL or a bookmarked mission in that browser when disconnected. If you add the game to your home screen, launch it once online from its icon and check the status there too. Clearing site data removes the offline copy. You can also download the HTML file from the same settings while online.
+1. Tap **Share**. If you cannot see it, open the menu of the browser first.
+2. Scroll down and tap **Add to Home Screen**. It may be under **View More**.
+3. Keep **Open as Web App** on and tap **Add**.
+4. Open **FPV Dropship** from your home screen while you are online. After that it also works offline.
+
+The app keeps its own scores and settings, separate from Safari.
+
+On Android:
+
+1. Tap the menu of the browser, the three dots.
+2. Tap **Add to Home screen**, then **Install**.
+3. Open **FPV Dropship** from your home screen.
+
+If the browser can install the game directly, on Android or on a computer, the settings show **Install now** and not the steps. If the page is open inside another app, open it in Safari or Chrome first.
+
+The game also works offline in the browser. Open the hosted game over HTTPS or on localhost while you are online. Check **Flight settings → App → Offline play** for **Ready offline**. Then you can open the same URL or a bookmarked mission in that browser without a connection. If you clear the site data, you remove the offline copy.
+
+On a computer, you can also download the game as one file. Choose **Flight settings → App → Download offline game**, or build the file with `npm run offline`. Open `fpv-dropship-offline.html` in a current browser. It includes all missions and practice modes, and needs no server, network connection or Node.js. Its progress and settings are separate from the website and depend on browser storage for local files. Keep the file in the same location.
 
 ## Run locally
 
@@ -135,11 +152,11 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/harbor.mjs` | Harbor layout, canyon hills and collision geometry |
 | `dist/scenery.mjs` | Far-to-near drawing order for the harbor |
 | `dist/view.mjs`, `dist/terrain.mjs`, `dist/video.mjs` | World rendering, terrain and analog video |
-| `dist/sw.js`, `dist/install.js`, `dist/manifest.json` | Browser offline cache, readiness and download UI, installation metadata |
+| `dist/sw.js`, `dist/install.js`, `dist/manifest.json` | Browser offline cache, readiness and download UI, install steps, installation metadata |
 | `scripts/portable.mjs`, `scripts/version.mjs` | Self-contained HTML export and versioned assets |
 | `scripts/og-image.mjs` | Draws `dist/og-image.jpg`, the picture for shared links |
 | `tests/` | Node tests, including simulated flights using stick inputs |
-| `e2e/` | Browser tests that open and launch every mission and use the held keys, the Scores page and the points |
+| `e2e/` | Browser tests that open and launch every mission and use the held keys, the Scores page, the points and the install steps |
 
 Run `npm install` once to get the development tools. After editing, run `npm run format` to format the code and `npm run lint` to find mistakes. `npm run e2e` opens every mission in a browser. It needs `npx playwright install chromium` once.
 

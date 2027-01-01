@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="mark.svg?v=dropship">
-<link rel="stylesheet" href="style.css?v=275ce1ed9614">
+<link rel="stylesheet" href="style.css?v=469b15dbf924">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -98,6 +98,9 @@
    <button id="tune" title="Flight settings" aria-label="Flight settings"><svg><use href="#settings"/></svg></button>
    <button id="full" title="Fullscreen" aria-label="Fullscreen" hidden><svg><use href="#expand"/></svg></button>
   </nav>
+  <!-- Website only: scripts/portable.mjs removes this part from the offline game. -->
+  <button id="installHelp" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H6v18h12v-6M10.5 18h3M16 2v9m-4-4 4 4 4-4"/></svg><span>Plays offline too.</span> <b>Install the app</b></button>
+  <!-- End of website only -->
  </header>
  <div id="lostControl" role="status">Control lost</div>
  <div id="briefing">
@@ -146,7 +149,7 @@
 </dialog>
 <dialog id="panel" aria-labelledby="heading">
  <div class="panel-top"><h1 id="heading">Flight settings</h1><button id="close" aria-label="Close settings"><svg><use href="#closeIcon"/></svg></button></div>
- <div id="tabs"><button class="selected" data-id="quad">Flight</button><button data-id="rates">Rates</button><button data-id="controls">Controls</button><button data-id="about">About</button></div>
+ <div id="tabs"><button class="selected" data-id="quad">Flight</button><button data-id="rates">Rates</button><button data-id="controls">Controls</button><button data-id="app">App</button><button data-id="about">About</button></div>
  <div class="scroll">
   <section id="quad">
 
@@ -165,12 +168,6 @@
    <div id="flightRanges"></div>
    <p>Flying starts you in motion. Hover starts level at neutral lift. SPD shows drone speed in km/h, including climbs and dives. On approach, descent, drift and relative speed use m/s. In acro you control the angle at all times.</p>
    <p id="personal"></p>
-   <div id="offline">
-    <h2>Offline play</h2>
-    <p id="offlineStatus" role="status">Preparing this browser for offline play…</p>
-    <button id="saveGame" type="button">Download offline game</button>
-    <p id="saveStatus">On iPhone or iPad, save the file to Files and import it into a JavaScript-enabled viewer such as Sitecase. On a computer, open it in a browser. The file keeps separate progress.</p>
-   </div>
   </section>
   <section id="rates" hidden>
    <label>Rate model<select id="model"><option value="actual">Actual</option><option value="betaflight">Betaflight</option></select></label>
@@ -189,6 +186,42 @@
    <h2>Keyboard</h2>
    <p>W / S adjust throttle, A / D yaw. Arrow keys control pitch and roll. Hold Shift for faster throttle and rotation. Space starts or pauses. R resets the run.</p>
   </section>
+  <section id="app" hidden>
+   <!-- Website only: scripts/portable.mjs removes this part from the offline game. -->
+   <div id="install" hidden>
+    <h2 tabindex="-1">Install the app</h2>
+    <p id="installStatus" role="status">The app opens without the browser’s bars and also works offline.</p>
+    <button id="installNow" type="button" hidden>Install now</button>
+    <div id="installSteps" hidden>
+     <div id="phones" role="group" aria-label="Phone or tablet"><button type="button" data-phone="ios">iPhone and iPad</button><button type="button" data-phone="android">Android</button></div>
+     <div id="iosSteps">
+      <ol>
+       <li class="inApp" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M14 3h7v7m0-7L11 13"/></svg><span>This page is open inside another app. Open that app’s menu and choose to open the page in <b>Safari</b>.</span></li>
+       <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 9H5v12h14V9h-3M12 15V2M8 6l4-4 4 4"/></svg><span>Tap <b>Share</b>. If you can’t see it, open the browser’s menu first.</span></li>
+       <li><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8m-4-4h8"/></svg><span>Scroll down and tap <b>Add to Home Screen</b>. It may be under <b>View More</b>.</span></li>
+       <li><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="16" cy="12" r="3"/></svg><span>Keep <b>Open as Web App</b> on and tap <b>Add</b>.</span></li>
+       <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg><span>Open <b>FPV Dropship</b> from your home screen while you are online. After that it also works offline.</span></li>
+      </ol>
+      <p>The app keeps its own scores and settings, separate from Safari.</p>
+     </div>
+     <div id="androidSteps">
+      <ol>
+       <li class="inApp" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M14 3h7v7m0-7L11 13"/></svg><span>This page is open inside another app. Open that app’s menu and choose to open the page in <b>Chrome</b>.</span></li>
+       <li><svg aria-hidden="true" viewBox="0 0 24 24"><path stroke-width="4" d="M12 5h.01M12 12h.01M12 19h.01"/></svg><span>Tap the browser’s menu, the three dots.</span></li>
+       <li><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8m-4-4h8"/></svg><span>Tap <b>Add to Home screen</b>, then <b>Install</b>.</span></li>
+       <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg><span>Open <b>FPV Dropship</b> from your home screen.</span></li>
+      </ol>
+     </div>
+    </div>
+   </div>
+   <!-- End of website only -->
+   <div id="offline">
+    <h2>Offline play</h2>
+    <p id="offlineStatus" role="status">Preparing this browser for offline play…</p>
+    <button id="saveGame" type="button">Download offline game</button>
+    <p id="saveStatus">The file is for a computer. Open it in a browser. It keeps separate progress. On a phone or tablet, use the installed app instead.</p>
+   </div>
+  </section>
   <section id="about" hidden>
    <h2>Open source</h2>
    <p>FPV Dropship is free and open source. Bug reports, ideas and new features are welcome.</p>
@@ -198,38 +231,38 @@
  </div>
  <footer><button id="defaults">Restore defaults</button><button id="done">Done</button></footer>
 </dialog>
-<script defer src="install.js?v=275ce1ed9614"></script>
+<script defer src="install.js?v=469b15dbf924"></script>
 <script type="importmap">
 {
   "imports": {
-    "./attitude.mjs": "./attitude.mjs?v=275ce1ed9614",
-    "./boarding.mjs": "./boarding.mjs?v=275ce1ed9614",
-    "./bounds.mjs": "./bounds.mjs?v=275ce1ed9614",
-    "./cockpit.mjs": "./cockpit.mjs?v=275ce1ed9614",
-    "./contact.mjs": "./contact.mjs?v=275ce1ed9614",
-    "./courier.mjs": "./courier.mjs?v=275ce1ed9614",
-    "./defence.mjs": "./defence.mjs?v=275ce1ed9614",
-    "./descent.mjs": "./descent.mjs?v=275ce1ed9614",
-    "./flight.mjs": "./flight.mjs?v=275ce1ed9614",
-    "./harbor.mjs": "./harbor.mjs?v=275ce1ed9614",
-    "./impact.mjs": "./impact.mjs?v=275ce1ed9614",
-    "./keyboard.mjs": "./keyboard.mjs?v=275ce1ed9614",
-    "./meridian.mjs": "./meridian.mjs?v=275ce1ed9614",
-    "./missions.mjs": "./missions.mjs?v=275ce1ed9614",
-    "./navigation.mjs": "./navigation.mjs?v=275ce1ed9614",
-    "./points.mjs": "./points.mjs?v=275ce1ed9614",
-    "./rescue.mjs": "./rescue.mjs?v=275ce1ed9614",
-    "./scale.mjs": "./scale.mjs?v=275ce1ed9614",
-    "./scenery.mjs": "./scenery.mjs?v=275ce1ed9614",
-    "./scores.mjs": "./scores.mjs?v=275ce1ed9614",
-    "./settings.mjs": "./settings.mjs?v=275ce1ed9614",
-    "./terrain.mjs": "./terrain.mjs?v=275ce1ed9614",
-    "./urban.mjs": "./urban.mjs?v=275ce1ed9614",
-    "./video.mjs": "./video.mjs?v=275ce1ed9614",
-    "./view.mjs": "./view.mjs?v=275ce1ed9614",
-    "./weather.mjs": "./weather.mjs?v=275ce1ed9614"
+    "./attitude.mjs": "./attitude.mjs?v=469b15dbf924",
+    "./boarding.mjs": "./boarding.mjs?v=469b15dbf924",
+    "./bounds.mjs": "./bounds.mjs?v=469b15dbf924",
+    "./cockpit.mjs": "./cockpit.mjs?v=469b15dbf924",
+    "./contact.mjs": "./contact.mjs?v=469b15dbf924",
+    "./courier.mjs": "./courier.mjs?v=469b15dbf924",
+    "./defence.mjs": "./defence.mjs?v=469b15dbf924",
+    "./descent.mjs": "./descent.mjs?v=469b15dbf924",
+    "./flight.mjs": "./flight.mjs?v=469b15dbf924",
+    "./harbor.mjs": "./harbor.mjs?v=469b15dbf924",
+    "./impact.mjs": "./impact.mjs?v=469b15dbf924",
+    "./keyboard.mjs": "./keyboard.mjs?v=469b15dbf924",
+    "./meridian.mjs": "./meridian.mjs?v=469b15dbf924",
+    "./missions.mjs": "./missions.mjs?v=469b15dbf924",
+    "./navigation.mjs": "./navigation.mjs?v=469b15dbf924",
+    "./points.mjs": "./points.mjs?v=469b15dbf924",
+    "./rescue.mjs": "./rescue.mjs?v=469b15dbf924",
+    "./scale.mjs": "./scale.mjs?v=469b15dbf924",
+    "./scenery.mjs": "./scenery.mjs?v=469b15dbf924",
+    "./scores.mjs": "./scores.mjs?v=469b15dbf924",
+    "./settings.mjs": "./settings.mjs?v=469b15dbf924",
+    "./terrain.mjs": "./terrain.mjs?v=469b15dbf924",
+    "./urban.mjs": "./urban.mjs?v=469b15dbf924",
+    "./video.mjs": "./video.mjs?v=469b15dbf924",
+    "./view.mjs": "./view.mjs?v=469b15dbf924",
+    "./weather.mjs": "./weather.mjs?v=469b15dbf924"
   }
 }
 </script>
-<script type="module" src="app.mjs?v=275ce1ed9614"></script>
+<script type="module" src="app.mjs?v=469b15dbf924"></script>
 </body></html>
