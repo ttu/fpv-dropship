@@ -11,7 +11,7 @@ import {
 import { harborScene, farToNear, hides } from './scenery.mjs';
 import { nearbyBlocks, blockSize, inCity } from './urban.mjs';
 import { patientMarkers, rescues, rescueTarget } from './rescue.mjs';
-import { courierAt, chases, cityAt } from './courier.mjs';
+import { courierAt, cityAt } from './courier.mjs';
 import {
   runs,
   boardingCue,
@@ -2294,7 +2294,7 @@ export function renderer(canvas) {
     if (eye.y > H)
       face([cam(x0, H, z0), cam(x1, H, z0), cam(x1, H, z1), cam(x0, H, z1)], '#163147', edge, 1);
     if (!far) {
-      if (urban && eye.y > H && d < 105) {
+      if ((urban || b.kind === 'roof') && eye.y > H && d < 105) {
         const a = x0 + 1.5,
           b = x1 - 1.5,
           g = z0 + 1.5,
@@ -2912,13 +2912,15 @@ export function renderer(canvas) {
     disk(c, ...scale(p), clamp((f * 0.5) / (d + 1), 0.9, 3), color);
   }
   function courierHull(p) {
-    const { x, y, z, heading, bank } = p;
+    const { x, y, z, heading, climb, bank, braking } = p;
     const at = (u, v, l) => {
-      const r = u * cos(bank) + v * sin(bank);
+      const r = u * cos(bank) + v * sin(bank),
+        up = v * cos(bank) - u * sin(bank),
+        ahead = l * cos(climb) - up * sin(climb);
       return cam(
-        x + r * cos(heading) + l * sin(heading),
-        y + v * cos(bank) - u * sin(bank),
-        z + l * cos(heading) - r * sin(heading),
+        x + r * cos(heading) + ahead * sin(heading),
+        y + up * cos(climb) + l * sin(climb),
+        z + ahead * cos(heading) - r * sin(heading),
       );
     };
     for (const side of [-1, 1]) {
@@ -2966,8 +2968,8 @@ export function renderer(canvas) {
       );
       const a = at(side * 0.44, -0.06, -1.7),
         b = at(side * 1.03, -0.06, -1.7);
-      glow(a, clamp((f * 1.2) / Math.max(a[2], 1), 7, 55), amber, 0.73);
-      line(a, b, '#ff8b22', 5);
+      glow(a, clamp((f * 1.2) / Math.max(a[2], 1), 7, 55), braking ? red : amber, 0.73);
+      line(a, b, braking ? '#ff3b30' : '#ff8b22', braking ? 8 : 5);
       line(a, b, '#fff6b8', 2.4);
     }
   }
@@ -2976,33 +2978,25 @@ export function renderer(canvas) {
     const p = courierAt(eye.time, eye.level);
     // Sort by the closest point of each footprint, including the courier,
     // so nearer corners can briefly hide it as it banks down a side street.
-    const visible = [{ d: Math.hypot(p.x - eye.x, p.z - eye.z) }];
-    for (const b of cityAt(eye.level).towers) {
+    const visible = [{ d: Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z) }];
+    for (const b of cityAt(eye.level).solids) {
       const dz = Math.max(b.z0 - eye.z, eye.z - b.z1, 0);
       if (dz > 220) continue;
-      const d = Math.hypot(dz, Math.max(b.x0 - eye.x, eye.x - b.x1, 0));
-      if (d > 220) continue;
-      const back = cam(F[0] > 0 ? b.x1 : b.x0, F[1] > 0 ? b.height : 0, F[2] > 0 ? b.z1 : b.z0);
-      if (back[2] <= near) continue;
-      // Cull buildings fully to either side before drawing window strips.
-      const x = cam((b.x0 + b.x1) * 0.5, b.height * 0.5, (b.z0 + b.z1) * 0.5)[0];
-      const half =
-        (Math.abs(R[0]) * (b.x1 - b.x0) +
-          Math.abs(R[1]) * b.height +
-          Math.abs(R[2]) * (b.z1 - b.z0)) *
-        0.5;
-      if (Math.abs(x) - half <= (back[2] * mid) / f) visible.push({ b, d });
+      const dy = Math.max(b.base - eye.y, eye.y - b.height, 0);
+      const d = Math.hypot(dz, dy, Math.max(b.x0 - eye.x, eye.x - b.x1, 0));
+      if (d > 220 || !boundsVisible(b)) continue;
+      visible.push({ b, d });
     }
     for (const { b, d } of visible.sort((a, b) => b.d - a.d)) {
-      if (b) tower(b, d);
-      else courierHull(p);
+      if (!b) courierHull(p);
+      else if (b.kind === 'tower' || b.kind === 'roof') tower(b, d);
+      else crossing(b, d);
     }
     // The short telemetry trail remains readable through a blind corner.
     if (eye.launchDelay) return;
-    const speed = chases[eye.level - 1].speed;
     for (let i = 0; i < 10; i++) {
-      const a = courierAt(eye.time - (3 + i * 1.9) / speed, eye.level);
-      const b = courierAt(eye.time - (4 + i * 1.9) / speed, eye.level);
+      const a = courierAt(eye.time - (3 + i * 1.9) / p.speed, eye.level);
+      const b = courierAt(eye.time - (4 + i * 1.9) / p.speed, eye.level);
       const start = cam(a.x, a.y, a.z),
         end = cam(b.x, b.y, b.z);
       if (Math.hypot(a.x - eye.x, a.z - eye.z) < 4) continue;

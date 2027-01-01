@@ -150,7 +150,7 @@ The widths are for Standard.
 
 Standard uses 0.5625 metres per layout unit. Original uses 1 metre per layout unit. The drone retains its physical size, gravity, thrust and stick rates. The HUD uses actual flight metres throughout the approach, including the orbital section of mission 3. On Standard, the Shadow Pass radar ceiling is 11.2 m on Easy and 8.4 m on Medium and Hard. On Original, it is 20 m and 15 m respectively. The game rounds distance limits down to one decimal. Mission 3 keeps the lower ceiling on every difficulty. Scores are stored separately for each preset.
 
-Mission timers and patrol windows are unchanged. Moving ships traverse their scaled routes on the original schedule. On Standard, the flying start in Follow the Leader matches the courier on the opening straight. The controller has full authority from launch.
+Mission timers and patrol windows are unchanged. Moving ships traverse their scaled routes on the original schedule. On Standard, the flying start in Follow the Leader matches the leader on the opening straight. The controller has full authority from launch.
 
 ### Mountain wind
 

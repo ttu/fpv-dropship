@@ -4,7 +4,7 @@ import { landingFloor } from './missions.mjs';
 import { groundHeight } from './terrain.mjs';
 
 const misses = new Set([
-  'Courier escaped',
+  'Leader escaped',
   'Time expired',
   'Missed exit',
   'Missed approach',
