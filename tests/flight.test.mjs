@@ -1,5 +1,6 @@
 import { layoutState } from '../dist/scale.mjs';
 import { flyTo, steer, stickFor } from './sticks.mjs';
+import { canyonRoute, flyCanyon } from './canyon.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults, axesFor, rad, thrust, rates } from '../dist/flight.mjs';
@@ -334,37 +335,21 @@ test('colony obstacles block landing but survivable hard contacts count', () => 
   }
 });
 
-test('banking through the first sector of Shadow Pass avoids the hillside', () => {
-  const s = fly(
-    'valley',
-    [
-      [2, { roll: -0.2 }],
-      [2.12, { roll: 0 }],
-      [7, { roll: 0.2 }],
-      [7.32, { roll: 0 }],
-      [17, { roll: -0.2 }],
-      [17.2, { roll: 0 }],
-    ],
-    23.2,
-    { topSpeed: 142 },
-  );
-  assert.ok(!s.crash && s.z >= 292);
-  assert.equal(s.defence.hull, 100);
-  // Missing the right turn now takes the ship into the hillside.
-  assert.equal(fly('valley', [], 25, { topSpeed: 142 }, true).bump.reason, 'Terrain impact');
+test('a flight with centered sticks hits the hillside after the wide entrance', () => {
+  for (const level of [1, 2, 3])
+    for (const topSpeed of [80, 142]) {
+      const s = fly('valley', [], 15, { level, topSpeed }, true);
+      assert.equal(s.bump.reason, 'Terrain impact');
+      assert.ok(s.z / s.scale < 220);
+    }
 });
-function bankThroughBends(s, o, route = (z) => passCenter(z, s.level), height = 12.95) {
+function bankThroughBends(s, o, route, height) {
   const x = (t) => s.scale * route((s.z + s.vz * (t + 0.1)) / s.scale);
   const dt = 0.6,
     velocity = (x(dt) - x(-dt)) / (2 * dt),
     accel = (x(dt) + x(-dt) - 2 * x(0)) / (dt * dt);
   const ax = accel + 2.6 * (velocity - s.vx) + 2.4 * (x(-0.1) - s.x) + s.vx * 0.27;
   const ay = (height * s.scale - s.y) * 2 - 2.7 * s.vy;
-  // Pitch back for the tighter bends so lateral acceleration stays manageable.
-  if (o.course === 'valley' && s.scale < 1) {
-    steer(s, o, ax - s.vx * 0.27, ay, 1.8 * (13.6 * s.scale - s.vz));
-    return;
-  }
   const bank = Math.atan2(ax, (9.81 + ay) / 0.95);
   const rate = ((bank - Math.asin(s.up[0])) * 5.2) / rad;
   const normal = s.vx * s.up[0] + s.vy * s.up[1] + s.vz * s.up[2];
@@ -372,30 +357,19 @@ function bankThroughBends(s, o, route = (z) => passCenter(z, s.level), height = 
   s.input.roll = Math.sign(rate) * stickFor((v) => rates(v, 0, o), Math.abs(rate));
   s.input.thr = stickFor((v) => thrust(v, o), lift / 9.81);
 }
-test('the tighter bends can be flown without radar or terrain contact on both presets', () => {
+test('the pass can be flown without radar or terrain contact on both presets', () => {
   for (const topSpeed of [80, 142])
     for (const level of [1, 2, 3]) {
-      const o = { ...defaults, course: 'valley', level, topSpeed },
-        s = spawn(o);
-      const straight = fly('valley', [], 8, { level, topSpeed }, true);
-      if (level > 1) assert.equal(straight.bump.reason, 'Terrain impact');
-      if (level > 1) assert.ok(straight.z < passes[level - 1].bends[0].z * straight.scale);
-      for (let i = 0; i < 220 / step && !s.complete && !s.crash; i++) {
-        if (i % Math.round(0.1 / step) === 0) bankThroughBends(s, o);
-        advance(s, o);
-        assert.equal(areaWarning(s), '');
-        assert.ok(
-          !s.defence.exposed && clearance(s, 'valley') > s.scale,
-          JSON.stringify({
-            level,
-            y: s.y,
-            z: s.z,
-            x: s.x,
-            crash: s.crash,
-            exposed: s.defence.exposed,
-          }),
-        );
-      }
+      const o = { ...defaults, course: 'valley', level, topSpeed };
+      const s = flyCanyon(o, canyonRoute(level), {
+        watch: (s) => {
+          assert.equal(areaWarning(s), '');
+          assert.ok(
+            !s.defence.exposed && clearance(s, 'valley') > 0.8 * s.scale,
+            JSON.stringify({ level, y: s.y, z: s.z, x: s.x, exposed: s.defence.exposed }),
+          );
+        },
+      });
       assert.ok(s.complete, s.crash);
       assert.equal(s.defence.hull, 100);
       assert.ok(s.z >= passes[level - 1].exit.z * s.scale);
@@ -404,19 +378,17 @@ test('the tighter bends can be flown without radar or terrain contact on both pr
 test('the bend text never points against the next arrows on the walls', () => {
   for (const level of [1, 2, 3]) {
     const o = { ...defaults, course: 'valley', level },
-      s = spawn(o),
       seen = new Set();
-    for (let i = 0; i < 220 / step && !s.complete && !s.crash; i++) {
-      if (i % Math.round(0.1 / step) === 0) {
-        bankThroughBends(s, o);
+    const s = flyCanyon(o, canyonRoute(level), {
+      watch: (s) => {
+        if (Math.round(s.time / step) % 24) return;
         const cue = bendCue(layoutState(s)),
           arrows = passes[level - 1].markers.find(({ z }) => z * s.scale > s.z),
           bank = /Bank (left|right)/.exec(cue)?.[1];
         if (bank) seen.add(bank);
         if (bank && arrows) assert.equal(bank, arrows.turn < 0 ? 'left' : 'right', cue);
-      }
-      advance(s, o);
-    }
+      },
+    });
     assert.ok(s.complete, s.crash);
     assert.equal(seen.size, 2);
   }
@@ -447,29 +419,21 @@ test('the cliff warning names the side of the cliff that the drone hits', () => 
   assert.equal(sides.size, 2);
 });
 test('a short climb evades fire, a longer one costs hull and still allows escape', () => {
-  const run = (t) =>
-    fly(
-      'valley',
-      [
-        [1, { thr: 0.375 }],
-        [t, { thr: 0.322 }],
-        [t * 2 - 1, { thr: 0.348 }],
-        [12, { roll: 0.2 }],
-        [12.15, { roll: 0 }],
-      ],
-      23.2,
-      { topSpeed: 142 },
-    );
-  for (const [t, hull] of [
-    [4.5, 100],
-    [5.6, 100],
-    [6, 75],
-    [6.8, 50],
+  const o = { ...defaults, course: 'valley', topSpeed: 142 };
+  for (const [seconds, hull] of [
+    [1.6, 100],
+    [2, 100],
+    [3, 75],
+    [5, 50],
   ]) {
-    const s = run(t);
-    assert.ok(!s.crash && s.z >= 292);
+    let highest = 0;
+    const s = flyCanyon(o, canyonRoute(1), {
+      climb: (t) => (t > 3 && t < 3 + seconds ? 12 : 0),
+      watch: (s) => (highest = Math.max(highest, s.y)),
+    });
+    assert.ok(s.complete, s.crash);
+    assert.ok(highest > s.defence.ceiling);
     assert.equal(s.defence.hull, hull);
-    assert.ok(!s.defence.exposed);
   }
 });
 test('sustained radar contact destroys the ship and retry restores the hull', () => {

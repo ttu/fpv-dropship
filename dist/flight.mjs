@@ -19,6 +19,7 @@ import { tracks, gateW, gateH, cut, depth } from './gates.mjs';
 import { mountainWind, remaining } from './meridian.mjs';
 import { outpostSectors, toOutpost } from './narrows.mjs';
 import { heightAt, landscape } from './terrain.mjs';
+import { rockContact } from './rocks.mjs';
 import {
   campaign,
   missions,
@@ -365,7 +366,10 @@ export function advance(s, o, dt = step) {
   } else if (o.course === 'courier') {
     const p = courierAt(s.time, s.level);
     checkChase(s, Math.hypot(point.x - p.x, point.y - p.y, point.z - p.z), dt);
-  } else if (hasObjective(o.course) && o.course !== 'valley') contact(s, o.course);
+  } else if (o.course === 'valley') {
+    const hit = rockContact(s);
+    if (hit) resolveContact(s, hit.reason, hit.face);
+  } else if (hasObjective(o.course)) contact(s, o.course);
   if (s.crash || s.complete) return;
   const floor = landingFloor(s, o.course) + 0.14;
   if (terrain === 0 && s.y <= floor) {
