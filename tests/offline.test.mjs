@@ -26,11 +26,6 @@ test('offline document embeds the current module graph, style and icon without n
     /type="(?:module|importmap)"|data:text\/javascript|^\s*(?:import|export) /m,
   );
   assert.equal(html.match(/<script>/g).length, 1);
-  assert.ok(html.includes('id="openHelp"') && html.includes('Save to Files'));
-  assert.ok(html.includes('#openHelp~main{visibility:hidden}'));
-  assert.ok(
-    html.indexOf('getElementById("openHelp").remove()') > html.lastIndexOf("change('ready')"),
-  );
 });
 
 test('the offline game does not offer to install the app', () => {

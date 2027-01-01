@@ -2,11 +2,9 @@
 // installation failures cannot prevent launch or interrupt a flight.
 (() => {
   const status = document.getElementById('offlineStatus');
-  const save = document.getElementById('saveGame');
-  const note = document.getElementById('saveStatus');
-  const guidance = note.textContent;
   const revision = new URL(document.currentScript.src).searchParams.get('v');
-  const fallback = 'Offline caching is unavailable here. Download the game to play offline.';
+  const fallback =
+    'This browser cannot keep the game for offline play. You need a connection to play.';
   const timeout = setTimeout(() => show(fallback), 15000);
   function show(message, ready = false) {
     clearTimeout(timeout);
@@ -39,27 +37,6 @@
     await check();
   }
   install().catch(() => show(fallback));
-  save.onclick = async () => {
-    save.disabled = true;
-    try {
-      const response = await fetch('./offline.json?v=' + revision, { redirect: 'error' });
-      if (!response.ok) throw Error();
-      const game = await response.json();
-      if (game.revision !== revision || !game.html?.startsWith('<!DOCTYPE html>')) throw Error();
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([game.html], { type: 'text/html;charset=utf-8' }));
-      link.download = 'fpv-dropship-offline.html';
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-      note.textContent = 'File name: fpv-dropship-offline.html. ' + guidance;
-    } catch {
-      note.textContent = 'Could not download. Reconnect and reload the game, then try again.';
-    } finally {
-      save.disabled = false;
-    }
-  };
 })();
 
 // The "Install the app" part of the settings, and the strip on the start screen that opens it.

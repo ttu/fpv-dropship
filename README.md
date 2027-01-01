@@ -37,8 +37,6 @@ If the browser can install the game directly, on Android or on a computer, the s
 
 The game also works offline in the browser. Open the hosted game over HTTPS or on localhost while you are online. Check **Flight settings → App → Offline play** for **Ready offline**. Then you can open the same URL or a bookmarked mission in that browser without a connection. If you clear the site data, you remove the offline copy.
 
-On a computer, you can also download the game as one file. Choose **Flight settings → App → Download offline game**, or build the file with `npm run offline`. Open `fpv-dropship-offline.html` in a current browser. It includes all missions and practice modes, and needs no server, network connection or Node.js. Its progress and settings are separate from the website and depend on browser storage for local files. Keep the file in the same location.
-
 ## Run locally
 
 Use Node.js 22 or later with npm. The game has no package dependencies, so you can start it without `npm install`. Run these commands from the folder containing this README.
@@ -174,15 +172,15 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/harbor.mjs` | Harbor layout, canyon hills and collision geometry |
 | `dist/scenery.mjs` | Far-to-near drawing order for the harbor |
 | `dist/view.mjs`, `dist/terrain.mjs`, `dist/video.mjs` | World rendering, terrain and analog video |
-| `dist/sw.js`, `dist/install.js`, `dist/manifest.json` | Browser offline cache, readiness and download UI, install steps, installation metadata |
-| `scripts/portable.mjs`, `scripts/version.mjs` | Self-contained HTML export and versioned assets |
+| `dist/sw.js`, `dist/install.js`, `dist/manifest.json` | Browser offline cache, readiness, install steps, installation metadata |
+| `scripts/portable.mjs`, `scripts/version.mjs` | Page for offline play and versioned assets |
 | `scripts/og-image.mjs` | Draws `dist/og-image.jpg`, the picture for shared links |
 | `tests/` | Node tests, including simulated flights using stick inputs |
-| `e2e/` | Browser tests that open and launch every mission and use the held keys, fake controllers, the Scores page, the points and the install steps |
+| `e2e/` | Browser tests that open and launch every mission and use the held keys, fake controllers, the Scores page, the points, the install steps and offline play |
 
 Run `npm install` once to get the development tools. After editing, run `npm run format` to format the code and `npm run lint` to find mistakes. `npm run e2e` opens every mission in a browser. It needs `npx playwright install chromium` once.
 
-After editing game files, run `npm run offline` to refresh the versioned assets, offline cache and standalone HTML. Commit changes under `dist/` including the generated offline JSON. The standalone HTML in the project root is ignored by Git and can be rebuilt with the same command after cloning or applying a patch. Run `npm test` to verify the game and offline behavior. Restart the local server after adding new files.
+After editing game files, run `npm run offline` to refresh the versioned assets and the offline cache. Commit changes under `dist/` including the generated offline JSON. Run `npm test` to verify the game and offline behavior. Restart the local server after adding new files.
 
 GitHub Actions runs the tests on every pull request and every push to `main`. It also checks that the generated files are current and that the history has no secrets.
 

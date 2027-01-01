@@ -6,7 +6,6 @@ coverage/
 .env
 .env.*
 !.env.example
-/fpv-dropship-offline.html
 .wrangler/
 .scratch/
 test-results/

@@ -292,7 +292,7 @@ test('the install strip covers nothing and is easy to tap', async ({ page }) => 
   }
 });
 
-test('the downloaded game does not offer to install the game', async ({ page }, info) => {
+test('the offline page does not offer to install the game', async ({ page }, info) => {
   const file = info.outputPath('offline.html');
   writeFileSync(file, portableHTML());
   await page.goto(pathToFileURL(file).href);
@@ -300,4 +300,32 @@ test('the downloaded game does not offer to install the game', async ({ page }, 
   await expect(page.getByText('Install the app')).toHaveCount(0);
   await openSettings(page);
   await expect(page.getByRole('heading', { name: 'Offline play' })).toBeVisible();
+});
+
+test('the game starts and flies without a connection after one visit', async ({
+  page,
+  context,
+}) => {
+  await open(page, phones.Android);
+  await openSettings(page);
+  await expect(page.locator('#offlineStatus')).toContainText('Ready offline');
+  await expect(page.getByText(/download/i)).toHaveCount(0);
+  await context.setOffline(true);
+  await page.goto('/?mission=carrier&level=1');
+  await openSettings(page);
+  await expect(page.locator('#offlineStatus')).toContainText('available offline');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Launch' }).click();
+  await expect(deck(page)).toHaveAttribute('data-state', 'flying');
+});
+
+test('a browser that cannot keep the game says so and suggests no download', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.serviceWorker.register = () => Promise.reject(Error('Not allowed'));
+  });
+  await open(page, phones.Android);
+  await openSettings(page);
+  await expect(page.locator('#offlineStatus')).toHaveText(
+    'This browser cannot keep the game for offline play. You need a connection to play.',
+  );
 });

@@ -2302,8 +2302,7 @@ footer {
 }
 #installNow,
 #setUp,
-#cancelSetup,
-#saveGame {
+#cancelSetup {
   display: block;
   width: 100%;
   margin: 12px 0;
@@ -2319,9 +2318,7 @@ footer {
 #setUp:hover,
 #setUp:focus-visible,
 #cancelSetup:hover,
-#cancelSetup:focus-visible,
-#saveGame:hover,
-#saveGame:focus-visible {
+#cancelSetup:focus-visible {
   background: #213e50;
 }
 #phones,
