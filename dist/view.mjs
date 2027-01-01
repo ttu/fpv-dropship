@@ -10,7 +10,7 @@ import {
 } from './harbor.mjs';
 import { harborScene, orderTree, farToNear, hides } from './scenery.mjs';
 import { nearbyBlocks, blockSize, inCity } from './urban.mjs';
-import { clinic, rescues, rescueTarget } from './rescue.mjs';
+import { patientMarkers, rescues, rescueTarget } from './rescue.mjs';
 import { courierAt, chases, cityAt } from './courier.mjs';
 import {
   runs,
@@ -23,6 +23,7 @@ import {
   flagship,
 } from './boarding.mjs';
 import { passCenter, passes, shotLead } from './defence.mjs';
+import { cliffFoot, cliffRun, landmarks, narrows, toOutpost, waypoint } from './narrows.mjs';
 import { drawImpact, vectorBurst } from './impact.mjs';
 import { flightBars } from './attitude.mjs';
 import { landscape, heightAt } from './terrain.mjs';
@@ -1142,7 +1143,7 @@ export function renderer(canvas) {
       sy = size?.height ?? 1,
       sz = size?.beam ?? 1;
     const at = (x, y, z) => cam(p.x + x * sx, p.y + y * sy, p.z + z * sz);
-    const accent = course === 'pad' ? amber : course === 'port' ? ice : mint;
+    const accent = course === 'pad' ? amber : toOutpost(course) ? ice : mint;
     const unit = clamp(f / Math.max(1, a.dist), 0.8, 36),
       e = clamp(unit * 0.095, 0.7, 2.4);
     const dark = '#152536',
@@ -1209,6 +1210,40 @@ export function renderer(canvas) {
           [at(j, y, z), at(j + u * 0.48, y, z), at(j + u, y + h, z), at(j + u * 0.52, y + h, z)],
           '#9abac9',
         );
+      }
+    }
+    // The boxes are also the collision geometry of the landmark.
+    function landmark({ kind, boxes }) {
+      for (const [x0, x1, y0, y1, z0, z1] of boxes) {
+        const [x, y, z] = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+        if (y1 - y0 < 50) {
+          box(x, y, z, x1 - x0, y1 - y0, z1 - z0, '#6b5f58', '#ffcf94');
+          continue;
+        }
+        // An open lattice mast.
+        for (const [i, j] of [
+          [x0, z0],
+          [x1, z0],
+          [x0, z1],
+          [x1, z1],
+        ])
+          line(at(i, y0, j), at(i, y1, j), '#e6f3f8', e * 2.2);
+        for (let h = y0; h < y1; h += 8)
+          for (const j of [z0, z1]) {
+            line(at(x0, h, j), at(x1, h + 8, j), '#a9c8d8', e * 1.3);
+            line(at(x1, h, j), at(x0, h + 8, j), '#a9c8d8', e * 1.3);
+          }
+      }
+      if (kind === 'tower') {
+        for (const y of [32, 64, 96]) lamp(0, y, 0, red, 3);
+        beam([-9, 84, 0], [9, 84, 0], red, 1.5);
+        windows(10, 9, -5.1, 9, 5, amber);
+      } else {
+        caution(-15, 9, -6.1, 12, 2.4);
+        windows(2, 11, -6.1, 12, 6, amber);
+        beam([10, 4, -5], [14, 7, -2], amber, 1.2);
+        lamp(-3, 34, 0, amber, 3);
+        lamp(28, 11, -2, red, 1.4);
       }
     }
     // Segmented, annular pressure lock with an illuminated central capture aperture.
@@ -1741,8 +1776,9 @@ export function renderer(canvas) {
       colony();
       return;
     }
-    if (course === 'port') {
-      port();
+    if (toOutpost(course)) {
+      if (section) landmark(section);
+      else port();
       return;
     }
     if (course === 'carrier') {
@@ -1765,6 +1801,35 @@ export function renderer(canvas) {
         glow(at(u + x, y, z), clamp((1.45 * f) / Math.max(1, z + a.dz), 3, 64), accent);
       }
     }
+  }
+  // Green lights climb the two cliffs at the mouth of the next narrow pass.
+  function passLights(pass) {
+    for (const side of [-1, 1]) {
+      const at = (y) =>
+        cam(pass.x + side * (cliffFoot(eye.level) + (cliffRun * y) / 120), y, pass.z0 - 1);
+      const k = clamp(f / Math.max(1, at(50)[2]), 0.6, 8);
+      line(at(14), at(86), mint + '66', k * 0.6);
+      for (let y = 14; y <= 86; y += 12) {
+        const p = at(y);
+        glow(p, clamp(k * 6, 5, 40), mint);
+        if (p[2] > near) disk(c, ...scale(p), clamp(k * 0.7, 1.4, 5), '#d9ffec');
+      }
+    }
+  }
+  // Draws the outpost, the landmarks and the pass lights between the mountains, from far to near.
+  function mountainScene(hills, playing) {
+    const distanceTo = (p) => Math.hypot(p.x - eye.x, p.z - eye.z),
+      pass = narrows.find(({ z0 }) => z0 > eye.z),
+      scene = [{ d: approach(eye, theme).dist, show: () => mission(theme, playing) }];
+    for (const landmark of landmarks)
+      scene.push({ d: distanceTo(landmark), show: () => mission(theme, playing, landmark) });
+    if (pass)
+      scene.push({ d: distanceTo({ x: pass.x, z: pass.z0 }), show: () => passLights(pass) });
+    for (const { d, show } of scene.sort((a, b) => b.d - a.d)) {
+      hills(Math.max(0, d - 20));
+      show();
+    }
+    hills();
   }
   // Virtual gate coordinates are shared with the crossing tests. The coloured
   // brackets sit just outside the clear opening. There is no physical frame.
@@ -2132,27 +2197,37 @@ export function renderer(canvas) {
       );
     }
   }
+  function diamond(p, r, color, width) {
+    const point = cam(p.x, p.y, p.z);
+    if (point[2] <= 0.5) return;
+    const [x, y] = scale(point);
+    c.beginPath();
+    c.moveTo(x - r, y);
+    c.lineTo(x, y - r);
+    c.lineTo(x + r, y);
+    c.lineTo(x, y + r);
+    c.closePath();
+    stroke('#00122eaa', 4);
+    stroke(color, width);
+  }
   function approachHud() {
     const a = approach(eye, theme),
-      p = a.p,
+      p = toOutpost(theme) ? waypoint(eye, theme) : a.p,
       unit = clamp(f / Math.max(1, a.dist), 0.8, 36);
+    if (eye.rescue) {
+      // The player can also choose a patient who is not the nearest one.
+      c.save();
+      c.globalAlpha = 0.6;
+      for (const other of patientMarkers(eye.rescue, eye.level))
+        if ((other.x !== p.x || other.z !== p.z) && !locator(other)) diamond(other, 9, amber, 2.3);
+      c.restore();
+    }
     // Inside the circle, the arrow has no useful direction. The radar shows the center.
     const offscreen = !a.inside && locator(p);
-    if (a.dist > 9 && !(offscreen && theme === 'port')) {
-      const point = cam(p.x, p.y, p.z);
-      if (point[2] > 0.5) {
-        const [x, y] = scale(point),
-          r = clamp(unit * 0.84, 9, 24);
-        c.beginPath();
-        c.moveTo(x - r, y);
-        c.lineTo(x, y - r);
-        c.lineTo(x + r, y);
-        c.lineTo(x, y + r);
-        c.closePath();
-        stroke('#00122eaa', 4);
-        if (eye.rescue) stroke(eye.rescue.aboard ? mint : amber, 2.3);
-        else stroke(theme === 'port' ? '#84eaff' : '#e8ffff', theme === 'port' ? 2.3 : 1.2);
-      }
+    if (a.dist > 9 && !(offscreen && toOutpost(theme))) {
+      const r = clamp(unit * 0.84, 9, 24);
+      if (eye.rescue) diamond(p, r, eye.rescue.aboard ? mint : amber, 2.3);
+      else diamond(p, r, toOutpost(theme) ? '#84eaff' : '#e8ffff', toOutpost(theme) ? 2.3 : 1.2);
     }
     if (a.ground && a.offset < 40) radar(a);
   }
@@ -2234,7 +2309,7 @@ export function renderer(canvas) {
     c.fillStyle =
       theme === 'courier' || (eye.rescue && !eye.rescue.aboard)
         ? amber
-        : theme === 'port'
+        : toOutpost(theme)
           ? '#84eaff'
           : '#99ffc8';
     c.fill();
@@ -2411,10 +2486,9 @@ export function renderer(canvas) {
   }
   // The light ends above the tallest tower, so it also shows from the rooftops.
   const lightHeight = 230;
-  function ring({ x, z }, color) {
-    const d = Math.hypot(x - eye.x, eye.y, z - eye.z),
-      rim = rescues[eye.level - 1].radius,
-      at = (r, i) => cam(x + r * cos((i * tau) / 48), 0.04, z + r * sin((i * tau) / 48));
+  function ring({ x, z, roof = 0, radius: rim }, color) {
+    const d = Math.hypot(x - eye.x, eye.y - roof, z - eye.z),
+      at = (r, i) => cam(x + r * cos((i * tau) / 48), roof + 0.04, z + r * sin((i * tau) / 48));
     const width = clamp((f * 0.12) / Math.max(1, d), 0.8, 4);
     face(
       Array.from({ length: 48 }, (_, i) => at(rim, i)),
@@ -2428,8 +2502,8 @@ export function renderer(canvas) {
     }
   }
   function clinicPad() {
-    ring(clinic, mint);
-    const { x, z } = clinic,
+    const { clinic, radius } = rescues[eye.level - 1],
+      { x, z } = clinic,
       bar = (w, d) =>
         face(
           [
@@ -2440,11 +2514,12 @@ export function renderer(canvas) {
           ].map(([u, v]) => cam(x + u, 0.05, z + v)),
           '#d8ffe9',
         );
+    ring({ x, z, radius }, mint);
     bar(4.5, 1.5);
     bar(1.5, 4.5);
   }
-  function rescueLight({ x, z }, color) {
-    const bottom = cam(x, 0, z),
+  function rescueLight({ x, z, roof }, color) {
+    const bottom = cam(x, roof, z),
       top = cam(x, lightHeight, z),
       width = clamp((f * 0.5) / Math.max(1, Math.hypot(x - eye.x, z - eye.z)), 1.2, 7);
     line(bottom, top, color + '30', width * 5);
@@ -2453,10 +2528,10 @@ export function renderer(canvas) {
     glow(top, width * 9, color);
   }
   // The patient lies on a stretcher. The second person waves at the pilot.
-  function patient({ x, z }) {
+  function patient({ x, z, roof }) {
     const m = 1 / eye.scale,
-      at = (u, y, v) => cam(x + u * m, y * m, z + v * m),
-      d = Math.hypot(x - eye.x, eye.y, z - eye.z);
+      at = (u, y, v) => cam(x + u * m, roof + y * m, z + v * m),
+      d = Math.hypot(x - eye.x, eye.y - roof, z - eye.z);
     const width = clamp((f * 0.16 * m) / Math.max(1, d), 1, 9),
       wave = 0.35 * sin(eye.time * 6);
     const body = (points, color) => {
@@ -2495,11 +2570,20 @@ export function renderer(canvas) {
     );
     head([0, 1.65, 1]);
   }
+  // A pilot above the roof sees the patient in front of the tower. A pilot below sees only the tower.
+  function markerDepth({ x, z, roof }, visible) {
+    const tower =
+      roof &&
+      visible.find(({ b }) => b?.height === roof && b.x0 < x && x < b.x1 && b.z0 < z && z < b.z1);
+    if (tower) return tower.d + (eye.y > roof ? -0.01 : 0.01);
+    return (x - eye.x) ** 2 + (z - eye.z) ** 2;
+  }
   function cityPractice() {
     floor();
     const visible = [],
-      target = eye.rescue && !eye.complete && rescueTarget(eye.rescue, eye.level),
-      targetColor = eye.rescue?.aboard ? mint : amber,
+      patients = eye.rescue ? patientMarkers(eye.rescue, eye.level) : [],
+      lights = eye.rescue?.aboard ? [rescueTarget(eye.rescue, eye.level)] : patients,
+      lightColor = eye.rescue?.aboard ? mint : amber,
       range = eye.y > 110 ? 335 : 242;
     nearbyBlocks(eye.x, eye.z, range, ({ x, z, solids }) => {
       if (Math.abs(x + 36 - eye.x) < 146 && Math.abs(z + 36 - eye.z) < 146) streetLights(x, z);
@@ -2531,24 +2615,21 @@ export function renderer(canvas) {
       }
     });
     if (eye.rescue) clinicPad();
-    if (target) {
-      if (!eye.rescue.aboard) ring(target, amber);
-      visible.push({ d: (target.x - eye.x) ** 2 + (target.z - eye.z) ** 2 });
-    }
-    for (const { b, d } of visible.sort((a, b) => b.d - a.d)) {
-      if (!b) {
-        rescueLight(target, targetColor);
-        if (!eye.rescue.aboard) patient(target);
+    for (const place of patients) if (!place.roof) ring(place, amber);
+    for (const light of lights) visible.push({ light, d: markerDepth(light, visible) });
+    for (const { b, d, light } of visible.sort((a, b) => b.d - a.d)) {
+      if (light) {
+        if (light.roof) ring(light, amber);
+        rescueLight(light, lightColor);
+        if (!eye.rescue.aboard) patient(light);
       } else if (b.kind === 'tower') tower(b, Math.sqrt(d));
       else crossing(b, Math.sqrt(d));
     }
-    if (target) {
-      // A faint copy shows the way when buildings hide the light.
-      c.save();
-      c.globalAlpha = 0.3;
-      rescueLight(target, targetColor);
-      c.restore();
-    }
+    // A faint copy shows the way when buildings hide the light.
+    c.save();
+    c.globalAlpha = 0.3;
+    for (const light of lights) rescueLight(light, lightColor);
+    c.restore();
   }
   const inside = (polygon, x, z) => {
     let previous = polygon[polygon.length - 1];
@@ -3114,11 +3195,12 @@ export function renderer(canvas) {
       record();
       return;
     }
-    if (theme !== 'port') {
+    if (!toOutpost(theme)) {
       floor();
       beacons();
     }
-    if (hasObjective(o.course)) {
+    if (theme === 'narrows') mountainScene(hills, playing);
+    else if (hasObjective(o.course)) {
       hills(Math.max(0, approach(s, theme).dist - 20));
       mission(o.course, playing);
       hills();
@@ -3154,7 +3236,7 @@ export function renderer(canvas) {
       if (state === 'flying') incoming();
       return;
     }
-    if (theme === 'port' && (state === 'ready' || state === 'paused')) approachHud();
+    if (toOutpost(theme) && (state === 'ready' || state === 'paused')) approachHud();
     if (state === 'flying' && hasObjective(theme)) {
       if (eye.defence) incoming();
       if (theme === 'descent') descentHud();

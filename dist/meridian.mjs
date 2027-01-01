@@ -56,8 +56,8 @@ export const summits = [
   [16, 1936, 122, 123, 97],
   [0, -144, 92, 122, 88],
 ].map(([x, z, h, rx, rz]) => [x, z, h * peakScale, rx, rz]);
-export function remaining(s) {
-  return Math.max(0, sectors[s.level - 1].seconds - s.time);
+export function remaining(s, limits = sectors) {
+  return Math.max(0, limits[s.level - 1].seconds - s.time);
 }
 export function clock(seconds) {
   const t = Math.ceil(seconds);

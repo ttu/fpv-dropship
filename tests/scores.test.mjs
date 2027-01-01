@@ -110,11 +110,30 @@ test('only Follow the Leader gives a score for a crash, and there longer is bett
   for (let i = 0; i < 60 / step && !crashed.crash; i++) advance(crashed, o);
   assert.ok(crashed.crash);
   assert.equal(flightScore('courier', crashed), crashed.time);
-  for (const course of ['port', 'valley', 'descent', 'carrier', 'rescue', 'pad', 'circuit', 'city'])
+  for (const course of [
+    'port',
+    'valley',
+    'descent',
+    'carrier',
+    'rescue',
+    'narrows',
+    'pad',
+    'circuit',
+    'city',
+  ])
     assert.equal(flightScore(course, crashed), null);
   const flying = { time: 20, crash: '' };
   assert.equal(flightScore('courier', flying), null);
-  for (const course of ['port', 'valley', 'descent', 'carrier', 'courier', 'rescue', 'pad'])
+  for (const course of [
+    'port',
+    'valley',
+    'descent',
+    'carrier',
+    'courier',
+    'rescue',
+    'narrows',
+    'pad',
+  ])
     assert.equal(flightScore(course, { ...flying, complete: true }), 20);
   const store = memoryStore();
   for (const time of [12, 75, 30]) recordScore(store, courier, time, noon);
@@ -141,6 +160,7 @@ test('only the levels with a new route start a new list, and their old scores st
       kindOf('pad', { level: 2 }),
       kindOf('pad', { level: 3 }),
       ...[1, 2, 3].map((level) => kindOf('carrier', { level })),
+      ...[1, 2, 3].map((level) => kindOf('rescue', { level })),
     ];
   for (const kind of scoreKinds.filter(({ topSpeed, speed }) => topSpeed === 80 && speed === 1))
     if (!changed.some(({ course, level }) => kind.course === course && kind.level === level))

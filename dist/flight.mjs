@@ -16,7 +16,8 @@ import { flightArea, outsideArea } from './bounds.mjs';
 import { newDefence, updateDefence } from './defence.mjs';
 import { entry } from './descent.mjs';
 import { tracks, gateW, gateH, cut, depth } from './gates.mjs';
-import { mountainWind, remaining, sectors } from './meridian.mjs';
+import { mountainWind, remaining } from './meridian.mjs';
+import { outpostSectors, toOutpost } from './narrows.mjs';
 import { heightAt, landscape } from './terrain.mjs';
 import {
   campaign,
@@ -170,7 +171,7 @@ export function spawn(o, index = 0) {
     bump: newContactState(),
     ground,
     defence: newDefence(o.course, o.level),
-    rescue: newRescue(o.course),
+    rescue: newRescue(o.course, o.level),
   };
   if (o.course === 'courier') {
     s.lost = 0;
@@ -284,14 +285,15 @@ export function advance(s, o, dt = step) {
   else s.time += dt;
   const i = s.input;
   let wind;
-  if (o.course === 'port') {
-    if (remaining(s) < 1e-8) {
-      s.time = sectors[s.level - 1].seconds;
+  if (toOutpost(o.course)) {
+    const limits = outpostSectors[o.course];
+    if (remaining(s, limits) < 1e-8) {
+      s.time = limits[s.level - 1].seconds;
       s.crash = 'Time expired';
       return;
     }
     // Static friction holds a ground start on the launch vertex until lift-off.
-    if (!s.ground) wind = mountainWind(layoutState(s), landscape('port').peaks);
+    if (!s.ground) wind = mountainWind(layoutState(s), landscape(o.course, s.level).peaks);
   }
   // Gusts add rotation without scaling the pilot’s commanded rates.
   // Closed-loop rate response. Stick centering brakes rotation, never attitude.
@@ -354,7 +356,10 @@ export function advance(s, o, dt = step) {
   if (s.defence) updateDefence(s, o.course, ox, oy, oz, dt);
   if (s.crash || s.complete) return;
   if (inCity(o.course) || o.course === 'harbor') {
-    const hit = inCity(o.course) ? urbanObstacle(s) : harborObstacle(s);
+    // The roof of a patient is a surface to land on, not an obstacle.
+    const hit = inCity(o.course)
+      ? !landingFloor(s, o.course) && urbanObstacle(s)
+      : harborObstacle(s);
     if (hit) resolveContact(s, hit.reason, hit.face);
     if (s.rescue && !s.crash) updateRescue(s, dt);
   } else if (o.course === 'courier') {

@@ -24,6 +24,12 @@ async function launch(page) {
   await expect(deck(page)).toHaveAttribute('data-state', 'flying');
 }
 
+test('Thread the Passes first shows the way to the first pass', async ({ page }) => {
+  await page.goto('/?mission=narrows&level=1');
+  await launch(page);
+  await expect(page.locator('#range')).toHaveText(/^First pass · \d+ m$/);
+});
+
 for (const [key, { name }] of Object.entries(missions)) {
   test(`${name} opens, launches, pauses and resets`, async ({ page }) => {
     await page.goto(`/?mission=${key}&level=1`);
@@ -38,7 +44,7 @@ for (const [key, { name }] of Object.entries(missions)) {
 
 for (const [key, text] of [
   ['valley', /^EXIT 1\.\d km · AGL \d+\.\dm · GRID 8\.4m$/],
-  ['rescue', /^01:4\d · Patient 1\/3 · \d+ m$/],
+  ['rescue', /^01:1\d · Patient 1\/3 · \d+ m$/],
   ['courier', /^\d\d:\d\d · Courier \d+\.\d \/ 19\.6 m$/],
 ]) {
   test(`${missions[key].name} shows distances with at most one decimal in flight`, async ({

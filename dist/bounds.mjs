@@ -6,6 +6,7 @@ const openCity = () => ({ side: Infinity, back: -Infinity, front: Infinity });
 // The exit gate and the Wayfarer end their flights first, so they need no front limit.
 const limits = {
   port: () => ({ front: station.z + 128 }),
+  narrows: () => ({ front: station.z + 128 }),
   valley: () => ({ front: Infinity }),
   descent: () => ({ top: 420, back: entry.z - 90 }),
   carrier: () => ({ side: 125, bottom: -85, top: 85, back: -90, front: Infinity }),

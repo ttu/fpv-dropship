@@ -89,7 +89,7 @@ The last input that you used flies. A flight key or a touch takes over at once. 
 
 After a flight, the game shows its time or points and the best of today, of the last 7 days and ever. Open **Select flight → Scores** to see all kept scores and to erase one or all of them. The mission marks and settings stay.
 
-- Missions 01 to 04, mission 06 and Landing practice score the fastest successful time. Gate circuit and Long circuit score the fastest lap.
+- Missions 01 to 04, missions 06 and 07, and Landing practice score the fastest successful time. Gate circuit and Long circuit score the fastest lap.
 - Follow the Leader scores the longest time before the flight ends. A crash counts.
 - Free flight scores points. A crash, leaving the flight area, a reset or choosing another flight ends the flight, and its points always count. All difficulty levels share one list.
 - City Free Flight and Harbor Free Flight have no score.
@@ -114,7 +114,7 @@ Open [Long circuit](http://127.0.0.1:8080/?mission=longcircuit) or select it und
 
 Open [City Free Flight](http://127.0.0.1:8080/?mission=city) or select it under Practice. The first bridge has 8.4 m of clearance on Standard and 15 m on Original. The city extends in all horizontal directions. Try the narrow service alleys, the gap between the two elevated roads, and the skybridges high above the avenues. The flight area extends to 350 m above street level.
 
-A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 seconds to pass at top speed. All six missions and six practices use the same scale for scenery, collision geometry and distances.
+A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 seconds to pass at top speed. All seven missions and six practices use the same scale for scenery, collision geometry and distances.
 
 ### Harbor Free Flight
 
@@ -132,6 +132,20 @@ Fly from the clinic to a patient in the city and back, one patient at a time. To
 
 The distances are for Standard. The time of a patient runs until the clinic. An amber light marks the patient, and a green light marks the clinic when a patient is aboard.
 
+### Thread the Passes
+
+The route goes to the same outpost as mission 1, through narrow passes with open valleys between them. Green lights mark the next pass. The cyan marker shows the first pass, then the outpost. Low ridges cross the valleys, so no flight can stay at one height.
+
+At the radio tower, the route splits. The slot straight ahead is short and tight. The valley on the left is longer and wide. The two ways meet again at a crashed dropship.
+
+| Level | Width of the passes | Time limit |
+| --- | --- | --- |
+| Easy | 15 m | 2:10 |
+| Medium | 11 m | 1:50 |
+| Hard | 8 m | 1:35 |
+
+The widths are for Standard.
+
 ### Course scale
 
 Standard uses 0.5625 metres per layout unit. Original uses 1 metre per layout unit. The drone retains its physical size, gravity, thrust and stick rates. The HUD uses actual flight metres throughout the approach, including the orbital section of mission 3. On Standard, the Shadow Pass radar ceiling is 11.2 m on Easy and 8.4 m on Medium and Hard. On Original, it is 20 m and 15 m respectively. The game rounds distance limits down to one decimal. Mission 3 keeps the lower ceiling on every difficulty. Scores are stored separately for each preset.
@@ -140,7 +154,7 @@ Mission timers and patrol windows are unchanged. Moving ships traverse their sca
 
 ### Mountain wind
 
-In mission 1 on Standard, strong winds over the valley start building at 45 m above the launch reference and reach full strength at 72 m. On Original, these heights are 80 m and 128 m. Local turbulence also depends on proximity to the slopes and height relative to the nearest summit. Follow the cyan marker between the peaks.
+In missions 1 and 7 on Standard, strong winds over the valley start building at 45 m above the launch reference and reach full strength at 72 m. On Original, these heights are 80 m and 128 m. Local turbulence also depends on proximity to the slopes and height relative to the nearest summit. In mission 1, follow the cyan marker between the peaks.
 
 ### Campaign links
 
@@ -152,6 +166,7 @@ In mission 1 on Standard, strong winds over the valley start building at 45 m ab
 | 04 | [Board the Enemy Ship](http://127.0.0.1:8080/?mission=carrier&level=1) |
 | 05 | [Follow the Leader](http://127.0.0.1:8080/?mission=courier&level=1) |
 | 06 | [Bring Them Home](http://127.0.0.1:8080/?mission=rescue&level=1) |
+| 07 | [Thread the Passes](http://127.0.0.1:8080/?mission=narrows&level=1) |
 
 Change `level=1` to `level=2` or `level=3` for Medium or Hard. The mission keys also identify saved progress.
 
@@ -167,7 +182,7 @@ Edit the game in `dist/`. The files that players get also have version stamps an
 | `dist/keyboard.mjs` | Rule for how a held key moves a stick |
 | `dist/gamepad.mjs` | Rules for gamepads and RC transmitters: channels, setup, throttle, buttons and which input flies |
 | `dist/missions.mjs` | Mission list, objectives and progression |
-| `dist/meridian.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs`, `dist/rescue.mjs` | Mission logic and routes |
+| `dist/meridian.mjs`, `dist/narrows.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs`, `dist/rescue.mjs` | Mission logic and routes |
 | `dist/landing.mjs` | The pads of Landing practice: tower, buildings, glass wall and their collision geometry |
 | `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
 | `dist/points.mjs` | Rule for the points in Free flight |

@@ -2,9 +2,10 @@ import { boxFace, resolveContact, impactSeverity } from './contact.mjs';
 import { layoutPoint, layoutState, radius, metresText, standardScale } from './scale.mjs';
 import { chases, courierAt, flightHeight } from './courier.mjs';
 import { runs, wayfarer } from './boarding.mjs';
-import { station, sectors, clock, jetBase } from './meridian.mjs';
+import { station, clock, jetBase } from './meridian.mjs';
+import { landmarks, outpostSectors, toOutpost } from './narrows.mjs';
 import { passCenter, passes, descentCeiling, approachGates } from './defence.mjs';
-import { holdSeconds, recovery, rescues, rescueTarget } from './rescue.mjs';
+import { holdSeconds, recovery, rescues, rescueTarget, roofHeight } from './rescue.mjs';
 import { tracks } from './gates.mjs';
 import { inCity } from './urban.mjs';
 import { entry, colony, colonyObstacle } from './descent.mjs';
@@ -14,6 +15,7 @@ export const kestrel = { x: 8, y: 0.14, z: 81, vx: 0, vy: 0, vz: 0 };
 const landingPads = landingSites.map(({ height }) => ({ ...kestrel, y: kestrel.y + height }));
 // The height in metres of the surface below the drone. The ground has the height 0.
 export function landingFloor(body, course) {
+  if (course === 'rescue') return roofHeight(body.level, layoutPoint(body)) * body.scale;
   if (course !== 'pad') return 0;
   const { x, y, z } = layoutPoint(body),
     site = landingSites[(body.level ?? 1) - 1];
@@ -75,10 +77,20 @@ export const missions = {
     name: 'Bring Them Home',
     task: 'Bring {patients} to the clinic within {time}.',
     brief:
-      'Hurt people wait in the streets. Hover low, take them aboard and fly back to the clinic.',
-    tip: `Stay inside the circle for ${holdSeconds} seconds, below {ceiling} m and at {speed} m/s or less. Hover or land. The clock runs until the clinic.`,
+      'Hurt people wait around the city. Hover low, take them aboard and fly back to the clinic.',
+    tip: `Stay inside the circle for ${holdSeconds} seconds, below {ceiling} m and at {speed} m/s or less. Hover or land. Each patient has a full clock, which runs until the clinic.`,
     finish: 'Brought home',
+    routes: [2, 2, 2],
     height: 9,
+  },
+  narrows: {
+    id: '07',
+    name: 'Thread the Passes',
+    task: 'Follow the green lights through the passes. Reach the outpost within {time}.',
+    brief: 'Fly through the narrow passes to the outpost. Restore the uplink within {time}.',
+    tip: 'At the radio tower, take the short slot ahead or the wide valley on the left. Expect strong turbulence above the peaks.',
+    finish: 'Uplink restored',
+    height: 26,
   },
   free: {
     id: '',
@@ -197,18 +209,21 @@ export function missionCopy(course, level = 1, k = standardScale) {
     };
   }
   if (course === 'rescue') {
-    const { seconds, stops, ceiling, speed } = rescues[level - 1];
+    const { seconds, stops, ceiling, speed, anyOrder } = rescues[level - 1];
     const one = stops.length === 1;
+    const task = anyOrder
+      ? 'Bring {patients} to the clinic in any order. You have {time} for each.'
+      : m.task;
     return {
       ...m,
-      task: m.task
+      task: task
         .replace('{patients}', one ? 'the patient' : stops.length + ' patients')
-        .replace('{time}', clock(seconds) + (one ? '' : ' each')),
+        .replace('{time}', clock(seconds) + (one || anyOrder ? '' : ' each')),
       tip: m.tip.replace('{ceiling}', metresText(ceiling * k)).replace('{speed}', speed),
     };
   }
-  if (course === 'port') {
-    const { seconds } = sectors[level - 1],
+  if (toOutpost(course)) {
+    const { seconds } = outpostSectors[course][level - 1],
       time = clock(seconds);
     return {
       ...m,
@@ -247,6 +262,7 @@ export function destination(course, t, level = 1, trip) {
     case 'valley':
       return { ...passes[level - 1].exit, vx: 0, vy: 0, vz: 0 };
     case 'port':
+    case 'narrows':
       return station;
     case 'carrier':
       return wayfarer(t, level);
@@ -374,7 +390,11 @@ export function failedFlightTip(s, type) {
                 : s.crash === 'Outside flight area'
                   ? 'Stay with the convoy. Follow the green gates.'
                   : 'Bank toward the green gate. Level out as you clear the gap.';
-  } else if (type === 'port') {
+  } else if (type === 'narrows' && s.crash === 'Time expired') {
+    return 'Time ran out. The slot at the radio tower is the shortest way.';
+  } else if (landmarks.some(({ strike }) => s.crash === strike)) {
+    return 'Fly around the radio tower and the wreck.';
+  } else if (toOutpost(type)) {
     return s.crash === 'Time expired'
       ? 'Time ran out. Cut through a gap between the peaks.'
       : s.crash === 'Hull strike'
@@ -444,9 +464,27 @@ export function contact(body, course) {
   const s = layoutState(body),
     r = radius(body);
   const a = approach(s, course);
-  if (course === 'port') {
+  if (toOutpost(course)) {
+    if (course === 'narrows')
+      for (const { strike, x, y, z, boxes } of landmarks) {
+        if (Math.abs(s.x - x) > 40 || Math.abs(s.z - z) > 40) continue;
+        for (const [x0, x1, y0, y1, z0, z1] of boxes) {
+          const face = boxFace(
+            s,
+            body.scale,
+            0,
+            x + x0 - r,
+            x + x1 + r,
+            y + y0,
+            y + y1 + r,
+            z + z0 - r,
+            z + z1 + r,
+          );
+          if (face[3] > 0) resolveContact(body, strike, face);
+        }
+      }
     // Radio handoff works from any direction. A wide miss lets the pilot turn back.
-    if (a.dist <= sectors[s.level - 1].radius) body.complete = true;
+    if (a.dist <= outpostSectors[course][s.level - 1].radius) body.complete = true;
     else if (Math.abs(a.dx) < 65 && Math.abs(a.dy) < 8 && -10 < a.dz && a.dz < 0) {
       const { x, y, z } = a.p;
       resolveContact(
