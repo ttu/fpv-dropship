@@ -1,17 +1,39 @@
 import { boxFace, resolveContact } from './contact.mjs';
-import { layoutPoint, radius } from './scale.mjs';
+import { layoutPoint, radius, standardScale } from './scale.mjs';
 import { outsideArea } from './bounds.mjs';
 // Convert simulated metres per second to km/h for the HUD and boarding checks.
 export const speedScale = 3.6;
-// Frigate station coordinates run aft from the bow. Plates are extruded
-// along the same oblique axis in the renderer and in the collision test.
-export const rake = 0.12;
+// The solid parts of a crossing ship. Each row is kind, bow, stern, base, height and
+// half the width, in units of the class. Like in the big ships, z goes from the bow to
+// the stern and no two parts overlap. The bow, engine, keel and tower set the safe gaps.
+const shipLength = 55;
+const keel = -9;
+const bridge = 11;
+const halfBeam = 5.5;
+const crossingParts = [
+  ['hull', 0, 8, -4, 5, halfBeam],
+  ['plate', 8, 47, -5, 6, 6.5],
+  ['hull', 20, 42, keel, -5, halfBeam],
+  ['tower', 27, 37, 6, bridge, halfBeam],
+  ['engine', 47, shipLength, -6, 6.5, halfBeam],
+];
 const classes = [
   { length: 4, height: 3, beam: 1.8 },
   { length: 4.8, height: 3.4, beam: 2 },
   { length: 3.6, height: 2.8, beam: 1.7 },
-];
-// Sample the cubic curves once. Rendering and collisions share the same rim.
+].map((size) => ({
+  ...size,
+  solids: crossingParts.map(([kind, bow, stern, base, height, half]) => ({
+    kind,
+    x0: -half * size.beam,
+    x1: half * size.beam,
+    base: base * size.height,
+    height: height * size.height,
+    z0: bow * size.length,
+    z1: stern * size.length,
+  })),
+}));
+// Sample the cubic curves once. Rendering and collisions share the same rim of the Wayfarer.
 function profile(start, curves) {
   const points = [start];
   for (const [a, b, c, d, x, y] of curves) {
@@ -27,30 +49,6 @@ function profile(start, curves) {
   }
   return points;
 }
-export const escortHull = {
-  depth: 5.5,
-  // Armored prow, recessed neck, raised command deck and drive shoulders.
-  outline: profile(
-    [0, 0],
-    [
-      [0, 3.8, 4, 6.9, 8, 7.2],
-      [15, 7.2, 14, 4.2, 18, 4.2],
-      [22, 4.2, 21, 6.3, 25, 6.3],
-      [29, 6.3, 27, 11, 32, 11],
-      [37, 11, 35, 6.4, 39, 6.4],
-      [43, 6.4, 42, 4, 45, 4],
-      [47, 4, 46, 6.8, 49, 6.8],
-      [54, 6.8, 55, 6.5, 55, 4],
-      [55, 1, 55, -1, 55, -4],
-      [55, -6.5, 54, -6.8, 49, -6.8],
-      [46, -6.8, 47, -4, 45, -4],
-      [39, -4, 40, -9, 32, -9],
-      [21, -9, 23, -4, 17, -4],
-      [14, -4, 14, -6.1, 9, -6.1],
-      [5, -6.1, 0, -3.5, 0, 0],
-    ],
-  ).slice(0, -1),
-};
 // Looking aft at the command ship, the two hangars flank a narrow spar.
 const wing = profile(
   [0, 10],
@@ -76,39 +74,19 @@ export const flagship = {
       .map(([x, y]) => [-x, y]),
   ),
 };
-export function escortHit(b, s) {
-  const { length, height, beam } = b.size;
-  const u = ((s.x - b.x) * b.side) / length,
-    v = (s.y - b.y) / height,
-    z = Math.abs((s.z - b.z) / beam + rake * u);
-  const { depth, outline } = escortHull;
-  if (u < 0 || u > 55 || v < -9 || v > 11 || z > depth) return false;
-  return insideProfile(outline, u, v);
+// The position of a point in the frame of a crossing ship, which has its bow at 0.
+// The big ships and the crossing ships then share the drawing and the collision.
+export function aboard(ship, p) {
+  return { x: p.z - ship.z, y: p.y - ship.y, z: ship.side * (p.x - ship.x) };
 }
-// Find the nearest side plate or rim segment, in layout coordinates.
-// A glancing scrape and a frigate sweeping across the pilot differ by
-// the component of the frigate's velocity along that surface normal.
-function escortFace(b, p, k) {
-  const { length, height, beam } = b.size;
-  const slope = (rake * beam * b.side) / length,
-    offset = p.z - b.z + slope * (p.x - b.x);
-  const f = (Math.sign(offset) || 1) / Math.hypot(slope, 1);
-  let face = [slope * f, 0, f, (escortHull.depth * beam - Math.abs(offset)) * Math.abs(f)];
-  const rim = escortHull.outline;
-  for (let i = 0, j = rim.length - 1; i < rim.length; j = i++) {
-    const dx = b.side * length * (rim[i][0] - rim[j][0]),
-      dy = height * (rim[i][1] - rim[j][1]);
-    const x = b.x + b.side * length * rim[j][0] - p.x,
-      y = b.y + height * rim[j][1] - p.y;
-    const t = Math.max(0, Math.min(1, -(x * dx + y * dy) / (dx * dx + dy * dy)));
-    const u = x + t * dx,
-      v = y + t * dy,
-      d = Math.hypot(u, v);
-    if (d < face[3] && d > 0) face = [u / d, v / d, 0, d];
-  }
-  face[3] *= k;
-  face.push(k * (face[0] * b.vx + face[1] * b.vy));
-  return face;
+// The speed of the ship along the contact normal makes the difference between
+// a light scrape and a ship that sweeps across the pilot.
+function escortFace(ship, p, k, r) {
+  const face = solidFace(ship.solids, aboard(ship, p), k, r);
+  if (!face) return null;
+  const [across, up, aft, depth] = face,
+    nx = ship.side * aft;
+  return [nx, up, across, depth, k * (nx * ship.vx + up * ship.vy)];
 }
 function insideProfile(outline, u, v) {
   let inside = false;
@@ -141,6 +119,8 @@ export function escortAt(ship, time) {
   const dt = time - ship.transit;
   return { ...ship, x: ship.x + ship.vx * dt, y: ship.y + ship.vy * dt };
 }
+// The drone is largest, in layout units, on the Standard scale.
+const podRadius = radius({ scale: standardScale });
 function formation(g, tier, index, objects) {
   const crossing = traffic[tier][index];
   if (!crossing) return;
@@ -161,28 +141,27 @@ function formation(g, tier, index, objects) {
     closes: tier === 2 ? peak + halfWindow : Infinity,
   };
   for (const lead of tier === 2 ? [true, false] : [true]) {
-    const size = classes[(index + (lead ? 0 : 1)) % classes.length];
+    const { length, height, beam, solids } = classes[(index + (lead ? 0 : 1)) % classes.length];
     const edge = lead ? sign : -sign;
     const side = vertical ? (lead ? 1 : -1) : -sign;
     // Vertical passages run between the keel of one ship and the bridge
     // of the other. Horizontal passages run from stern to following bow.
-    const u = vertical ? 32 : lead ? 55 : 0;
+    const u = vertical ? 32 : lead ? shipLength : 0;
     // Anchor the trailing edge at the opening and the next bow at
     // closing. Allow the pod to cross the entire beam at approach speed.
-    const buffer = (escortHull.depth * size.beam) / (tier === 2 ? 10 : 7) + 0.18;
+    const buffer = (halfBeam * beam + podRadius) / (tier === 2 ? 10 : 7) + 0.18;
     const transit = lead ? g.patrol.opens - buffer : g.patrol.closes + buffer;
-    const offset =
-      edge * ((vertical ? (edge > 0 ? 9 : 11) * size.height + g.halfHeight : g.halfWidth) + 1);
-    const x = g.x - side * u * size.length + (vertical ? 0 : offset);
+    const reach = vertical ? (edge > 0 ? -keel : bridge) * height + g.halfHeight : g.halfWidth;
+    const offset = edge * (reach + podRadius + 1);
+    const x = g.x - side * u * length + (vertical ? 0 : offset);
     const y = g.y + (vertical ? offset : edge);
-    const z = g.z + rake * u * size.beam;
     const vx = vertical ? 0 : sign * speed,
       vy = vertical ? sign * speed : 0;
     objects.push({
       type: 'escort',
       side,
-      size,
-      z,
+      solids,
+      z: g.z,
       lead,
       gate: index,
       patrol: g.patrol,
@@ -194,9 +173,9 @@ function formation(g, tier, index, objects) {
     });
     if (!lead) {
       const span = vertical
-        ? 20 * size.height + 2 * g.halfHeight
-        : 55 * size.length + 2 * g.halfWidth;
-      g.patrol.clear = transit + (span + 2) / speed + buffer;
+        ? (bridge - keel) * height + 2 * g.halfHeight
+        : shipLength * length + 2 * g.halfWidth;
+      g.patrol.clear = transit + (span + 2 * podRadius + 2) / speed + buffer;
     }
   }
 }
@@ -395,8 +374,7 @@ export function boardingCue(s) {
   return { run, target, next, aim: run.gates[next] ?? target, closing };
 }
 
-function passageFace({ solids, z0, z1 }, p, k, r) {
-  if (p.z < z0 - r || p.z > z1 + r) return null;
+function solidFace(solids, p, k, r) {
   for (const b of solids)
     if (
       p.x > b.x0 - r &&
@@ -422,11 +400,14 @@ export function checkConvoy(s, oldZ) {
     r = radius(s);
   for (const b of run.objects) {
     if (b.type === 'escort') {
-      if (Math.abs(pos.z - b.z) > 16 * b.size.beam || !escortHit(escortAt(b, s.time), pos))
-        continue;
-      resolveContact(s, 'Escort strike', escortFace(escortAt(b, s.time), pos, s.scale));
+      // Most ticks are far from the ship. Skip them before the copy of the ship.
+      if (Math.abs(pos.z - b.z) > 16) continue;
+      const face = escortFace(escortAt(b, s.time), pos, s.scale, r);
+      if (!face) continue;
+      resolveContact(s, 'Escort strike', face);
     } else if (b.type === 'passage') {
-      const face = passageFace(b, pos, s.scale, r);
+      if (pos.z < b.z0 - r || pos.z > b.z1 + r) continue;
+      const face = solidFace(b.solids, pos, s.scale, r);
       if (!face) continue;
       resolveContact(s, b.kind === 'wreck' ? 'Wreck strike' : 'Ship strike', face);
     } else {

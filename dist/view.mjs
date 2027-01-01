@@ -12,16 +12,7 @@ import { harborScene, orderTree, farToNear, hides } from './scenery.mjs';
 import { nearbyBlocks, blockSize, inCity } from './urban.mjs';
 import { patientMarkers, rescues, rescueTarget } from './rescue.mjs';
 import { courierAt, chases, cityAt } from './courier.mjs';
-import {
-  runs,
-  boardingCue,
-  wayfarer,
-  escortHull,
-  rake,
-  escortAt,
-  gapTiming,
-  flagship,
-} from './boarding.mjs';
+import { runs, boardingCue, wayfarer, escortAt, aboard, gapTiming, flagship } from './boarding.mjs';
 import { passCenter, passes, shotLead } from './defence.mjs';
 import { cliffFoot, cliffRun, landmarks, narrows, toOutpost, waypoint } from './narrows.mjs';
 import { drawImpact, vectorBurst } from './impact.mjs';
@@ -278,7 +269,7 @@ for (const [x, z] of river)
 for (let x = -170; x < 300; x += 24)
   harborReflections.push([x, 41, -110, amber], [x, 34, 170, ice], [x, 56, 170, ice]);
 for (let z = -280; z < 300; z += 24) harborReflections.push([railX, 18.5, z, ice]);
-// The big ships in the convoy: side, front, top and edge color, and the color of the lights.
+// The ships in the convoy: side, front, top and edge color, and the color of the lights.
 const shipStyles = {
   hull: ['#0c2433', '#0f2b3c', '#16384b', '#5f98ab', blue],
   plate: ['#0f2c3e', '#143447', '#1a4054', '#92dfef', ice],
@@ -286,43 +277,12 @@ const shipStyles = {
   engine: ['#10283c', '#16344c', '#1d4463', '#6fb4ff', blue],
   wreck: ['#2a2322', '#352b27', '#40342d', '#b98a63', amber],
 };
-// The parts of a passage never change, so each passage needs its drawing order only once.
+// The parts of a ship never change, so each ship needs its drawing order only once.
 const shipOrders = new Map(
   runs.flatMap(({ objects }) =>
-    objects.filter((b) => b.type === 'passage').map((b) => [b, orderTree(b.solids)]),
+    objects.filter((b) => b.solids).map((b) => [b.solids, orderTree(b.solids)]),
   ),
 );
-// These plates are drawn in hull coordinates so they mirror with the ship.
-const prow = [
-  [1, 0],
-  [4, 4],
-  [8, 5.6],
-  [11.5, 5.6],
-  [14, 2.4],
-  [14, -2.1],
-  [11.6, -4.5],
-  [7, -4.5],
-  [3, -2.7],
-];
-const hangar = [
-  [14.8, 0],
-  [18.6, 3],
-  [38.8, 3],
-  [42, 1.3],
-  [42, -1.3],
-  [38.8, -3],
-  [18.6, -3],
-];
-const drive = [
-  [43, -0.75],
-  [46, -1.45],
-  [53.6, -1.45],
-  [54.8, -1],
-  [54.8, 1],
-  [53.6, 1.45],
-  [46, 1.45],
-  [43, 0.75],
-];
 const bay = [
   [26.8, 0],
   [28, 3.8],
@@ -1138,7 +1098,7 @@ export function renderer(canvas) {
       dy = p.y - eye.y,
       dz = p.z - eye.z;
     const a = { dx, dy, dz, dist: Math.hypot(dx, dy, dz) };
-    const size = course === 'carrier' ? (section ? section.size : flagship) : null;
+    const size = course === 'carrier' && !section ? flagship : null;
     const sx = size?.length ?? 1,
       sy = size?.height ?? 1,
       sz = size?.beam ?? 1;
@@ -1350,88 +1310,6 @@ export function renderer(canvas) {
       for (const k of [-1, 1]) {
         line(at(-X + 1, k * (Y - 1), Z), at(X - 1, k * (Y - 1), Z), '#829aab', e);
         line(at(-X + 1.5, k * (Y - 1), Z), at(X - 1.5, -k * (Y - 1), Z), '#62879e', e);
-      }
-    }
-    function escort({ side }) {
-      const loc = (u, v, z) => at(side * u, v, z - rake * u);
-      const ux = (side * (eye.x - p.x)) / sx,
-        vy = (eye.y - p.y) / sy,
-        uz = (eye.z - p.z) / sz + rake * ux;
-      const { outline, depth } = escortHull;
-      const z = uz < 0 ? -depth : depth;
-      const weight = clamp((f / Math.max(1, Math.abs(a.dz))) * 0.45, 1.35, 2.7);
-      const points = outline.map(([u, v]) => loc(u, v, z));
-      const ink = '#03111b',
-        rim = '#92dfef';
-      // Show only the exposed edge faces and the near side of the hull.
-      for (let i = 0; i < outline.length; i++) {
-        const j = (i + 1) % outline.length,
-          [u, v] = outline[i],
-          [x, y] = outline[j];
-        if ((x - u) * vy - (y - v) * ux <= x * v - y * u) continue;
-        const farA = loc(u, v, -z),
-          farB = loc(x, y, -z);
-        face([points[i], points[j], farB, farA], '#0a2230');
-        line(farA, farB, '#508699', weight * 0.7);
-        const [prevU, prevV] = outline[(i + outline.length - 1) % outline.length];
-        if ((u - prevU) * (vy - prevV) <= (v - prevV) * (ux - prevU))
-          line(points[i], farA, '#508699', weight * 0.7);
-        if (Math.abs(uz) < depth) line(points[i], points[j], rim, weight);
-      }
-      if (Math.abs(uz) >= depth) {
-        face(points, ink, rim, weight);
-        const panel = (shape, fill, edge) =>
-          face(
-            shape.map(([u, v]) => loc(u, v, z)),
-            fill,
-            edge,
-            weight * 0.78,
-          );
-        const stripe = (u, v, x, y, col, w = 0.75) =>
-          line(loc(u, v, z), loc(x, y, z), col, weight * w);
-        // The side pod spans the exposed ribs. Keep the identification
-        // bands and bay lights subordinate to the green route markers.
-        panel(prow, '#102b3b', '#699fb2');
-        stripe(2.6, 0.6, 13.8, 0.6, ink, 2.4);
-        stripe(3, 0.6, 6, 0.6, '#cdfbff', 1.25);
-        stripe(8.7, 5.3, 6.8, -4.25, '#7898ab', 1.6);
-        stripe(10.3, 5.3, 8.4, -4.25, '#7898ab');
-        stripe(11.9, 3.8, 15.2, 3.8, '#92bfce');
-        stripe(28.8, 7.3, 34.9, 7.3, ice, 1.15);
-        stripe(30.4, 8.9, 33.6, 8.9, '#739ab0');
-        stripe(29, -7.2, 35, -7.2, '#63889b');
-        for (let u = 22; u <= 39; u += 2.8) {
-          stripe(u, 5.35, u, -(u < 25 ? 5 : 6.5), '#527787');
-        }
-        panel(hangar, '#193447', rim);
-        stripe(18.9, 0, 39.6, 0, ink, 2.6);
-        stripe(19.2, 0, 39.2, 0, '#89bacc', 0.58);
-        for (const u of [21.5, 36.5]) stripe(u, -2.8, u, 2.8, '#94bfca', 1.15);
-        for (const y of [-3.6, 0, 3.6]) {
-          face(
-            drive.map(([u, v]) => loc(u + (y ? Math.max(0, 49 - u) * 0.58 : 0), y + v, z)),
-            '#122c3e',
-            '#668fa3',
-            weight * 0.7,
-          );
-          stripe(50.5, y, 54.7, y, blue, 1.6);
-          glow(loc(54.7, y, z), weight * 8, blue, 0.58);
-          stripe(54.8, y - 0.9, 54.8, y + 0.9, '#d7faff', 1.2);
-        }
-      }
-      if (ux > 55) {
-        // The engine bank comes into view as the stern clears the gate.
-        for (const y of [-3.6, 0, 3.6])
-          for (const k of [-1, 1]) {
-            const center = loc(55, y, k * 2.7);
-            face(
-              portRing.map(([u, v]) => loc(55, y + 1.22 * v, k * 2.7 + 1.9 * u)),
-              ink,
-              ice,
-              weight,
-            );
-            glow(center, weight * 7, blue);
-          }
       }
     }
     function carrier() {
@@ -1783,8 +1661,7 @@ export function renderer(canvas) {
     }
     if (course === 'carrier') {
       if (!section) carrier();
-      else if (section.type === 'cargo') freight(section);
-      else escort(section);
+      else freight(section);
       return;
     }
     pad();
@@ -2105,30 +1982,60 @@ export function renderer(canvas) {
     // by depth rather than distance to a bow that may be far off screen.
     const distanceTo = (b) =>
       b.type === 'passage' ? Math.max(b.z0 - eye.z, eye.z - b.z1, 0) : Math.abs(b.z - eye.z);
+    // The two ships of a crossing have the same depth. The gap between them is along their course.
+    const gapTo = ({ type, vx, bounds }) => {
+      if (type !== 'escort') return 0;
+      return vx
+        ? Math.max(bounds.x0 - eye.x, eye.x - bounds.x1)
+        : Math.max(bounds.base - eye.y, eye.y - bounds.height);
+    };
     const visible = run.objects
-      .map((b) => (b.type === 'escort' ? escortAt(b, eye.time) : b))
+      .map((b) => (b.type === 'escort' ? crossingShip(b) : b))
       .filter((b) => {
-        if (b.type === 'passage') return boundsVisible(shipOrders.get(b));
-        if (b.type !== 'escort') return cam(b.x, b.y, b.z)[2] > -12;
-        const half = 27.5 * b.size.length;
-        return cam(b.x + b.side * half, b.y, b.z)[2] > -half - 22;
+        if (b.type === 'cargo') return cam(b.x, b.y, b.z)[2] > -12;
+        return boundsVisible(b.bounds ?? shipOrders.get(b.solids));
       });
-    visible.sort((a, b) => distanceTo(b) - distanceTo(a));
+    visible.sort((a, b) => distanceTo(b) - distanceTo(a) || gapTo(b) - gapTo(a));
     for (const b of visible) {
       const alpha = clamp((265 - distanceTo(b)) / 130);
       if (!alpha) continue;
       c.save();
       c.globalAlpha = alpha;
       if (b.type === 'passage') passage(b);
+      else if (b.type === 'escort') escort(b);
       else mission('carrier', playing, b);
       c.restore();
     }
+  }
+  function crossingShip(b) {
+    const ship = escortAt(b, eye.time),
+      { x0, x1, base, height, z1 } = shipOrders.get(b.solids),
+      stern = ship.x + ship.side * z1;
+    ship.bounds = {
+      x0: Math.min(ship.x, stern),
+      x1: Math.max(ship.x, stern),
+      base: ship.y + base,
+      height: ship.y + height,
+      z0: ship.z + x0,
+      z1: ship.z + x1,
+    };
+    return ship;
+  }
+  function escort(ship) {
+    const from = aboard(ship, eye),
+      at = (x, y, z) => cam(ship.x + ship.side * z, ship.y + y, ship.z + x);
+    farToNear(
+      shipOrders.get(ship.solids),
+      from,
+      () => true,
+      (part) => shipPart(part, from, at),
+    );
   }
   function passage(p) {
     // The way out of the wreck is lit, so it shows from the other end.
     const exit = p.kind === 'wreck' && cam(p.x, p.y, p.z1);
     if (exit) glow(exit, clamp((f * 14) / exit[2], 4, 0.5 * w), mint);
-    farToNear(shipOrders.get(p), eye, boundsVisible, shipPart);
+    farToNear(shipOrders.get(p.solids), eye, boundsVisible, shipPart);
     if (exit && eye.z < p.z1) {
       const [floor, left, right, roof] = p.solids;
       const corner = (x, y) => cam(x, y, p.z1);
@@ -2146,54 +2053,55 @@ export function renderer(canvas) {
     }
   }
   // Draws the sides of a box that face the eye, with lights and ribs that show the speed.
-  function shipPart({ x0, x1, base, height, z0, z1, kind }) {
+  // `from` is the eye and `at` is the camera, in the frame of the ship.
+  function shipPart({ x0, x1, base, height, z0, z1, kind }, from = eye, at = cam) {
     const [side, front, top, edge, light] = shipStyles[kind],
-      away = Math.max(z0 - eye.z, eye.z - z1, 0),
+      away = Math.max(z0 - from.z, from.z - z1, x0 - from.x, from.x - x1, 0),
       lw = clamp((f * 0.2) / (away + 1), 0.7, 1.6);
-    const ribs = (from, to) => {
+    const ribs = (start, end) => {
       if (away > 90) return;
       c.beginPath();
-      for (let z = Math.ceil(z0 / 6) * 6; z < z1; z += 6) segment(from(z), to(z));
+      for (let z = Math.ceil(z0 / 6) * 6; z < z1; z += 6) segment(start(z), end(z));
       stroke(edge + '70', lw);
     };
     const exhaust = () => {
-      const p = cam((x0 + x1) / 2, (base + height) / 2, z1);
+      const p = at((x0 + x1) / 2, (base + height) / 2, z1);
       if (kind === 'engine') glow(p, clamp((f * 18) / p[2], 4, w), blue);
     };
     // From ahead, the engine hides the middle of its exhaust.
-    if (eye.z <= z1) exhaust();
+    if (from.z <= z1) exhaust();
     for (const z of [z0, z1])
-      if (z === z0 ? eye.z < z0 : eye.z > z1)
+      if (z === z0 ? from.z < z0 : from.z > z1)
         face(
-          [cam(x0, base, z), cam(x1, base, z), cam(x1, height, z), cam(x0, height, z)],
+          [at(x0, base, z), at(x1, base, z), at(x1, height, z), at(x0, height, z)],
           front,
           edge,
           lw,
         );
-    if (eye.z > z1) exhaust();
+    if (from.z > z1) exhaust();
     for (const x of [x0, x1]) {
-      if (x === x0 ? eye.x >= x0 : eye.x <= x1) continue;
+      if (x === x0 ? from.x >= x0 : from.x <= x1) continue;
       face(
-        [cam(x, base, z0), cam(x, base, z1), cam(x, height, z1), cam(x, height, z0)],
+        [at(x, base, z0), at(x, base, z1), at(x, height, z1), at(x, height, z0)],
         side,
         edge,
         lw,
       );
       ribs(
-        (z) => cam(x, base, z),
-        (z) => cam(x, height, z),
+        (z) => at(x, base, z),
+        (z) => at(x, height, z),
       );
       for (const t of kind === 'engine' || kind === 'tower' ? [0.25, 0.5, 0.75] : [0.5]) {
         const y = base + t * (height - base);
-        line(cam(x, y, z0), cam(x, y, z1), light, 1.6 * lw);
+        line(at(x, y, z0), at(x, y, z1), light, 1.6 * lw);
       }
     }
     for (const y of [base, height]) {
-      if (y === base ? eye.y >= base : eye.y <= height) continue;
-      face([cam(x0, y, z0), cam(x1, y, z0), cam(x1, y, z1), cam(x0, y, z1)], top, edge, lw);
+      if (y === base ? from.y >= base : from.y <= height) continue;
+      face([at(x0, y, z0), at(x1, y, z0), at(x1, y, z1), at(x0, y, z1)], top, edge, lw);
       ribs(
-        (z) => cam(x0, y, z),
-        (z) => cam(x1, y, z),
+        (z) => at(x0, y, z),
+        (z) => at(x1, y, z),
       );
     }
   }

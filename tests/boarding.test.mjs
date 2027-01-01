@@ -10,16 +10,35 @@ import {
   runs,
   wayfarer,
   speedScale,
-  rake,
-  escortHull,
   escortAt,
-  escortHit,
   gapTiming,
 } from '../dist/boarding.mjs';
 import { beginImpact, beginBreach, advanceImpact } from '../dist/impact.mjs';
 import { navigation } from '../dist/navigation.mjs';
 
 const opts = { ...defaults, course: 'carrier' };
+const escorts = (run) => run.objects.filter((b) => b.type === 'escort');
+// The box of one part of a crossing ship, in the course, at a time.
+function crossingBox(ship, part, time) {
+  const p = escortAt(ship, time),
+    [a, b] = [part.z0, part.z1].map((z) => p.x + p.side * z);
+  return {
+    x0: Math.min(a, b),
+    x1: Math.max(a, b),
+    base: p.y + part.base,
+    height: p.y + part.height,
+    z0: p.z + part.x0,
+    z1: p.z + part.x1,
+  };
+}
+const crossingBoxes = (ship, time) => ship.solids.map((part) => crossingBox(ship, part, time));
+// What the drone hits at a point of the course, in layout units.
+function strikeAt(tier, time, { x, y, z }) {
+  const s = spawn({ ...opts, level: tier + 1 });
+  Object.assign(s, { time, x: x * s.scale, y: y * s.scale, z: z * s.scale });
+  checkConvoy(s, s.z);
+  return s.bump.reason;
+}
 test('Wayfarer and Shadow Pass respond identically to the same acro sticks', () => {
   for (const start of ['cruise', 'hover'])
     for (const model of ['actual', 'betaflight']) {
@@ -198,42 +217,35 @@ test('a pilot can time all the patrols and ram the Wayfarer on every level', () 
     }
 });
 
-test('convoy collision follows the frigate silhouette and the cargo', () => {
-  for (const level of [1, 2, 3]) {
-    const o = { ...opts, level },
-      run = runs[level - 1];
-    for (const b of run.objects) {
-      if (b.type === 'cargo') {
-        const s = spawn(o);
-        Object.assign(s, { x: b.x * s.scale, y: b.y * s.scale, z: b.z * s.scale });
-        advance(s, o);
-        assert.equal(s.bump.reason, 'Cargo strike');
-        assert.ok(!s.crash);
-      } else if (b.type === 'escort') {
-        const p = escortAt(b, step),
-          { length, height, beam } = b.size;
-        const hit = (u, v) =>
-          escortHit(p, {
-            x: p.x + p.side * u * length,
-            y: p.y + v * height,
-            z: p.z - rake * u * beam,
-          });
-        assert.ok(hit(10, 0));
-        assert.ok(hit(8, 6.5));
-        assert.ok(!hit(18, 6.5));
-        assert.ok(!hit(45, 5.5));
-        assert.ok(hit(51, 5.5));
-        assert.ok(hit(0.2, 0));
-        assert.ok(!hit(0.2, 2));
-        assert.ok(hit(54.9, 2));
-        assert.ok(!hit(54.9, 5.5));
-        assert.ok(!hit(10, 8));
-        assert.ok(hit(32, 10));
-        assert.ok(hit(46, -4));
-        assert.ok(!hit(56, -4));
-      }
+test('the drone hits the cargo', () => {
+  for (const [tier, run] of runs.entries())
+    for (const b of run.objects)
+      if (b.type === 'cargo') assert.equal(strikeAt(tier, step, b), 'Cargo strike');
+});
+
+test('a crossing ship that sweeps across a slow drone hits it and pushes it along', () => {
+  for (const [tier, run] of runs.entries())
+    for (const ship of escorts(run)) {
+      const s = spawn({ ...opts, level: tier + 1 }),
+        k = s.scale,
+        [hull] = crossingBoxes(ship, ship.transit),
+        middle = (lo, hi) => ((lo + hi) / 2) * k;
+      // The drone is just inside the face that leads the movement.
+      Object.assign(s, {
+        time: ship.transit,
+        x: ship.vx ? (ship.vx > 0 ? hull.x1 : hull.x0) * k : middle(hull.x0, hull.x1),
+        y: ship.vy ? (ship.vy > 0 ? hull.height : hull.base) * k : middle(hull.base, hull.height),
+        z: ship.z * k,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+      });
+      checkConvoy(s, s.z);
+      assert.equal(s.bump.reason, 'Escort strike');
+      const speed = Math.abs(ship.vx + ship.vy) * k;
+      assert.ok(Math.abs(s.bump.speed - speed * speedScale) < 1e-6);
+      if (s.defence.hull) assert.ok((s.vx * ship.vx + s.vy * ship.vy) / speed >= speed);
     }
-  }
 });
 
 const passages = (run) => run.objects.filter((b) => b.type === 'passage');
@@ -256,9 +268,17 @@ function onScreen(s, [w, h], x, y, z) {
   return ahead > 0 && px > 0 && px < w && py > 0 && py < h;
 }
 
-test('the drone hits a big ship exactly where the ship is', () => {
-  for (const [tier, run] of runs.entries())
-    for (const { solids, kind } of passages(run))
+test('the drone hits a ship exactly where the ship is', () => {
+  for (const [tier, run] of runs.entries()) {
+    const ships = [
+      ...passages(run).map(({ solids, kind }) => [
+        solids,
+        step,
+        kind === 'wreck' ? 'Wreck strike' : 'Ship strike',
+      ]),
+      ...escorts(run).map((b) => [crossingBoxes(b, b.transit), b.transit, 'Escort strike']),
+    ];
+    for (const [solids, time, reason] of ships)
       for (const b of solids) {
         const lows = [b.x0, b.base, b.z0],
           highs = [b.x1, b.height, b.z1];
@@ -266,7 +286,6 @@ test('the drone hits a big ship exactly where the ship is', () => {
           for (const end of [0, 1])
             for (const u of [0.1, 0.5, 0.9]) {
               const strike = (gap) => {
-                const s = spawn({ ...opts, level: tier + 1 });
                 const p = lows.map((low, i) => low + u * (highs[i] - low));
                 p[axis] = end ? highs[axis] + gap : lows[axis] - gap;
                 const beside = solids.some(
@@ -279,17 +298,15 @@ test('the drone hits a big ship exactly where the ship is', () => {
                     p[2] > o.z0 - 0.5 &&
                     p[2] < o.z1 + 0.5,
                 );
-                if (beside) return null;
-                Object.assign(s, { x: p[0] * s.scale, y: p[1] * s.scale, z: p[2] * s.scale });
-                checkConvoy(s, s.z);
-                return s.bump.reason;
+                return beside ? null : strikeAt(tier, time, { x: p[0], y: p[1], z: p[2] });
               };
               const near = strike(0.2);
               if (near === null) continue;
-              assert.equal(near, kind === 'wreck' ? 'Wreck strike' : 'Ship strike');
+              assert.equal(near, reason);
               assert.equal(strike(0.3), '');
             }
       }
+  }
 });
 
 test('crossing ships and cargo never touch the big ships', () => {
@@ -299,7 +316,7 @@ test('crossing ships and cargo never touch the big ships', () => {
       const reach =
         b.type === 'cargo'
           ? [-b.d / 2, b.d / 2]
-          : [-(escortHull.depth + 55 * rake) * b.size.beam, escortHull.depth * b.size.beam];
+          : [Math.min(...b.solids.map((o) => o.x0)), Math.max(...b.solids.map((o) => o.x1))];
       for (const p of passages(run))
         assert.ok(b.z + reach[1] < p.z0 || b.z + reach[0] > p.z1, `${b.type} at ${b.z}`);
     }
@@ -405,25 +422,27 @@ test('on Hard rushing the first switchbacks intercepts a crossing frigate', () =
 test('each frigate crosses the forward view once and continues past the opposite edge', () => {
   for (const [tier, run] of runs.entries()) {
     assert.ok(!run.gates[0].patrol);
-    const ships = run.objects.filter((b) => b.type === 'escort');
+    const ships = escorts(run);
     assert.equal(ships.length, [2, 3, 10][tier]);
     const directions = new Set();
     for (const ship of ships) {
-      const { vx, vy, size, gate } = ship,
+      const { vx, vy, solids, gate } = ship,
         g = run.gates[gate];
       assert.ok((vx === 0) !== (vy === 0));
       directions.add([Math.sign(vx), Math.sign(vy)].join(','));
-      assert.ok(55 * size.length >= 198);
+      assert.ok(Math.max(...solids.map((b) => b.z1)) >= 198);
       // A stationary pilot watching from 100 units before the gate at
       // the default FOV sees both edges clear, including the far rim.
       const edge = (t, sign) => {
-        const b = escortAt(ship, t);
-        for (const [u, v] of escortHull.outline) {
-          const z = 100 + b.z - g.z + (escortHull.depth - rake * u) * size.beam;
-          const x = b.x - g.x + b.side * u * size.length,
-            y = b.y - g.y + v * size.height;
-          const distance = vx ? Math.sign(vx) * x : Math.sign(vy) * y;
-          assert.ok(sign * distance > z * Math.tan((defaults.view * rad) / 2) * (vx ? 1 : 9 / 16));
+        for (const b of crossingBoxes(ship, t)) {
+          const z = 100 + b.z1 - g.z;
+          const distances = vx
+            ? [b.x0 - g.x, b.x1 - g.x].map((x) => Math.sign(vx) * x)
+            : [b.base - g.y, b.height - g.y].map((y) => Math.sign(vy) * y);
+          for (const distance of distances)
+            assert.ok(
+              sign * distance > z * Math.tan((defaults.view * rad) / 2) * (vx ? 1 : 9 / 16),
+            );
         }
       };
       edge(0, -1);
@@ -443,13 +462,10 @@ test('each frigate crosses the forward view once and continues past the opposite
 });
 test('all frigates in visual range start outside the widest landscape launch view', () => {
   for (const run of runs)
-    for (const b of run.objects) {
-      if (b.type !== 'escort' || b.z >= 265) continue;
-      const p = escortAt(b, 0);
-      for (const [u] of escortHull.outline) {
-        const z = p.z + (escortHull.depth - rake * u) * p.size.beam;
-        assert.ok(Math.abs(p.x + u * p.side * p.size.length) > z * Math.tan((135 * rad) / 2));
-      }
+    for (const b of escorts(run)) {
+      if (b.z >= 265) continue;
+      for (const { x0, x1, z1 } of crossingBoxes(b, 0))
+        for (const x of [x0, x1]) assert.ok(Math.abs(x) > z1 * Math.tan((135 * rad) / 2));
     }
 });
 test('green windows allow a centered transit through the whole depth of the moving hulls', () => {
@@ -463,22 +479,21 @@ test('green windows allow a centered transit through the whole depth of the movi
       assert.ok(!gapTiming(g, opens - 0.001).open);
       for (const ship of ships) {
         const dir = ship.lead ? -1 : 1;
-        assert.ok(escortHit(escortAt(ship, ship.transit + dir), g));
+        assert.equal(strikeAt(tier, ship.transit + dir, g), 'Escort strike');
         assert.ok(!gapTiming(g, ship.transit + dir).open);
       }
       assert.ok(gapTiming(g, peak).open);
       if (tier === 2) {
         assert.ok(gapTiming(g, closes + 0.001).missed);
         assert.ok(gapTiming(g, g.patrol.clear).open);
-        assert.ok(ships.every((b) => !escortHit(escortAt(b, g.patrol.clear), g)));
+        assert.equal(strikeAt(tier, g.patrol.clear, g), '');
       } else assert.equal(closes, Infinity);
       const speed = tier === 2 ? 14 : 8;
       for (const crossing of [opens + 0.001, peak, tier === 2 ? closes - 0.001 : peak + 8]) {
         assert.ok(gapTiming(g, crossing).open);
         for (let dz = -32; dz <= 32; dz += 0.25) {
           const t = crossing + dz / speed;
-          for (const b of ships)
-            assert.ok(!escortHit(escortAt(b, t), { x: g.x, y: g.y, z: g.z + dz }));
+          assert.notEqual(strikeAt(tier, t, { x: g.x, y: g.y, z: g.z + dz }), 'Escort strike');
         }
       }
     }
