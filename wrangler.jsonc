@@ -2,7 +2,9 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "fpv-dropship",
   "compatibility_date": "2026-12-13",
-  "assets": { "directory": "./dist" },
+  // Wrangler runs this before each deploy and each PR preview. If it fails, nothing is deployed.
+  "build": { "command": "node scripts/version.mjs" },
+  "assets": { "directory": "./build" },
   "routes": [{ "pattern": "fpvdropship.app", "custom_domain": true }],
   // Wrangler turns off the workers.dev address when `routes` is set. The PR previews use it.
   "workers_dev": true,

@@ -1,8 +1,9 @@
-// Local development server for the game's flat directory of static assets.
+// Local development server. It builds the generated files again for each request, so a reload shows each edit.
 import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generatedFiles } from './version.mjs';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const port = Number(process.env.PORT ?? 8080);
@@ -19,10 +20,12 @@ const types = {
   '.webp': 'image/webp',
   '.json': 'application/json',
 };
+const generated = Object.keys(generatedFiles());
 const files = new Set(
   (await readdir(root, { withFileTypes: true }))
     .filter((entry) => entry.isFile() && Object.hasOwn(types, extname(entry.name)))
-    .map((entry) => entry.name),
+    .map((entry) => entry.name)
+    .concat(generated),
 );
 
 const server = createServer(async (req, res) => {
@@ -37,14 +40,17 @@ const server = createServer(async (req, res) => {
     return;
   }
   try {
-    const data = await readFile(join(root, file));
+    const data = generated.includes(file)
+      ? Buffer.from(generatedFiles()[file])
+      : await readFile(join(root, file));
     res.writeHead(200, {
       'Content-Type': types[extname(file)],
       'Content-Length': data.length,
       'Cache-Control': 'no-store',
     });
     res.end(req.method === 'HEAD' ? undefined : data);
-  } catch {
+  } catch (error) {
+    console.error(error);
     res.writeHead(500).end('Unable to read game asset');
   }
 });
