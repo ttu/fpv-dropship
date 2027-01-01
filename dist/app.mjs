@@ -1,5 +1,5 @@
 import { layoutState, metresText, courseScale } from './scale.mjs';
-import { chases } from './courier.mjs';
+import { chases, courierAt } from './courier.mjs';
 import { bendCue, approachGates, canyonTurn, shotLead } from './defence.mjs';
 import { boardingCue, gapTiming } from './boarding.mjs';
 import { areaWarning } from './bounds.mjs';
@@ -767,7 +767,7 @@ function brief() {
   if (hold && type === 'carrier' && m.seconds)
     goal = clock(m.seconds - sim.time) + ' until jump · Ram the hatch at ' + m.ram + '+ km/h.';
   if (hold && type === 'courier')
-    goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the courier.';
+    goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the leader.';
   if (hold && toOutpost(type))
     goal =
       clock(remaining(sim, outpostSectors[type])) +
@@ -1063,19 +1063,21 @@ function instruments(range, sim, body) {
       behind = range > limit * 0.8;
     readout(
       'range',
-      clock(left) + ' · Courier ' + range.toFixed(1) + ' / ' + metresText(limit) + ' m',
+      clock(left) + ' · Leader ' + range.toFixed(1) + ' / ' + metresText(limit) + ' m',
     );
     readout(
       'advice',
       sim.launchDelay
-        ? 'Accelerate · Courier leaves in ' + Math.ceil(sim.launchDelay) + ' s'
+        ? 'Accelerate · Leader leaves in ' + Math.ceil(sim.launchDelay) + ' s'
         : sim.lost
           ? 'Catch up · ' + Math.min(left, run.grace - sim.lost).toFixed(1) + ' s'
           : closing
             ? 'Too close · Brake'
             : behind
               ? 'Catch up · Near limit'
-              : 'Tracking · ' + Math.round(run.speed * 3.6 * sim.scale) + ' km/h',
+              : 'Tracking · ' +
+                Math.round(courierAt(sim.time, sim.level).speed * 3.6 * sim.scale) +
+                ' km/h',
     );
     $('guidance').classList.toggle('fast', closing || behind);
     return;

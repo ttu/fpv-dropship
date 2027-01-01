@@ -15,7 +15,7 @@ const realLimit = {
   rescue: (s) => rescues[s.level - 1].ceiling * s.scale,
   free: () => 10,
 };
-const crashes = ['Hull destroyed', 'Courier escaped', 'Outside flight area'];
+const crashes = ['Hull destroyed', 'Leader escaped', 'Outside flight area'];
 
 test('every distance in a mission text is simple and on the safe side of the real limit', () => {
   const found = new Set();
