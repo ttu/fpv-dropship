@@ -78,7 +78,7 @@ test('Board the Wayfarer warns before the drone reaches the top of the flight ar
 });
 
 async function tabTo(page, button) {
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 20; i++) {
     await page.keyboard.press('Tab');
     if (await button.evaluate((el) => el.matches(':focus'))) return;
   }
@@ -186,15 +186,16 @@ for (const bad of [
   test(`the game flies with the damaged setting ${JSON.stringify(bad)}`, async ({ page }) => {
     await page.addInitScript(
       (saved) => localStorage.setItem('vector.flight.1', saved),
-      JSON.stringify({ video: 'clean', ...bad }),
+      JSON.stringify({ video: 'clean', course: 'port', ...bad }),
     );
     await page.goto('/');
     await launch(page);
     for (const id of ['#thr', '#vel', '#alt'])
       await expect(page.locator(id)).toHaveText(/^[\d.]+$/);
-    const deadline = page.locator('#deadline');
-    await expect(deadline).toHaveText(/\d/);
-    await expect(deadline).not.toHaveText(await deadline.textContent()); // The time runs.
+    // Free flight replaces a damaged course. It has no deadline, so its flight time must run.
+    const time = page.locator(bad.course ? '#elapsed' : '#deadline');
+    await expect(time).toHaveText(/\d/);
+    await expect(time).not.toHaveText(await time.textContent());
     await expect(deck(page)).toHaveAttribute('data-video', 'clean');
     await page.getByRole('button', { name: 'Flight settings' }).click();
     await expect(page.locator('#maxRates')).toHaveText('Full stick · 650 / 650 / 500 °/s');
@@ -334,6 +335,96 @@ test('the settings tabs and the contact links fit on each screen', async ({ page
     for (const link of [repoLink(page), mailLink(page)]) {
       await expect(link).toBeInViewport({ ratio: 1 });
       expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
+const tab = (page, name) => page.locator('#flightTabs').getByRole('button', { name });
+const shownFlights = (page) => page.locator('#choices button:visible b');
+const names = (numbered) =>
+  Object.values(missions)
+    .filter(({ id }) => !!id === numbered)
+    .map(({ name }) => name);
+
+test('a new player starts Free flight with Launch', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Free flight' })).toBeVisible();
+  await expect(page.locator('#warning')).toContainText('Free flight is already selected.');
+  await launch(page);
+  await expect(page.locator('#points')).toBeVisible();
+});
+
+test('a link opens its flight and not the saved flight', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('vector.flight.1', JSON.stringify({ course: 'rescue', level: 2 })),
+  );
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Bring Them Home' })).toBeVisible();
+  await page.goto('/?mission=circuit&level=1');
+  await expect(page.getByRole('heading', { level: 1, name: 'Gate circuit' })).toBeVisible();
+});
+
+for (const [course, open, numbered] of [
+  ['courier', 'Missions', true],
+  ['city', 'Practice', false],
+]) {
+  test(`Select flight opens on the ${open} tab for ${missions[course].name}`, async ({
+    page,
+  }, info) => {
+    const press = (button) => (info.project.name === 'phone' ? button.tap() : button.click());
+    await page.goto(`/?mission=${course}&level=1`);
+    await press(page.locator('#pick'));
+    await expect(tab(page, open)).toHaveAttribute('aria-pressed', 'true');
+    await expect(shownFlights(page)).toHaveText(names(numbered));
+    await expect(page.locator('#choices button.selected:visible b')).toHaveText(
+      missions[course].name,
+    );
+
+    const other = tab(page, numbered ? 'Practice' : 'Missions');
+    await press(other);
+    await expect(shownFlights(page)).toHaveText(names(!numbered));
+    await press(page.getByRole('button', { name: 'L2 Medium' }));
+    await expect(other).toHaveAttribute('aria-pressed', 'true');
+    await expect(shownFlights(page)).toHaveText(names(!numbered));
+
+    await press(page.locator('#back'));
+    await press(page.locator('#pick'));
+    await expect(tab(page, open)).toHaveAttribute('aria-pressed', 'true');
+  });
+}
+
+test('the keyboard changes the flight tab and starts a mission', async ({ page }) => {
+  await page.goto('/');
+  await tabTo(page, page.locator('#pick'));
+  await page.keyboard.press('Enter');
+  for (const [name, key] of [
+    ['Missions', 'Space'],
+    ['Practice', 'Enter'],
+    ['Missions', 'Enter'],
+  ]) {
+    await tabTo(page, tab(page, name));
+    await page.keyboard.press(key);
+    await expect(tab(page, name)).toHaveAttribute('aria-pressed', 'true');
+  }
+  await tabTo(page, page.getByRole('button', { name: /Race to Meridian/ }));
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'Race to Meridian' })).toBeVisible();
+});
+
+test('the flight tabs and a flight fit on each screen', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#pick').click();
+  for (const size of [
+    { width: 360, height: 740 },
+    { width: 740, height: 360 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(size);
+    for (const name of ['Missions', 'Practice']) {
+      await expect(tab(page, name)).toBeInViewport({ ratio: 1 });
+      expect((await tab(page, name).boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await tab(page, name).click();
+      await expect(page.locator('#choices button:visible').first()).toBeInViewport({ ratio: 1 });
     }
   }
 });

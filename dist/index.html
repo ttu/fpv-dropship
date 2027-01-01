@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="mark.svg?v=dropship">
-<link rel="stylesheet" href="style.css?v=e0987b50139f">
+<link rel="stylesheet" href="style.css?v=b82010e74ac7">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -113,7 +113,7 @@
  <section class="center">
   <div id="ready">
    <div class="keys"><div><kbd>Space</kbd>LAUNCH</div><p>Best with touch controls on a phone or tablet</p></div>
-   <div id="warning"><h2>Hard to fly at first</h2><p>This ship flies like a real FPV drone in acro mode, with no assistance. Release the stick and it stays tilted. New? Start with Free flight practice.</p></div>
+   <div id="warning"><h2>Hard to fly at first</h2><p>This ship flies like a real FPV drone in acro mode, with no assistance. Release the stick and it stays tilted. <span id="firstFlight"></span></p></div>
    <div class="action"><button id="go"><svg><use href="#play"/></svg><span>Launch</span></button>
    <button id="pick" title="Select flight" aria-label="Select flight"><svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3" stroke-width="2.1"/></svg></button></div>
   </div>
@@ -134,9 +134,10 @@
 </main>
 <dialog id="picker" aria-labelledby="missionHeading">
  <div class="panel-top"><h1 id="missionHeading">Select flight</h1><button id="openScores">Scores</button><button id="back" aria-label="Back"><svg><use href="#closeIcon"/></svg></button></div>
+ <div class="tabs" id="flightTabs"><button data-id="campaign">Missions</button><button data-id="practice">Practice</button></div>
  <div id="levels" role="group" aria-label="Difficulty"></div>
  <div id="levelInfo"></div>
- <div class="scroll" id="choices"></div>
+ <div class="scroll" id="choices"><section id="campaign"></section><section id="practice"></section></div>
 </dialog>
 <dialog id="scores" aria-labelledby="scoresHeading">
  <div class="panel-top"><h1 id="scoresHeading">Scores</h1><button id="closeScores" aria-label="Close scores"><svg><use href="#closeIcon"/></svg></button></div>
@@ -149,7 +150,7 @@
 </dialog>
 <dialog id="panel" aria-labelledby="heading">
  <div class="panel-top"><h1 id="heading">Flight settings</h1><button id="close" aria-label="Close settings"><svg><use href="#closeIcon"/></svg></button></div>
- <div id="tabs"><button class="selected" data-id="quad">Flight</button><button data-id="rates">Rates</button><button data-id="controls">Controls</button><button data-id="app">App</button><button data-id="about">About</button></div>
+ <div class="tabs" id="tabs"><button class="selected" data-id="quad">Flight</button><button data-id="rates">Rates</button><button data-id="controls">Controls</button><button data-id="app">App</button><button data-id="about">About</button></div>
  <div class="scroll">
   <section id="quad">
 
@@ -231,38 +232,38 @@
  </div>
  <footer><button id="defaults">Restore defaults</button><button id="done">Done</button></footer>
 </dialog>
-<script defer src="install.js?v=e0987b50139f"></script>
+<script defer src="install.js?v=b82010e74ac7"></script>
 <script type="importmap">
 {
   "imports": {
-    "./attitude.mjs": "./attitude.mjs?v=e0987b50139f",
-    "./boarding.mjs": "./boarding.mjs?v=e0987b50139f",
-    "./bounds.mjs": "./bounds.mjs?v=e0987b50139f",
-    "./cockpit.mjs": "./cockpit.mjs?v=e0987b50139f",
-    "./contact.mjs": "./contact.mjs?v=e0987b50139f",
-    "./courier.mjs": "./courier.mjs?v=e0987b50139f",
-    "./defence.mjs": "./defence.mjs?v=e0987b50139f",
-    "./descent.mjs": "./descent.mjs?v=e0987b50139f",
-    "./flight.mjs": "./flight.mjs?v=e0987b50139f",
-    "./harbor.mjs": "./harbor.mjs?v=e0987b50139f",
-    "./impact.mjs": "./impact.mjs?v=e0987b50139f",
-    "./keyboard.mjs": "./keyboard.mjs?v=e0987b50139f",
-    "./meridian.mjs": "./meridian.mjs?v=e0987b50139f",
-    "./missions.mjs": "./missions.mjs?v=e0987b50139f",
-    "./navigation.mjs": "./navigation.mjs?v=e0987b50139f",
-    "./points.mjs": "./points.mjs?v=e0987b50139f",
-    "./rescue.mjs": "./rescue.mjs?v=e0987b50139f",
-    "./scale.mjs": "./scale.mjs?v=e0987b50139f",
-    "./scenery.mjs": "./scenery.mjs?v=e0987b50139f",
-    "./scores.mjs": "./scores.mjs?v=e0987b50139f",
-    "./settings.mjs": "./settings.mjs?v=e0987b50139f",
-    "./terrain.mjs": "./terrain.mjs?v=e0987b50139f",
-    "./urban.mjs": "./urban.mjs?v=e0987b50139f",
-    "./video.mjs": "./video.mjs?v=e0987b50139f",
-    "./view.mjs": "./view.mjs?v=e0987b50139f",
-    "./weather.mjs": "./weather.mjs?v=e0987b50139f"
+    "./attitude.mjs": "./attitude.mjs?v=b82010e74ac7",
+    "./boarding.mjs": "./boarding.mjs?v=b82010e74ac7",
+    "./bounds.mjs": "./bounds.mjs?v=b82010e74ac7",
+    "./cockpit.mjs": "./cockpit.mjs?v=b82010e74ac7",
+    "./contact.mjs": "./contact.mjs?v=b82010e74ac7",
+    "./courier.mjs": "./courier.mjs?v=b82010e74ac7",
+    "./defence.mjs": "./defence.mjs?v=b82010e74ac7",
+    "./descent.mjs": "./descent.mjs?v=b82010e74ac7",
+    "./flight.mjs": "./flight.mjs?v=b82010e74ac7",
+    "./harbor.mjs": "./harbor.mjs?v=b82010e74ac7",
+    "./impact.mjs": "./impact.mjs?v=b82010e74ac7",
+    "./keyboard.mjs": "./keyboard.mjs?v=b82010e74ac7",
+    "./meridian.mjs": "./meridian.mjs?v=b82010e74ac7",
+    "./missions.mjs": "./missions.mjs?v=b82010e74ac7",
+    "./navigation.mjs": "./navigation.mjs?v=b82010e74ac7",
+    "./points.mjs": "./points.mjs?v=b82010e74ac7",
+    "./rescue.mjs": "./rescue.mjs?v=b82010e74ac7",
+    "./scale.mjs": "./scale.mjs?v=b82010e74ac7",
+    "./scenery.mjs": "./scenery.mjs?v=b82010e74ac7",
+    "./scores.mjs": "./scores.mjs?v=b82010e74ac7",
+    "./settings.mjs": "./settings.mjs?v=b82010e74ac7",
+    "./terrain.mjs": "./terrain.mjs?v=b82010e74ac7",
+    "./urban.mjs": "./urban.mjs?v=b82010e74ac7",
+    "./video.mjs": "./video.mjs?v=b82010e74ac7",
+    "./view.mjs": "./view.mjs?v=b82010e74ac7",
+    "./weather.mjs": "./weather.mjs?v=b82010e74ac7"
   }
 }
 </script>
-<script type="module" src="app.mjs?v=e0987b50139f"></script>
+<script type="module" src="app.mjs?v=b82010e74ac7"></script>
 </body></html>

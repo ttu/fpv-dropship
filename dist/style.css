@@ -464,7 +464,7 @@ dialog::backdrop {
 .panel-top,
 footer,
 #panel label,
-#tabs,
+.tabs,
 .field {
   display: flex;
   align-items: center;
@@ -492,18 +492,18 @@ h2 {
   min-height: 38px;
   height: 38px;
 }
-#tabs {
+.tabs {
   padding: 0 20px;
   gap: 0;
   border-bottom: 1px solid #253754;
 }
-#tabs button {
+.tabs button {
   flex: auto;
   color: #aec4df;
   font-weight: 600;
   border-bottom: 2px solid transparent;
 }
-#tabs .selected {
+.tabs .selected {
   color: var(--a);
   border-color: currentColor;
 }
@@ -702,9 +702,6 @@ footer {
   .panel-top,
   footer {
     padding: 5px 16px;
-  }
-  #tabs button {
-    min-height: 36px;
   }
   dialog {
     max-height: 94dvh;
@@ -922,13 +919,6 @@ footer {
 }
 #choices {
   padding-bottom: 18px;
-}
-#choices h2 {
-  color: #a7bddd;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-  font: bold 0.82rem var(--mono);
-  margin: 21px 0 9px;
 }
 #choices button {
   display: grid;
@@ -1546,9 +1536,8 @@ dialog::backdrop {
   backdrop-filter: blur(4px);
 }
 .panel-top h1,
-#tabs button,
-#done,
-#choices h2 {
+.tabs button,
+#done {
   font-family: var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.055em;
@@ -1559,16 +1548,15 @@ dialog::backdrop {
 .panel-top {
   background: var(--steel);
 }
-#tabs {
+.tabs {
   border-color: #3c5664;
 }
-#tabs button,
+.tabs button,
 #panel p,
-#choices button p,
-#choices h2 {
+#choices button p {
   color: #bccfd9;
 }
-#tabs button.selected,
+.tabs button.selected,
 #choices button small,
 .field output {
   color: var(--a);
@@ -1876,6 +1864,28 @@ footer {
   }
 }
 
+/* The choice between missions and practice comes first, so only its tabs are filled. */
+#flightTabs {
+  padding: 14px 20px 4px;
+  gap: 8px;
+  border: none;
+  flex-shrink: 0;
+}
+#flightTabs button {
+  flex: 1;
+  min-height: 52px;
+  border: 1px solid #6f8d99;
+  border-radius: 2px;
+  background: var(--screen);
+  color: var(--paper);
+  font-size: 1.12rem;
+  font-weight: bold;
+}
+#flightTabs button.selected {
+  background: var(--a);
+  border-color: #adffdf;
+  color: #051b20;
+}
 #levels {
   display: flex;
   padding: 4px 20px;
@@ -1884,19 +1894,17 @@ footer {
 }
 #levels button {
   flex: 1;
-  background: #0b1a23;
-  border: 1px solid #536a74;
-  color: #c3d6e0;
+  border: 1px solid transparent;
+  color: #a9bec9;
   border-radius: 2px;
   min-height: 40px;
   padding: 4px 0;
-  font: bold 0.87rem var(--mono);
+  font: 0.82rem var(--mono);
   text-transform: uppercase;
 }
 #levels button[aria-pressed='true'] {
-  background: var(--a);
-  border-color: #adffdf;
-  color: #051b20;
+  border-color: #6f8d99;
+  color: var(--paper);
 }
 #levelInfo {
   font:
@@ -1915,6 +1923,12 @@ footer {
   text-transform: uppercase;
 }
 @media (orientation: landscape) and (max-height: 480px) {
+  #flightTabs {
+    padding: 8px 16px 6px;
+  }
+  #flightTabs button {
+    min-height: 44px;
+  }
   #levels {
     padding: 0 16px;
   }
@@ -1926,6 +1940,9 @@ footer {
   }
 }
 @media (max-width: 390px) {
+  #flightTabs {
+    padding: 12px 12px 4px;
+  }
   #levels {
     padding: 4px 12px;
   }
@@ -2348,14 +2365,14 @@ footer {
 }
 
 /* The tabs keep a touch area of 44 px, and five of them fit on a narrow phone. */
-#panel #tabs button {
+.tabs button {
   min-height: 44px;
 }
 @media (max-width: 420px) {
-  #panel #tabs {
+  #panel .tabs {
     padding: 0 8px;
   }
-  #panel #tabs button {
+  #panel .tabs button {
     font-size: min(0.88rem, 4.1vw);
     letter-spacing: 0;
   }

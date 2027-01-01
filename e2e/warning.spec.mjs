@@ -58,7 +58,10 @@ for (const [key, { name }] of Object.entries(missions)) {
   test(`${name} warns that the ship is hard to fly, and covers nothing`, async ({ page }) => {
     await page.goto(`/?mission=${key}&level=1`);
     await expect(page.locator('#warning p')).toHaveText(
-      'This ship flies like a real FPV drone in acro mode, with no assistance. Release the stick and it stays tilted. New? Start with Free flight practice.',
+      'This ship flies like a real FPV drone in acro mode, with no assistance. Release the stick and it stays tilted. ' +
+        (key === 'free'
+          ? 'New? Free flight is already selected.'
+          : 'New? Start with Free flight practice.'),
     );
     await checkSizes(page);
     await page.getByRole('button', { name: 'Launch' }).click();

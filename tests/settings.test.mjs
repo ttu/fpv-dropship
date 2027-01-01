@@ -41,6 +41,11 @@ test('good saved settings load without a change', () => {
   assert.deepEqual(loadSettings(preset), preset);
 });
 
+test('a new player starts with Free flight on Easy', () => {
+  const { course, level } = loadSettings({});
+  assert.deepEqual({ course, level }, { course: 'free', level: 1 });
+});
+
 test('settings that are not in an older save get the defaults', () => {
   assert.deepEqual(loadSettings({ hover: 28 }), { ...preset, hover: 28 });
 });
