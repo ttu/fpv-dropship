@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import { harborSolids } from '../dist/harbor.mjs';
 import { missions } from '../dist/missions.mjs';
 import { addPoints, earnsPoints, surfaceDistance } from '../dist/points.mjs';
 import { clearance, groundHeight, heightAt } from '../dist/terrain.mjs';
@@ -92,8 +91,8 @@ test('the points for a second depend on the distance to the surface and on the s
   }
 });
 
-// The nearest of many points on the ground and on the solids. It is a little too far, never too near.
-function sampledDistance(s, course) {
+// The nearest of many points on the ground. It is a little too far, never too near.
+function sampledDistance(s) {
   const k = s.scale,
     reach = 10 / k,
     p = [s.x / k, s.y / k, s.z / k];
@@ -102,54 +101,26 @@ function sampledDistance(s, course) {
     (nearest = Math.min(nearest, Math.hypot(x - p[0], y - p[1], z - p[2])));
   for (let x = -reach; x <= reach; x += 0.25)
     for (let z = -reach; z <= reach; z += 0.25)
-      sample(p[0] + x, heightAt(course, p[0] + x, p[2] + z), p[2] + z);
-  for (const b of course === 'harbor' ? harborSolids : []) {
-    if (b.cables) {
-      for (const [from, to] of b.cables)
-        for (let t = 0; t <= 1; t += 0.001) {
-          const [x, y, z] = from.map((v, i) => v + t * (to[i] - v)),
-            gap = Math.hypot(x - p[0], y - p[1], z - p[2]) - 0.4;
-          nearest = Math.min(nearest, gap);
-        }
-    } else
-      sample(
-        ...[
-          [b.x0, b.x1],
-          [b.base, b.height],
-          [b.z0, b.z1],
-        ].map(([low, high], i) => Math.max(low, Math.min(high, p[i]))),
-      );
-  }
+      sample(p[0] + x, heightAt('free', p[0] + x, p[2] + z), p[2] + z);
   return nearest * k;
 }
 
-test('the distance is to the nearest ground or solid in any direction', () => {
+test('the distance is to the nearest ground in any direction', () => {
   let seed = 39,
     sideways = 0;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  for (const course of ['free', 'harbor'])
-    for (const topSpeed of presets)
-      for (let n = 0; n < 60; n++) {
-        const s = spawn({ ...settings, course, topSpeed }),
-          // Half of the places in the harbor are near a solid, and the rest are in the hills.
-          b = harborSolids[Math.floor(random() * harborSolids.length)],
-          near = course === 'harbor' && n % 2,
-          x = near ? b.x0 + random() * (b.x1 - b.x0) + random() * 30 - 15 : random() * 500 - 250,
-          z = near ? b.z0 + random() * (b.z1 - b.z0) + random() * 30 - 15 : random() * 500 - 250;
-        s.x = s.scale * (course === 'harbor' && !near ? x / 2 - 400 : x);
-        s.z = s.scale * z;
-        s.y = groundHeight(s, course, s.x, s.z) + random() * 15;
-        if (near) s.y = s.scale * (b.base + random() * (b.height - b.base + 15));
-        if (s.y < groundHeight(s, course, s.x, s.z)) continue;
-        const distance = surfaceDistance(s, course),
-          sampled = sampledDistance(s, course);
-        assert.ok(
-          distance <= sampled + 1e-9 && sampled - distance < 0.15,
-          `${distance} ${sampled}`,
-        );
-        if (distance < 9 && distance < clearance(s, course) - 1) sideways++;
-      }
-  assert.ok(sideways > 40, String(sideways));
+  for (const topSpeed of presets)
+    for (let n = 0; n < 60; n++) {
+      const s = spawn({ ...settings, topSpeed });
+      s.x = s.scale * (random() * 500 - 250);
+      s.z = s.scale * (random() * 500 - 250);
+      s.y = groundHeight(s, 'free', s.x, s.z) + random() * 15;
+      const distance = surfaceDistance(s, 'free'),
+        sampled = sampledDistance(s);
+      assert.ok(distance <= sampled + 1e-9 && sampled - distance < 0.15, `${distance} ${sampled}`);
+      if (distance < 9 && distance < clearance(s, 'free') - 1) sideways++;
+    }
+  assert.ok(sideways > 20, String(sideways));
 });
 
 test('a closer, a faster and a longer flight over the slopes each earn more', () => {

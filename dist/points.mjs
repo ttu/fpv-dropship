@@ -1,21 +1,19 @@
 import { speedScale } from './boarding.mjs';
-import { harborDistance } from './harbor.mjs';
 import { groundDistance } from './terrain.mjs';
 const ceiling = 10, // m from the nearest surface
   slowest = 20, // km/h
   // The contact state has short gaps during a long slide. This time in seconds covers them.
   touchPause = 0.25;
 
-export const earnsPoints = (course) => course === 'free' || course === 'harbor';
+export const earnsPoints = (course) => course === 'free';
 
-// The distance in metres to the nearest ground or solid in any direction, at most `ceiling`.
+// The distance in metres to the nearest ground in any direction, at most `ceiling`.
 export function surfaceDistance(s, course) {
   const k = s.scale,
     x = s.x / k,
     y = s.y / k,
-    z = s.z / k,
-    ground = groundDistance(course, x, y, z, ceiling / k);
-  return k * (course === 'harbor' ? harborDistance(x, y, z, ground) : ground);
+    z = s.z / k;
+  return k * groundDistance(course, x, y, z, ceiling / k);
 }
 
 // Call this after each simulation step.

@@ -313,7 +313,7 @@ function faceDistance(x, y, z, corner, besideX, besideZ, way, spacing) {
   return u >= 0 && v >= 0 && u + v <= 1 ? Math.abs(gap) / Math.sqrt(steepness) : Infinity;
 }
 // The distance to the nearest ground in layout units, or `limit` if no ground is nearer.
-// Use it only for Free flight and Harbor Free Flight. Their meshes have square cells
+// Use it only for Free flight. Its mesh has square cells
 // and no ground below 0, so the height above the ground covers the flat areas.
 export function groundDistance(course, x, y, z, limit) {
   let nearest = Math.min(limit, Math.max(0, y - heightAt(course, x, z)));

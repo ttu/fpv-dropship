@@ -1,4 +1,4 @@
-import { boxFace, segmentDistance } from './contact.mjs';
+import { boxFace } from './contact.mjs';
 import { layoutPoint, radius } from './scale.mjs';
 // One fixed place in layout units: x goes east and z goes north. Drawing and
 // collision read the same solids and hills. The water and the land are both at height 0.
@@ -321,27 +321,4 @@ export function harborObstacle(body) {
     if (face && (!hit || face[3] < hit.face[3])) hit = { reason: reasons[b.kind], face };
   }
   return hit;
-}
-function solidDistance(x, y, z, b) {
-  if (b.cables) {
-    let nearest = Infinity;
-    for (const [from, to] of b.cables)
-      nearest = Math.min(nearest, segmentDistance(x, y, z, from, to));
-    return Math.max(0, nearest - cableRadius);
-  }
-  const dx = Math.max(b.x0 - x, 0, x - b.x1),
-    dy = Math.max(b.base - y, 0, y - b.height),
-    dz = Math.max(b.z0 - z, 0, z - b.z1);
-  return Math.sqrt(dx * dx + dy * dy + dz * dz);
-}
-// The distance to the nearest solid in layout units, or `limit` if no solid is nearer.
-export function harborDistance(x, y, z, limit) {
-  let nearest = limit;
-  const endI = Math.floor((x + limit) / cell),
-    endJ = Math.floor((z + limit) / cell);
-  for (let i = Math.floor((x - limit) / cell); i <= endI; i++)
-    for (let j = Math.floor((z - limit) / cell); j <= endJ; j++)
-      for (const b of squares.get(squareKey(i, j)) ?? none)
-        nearest = Math.min(nearest, solidDistance(x, y, z, b));
-  return nearest;
 }

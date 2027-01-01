@@ -132,13 +132,15 @@ test('each flight, level, top speed and time scale has its own scores', () => {
   assert.ok(!scoreKinds.some(({ course }) => course === 'city'));
 });
 
-test('Harbor Free Flight has its own points, and more points are better', () => {
-  const store = memoryStore(),
-    harbor = kindOf('harbor');
-  assert.equal(flightScore('harbor', { points: 90.5, time: 30, crash: '' }), 90);
-  for (const points of [90, 700, 20]) recordScore(store, harbor, points, noon);
-  assert.deepEqual(bests(store, harbor), [700, 700, 700]);
-  assert.deepEqual(loadScores(store, kindOf('free')), []);
+test('Harbor Free Flight gives no score, and its old scores stay saved', () => {
+  const key = scoresKey(kindOf('harbor')),
+    old = [{ value: 90, at: noon }],
+    store = memoryStore({ [key]: old });
+  for (const crash of ['', 'Building strike'])
+    assert.equal(flightScore('harbor', { points: 90.5, time: 30, crash }), null);
+  assert.ok(!scoreKinds.some(({ course }) => course === 'harbor'));
+  eraseAllScores(store);
+  assert.deepEqual(store.read(key), old);
 });
 
 test('Free flight scores its points, and more points are better on one list for all levels', () => {

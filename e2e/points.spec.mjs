@@ -92,3 +92,36 @@ test('a new time scale or another flight ends Free flight, with its points under
   for (const section of await page.locator('#scoreList details').all())
     await expect(section.locator('li')).toHaveCount(1);
 });
+
+test('Harbor Free Flight shows no points, and its old scores are hidden but stay saved', async ({
+  page,
+}, info) => {
+  test.setTimeout(60000);
+  const key = 'vector.scores.harbor.1.80.1',
+    old = JSON.stringify([{ value: 640, at: Date.now() }]),
+    objective = page.locator('#objective');
+  await page.goto('/?mission=harbor');
+  await page.evaluate(([name, value]) => localStorage.setItem(name, value), [key, old]);
+  await page.reload();
+  await launch(page, info);
+  for (const key of ['Shift', 'KeyW', 'ArrowUp']) await page.keyboard.down(key);
+  await expect(page.locator('#elapsed')).toBeVisible();
+  await expect(points(page)).toBeHidden();
+  await expect(deck(page)).toHaveAttribute('data-state', 'crashed', { timeout: 30000 });
+  for (const key of ['Shift', 'KeyW', 'ArrowUp']) await page.keyboard.up(key);
+  await expect(result(page)).toBeHidden();
+
+  await press(page.getByRole('button', { name: 'Retry' }), info);
+  await press(page.locator('#suspend'), info);
+  await expect(objective).toHaveText(/^Fly under the tall bridges/);
+  await press(page.locator('#restart'), info);
+  await expect(deck(page)).toHaveAttribute('data-state', 'ready');
+  await expect(result(page)).toBeHidden();
+  await press(page.locator('#pick'), info);
+  const card = page.getByRole('button', { name: /Harbor Free Flight/ });
+  await expect(card).toBeVisible();
+  await expect(card).not.toContainText('points');
+  await press(page.locator('#openScores'), info);
+  await expect(page.getByText('No scores yet.')).toBeVisible();
+  expect(await page.evaluate((name) => localStorage.getItem(name), key)).toBe(old);
+});
