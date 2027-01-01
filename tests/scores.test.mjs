@@ -141,6 +141,7 @@ test('only the levels with a new route start a new list, and their old scores st
       kindOf('pad', { level: 2 }),
       kindOf('pad', { level: 3 }),
       ...[1, 2, 3].map((level) => kindOf('courier', { level })),
+      ...[1, 2, 3].map((level) => kindOf('rescue', { level })),
     ];
   for (const kind of scoreKinds.filter(({ topSpeed, speed }) => topSpeed === 80 && speed === 1))
     if (!changed.some(({ course, level }) => kind.course === course && kind.level === level))

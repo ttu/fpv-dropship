@@ -4,7 +4,7 @@ import { chases, courierAt, flightHeight } from './courier.mjs';
 import { runs, wayfarer } from './boarding.mjs';
 import { station, sectors, clock, jetBase } from './meridian.mjs';
 import { passCenter, passes, descentCeiling, approachGates } from './defence.mjs';
-import { holdSeconds, recovery, rescues, rescueTarget } from './rescue.mjs';
+import { holdSeconds, recovery, rescues, rescueTarget, roofHeight } from './rescue.mjs';
 import { tracks } from './gates.mjs';
 import { inCity } from './urban.mjs';
 import { entry, colony, colonyObstacle } from './descent.mjs';
@@ -14,6 +14,7 @@ export const kestrel = { x: 8, y: 0.14, z: 81, vx: 0, vy: 0, vz: 0 };
 const landingPads = landingSites.map(({ height }) => ({ ...kestrel, y: kestrel.y + height }));
 // The height in metres of the surface below the drone. The ground has the height 0.
 export function landingFloor(body, course) {
+  if (course === 'rescue') return roofHeight(body.level, layoutPoint(body)) * body.scale;
   if (course !== 'pad') return 0;
   const { x, y, z } = layoutPoint(body),
     site = landingSites[(body.level ?? 1) - 1];
@@ -80,9 +81,10 @@ export const missions = {
     name: 'Bring Them Home',
     task: 'Bring {patients} to the clinic within {time}.',
     brief:
-      'Hurt people wait in the streets. Hover low, take them aboard and fly back to the clinic.',
-    tip: `Stay inside the circle for ${holdSeconds} seconds, below {ceiling} m and at {speed} m/s or less. Hover or land. The clock runs until the clinic.`,
+      'Hurt people wait around the city. Hover low, take them aboard and fly back to the clinic.',
+    tip: `Stay inside the circle for ${holdSeconds} seconds, below {ceiling} m and at {speed} m/s or less. Hover or land. Each patient has a full clock, which runs until the clinic.`,
     finish: 'Brought home',
+    routes: [2, 2, 2],
     height: 9,
   },
   free: {
@@ -202,13 +204,16 @@ export function missionCopy(course, level = 1, k = standardScale) {
     };
   }
   if (course === 'rescue') {
-    const { seconds, stops, ceiling, speed } = rescues[level - 1];
+    const { seconds, stops, ceiling, speed, anyOrder } = rescues[level - 1];
     const one = stops.length === 1;
+    const task = anyOrder
+      ? 'Bring {patients} to the clinic in any order. You have {time} for each.'
+      : m.task;
     return {
       ...m,
-      task: m.task
+      task: task
         .replace('{patients}', one ? 'the patient' : stops.length + ' patients')
-        .replace('{time}', clock(seconds) + (one ? '' : ' each')),
+        .replace('{time}', clock(seconds) + (one || anyOrder ? '' : ' each')),
       tip: m.tip.replace('{ceiling}', metresText(ceiling * k)).replace('{speed}', speed),
     };
   }
