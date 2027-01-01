@@ -98,7 +98,7 @@ test('balanced and eco retain analog playback without copying or filtering color
 });
 
 test('terrain culling bounds contain all corners, including the shear and dips of the hard pass', () => {
-  for (const course of ['port', 'valley', 'descent']) {
+  for (const course of ['port', 'narrows', 'valley', 'descent']) {
     for (const tile of landscape(course, 3).tiles) {
       for (const face of tile.faces)
         for (const [x, y, z] of face.vertices) {

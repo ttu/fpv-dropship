@@ -6,7 +6,8 @@ import { areaWarning } from './bounds.mjs';
 import { beginImpact, beginBreach, advanceImpact } from './impact.mjs';
 import { gyro } from './attitude.mjs';
 import { cockpit, stencil } from './cockpit.mjs';
-import { clock, remaining, mountainWind } from './meridian.mjs';
+import { clock, remaining, mountainWind, station } from './meridian.mjs';
+import { outpostSectors, toOutpost, waypoint } from './narrows.mjs';
 import { clearance, cliffWarning, terrainWarning, landscape } from './terrain.mjs';
 import { descentCue, flightPhase } from './descent.mjs';
 import { navigation, distance } from './navigation.mjs';
@@ -743,8 +744,8 @@ function brief() {
   $('altLabel').textContent = type === 'carrier' ? 'RNG' : 'ALT';
   $('lostControl').textContent = impact?.boarded ? 'Boarding' : 'Control lost';
   deck.classList.toggle('drop', !!sim.defence);
-  $('weather').hidden = type !== 'port' || state !== 'flying';
-  deck.classList.toggle('mountains', type === 'port');
+  $('weather').hidden = !toOutpost(type) || state !== 'flying';
+  deck.classList.toggle('mountains', toOutpost(type));
   deck.classList.toggle('outpost', type === 'pad');
   $('defence').hidden = state !== 'flying' || !sim.defence;
   $('guidance').hidden = !hasObjective(type);
@@ -767,8 +768,12 @@ function brief() {
     goal = clock(m.seconds - sim.time) + ' until jump · Ram the hatch at ' + m.ram + '+ km/h.';
   if (hold && type === 'courier')
     goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the courier.';
-  if (hold && type === 'port')
-    goal = clock(remaining(sim)) + ' left. Follow the cyan diamond to the outpost.';
+  if (hold && toOutpost(type))
+    goal =
+      clock(remaining(sim, outpostSectors[type])) +
+      (type === 'port'
+        ? ' left. Follow the cyan diamond to the outpost.'
+        : ' left. Follow the green lights through the passes to the outpost.');
   if (hold && type === 'rescue')
     goal = clock(patientTime(sim)) + ' left to reach the clinic with this patient.';
   if (hold && earnsPoints(type)) goal = pointsResult(sim);
@@ -788,8 +793,9 @@ function brief() {
       '%  ·  ' +
       boardingCue(sim).closing +
       ' km/h at impact';
-  } else if (won && type === 'port') {
-    goal = 'Outpost reached in ' + format(sim.time) + '  ·  ' + clock(remaining(sim)) + ' left';
+  } else if (won && toOutpost(type)) {
+    const left = clock(remaining(sim, outpostSectors[type]));
+    goal = 'Outpost reached in ' + format(sim.time) + '  ·  ' + left + ' left';
   } else if (won && type === 'valley') {
     goal =
       format(sim.time) +
@@ -938,19 +944,26 @@ function gateGuidance(tip, sim) {
   return tip;
 }
 function meridianGuidance(range, sim, body) {
-  const wind = mountainWind(sim, landscape('port').peaks),
-    left = remaining(sim);
-  const { dy, dist } = approach(sim, 'port');
+  const { course } = opt,
+    wind = mountainWind(sim, landscape(course, sim.level).peaks),
+    left = remaining(sim, outpostSectors[course]);
+  const { dy, dist } = approach(sim, course);
   readout('deadline', clock(left));
   $('deadline').classList.toggle('urgent', left <= 10);
   readout('wind', 'WIND ' + Math.round(wind.speed * 3.6) + ' km/h');
   const direction = Math.atan2(wind.vx, wind.vz) - Math.atan2(sim.fwd[0], sim.fwd[2]);
   $('drift').style.transform = 'rotate(' + direction + 'rad)';
   $('air').classList.toggle('urgent', wind.shear > 0.07 || wind.exposure > 0.38);
-  readout('range', 'Outpost · ' + distance(Math.hypot(range, dy * sim.scale)));
-  const rock = terrainWarning(body, 'port');
+  const goal = waypoint(sim, course);
+  readout(
+    'range',
+    goal === station
+      ? 'Outpost · ' + distance(Math.hypot(range, dy * sim.scale))
+      : 'First pass · ' + distance(Math.hypot(goal.x - sim.x, goal.z - sim.z) * sim.scale),
+  );
+  const rock = terrainWarning(body, course);
   let cue = '';
-  if (rock) cue = 'Terrain · Bank away';
+  if (rock) cue = course === 'port' ? 'Terrain · Bank away' : 'Terrain · Climb or turn';
   else if (wind.shear > 0.75) cue = 'Jet stream · Strong turbulence';
   else if (wind.shear > 0.07) cue = 'High wind · Descend';
   else if (wind.exposure > 0.38) cue = 'Gusts · Clear the slope';
@@ -1067,7 +1080,7 @@ function instruments(range, sim, body) {
     $('guidance').classList.toggle('fast', closing || behind);
     return;
   }
-  if (opt.course === 'port') {
+  if (toOutpost(opt.course)) {
     meridianGuidance(range, sim, body);
     return;
   }

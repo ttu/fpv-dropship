@@ -7,8 +7,17 @@ import { passCenter, gateRoutes, canyon } from '../dist/defence.mjs';
 import { settlement, colony } from '../dist/descent.mjs';
 
 test('height queries match both triangles of the rendered ridges in every landscape', () => {
-  for (const course of ['free', 'harbor', 'circuit', 'longcircuit', 'descent', 'valley', 'port']) {
-    for (const level of course === 'descent' ? [1, 2, 3] : [1])
+  for (const course of [
+    'free',
+    'harbor',
+    'circuit',
+    'longcircuit',
+    'descent',
+    'valley',
+    'port',
+    'narrows',
+  ]) {
+    for (const level of ['descent', 'narrows'].includes(course) ? [1, 2, 3] : [1])
       for (const tile of landscape(course, level).tiles)
         for (const {
           vertices: [a, b, c],
