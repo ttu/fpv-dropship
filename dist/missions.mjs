@@ -19,8 +19,9 @@ export function landingFloor(body, course) {
     site = landingSites[(body.level ?? 1) - 1];
   return surfaceHeight(site, x - kestrel.x, y, z - kestrel.z) * (body.scale ?? 1);
 }
-// Start points relative to the pad, in layout units. The height is above the ground. A phone on its side shows about
-// 6 degrees below the horizon above the instruments, so the pad must not be far below.
+// Start points relative to the pad, in layout units. The height is above the ground.
+// A phone on its side shows about 6 degrees below the horizon above the instruments,
+// so the pad must not be far below.
 export const drills = [
   { dx: 0, dz: -75, height: 7 },
   { dx: -12, dz: -90, height: 24 },
