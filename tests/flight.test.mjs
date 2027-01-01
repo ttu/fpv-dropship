@@ -3,9 +3,9 @@ import { flyTo, steer, stickFor } from './sticks.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults, axesFor, rad, thrust, rates } from '../dist/flight.mjs';
-import { passCenter, passes } from '../dist/defence.mjs';
+import { bendCue, passCenter, passes } from '../dist/defence.mjs';
 import { areaWarning } from '../dist/bounds.mjs';
-import { clearance } from '../dist/terrain.mjs';
+import { clearance, cliffWarning, terrainWarning } from '../dist/terrain.mjs';
 import { contact, approach, landingFloor } from '../dist/missions.mjs';
 
 const near = (x, y, tol = 1e-6) => assert.ok(Math.abs(x - y) < tol, `${x} differs from ${y}`);
@@ -325,6 +325,51 @@ test('the tighter bends can be flown without radar or terrain contact on both pr
       assert.equal(s.defence.hull, 100);
       assert.ok(s.z >= passes[level - 1].exit.z * s.scale);
     }
+});
+test('the bend text never points against the next arrows on the walls', () => {
+  for (const level of [1, 2, 3]) {
+    const o = { ...defaults, course: 'valley', level },
+      s = spawn(o),
+      seen = new Set();
+    for (let i = 0; i < 220 / step && !s.complete && !s.crash; i++) {
+      if (i % Math.round(0.1 / step) === 0) {
+        bankThroughBends(s, o);
+        const cue = bendCue(layoutState(s)),
+          arrows = passes[level - 1].markers.find(({ z }) => z * s.scale > s.z),
+          bank = /Bank (left|right)/.exec(cue)?.[1];
+        if (bank) seen.add(bank);
+        if (bank && arrows) assert.equal(bank, arrows.turn < 0 ? 'left' : 'right', cue);
+      }
+      advance(s, o);
+    }
+    assert.ok(s.complete, s.crash);
+    assert.equal(seen.size, 2);
+  }
+});
+test('the cliff warning names the side of the cliff that the drone hits', () => {
+  const sides = new Set();
+  for (const topSpeed of [80, 142])
+    for (const level of [1, 2, 3])
+      for (const roll of [-0.25, 0.25]) {
+        const o = { ...defaults, course: 'valley', level, topSpeed },
+          s = spawn(o),
+          margin = 2.4 * s.scale;
+        let cue;
+        for (let i = 0; i < 20 / step && !s.bump.count && !s.crash; i++) {
+          s.input.roll = s.time > 1 && s.time < 1.25 ? roll : 0;
+          cue = cliffWarning(s, margin);
+          if (cue) assert.ok(terrainWarning(s, 'valley', margin));
+          advance(s, o);
+        }
+        assert.equal(s.bump.reason, 'Terrain impact');
+        const left = s.x / s.scale < passCenter(s.z / s.scale, level);
+        assert.equal(cue, left ? 'Cliff left!' : 'Cliff right!');
+        sides.add(cue);
+        // A pilot who looks back sees the same cliff on the other side.
+        s.right = s.right.map((v) => -v);
+        assert.equal(cliffWarning(s, margin), left ? 'Cliff right!' : 'Cliff left!');
+      }
+  assert.equal(sides.size, 2);
 });
 test('a short climb evades fire, a longer one costs hull and still allows escape', () => {
   const run = (t) =>
