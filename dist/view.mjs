@@ -31,7 +31,8 @@ import { settlement, weather } from './descent.mjs';
 import { receiver, displayScale } from './video.mjs';
 import { landingSites } from './landing.mjs';
 import { approach, hasObjective, cameraTilt, touchdownView, limits } from './missions.mjs';
-import { clamp, rad, gates, gateW as W, gateH as H, cut, depth } from './flight.mjs';
+import { clamp, rad } from './flight.mjs';
+import { tracks, gateW as W, gateH as H, cut, depth } from './gates.mjs';
 const pi = Math.PI,
   tau = 2 * pi,
   sin = Math.sin,
@@ -127,27 +128,32 @@ const field = [];
       field.push([x, z, i % 3 ? 1 + rand() * 1.3 : 3 + rand() * 4, rand()]);
     }
 }
-const track = [];
-for (let i = 0; i < gates.length; i++) {
-  const a = gates[i],
-    b = gates[(i + 1) % gates.length],
-    n = Math.hypot(a.x - b.x, a.z - b.z);
-  function curve(t) {
-    const h = t * t * (3 - 2 * t),
-      u = n * t * (1 - t) * (1 - t),
-      v = n * t * t * (t - 1);
-    return [
-      a.x * (1 - h) + b.x * h + u * a.s + v * b.s,
-      a.z * (1 - h) + b.z * h + u * a.c + v * b.c,
-    ];
-  }
-  for (let k = 0; k < 8; k++) {
-    let p = curve(k / 8),
-      q = curve((k + 1) / 8),
-      l = Math.hypot(p[0] - q[0], p[1] - q[1]);
-    track.push({ p, q, s: (q[0] - p[0]) / l, c: (q[1] - p[1]) / l, k });
-  }
-}
+// The markings on the ground from each gate to the next, in short pieces.
+const guide = (gates) =>
+  gates.flatMap((a, i) => {
+    const b = gates[(i + 1) % gates.length],
+      n = Math.hypot(a.x - b.x, a.z - b.z);
+    function curve(t) {
+      const h = t * t * (3 - 2 * t),
+        u = n * t * (1 - t) * (1 - t),
+        v = n * t * t * (t - 1);
+      return [
+        a.x * (1 - h) + b.x * h + u * a.s + v * b.s,
+        a.z * (1 - h) + b.z * h + u * a.c + v * b.c,
+      ];
+    }
+    return Array.from({ length: 8 }, (_, k) => {
+      const p = curve(k / 8),
+        q = curve((k + 1) / 8),
+        l = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      return { p, q, s: (q[0] - p[0]) / l, c: (q[1] - p[1]) / l, k };
+    });
+  });
+const guides = { circuit: guide(tracks.circuit), longcircuit: guide(tracks.longcircuit) };
+// The lamp posts of Gate circuit would stand in the way on Long circuit.
+const clearField = field.filter(([x, z]) =>
+  guides.longcircuit.every(({ p }) => Math.hypot(x - p[0], z - p[1]) > 14),
+);
 function haloTexture(rgb) {
   const c = surface(192, 192);
   disk(
@@ -905,7 +911,7 @@ export function renderer(canvas) {
       }
     stroke('#a4ebe2ae', 1.25);
   }
-  function runway() {
+  function runway(track) {
     for (let side of [-1, 1]) {
       c.beginPath();
       for (const { p, q, s, c: cs } of track) {
@@ -943,7 +949,7 @@ export function renderer(canvas) {
     }
   }
   function beacons() {
-    for (const [x, z, height, m] of field) {
+    for (const [x, z, height, m] of theme === 'longcircuit' ? clearField : field) {
       if (heightAt(theme, x, z) > 0.1) continue;
       const top = cam(x, height, z),
         bottom = cam(x, 0, z);
@@ -960,8 +966,12 @@ export function renderer(canvas) {
   function gate(a, active) {
     const center = cam(a.x, a.y, a.z);
     if (center[2] < -5 || Math.abs(center[0]) * f > mid * (center[2] + 6) + f * 6) return;
-    const at = (x, y, d = 0) => cam(a.x + a.c * x + a.s * d, a.y + y, a.z - a.s * x + a.c * d);
-    const coming = (eye.x - a.x) * a.s + (eye.z - a.z) * a.c < 0;
+    const [nx, ny, nz] = a.normal,
+      [ux, uy, uz] = a.up;
+    const at = (x, y, d = 0) =>
+      cam(a.x + a.c * x + ux * y + nx * d, a.y + uy * y + ny * d, a.z - a.s * x + uz * y + nz * d);
+    const upright = (x, y, d) => cam(a.x + a.c * x + a.s * d, a.y + y, a.z - a.s * x + a.c * d);
+    const coming = (eye.x - a.x) * nx + (eye.y - a.y) * ny + (eye.z - a.z) * nz < 0;
     const side = coming ? 0 : depth,
       back = coming ? depth : 0;
     const color = active ? mint : blue;
@@ -997,10 +1007,11 @@ export function renderer(canvas) {
     }
     // Lit supports and a shallow pool of reflected color at the feet.
     for (let sign of [-1, 1]) {
-      const pole = at(sign * (W + 0.15), -a.y, side);
+      const along = a.dive ? depth / 2 : side,
+        pole = upright(sign * (W + 0.15), -a.y, along);
       glow(pole, k * 3.1, color, 0.28);
-      line(pole, at(sign * (W + 0.15), -H + 0.16, side), '#071524', lw * 6.8);
-      line(pole, at(sign * (W + 0.15), -H + 0.14, side), color, lw * 1.35);
+      line(pole, upright(sign * (W + 0.15), a.legTop + 0.16, along), '#071524', lw * 6.8);
+      line(pole, upright(sign * (W + 0.15), a.legTop + 0.14, along), color, lw * 1.35);
     }
     if (k < 6) {
       outline(0.16, side, color, 1.65);
@@ -1059,8 +1070,14 @@ export function renderer(canvas) {
     outline(0.005, side, pale, lw * 0.81);
     for (const p of outer) glow(p, k * 0.92, color);
     c.restore();
+    // Arrows above a dive gate point down into it.
+    if (a.dive)
+      for (const y of [1, 2.2, 3.4]) {
+        const tip = upright(0, y, 0);
+        for (const x of [-1, 1]) line(tip, upright(x, y + 0.9, 0), pale, lw * 1.8);
+      }
     if (active && center[2] > 3) {
-      const label = at(0, H + 1.04);
+      const label = upright(0, (a.dive ? 4.3 : H) + 1.04, 0);
       if (label[2] > 0.5) {
         let [x, y] = scale(label),
           size = clamp(k * 0.55, 13, 35);
@@ -2103,7 +2120,7 @@ export function renderer(canvas) {
     c.fill();
     c.restore();
   }
-  function locator(a = gates[eye.next]) {
+  function locator(a) {
     const p = cam(a.x, a.y, a.z);
     let [x, y] = scale(p);
     if (p[2] > 0.1 && x > w * 0.05 && x < w * 0.95 && y > h * 0.1 && y < h * 0.9) return false;
@@ -3016,8 +3033,9 @@ export function renderer(canvas) {
       mission(o.course, playing);
       hills();
     } else hills();
-    if (o.course === 'circuit') {
-      runway();
+    const gates = tracks[theme];
+    if (gates) {
+      runway(guides[theme]);
       const d = (g) => (g.x - s.x) ** 2 + (g.z - s.z) ** 2 + (g.y - s.y) ** 2;
       for (let a of [...gates].sort((a, b) => d(b) - d(a))) gate(a, a.id === s.next);
     }
@@ -3035,7 +3053,7 @@ export function renderer(canvas) {
     c = display;
     c.lineJoin = 'round';
     c.lineCap = 'round';
-    if (theme === 'circuit') locator();
+    if (tracks[theme]) locator(tracks[theme][eye.next]);
     if (o.horizon === 'both') flightBars(c, { R, U, F, mid, cy, f, w, h });
     if (theme === 'courier') {
       if (state !== 'complete') courierHud();

@@ -2,7 +2,7 @@
 
 Keep your FPV drone muscle memory sharp.
 
-Fly missions in a retro vector cockpit, practice landing on a pad, run a gate circuit or explore the city, the harbor and the mountains in free flight. The game runs entirely in the browser.
+Fly missions in a retro vector cockpit, practice landing on a pad, run two gate circuits or explore the city, the harbor and the mountains in free flight. The game runs entirely in the browser.
 
 ## Graphics
 
@@ -89,7 +89,7 @@ The last input that you used flies. A flight key or a touch takes over at once. 
 
 After a flight, the game shows its time or points and the best of today, of the last 7 days and ever. Open **Select flight → Scores** to see all kept scores and to erase one or all of them. The mission marks and settings stay.
 
-- Missions 01 to 04, mission 06 and Landing practice score the fastest successful time. Gate circuit scores the fastest lap.
+- Missions 01 to 04, mission 06 and Landing practice score the fastest successful time. Gate circuit and Long circuit score the fastest lap.
 - Follow the Leader scores the longest time before the flight ends. A crash counts.
 - Free flight scores points. A crash, leaving the flight area, a reset or choosing another flight ends the flight, and its points always count. All difficulty levels share one list.
 - City Free Flight and Harbor Free Flight have no score.
@@ -106,11 +106,15 @@ In mission 3, touch down inside Pad 07 with any hull remaining. The radar turns 
 
 In Landing practice, the radar turns green when position, tilt, descent rate and horizontal speed meet the limits for the level. After a rough touchdown in practice, climb above 1 m and try again. In mission 4, a slow hit on the hatch of the enemy ship lets you back away and make another run. Resetting restores the hull.
 
+### Long circuit
+
+Open [Long circuit](http://127.0.0.1:8080/?mission=longcircuit) or select it under Practice. A lap has 18 gates and is about 360 m long on Standard, twice as long as Gate circuit. It starts with a fast straight. Then it climbs to a gate 17 m above the ground, dives and ends with a slalom. Gate 08 lies flat, and the arrows above it point down. It counts only when you fly through it from above.
+
 ### City Free Flight
 
 Open [City Free Flight](http://127.0.0.1:8080/?mission=city) or select it under Practice. The first bridge has 8.4 m of clearance on Standard and 15 m on Original. The city extends in all horizontal directions. Try the narrow service alleys, the gap between the two elevated roads, and the skybridges high above the avenues. The flight area extends to 350 m above street level.
 
-A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 seconds to pass at top speed. All six missions and five practices use the same scale for scenery, collision geometry and distances.
+A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 seconds to pass at top speed. All six missions and six practices use the same scale for scenery, collision geometry and distances.
 
 ### Harbor Free Flight
 
@@ -159,6 +163,7 @@ Edit the game in `dist/`. The files that players get also have version stamps an
 | --- | --- |
 | `dist/index.html`, `dist/style.css`, `dist/app.mjs` | Page, controls, UI and main loop |
 | `dist/flight.mjs`, `dist/navigation.mjs`, `dist/scale.mjs` | Shared flight physics, instruments and layout conversions |
+| `dist/gates.mjs` | Gates of Gate circuit and Long circuit: positions, directions and size |
 | `dist/keyboard.mjs` | Rule for how a held key moves a stick |
 | `dist/gamepad.mjs` | Rules for gamepads and RC transmitters: channels, setup, throttle, buttons and which input flies |
 | `dist/missions.mjs` | Mission list, objectives and progression |

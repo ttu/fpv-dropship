@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn, advance, defaults, step, gateW, gates } from '../dist/flight.mjs';
+import { spawn, advance, defaults, step } from '../dist/flight.mjs';
+import { gateW, tracks } from '../dist/gates.mjs';
 import { campaign, practice, missionCopy } from '../dist/missions.mjs';
 import { navigation } from '../dist/navigation.mjs';
 import { layoutPoint } from '../dist/scale.mjs';
@@ -34,7 +35,7 @@ test('both presets use the same physical pilot clearance at a circuit gate', () 
       const o = { ...defaults, course: 'circuit', topSpeed, start: 'hover' },
         s = spawn(o);
       s.x = gateW * s.scale - gap;
-      s.z = gates[0].z * s.scale - 0.005;
+      s.z = tracks.circuit[0].z * s.scale - 0.005;
       s.vz = 4;
       advance(s, o);
       assert.equal(s.bump.reason, gap < 0.14 ? 'Gate strike' : '');

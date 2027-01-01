@@ -165,3 +165,28 @@ test('a landing still shows the result when the browser blocks storage', async (
   await openScores(page);
   await expect(page.getByText('No scores yet.')).toBeVisible();
 });
+
+test('each gate circuit shows its own gate count and best lap', async ({ page }) => {
+  const laps = {
+    'vector.best.1.standard': '31.5',
+    'vector.scores.longcircuit.1.80.1': JSON.stringify([{ value: 52.25, at: Date.now() }]),
+  };
+  for (const [mission, gates, best] of [
+    ['circuit', '00 / 12', 'Best circuit at 1× speed · 00:31.50'],
+    ['longcircuit', '00 / 18', 'Best long circuit at 1× speed · 00:52.25'],
+  ]) {
+    await openWith(page, laps, `/?mission=${mission}`);
+    await expect(page.locator('#progress')).toHaveText(gates);
+    await page.getByRole('button', { name: 'Flight settings' }).click();
+    await expect(page.locator('#personal')).toHaveText(best);
+    await page.getByRole('button', { name: 'Done' }).click();
+  }
+  await openScores(page);
+  for (const [name, best] of [
+    ['Gate circuit', '00:31.50'],
+    ['Long circuit', '00:52.25'],
+  ])
+    await expect(
+      page.locator('#scoreList details', { hasText: name }).locator('.bests'),
+    ).toHaveText(new RegExp(`Ever ${best}`));
+});

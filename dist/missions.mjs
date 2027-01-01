@@ -5,6 +5,7 @@ import { runs, wayfarer } from './boarding.mjs';
 import { station, sectors, clock, jetBase } from './meridian.mjs';
 import { passCenter, passes, descentCeiling, approachGates } from './defence.mjs';
 import { holdSeconds, recovery, rescues, rescueTarget } from './rescue.mjs';
+import { tracks } from './gates.mjs';
 import { inCity } from './urban.mjs';
 import { entry, colony, colonyObstacle } from './descent.mjs';
 import { landingSites, siteObstacle, surfaceHeight, tooLow } from './landing.mjs';
@@ -99,6 +100,12 @@ export const missions = {
     name: 'Gate circuit',
     task: 'Fly through all 12 gates and return to the start.',
     brief: 'Practice linked turns and fly a timed lap.',
+  },
+  longcircuit: {
+    id: '',
+    name: 'Long circuit',
+    task: `Fly through ${tracks.longcircuit.length} gates. Dive through the flat one.`,
+    brief: 'Fly a longer timed lap with a fast straight, a climb, a dive and a slalom.',
   },
   city: {
     id: '',
@@ -397,7 +404,7 @@ export function failedFlightTip(s, type) {
     return 'Brake over the pad, then descend between the buildings.';
   else if (s.crash === 'Outpost collision') return 'Approach between the two amber light rows.';
   else if (s.crash.includes('strike') || s.crash === 'Missed approach')
-    return type === 'circuit'
+    return tracks[type]
       ? 'Line up with the center of the next gate.'
       : 'Aim for the lit opening and approach from behind.';
   else if (type === 'descent' && s.defence.hull === 0)
