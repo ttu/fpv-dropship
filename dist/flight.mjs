@@ -170,7 +170,7 @@ export function spawn(o, index = 0) {
     bump: newContactState(),
     ground,
     defence: newDefence(o.course, o.level),
-    rescue: newRescue(o.course),
+    rescue: newRescue(o.course, o.level),
   };
   if (o.course === 'courier') {
     s.lost = 0;
@@ -354,7 +354,10 @@ export function advance(s, o, dt = step) {
   if (s.defence) updateDefence(s, o.course, ox, oy, oz, dt);
   if (s.crash || s.complete) return;
   if (inCity(o.course) || o.course === 'harbor') {
-    const hit = inCity(o.course) ? urbanObstacle(s) : harborObstacle(s);
+    // The roof of a patient is a surface to land on, not an obstacle.
+    const hit = inCity(o.course)
+      ? !landingFloor(s, o.course) && urbanObstacle(s)
+      : harborObstacle(s);
     if (hit) resolveContact(s, hit.reason, hit.face);
     if (s.rescue && !s.crash) updateRescue(s, dt);
   } else if (o.course === 'courier') {
