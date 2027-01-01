@@ -1,4 +1,13 @@
-import { summits, station, peakScale } from './meridian.mjs';
+import {
+  summits,
+  station,
+  peakScale,
+  narrows,
+  ridges,
+  outsideValleys,
+  cliffRun,
+  cliffFoot,
+} from './meridian.mjs';
 import { passCenter, passes } from './defence.mjs';
 import { hillHeight } from './harbor.mjs';
 import { segmentDistance } from './contact.mjs';
@@ -121,21 +130,41 @@ function passHeight(x, z, outer, level) {
   }
   return (1 - shoulder) * (bed * run + bank) + shoulder * Math.max(outer, summit * ridge);
 }
+const narrowAt = (z) => narrows.find(({ z0, z1 }) => z >= z0 && z <= z1);
+// A pass is narrower than a cell. Move the grid lines beside its center
+// onto the cliffs, so that the mesh needs no more cells.
+function gridLine(i, z, spacing, level) {
+  const pass = narrowAt(z),
+    side = pass ? i - pass.x / spacing : 0,
+    foot = cliffFoot(level),
+    offset = [0, foot, foot + cliffRun][Math.abs(side)];
+  return pass && offset !== undefined ? pass.x + Math.sign(side) * offset : i * spacing;
+}
+function mountainHeight(x, z, peak, level) {
+  // Fold the valley floor in several directions beneath the steeper peaks.
+  // Taper to a low basin under the ring and a single launch vertex at zero.
+  const folds =
+    10 +
+    3.6 * Math.sin(0.046 * z + 0.032 * x) +
+    2.4 * Math.cos(0.073 * x - 0.025 * z) +
+    1.8 * Math.sin(0.11 * z - 0.055 * x) +
+    4 * (random(x, z, 413) - 0.5);
+  const basin = ease(clamp((Math.hypot(x - station.x, z - station.z) - 20) / 72));
+  let floor = Math.max(0.6, folds) * (0.19 + 0.81 * basin) * clamp(Math.hypot(x, z) / 32);
+  for (const ridge of ridges) {
+    const near = clamp(1 - Math.abs(z - ridge.z) / 44);
+    floor = Math.max(floor, (ridge.height + 9 * random(x, z, 77)) * ease(near));
+  }
+  const mountain = Math.max(peak, 104 + 30 * random(x, z, 311)),
+    pass = narrowAt(z),
+    offset = pass ? Math.abs(x - pass.x) : Infinity;
+  if (offset < 56) return offset <= cliffFoot(level) + 0.01 ? floor : mountain;
+  const slope = clamp(outsideValleys(x, z) / 44);
+  return slope === 1 ? mountain : floor + (mountain - floor) * ease(slope);
+}
 function shapeValley(x, z, kind, value, level) {
   if (kind === 'harbor') return hillHeight(x, z);
-  if (kind === 'port') {
-    // Fold the valley floor in several directions beneath the steeper peaks.
-    // Taper to a low basin under the ring and a single launch vertex at zero.
-    const folds =
-      10 +
-      3.6 * Math.sin(0.046 * z + 0.032 * x) +
-      2.4 * Math.cos(0.073 * x - 0.025 * z) +
-      1.8 * Math.sin(0.11 * z - 0.055 * x) +
-      4 * (random(x, z, 413) - 0.5);
-    const basin = ease(clamp((Math.hypot(x - station.x, z - station.z) - 20) / 72));
-    const ground = Math.max(0.6, folds) * (0.19 + 0.81 * basin) * clamp(Math.hypot(x, z) / 32);
-    return Math.max(value, ground);
-  }
+  if (kind === 'port') return mountainHeight(x, z, value, level);
   if (kind === 'pass') return passHeight(x, z, value, level);
   // Keep the settlement foundations and the existing courses clear.
   let margin;
@@ -241,7 +270,7 @@ function build(kind, level) {
   function triangle(a, b, c) {
     const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
     const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-    const ny = spacing * spacing;
+    const ny = Math.abs((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]));
     const lighting = clamp(0.24 + (-0.74 * nx + 0.39 * ny + 0.19 * nz) / Math.hypot(nx, ny, nz));
     return {
       vertices: [a, b, c],
@@ -253,8 +282,8 @@ function build(kind, level) {
   }
   for (let j = -extent; j <= last; j++)
     for (let i = -across; i <= across; i++) {
-      const x = i * spacing + centers[j + extent],
-        z = j * spacing;
+      const z = j * spacing,
+        x = kind === 'port' ? gridLine(i, z, spacing, level) : i * spacing + centers[j + extent];
       points.push([x, shapeValley(x, z, kind, heights[points.length], level), z]);
     }
   for (let j = 0; j < rowCount - 1; j++)
@@ -271,19 +300,25 @@ function build(kind, level) {
       if (kind === 'pass' || A[1] + B[1] + C[1]) faces.push(triangle(A, C, B));
       if (kind === 'pass' || B[1] + C[1] + D[1]) faces.push(triangle(D, B, C));
       const centerY = (peak + Math.min(A[1], B[1], C[1], D[1])) / 2;
-      const halfX = (spacing + Math.abs(C[0] - A[0])) / 2;
+      const centerX = (A[0] + D[0]) / 2,
+        halfX = Math.max(D[0] - centerX, Math.abs(B[0] - centerX), Math.abs(C[0] - centerX));
       const radius = Math.sqrt(halfX * halfX + (spacing * spacing) / 4 + (peak - centerY) ** 2);
-      tiles.push({ x: (A[0] + D[0]) / 2, z: A[2] + spacing / 2, centerY, radius, peak, faces });
+      tiles.push({ x: centerX, z: A[2] + spacing / 2, centerY, radius, peak, faces });
     }
   rows.push(tiles.length);
   return { points, tiles, rows, centers, spacing, extent, stride, level, peaks };
 }
 export function landscape(course, level = 1) {
   const key = profile(course);
-  if (!profiles.has(key) || (key === 'pass' && profiles.get(key).level !== level))
+  if (
+    !profiles.has(key) ||
+    ((key === 'pass' || key === 'port') && profiles.get(key).level !== level)
+  )
     profiles.set(key, build(key, level));
   return profiles.get(key);
 }
+// The x of a grid line between two rows of the mesh.
+const lineX = (points, n, stride, v) => (1 - v) * points[n][0] + v * points[n + stride][0];
 export function heightAt(course, x, z, level = 1) {
   if (course === 'courier' || inCity(course)) return 0;
   const { points, spacing, extent, stride, centers } = landscape(course, level);
@@ -292,16 +327,21 @@ export function heightAt(course, x, z, level = 1) {
   if (j < 0 || j >= centers.length - 1) return 0;
   const v = gz - j,
     center = centers[j] + v * (centers[j + 1] - centers[j]);
-  const gx = (x - center) / spacing + (stride - 1) / 2,
-    i = Math.floor(gx);
+  const gx = (x - center) / spacing + (stride - 1) / 2;
+  let i = Math.floor(gx);
   if (i < 0 || i >= stride - 1) return 0;
-  const u = gx - i,
-    n = j * stride + i;
-  const A = points[n][1],
-    B = points[n + 1][1],
-    C = points[n + stride][1],
-    D = points[n + stride + 1][1];
-  return u + v <= 1 ? A * (1 - u - v) + B * u + C * v : D * (u + v - 1) + C * (1 - u) + B * (1 - v);
+  // The grid lines are not evenly spaced in the narrow passes of mission 1.
+  const row = j * stride;
+  while (i > 0 && x < lineX(points, row + i, stride, v)) i--;
+  while (i < stride - 2 && x >= lineX(points, row + i + 1, stride, v)) i++;
+  const A = points[row + i],
+    B = points[row + i + 1],
+    C = points[row + stride + i],
+    D = points[row + stride + i + 1];
+  const u = (x - lineX(points, row + i, stride, v)) / (B[0] - A[0]);
+  if (u + v <= 1) return A[1] * (1 - u - v) + B[1] * u + C[1] * v;
+  const w = (lineX(points, row + i + 1, stride, v) - x) / (D[0] - C[0]);
+  return D[1] * (v - w) + C[1] * w + B[1] * (1 - v);
 }
 // The distance to one face of the terrain mesh, or Infinity if its nearest point is on an edge.
 // The corner has the right angle. `way` is 1 if the other corners are at larger x and z, or -1.

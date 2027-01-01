@@ -24,6 +24,12 @@ async function launch(page) {
   await expect(deck(page)).toHaveAttribute('data-state', 'flying');
 }
 
+test('Race to the Outpost first shows the way to the first pass', async ({ page }) => {
+  await page.goto('/?mission=port&level=1');
+  await launch(page);
+  await expect(page.locator('#range')).toHaveText(/^First pass · \d+ m$/);
+});
+
 for (const [key, { name }] of Object.entries(missions)) {
   test(`${name} opens, launches, pauses and resets`, async ({ page }) => {
     await page.goto(`/?mission=${key}&level=1`);

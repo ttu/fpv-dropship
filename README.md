@@ -140,7 +140,21 @@ Mission timers and patrol windows are unchanged. Moving ships traverse their sca
 
 ### Mountain wind
 
-In mission 1 on Standard, strong winds over the valley start building at 45 m above the launch reference and reach full strength at 72 m. On Original, these heights are 80 m and 128 m. Local turbulence also depends on proximity to the slopes and height relative to the nearest summit. Follow the cyan marker between the peaks.
+In mission 1 on Standard, strong winds over the valley start building at 45 m above the launch reference and reach full strength at 72 m. On Original, these heights are 80 m and 128 m. Local turbulence also depends on proximity to the slopes and height relative to the nearest summit.
+
+### Race to the Outpost
+
+The route goes through narrow passes with open valleys between them. Green lights mark the next pass. The cyan marker shows the first pass, then the outpost. Low ridges cross the valleys, so no flight can stay at one height.
+
+At the radio tower, the route splits. The slot straight ahead is short and tight. The valley on the left is longer and wide. The two ways meet again at a crashed dropship.
+
+| Level | Width of the passes | Time limit |
+| --- | --- | --- |
+| Easy | 15 m | 2:10 |
+| Medium | 11 m | 1:50 |
+| Hard | 8 m | 1:35 |
+
+The widths are for Standard.
 
 ### Campaign links
 

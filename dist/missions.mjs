@@ -2,7 +2,7 @@ import { boxFace, resolveContact, impactSeverity } from './contact.mjs';
 import { layoutState, radius, metresText, standardScale } from './scale.mjs';
 import { chases, courierAt, flightHeight } from './courier.mjs';
 import { runs, wayfarer } from './boarding.mjs';
-import { station, sectors, clock, jetBase } from './meridian.mjs';
+import { station, sectors, clock, jetBase, landmarks } from './meridian.mjs';
 import { passCenter, passes, descentCeiling, approachGates } from './defence.mjs';
 import { holdSeconds, recovery, rescues, rescueTarget } from './rescue.mjs';
 import { tracks } from './gates.mjs';
@@ -24,10 +24,11 @@ export const missions = {
   port: {
     id: '01',
     name: 'Race to the Outpost',
-    task: 'Reach the cyan diamond within {time}. Stay low between peaks.',
+    task: 'Follow the green lights through the passes. Reach the outpost within {time}.',
     brief: 'Find a route through the mountains to the outpost. Restore the uplink within {time}.',
-    tip: 'The cyan diamond marks the outpost. Gusts build near the slopes. Expect strong turbulence above the peaks.',
+    tip: 'At the radio tower, take the short slot ahead or the wide valley on the left. Expect strong turbulence above the peaks.',
     finish: 'Uplink restored',
+    routes: [2, 2, 2],
     height: 26,
   },
   valley: {
@@ -348,14 +349,16 @@ export function failedFlightTip(s, type) {
                 : 'Bank toward the green gate. Level out as you clear the gap.';
   } else if (type === 'port') {
     return s.crash === 'Time expired'
-      ? 'Time ran out. Cut through a gap between the peaks.'
+      ? 'Time ran out. The slot at the radio tower is the shortest way.'
       : s.crash === 'Hull strike'
         ? 'Aim for the cyan beacon between the solar arrays.'
         : pos.y > jetBase
           ? 'Stay low to avoid strong turbulence above the peaks.'
-          : s.crash === 'Ground impact'
-            ? 'Raise throttle to hold altitude between the peaks.'
-            : 'Turn earlier and leave more room beside the slopes.';
+          : s.crash.endsWith('strike')
+            ? 'Fly around the radio tower and the wreck.'
+            : s.crash === 'Ground impact'
+              ? 'Raise throttle to hold altitude between the peaks.'
+              : 'Turn earlier and leave more room beside the slopes.';
   } else if (s.crash === 'Hull destroyed')
     return type === 'valley'
       ? `Drop below the ${metresText(s.defence.ceiling * s.scale)} m radar grid to break lock.`
@@ -412,6 +415,23 @@ export function contact(body, course) {
     r = radius(body);
   const a = approach(s, course);
   if (course === 'port') {
+    for (const { strike, x, y, z, boxes } of landmarks) {
+      if (Math.abs(s.x - x) > 40 || Math.abs(s.z - z) > 40) continue;
+      for (const [x0, x1, y0, y1, z0, z1] of boxes) {
+        const face = boxFace(
+          s,
+          body.scale,
+          0,
+          x + x0 - r,
+          x + x1 + r,
+          y + y0,
+          y + y1 + r,
+          z + z0 - r,
+          z + z1 + r,
+        );
+        if (face[3] > 0) resolveContact(body, strike, face);
+      }
+    }
     // Radio handoff works from any direction. A wide miss lets the pilot turn back.
     if (a.dist <= sectors[s.level - 1].radius) body.complete = true;
     else if (Math.abs(a.dx) < 65 && Math.abs(a.dy) < 8 && -10 < a.dz && a.dz < 0) {

@@ -6,7 +6,7 @@ import { areaWarning } from './bounds.mjs';
 import { beginImpact, beginBreach, advanceImpact } from './impact.mjs';
 import { gyro } from './attitude.mjs';
 import { cockpit, stencil } from './cockpit.mjs';
-import { clock, remaining, mountainWind } from './meridian.mjs';
+import { clock, remaining, mountainWind, station, waypoint } from './meridian.mjs';
 import { clearance, terrainWarning, landscape } from './terrain.mjs';
 import { descentCue, flightPhase } from './descent.mjs';
 import { navigation, distance } from './navigation.mjs';
@@ -765,7 +765,8 @@ function brief() {
   if (hold && type === 'courier')
     goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the courier.';
   if (hold && type === 'port')
-    goal = clock(remaining(sim)) + ' left. Follow the cyan diamond to the outpost.';
+    goal =
+      clock(remaining(sim)) + ' left. Follow the green lights through the passes to the outpost.';
   if (hold && type === 'rescue')
     goal = clock(patientTime(sim)) + ' left to reach the clinic with this patient.';
   if (hold && earnsPoints(type)) goal = pointsResult(sim);
@@ -950,7 +951,7 @@ function gateGuidance(tip, sim) {
   return tip;
 }
 function meridianGuidance(range, sim, body) {
-  const wind = mountainWind(sim, landscape('port').peaks),
+  const wind = mountainWind(sim, landscape('port', sim.level).peaks),
     left = remaining(sim);
   const { dy, dist } = approach(sim, 'port');
   readout('deadline', clock(left));
@@ -959,10 +960,16 @@ function meridianGuidance(range, sim, body) {
   const direction = Math.atan2(wind.vx, wind.vz) - Math.atan2(sim.fwd[0], sim.fwd[2]);
   $('drift').style.transform = 'rotate(' + direction + 'rad)';
   $('air').classList.toggle('urgent', wind.shear > 0.07 || wind.exposure > 0.38);
-  readout('range', 'Outpost · ' + distance(Math.hypot(range, dy * sim.scale)));
+  const goal = waypoint(sim);
+  readout(
+    'range',
+    goal === station
+      ? 'Outpost · ' + distance(Math.hypot(range, dy * sim.scale))
+      : 'First pass · ' + distance(Math.hypot(goal.x - sim.x, goal.z - sim.z) * sim.scale),
+  );
   const rock = terrainWarning(body, 'port');
   let cue = '';
-  if (rock) cue = 'Terrain · Bank away';
+  if (rock) cue = 'Terrain · Climb or turn';
   else if (wind.shear > 0.75) cue = 'Jet stream · Strong turbulence';
   else if (wind.shear > 0.07) cue = 'High wind · Descend';
   else if (wind.exposure > 0.38) cue = 'Gusts · Clear the slope';

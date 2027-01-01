@@ -283,7 +283,7 @@ export function advance(s, o, dt = step) {
       return;
     }
     // Static friction holds a ground start on the launch vertex until lift-off.
-    if (!s.ground) wind = mountainWind(layoutState(s), landscape('port').peaks);
+    if (!s.ground) wind = mountainWind(layoutState(s), landscape('port', s.level).peaks);
   }
   // Gusts add rotation without scaling the pilot’s commanded rates.
   // Closed-loop rate response. Stick centering brakes rotation, never attitude.

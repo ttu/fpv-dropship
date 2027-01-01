@@ -23,6 +23,7 @@ import {
   flagship,
 } from './boarding.mjs';
 import { passCenter, passes, shotLead } from './defence.mjs';
+import { cliffFoot, cliffRun, landmarks, narrows, waypoint } from './meridian.mjs';
 import { drawImpact, vectorBurst } from './impact.mjs';
 import { flightBars } from './attitude.mjs';
 import { landscape, heightAt } from './terrain.mjs';
@@ -1196,6 +1197,40 @@ export function renderer(canvas) {
         );
       }
     }
+    // The boxes are also the collision geometry of the landmark.
+    function landmark({ kind, boxes }) {
+      for (const [x0, x1, y0, y1, z0, z1] of boxes) {
+        const [x, y, z] = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+        if (y1 - y0 < 50) {
+          box(x, y, z, x1 - x0, y1 - y0, z1 - z0, '#6b5f58', '#ffcf94');
+          continue;
+        }
+        // An open lattice mast.
+        for (const [i, j] of [
+          [x0, z0],
+          [x1, z0],
+          [x0, z1],
+          [x1, z1],
+        ])
+          line(at(i, y0, j), at(i, y1, j), '#e6f3f8', e * 2.2);
+        for (let h = y0; h < y1; h += 8)
+          for (const j of [z0, z1]) {
+            line(at(x0, h, j), at(x1, h + 8, j), '#a9c8d8', e * 1.3);
+            line(at(x1, h, j), at(x0, h + 8, j), '#a9c8d8', e * 1.3);
+          }
+      }
+      if (kind === 'tower') {
+        for (const y of [32, 64, 96]) lamp(0, y, 0, red, 3);
+        beam([-9, 84, 0], [9, 84, 0], red, 1.5);
+        windows(10, 9, -5.1, 9, 5, amber);
+      } else {
+        caution(-15, 9, -6.1, 12, 2.4);
+        windows(2, 11, -6.1, 12, 6, amber);
+        beam([10, 4, -5], [14, 7, -2], amber, 1.2);
+        lamp(-3, 34, 0, amber, 3);
+        lamp(28, 11, -2, red, 1.4);
+      }
+    }
     // Segmented, annular pressure lock with an illuminated central capture aperture.
     function port() {
       for (let sign of [-1, 1]) {
@@ -1675,7 +1710,8 @@ export function renderer(canvas) {
       return;
     }
     if (course === 'port') {
-      port();
+      if (section) landmark(section);
+      else port();
       return;
     }
     if (course === 'carrier') {
@@ -1698,6 +1734,35 @@ export function renderer(canvas) {
         glow(at(u + x, y, z), clamp((1.45 * f) / Math.max(1, z + a.dz), 3, 64), accent);
       }
     }
+  }
+  // Green lights climb the two cliffs at the mouth of the next narrow pass.
+  function passLights(pass) {
+    for (const side of [-1, 1]) {
+      const at = (y) =>
+        cam(pass.x + side * (cliffFoot(eye.level) + (cliffRun * y) / 120), y, pass.z0 - 1);
+      const k = clamp(f / Math.max(1, at(50)[2]), 0.6, 8);
+      line(at(14), at(86), mint + '66', k * 0.6);
+      for (let y = 14; y <= 86; y += 12) {
+        const p = at(y);
+        glow(p, clamp(k * 6, 5, 40), mint);
+        if (p[2] > near) disk(c, ...scale(p), clamp(k * 0.7, 1.4, 5), '#d9ffec');
+      }
+    }
+  }
+  // Draws the outpost, the landmarks and the pass lights between the mountains, from far to near.
+  function mountainScene(hills, playing) {
+    const distanceTo = (p) => Math.hypot(p.x - eye.x, p.z - eye.z),
+      pass = narrows.find(({ z0 }) => z0 > eye.z),
+      scene = [{ d: approach(eye, theme).dist, show: () => mission(theme, playing) }];
+    for (const landmark of landmarks)
+      scene.push({ d: distanceTo(landmark), show: () => mission(theme, playing, landmark) });
+    if (pass)
+      scene.push({ d: distanceTo({ x: pass.x, z: pass.z0 }), show: () => passLights(pass) });
+    for (const { d, show } of scene.sort((a, b) => b.d - a.d)) {
+      hills(Math.max(0, d - 20));
+      show();
+    }
+    hills();
   }
   // Virtual gate coordinates are shared with the crossing tests. The coloured
   // brackets sit just outside the clear opening. There is no physical frame.
@@ -1991,7 +2056,7 @@ export function renderer(canvas) {
   }
   function approachHud() {
     const a = approach(eye, theme),
-      p = a.p,
+      p = theme === 'port' ? waypoint(eye) : a.p,
       unit = clamp(f / Math.max(1, a.dist), 0.8, 36);
     // Inside the circle, the arrow has no useful direction. The radar shows the center.
     const offscreen = !a.inside && locator(p);
@@ -2975,7 +3040,8 @@ export function renderer(canvas) {
       floor();
       beacons();
     }
-    if (hasObjective(o.course)) {
+    if (theme === 'port') mountainScene(hills, playing);
+    else if (hasObjective(o.course)) {
       hills(Math.max(0, approach(s, theme).dist - 20));
       mission(o.course, playing);
       hills();
