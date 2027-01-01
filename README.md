@@ -72,15 +72,18 @@ Connect the controller by USB or Bluetooth, then press a button or move a stick.
 
 | | Gamepad | RC transmitter |
 | --- | --- | --- |
+| Throttle stick when you let go | Springs back to the center | Stays where you leave it |
 | Setup | Not needed for a standard gamepad | Needed once, before the sticks fly |
-| Throttle | The stick raises or lowers it, and it holds when released | The stick position is the throttle |
+| Throttle | The stick position is the throttle. The center is **Hover throttle** from Flight settings | The stick position is the throttle |
 | Launch | A or ✕ | Space or the Launch button on the screen |
 | Launch, pause or resume | Start | Space or the buttons on the screen |
 | Reset | Back or Select | R or the reset button on the screen |
 
-To set up a controller, set the transmitter to USB joystick mode and connect it. Open **Flight settings → Controls → Set up the sticks** and follow the steps. There you can also reverse an axis and change the controller type. The browser remembers the setup for each controller.
+To set up a controller, set the transmitter to USB joystick mode and connect it. Open **Flight settings → Controls → Set up the sticks** and follow the steps. There you can also reverse an axis.
 
-At launch and after a pause, the throttle of a transmitter waits. The game shows where to move the stick. The stick takes over when it meets the throttle of the drone, so the drone does not jump.
+The game finds the controller type. It recognises EdgeTX and OpenTX radios, for example a RadioMaster Pocket. For other controllers, the last step of the setup shows if the throttle stick springs back. If the type is wrong, set up the sticks again or change it below the setup. The browser remembers the setup for each controller.
+
+At launch and after a pause, the throttle of a transmitter waits. The game shows where to move the stick. The stick takes over when it meets the throttle of the drone, so the drone does not jump. The throttle of a gamepad follows the stick at once. Only on the ground, it waits until you move the throttle stick.
 
 The last input that you used flies. A flight key or a touch takes over at once. A controller takes over when you move a stick or press one of its game buttons. If the controller that flies disconnects, the game pauses. If the drone turns when you release the sticks, raise **Stick deadband** or set up the sticks again.
 

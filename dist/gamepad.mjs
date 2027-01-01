@@ -4,8 +4,6 @@ const moved = 0.15, // A smaller change is noise or drift, not a player who take
   leastSide = 0.3, // the least raw travel from the center to each end
   leastTravel = 1, // the least raw travel from end to end
   endMargin = 0.02, // A stick does not stop at exactly the same end each time.
-  throttleDeadband = 0.1, // A worn stick must not move a throttle that the player released.
-  throttleSpeed = 1.6, // of the full throttle range per second, at the end of a gamepad stick
   pickup = 0.03; // of the full throttle range
 
 // Each controller has four stick channels in the order of `axesFor`:
@@ -50,12 +48,20 @@ export const withController = (controllers, controller) => [
   controller,
 ];
 
+// EdgeTX and OpenTX radios share one USB id. Chrome writes "Vendor: 1209 Product: 4f54".
+// Firefox and Safari write "1209-4f54-". Safari can also give only the name of the radio.
+const radioId = /\b1209\b.{1,10}\b4f54\b|edgetx|opentx|radiomaster|jumper|frsky|betafpv/i;
+export const isRadio = (pad) => radioId.test(pad.id);
+// A browser can give a radio the standard layout, but its channels can have any order.
+export const isStandardGamepad = (pad) => pad.mapping === 'standard' && !isRadio(pad);
 // The type and the channels of a connected controller. `sticks` is null before the setup.
+// A known radio is always a transmitter, also when an older setup has the wrong type.
 export function controllerFor(controllers, pad) {
   const saved = controllers.find(({ id }) => id === pad.id),
-    standard = pad.mapping === 'standard',
-    type = saved?.type ?? (standard ? 'gamepad' : 'transmitter'),
-    sticks = saved?.sticks ?? (standard && type === 'gamepad' ? standardSticks : null);
+    standard = isStandardGamepad(pad),
+    automatic = standard ? 'gamepad' : 'transmitter',
+    type = isRadio(pad) ? 'transmitter' : (saved?.type ?? automatic),
+    sticks = saved?.sticks ?? (standard ? standardSticks : null);
   return {
     id: pad.id,
     type,
@@ -95,30 +101,37 @@ export function readSticks(pad, { type, sticks }, axes) {
   return values;
 }
 
+// A gamepad stick springs back, so its center is the hover throttle. The ends are 0% and 100%.
+function gamepadThrottle(stick, { dead, hover }) {
+  const x = Math.max(0, Math.abs(stick) - dead / 100) / (1 - dead / 100),
+    center = hover / 100;
+  return stick > 0 ? center + (1 - center) * x : center * (1 - x);
+}
 // The throttle of a transmitter waits until the stick meets the throttle of the drone.
 // This prevents a jump at launch, after a pause and after a change of input.
-export const newThrottle = () => ({ caught: false, last: null });
-function holdOrFollow(input, throttle, position) {
-  const gap = position - input.thr;
-  throttle.caught ||=
-    Math.abs(gap) <= pickup || (throttle.last !== null && gap * (throttle.last - input.thr) < 0);
+function stickMeets(input, throttle, position) {
+  const gap = position - input.thr,
+    passed = throttle.last !== null && gap * (throttle.last - input.thr) < 0;
   throttle.last = position;
-  if (throttle.caught) input.thr = position;
+  return passed || Math.abs(gap) <= pickup;
 }
-function throttleRate(stick, deadband) {
-  const x = Math.max(0, Math.abs(stick) - deadband) / (1 - deadband);
-  return Math.sign(stick) * throttleSpeed * x * x;
+// On the ground, the throttle of a gamepad waits until the stick moves. Its center would lift the drone.
+function stickMoved(throttle, stick) {
+  throttle.first ??= stick;
+  return Math.abs(stick - throttle.first) > moved;
 }
-// Moves the sticks of the drone for one simulation step. `dead` is the stick deadband in percent.
-export function flySticks(input, type, values, throttle, dead, dt) {
+export const newThrottle = () => ({ caught: false, first: null, last: null });
+// Moves the sticks of the drone for one simulation step. `opt` has the settings of the player.
+export function flySticks(input, type, values, throttle, opt, ground) {
   input.roll = values.roll;
   input.pitch = values.pitch;
   input.yaw = values.yaw;
-  if (type === 'transmitter') holdOrFollow(input, throttle, (values.thr + 1) / 2);
-  else {
-    const rate = throttleRate(values.thr, Math.max(throttleDeadband, dead / 100));
-    input.thr = clamp(input.thr + rate * dt);
-  }
+  const transmitter = type === 'transmitter',
+    position = transmitter ? (values.thr + 1) / 2 : gamepadThrottle(values.thr, opt);
+  throttle.caught ||= transmitter
+    ? stickMeets(input, throttle, position)
+    : !ground || stickMoved(throttle, values.thr);
+  if (throttle.caught) input.thr = position;
 }
 export function throttleCue(input, type, values, throttle) {
   if (type !== 'transmitter' || throttle.caught) return '';
@@ -153,7 +166,7 @@ export function watchControllers(watch, pads, controllers, busy) {
     }
     const { type, sticks } = controllerFor(controllers, pad);
     const actions =
-      type === 'gamepad' && pad.mapping === 'standard'
+      type === 'gamepad' && isStandardGamepad(pad)
         ? Object.keys(buttonActions).filter((button) => held[button] && !seen.held[button])
         : [];
     result.actions.push(...actions.map((button) => buttonActions[button]));
@@ -169,9 +182,16 @@ export function watchControllers(watch, pads, controllers, busy) {
 }
 
 // The setup: both sticks in the middle, four pushes, then both sticks around their edges.
+// With `findType`, the player then pulls the throttle stick down and lets go, which shows the type.
 const pushes = [1, 0, 3, 2]; // the stick channel that each push finds
 export const pushCount = pushes.length;
-export const beginSetup = () => ({ step: 'middle', push: 0, sticks: [] });
+export const beginSetup = (findType = false) => ({
+  step: 'middle',
+  push: 0,
+  sticks: [],
+  findType,
+  pulled: false,
+});
 export function confirmMiddle(setup, axes) {
   Object.assign(setup, { step: 'push', rest: [...axes], least: [...axes], most: [...axes] });
 }
@@ -206,7 +226,7 @@ export function advanceSetup(setup, axes) {
 }
 // The finished stick channels, or null while a stick did not reach both ends.
 export function setupSticks(setup) {
-  if (setup.step !== 'edges') return null;
+  if (setup.step !== 'edges' && setup.step !== 'release') return null;
   const sticks = setup.sticks.map(({ axis, up }) => {
     const least = Math.max(-1, setup.least[axis]),
       most = Math.min(1, setup.most[axis]),
@@ -222,4 +242,18 @@ export function setupSticks(setup) {
     return { axis, low, center, high, reversed: false };
   });
   return sticks.every(Boolean) ? sticks : null;
+}
+// Only after the player confirms the edges, a stick that goes down shows that the player pulls it.
+export const confirmEdges = (setup) => Object.assign(setup, { step: 'release', pulled: false });
+// The type that the released throttle stick shows, or null while it is not clear.
+// Reads the throttle channel once per frame.
+export function setupType(setup, axes, channel) {
+  if (setup.step !== 'release') return null;
+  const stick = setupSticks(setup)[channel],
+    position = travel(stick, axes[stick.axis]);
+  if (position < -0.8) {
+    setup.pulled = true;
+    return 'transmitter';
+  }
+  return setup.pulled && Math.abs(position) < 0.25 ? 'gamepad' : null;
 }

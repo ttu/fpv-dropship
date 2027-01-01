@@ -27,10 +27,13 @@ import { moveStick } from './keyboard.mjs';
 import {
   advanceSetup,
   beginSetup,
+  confirmEdges,
   confirmMiddle,
   controllerFor,
   controllerName,
   flySticks,
+  isRadio,
+  isStandardGamepad,
   loadControllers,
   newThrottle,
   newWatch,
@@ -38,6 +41,7 @@ import {
   pushedChannel,
   readSticks,
   setupSticks,
+  setupType,
   throttleCue,
   usablePads,
   watchControllers,
@@ -488,7 +492,7 @@ function keyboard(dt) {
   }
 }
 function moveSticks(dt) {
-  if (flown) flySticks(sim.input, flown.type, flown.values, throttle, opt.dead, dt);
+  if (flown) flySticks(sim.input, flown.type, flown.values, throttle, opt, sim.ground);
   else keyboard(dt);
 }
 function connectedControllers() {
@@ -1434,6 +1438,7 @@ const channelAxis = (i) => axesFor(opt.mode)[i],
   channelName = (i) => axisName(channelAxis(i));
 const pushText = (i) =>
   `Push the ${i < 2 ? 'left' : 'right'} stick ${i % 2 ? 'up' : 'to the right'}, all the way (${channelName(i)}).`;
+const throttleChannel = () => axesFor(opt.mode).indexOf('thr');
 function controllerStatus(found, pad, controller) {
   if (!navigator.getGamepads) return 'This browser does not support controllers.';
   if (!pad)
@@ -1441,18 +1446,20 @@ function controllerStatus(found, pad, controller) {
   if (setup?.step === 'middle') return 'Put both sticks in the middle. Then press Next.';
   if (setup?.step === 'push')
     return `Step ${setup.push + 1} of ${pushCount}. ${pushText(pushedChannel(setup))}`;
-  if (setup) return 'Move both sticks around all their edges. Then press Save.';
+  if (setup?.step === 'release')
+    return `Pull the ${throttleChannel() < 2 ? 'left' : 'right'} stick all the way down and let go. Then press Save.`;
+  if (setup)
+    return `Move both sticks around all their edges. Then press ${setup.findType ? 'Next' : 'Save'}.`;
   const name = controllerName(pad.id);
   return controller.sticks ? name + ' is ready.' : name + ' needs a setup. Move each stick once.';
 }
 function controllerNote({ type }, pad) {
   if (type === 'transmitter')
     return 'The stick position is the throttle. At launch, move the stick to the throttle of the drone to take over. Launch with Space or on the screen.';
-  const buttons =
-    pad.mapping === 'standard'
-      ? ' A or ✕ launches. Start launches, pauses or resumes. Back or Select resets.'
-      : '';
-  return 'The throttle stick moves the throttle, which holds when released.' + buttons;
+  const buttons = isStandardGamepad(pad)
+    ? ' A or ✕ launches. Start launches, pauses or resumes. Back or Select resets.'
+    : '';
+  return 'The stick position is the throttle. The center is the hover throttle.' + buttons;
 }
 function listControllers(found, pad) {
   const list = $('controllerList'),
@@ -1497,13 +1504,13 @@ function showControllers(found) {
   visibility('controller', !pad);
   if (!pad) return;
   listControllers(found, pad);
-  visibility('controllerType', !!setup);
   for (const b of $('controllerType').children)
     b.setAttribute('aria-pressed', String(b.dataset.type === controller.type));
   const ready = !setup && !!controller.sticks;
   visibility('controllerNote', !ready);
   visibility('monitor', !ready);
   visibility('reverse', !ready);
+  visibility('controllerTypes', !ready || isRadio(pad));
   if (ready) {
     readout('controllerNote', controllerNote(controller, pad));
     showMonitor(pad, controller);
@@ -1514,8 +1521,17 @@ function showControllers(found) {
   }
   visibility('setUp', setup?.step === 'push');
   visibility('cancelSetup', !setup);
-  readout('setUp', !setup ? 'Set up the sticks' : setup.step === 'middle' ? 'Next' : 'Save');
-  $('setUp').disabled = setup?.step === 'edges' && !setupSticks(setup);
+  readout('setUp', !setup ? 'Set up the sticks' : nextStep() ? 'Next' : 'Save');
+  const complete = nextStep() ? setupSticks(setup) : setup && finishedSetup(pad);
+  $('setUp').disabled = !!setup && setup.step !== 'middle' && !complete;
+}
+// The setup of an unknown controller has one more step after the edges.
+const nextStep = () => setup?.step === 'middle' || (setup?.step === 'edges' && setup.findType);
+// The channels and the type that the setup found, or null before it is complete.
+function finishedSetup(pad) {
+  const sticks = setupSticks(setup),
+    type = setup.findType ? setupType(setup, pad.axes, throttleChannel()) : 'transmitter';
+  return sticks && type && { sticks, type };
 }
 function changeController(change) {
   const pad = connectedControllers().find(({ index }) => index === shownController);
@@ -1536,15 +1552,16 @@ for (const [i, b] of [...$('reverse').querySelectorAll('button')].entries())
 $('setUp').onclick = () => {
   const pad = connectedControllers().find(({ index }) => index === shownController);
   if (!pad) return;
-  if (!setup) setup = { ...beginSetup(), index: pad.index };
+  if (!setup) setup = { ...beginSetup(!isRadio(pad)), index: pad.index };
   else if (setup.step === 'middle') {
     confirmMiddle(setup, pad.axes);
     $('cancelSetup').focus(); // Next disappears during the pushes.
-  } else {
-    const sticks = setupSticks(setup);
-    if (!sticks) return;
+  } else if (nextStep()) confirmEdges(setup);
+  else {
+    const finished = finishedSetup(pad);
+    if (!finished) return;
     setup = null;
-    changeController((controller) => ({ ...controller, sticks }));
+    changeController((controller) => ({ ...controller, ...finished }));
   }
   showControllers(connectedControllers());
   // The next instruction can be above the visible part on a small screen.

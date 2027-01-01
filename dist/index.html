@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="mark.svg?v=dropship">
-<link rel="stylesheet" href="style.css?v=7f3c764c8336">
+<link rel="stylesheet" href="style.css?v=2db98a677541">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -183,16 +183,16 @@
    <div id="touchRanges"></div>
    <p id="axes"></p>
    <p id="gesture"></p>
-   <p>Throttle holds when released. Centering the other axes stops rotation and leaves the quad at its current angle. Push pitch up to lower the nose.</p>
+   <p>On the screen and with the keyboard, the throttle holds when released. Centering the other axes stops rotation and leaves the quad at its current angle. Push pitch up to lower the nose.</p>
    <h2>Gamepad or RC transmitter</h2>
    <p id="controllerStatus" role="status"></p>
    <div id="controller" hidden>
     <div id="controllerList" class="choice" role="group" aria-label="Controller" hidden></div>
-    <div id="controllerType" class="choice" role="group" aria-label="Controller type"><button type="button" data-type="gamepad">Gamepad</button><button type="button" data-type="transmitter">RC transmitter</button></div>
     <p id="controllerNote"></p>
     <div id="monitor" aria-hidden="true"><div><i></i></div><div><i></i></div></div>
     <div id="reverse"><h3 id="reverseLabel">Reverse an axis</h3><div class="choice" role="group" aria-labelledby="reverseLabel"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div></div>
     <div class="setupActions"><button id="setUp" type="button">Set up the sticks</button><button id="cancelSetup" type="button" hidden>Cancel</button></div>
+    <div id="controllerTypes"><h3 id="typeLabel">When you let go of the throttle stick, it</h3><div id="controllerType" class="choice" role="group" aria-labelledby="typeLabel"><button type="button" data-type="gamepad">springs back to the center</button><button type="button" data-type="transmitter">stays where you leave it</button></div></div>
    </div>
    <h2>Keyboard</h2>
    <p>W / S adjust throttle, A / D yaw. Arrow keys control pitch and roll. Hold Shift for faster throttle and rotation. Space starts or pauses. R resets the run.</p>
@@ -242,39 +242,39 @@
  </div>
  <footer><button id="defaults">Restore defaults</button><button id="done">Done</button></footer>
 </dialog>
-<script defer src="install.js?v=7f3c764c8336"></script>
+<script defer src="install.js?v=2db98a677541"></script>
 <script type="importmap">
 {
   "imports": {
-    "./attitude.mjs": "./attitude.mjs?v=7f3c764c8336",
-    "./boarding.mjs": "./boarding.mjs?v=7f3c764c8336",
-    "./bounds.mjs": "./bounds.mjs?v=7f3c764c8336",
-    "./cockpit.mjs": "./cockpit.mjs?v=7f3c764c8336",
-    "./contact.mjs": "./contact.mjs?v=7f3c764c8336",
-    "./courier.mjs": "./courier.mjs?v=7f3c764c8336",
-    "./defence.mjs": "./defence.mjs?v=7f3c764c8336",
-    "./descent.mjs": "./descent.mjs?v=7f3c764c8336",
-    "./flight.mjs": "./flight.mjs?v=7f3c764c8336",
-    "./gamepad.mjs": "./gamepad.mjs?v=7f3c764c8336",
-    "./harbor.mjs": "./harbor.mjs?v=7f3c764c8336",
-    "./impact.mjs": "./impact.mjs?v=7f3c764c8336",
-    "./keyboard.mjs": "./keyboard.mjs?v=7f3c764c8336",
-    "./meridian.mjs": "./meridian.mjs?v=7f3c764c8336",
-    "./missions.mjs": "./missions.mjs?v=7f3c764c8336",
-    "./navigation.mjs": "./navigation.mjs?v=7f3c764c8336",
-    "./points.mjs": "./points.mjs?v=7f3c764c8336",
-    "./rescue.mjs": "./rescue.mjs?v=7f3c764c8336",
-    "./scale.mjs": "./scale.mjs?v=7f3c764c8336",
-    "./scenery.mjs": "./scenery.mjs?v=7f3c764c8336",
-    "./scores.mjs": "./scores.mjs?v=7f3c764c8336",
-    "./settings.mjs": "./settings.mjs?v=7f3c764c8336",
-    "./terrain.mjs": "./terrain.mjs?v=7f3c764c8336",
-    "./urban.mjs": "./urban.mjs?v=7f3c764c8336",
-    "./video.mjs": "./video.mjs?v=7f3c764c8336",
-    "./view.mjs": "./view.mjs?v=7f3c764c8336",
-    "./weather.mjs": "./weather.mjs?v=7f3c764c8336"
+    "./attitude.mjs": "./attitude.mjs?v=2db98a677541",
+    "./boarding.mjs": "./boarding.mjs?v=2db98a677541",
+    "./bounds.mjs": "./bounds.mjs?v=2db98a677541",
+    "./cockpit.mjs": "./cockpit.mjs?v=2db98a677541",
+    "./contact.mjs": "./contact.mjs?v=2db98a677541",
+    "./courier.mjs": "./courier.mjs?v=2db98a677541",
+    "./defence.mjs": "./defence.mjs?v=2db98a677541",
+    "./descent.mjs": "./descent.mjs?v=2db98a677541",
+    "./flight.mjs": "./flight.mjs?v=2db98a677541",
+    "./gamepad.mjs": "./gamepad.mjs?v=2db98a677541",
+    "./harbor.mjs": "./harbor.mjs?v=2db98a677541",
+    "./impact.mjs": "./impact.mjs?v=2db98a677541",
+    "./keyboard.mjs": "./keyboard.mjs?v=2db98a677541",
+    "./meridian.mjs": "./meridian.mjs?v=2db98a677541",
+    "./missions.mjs": "./missions.mjs?v=2db98a677541",
+    "./navigation.mjs": "./navigation.mjs?v=2db98a677541",
+    "./points.mjs": "./points.mjs?v=2db98a677541",
+    "./rescue.mjs": "./rescue.mjs?v=2db98a677541",
+    "./scale.mjs": "./scale.mjs?v=2db98a677541",
+    "./scenery.mjs": "./scenery.mjs?v=2db98a677541",
+    "./scores.mjs": "./scores.mjs?v=2db98a677541",
+    "./settings.mjs": "./settings.mjs?v=2db98a677541",
+    "./terrain.mjs": "./terrain.mjs?v=2db98a677541",
+    "./urban.mjs": "./urban.mjs?v=2db98a677541",
+    "./video.mjs": "./video.mjs?v=2db98a677541",
+    "./view.mjs": "./view.mjs?v=2db98a677541",
+    "./weather.mjs": "./weather.mjs?v=2db98a677541"
   }
 }
 </script>
-<script type="module" src="app.mjs?v=7f3c764c8336"></script>
+<script type="module" src="app.mjs?v=2db98a677541"></script>
 </body></html>

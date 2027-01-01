@@ -2792,6 +2792,7 @@ footer {
   flex-basis: 100%;
   overflow-wrap: anywhere;
 }
+#controllerTypes h3,
 #reverse h3 {
   margin: 14px 0 0;
   color: #bccfd9;

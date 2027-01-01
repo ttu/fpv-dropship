@@ -16,6 +16,7 @@ const radio = {
   axes: [0, 0, 0, 0, -1, 1, 0, 0],
 };
 const errors = [];
+const frame = 34; // ms, for the next drawn picture at the limit of 60 per second
 
 test.beforeEach(async ({ page }) => {
   errors.length = 0;
@@ -71,7 +72,8 @@ async function openControls(page) {
   await page.getByRole('button', { name: 'Controls', exact: true }).click();
 }
 const status = (page) => page.locator('#controllerStatus');
-async function setUpRadio(page) {
+// Without `release`, the game knows the radio. Otherwise it is the position of the released throttle stick.
+async function setUpRadio(page, { name = 'Radiomaster TX16S Joystick', release } = {}) {
   await page.getByRole('button', { name: 'Set up the sticks' }).click();
   await expect(status(page)).toContainText('Put both sticks in the middle');
   await page.getByRole('button', { name: 'Next' }).click();
@@ -87,11 +89,19 @@ async function setUpRadio(page) {
     await move(page, { [channel]: 0 });
   }
   const save = page.getByRole('button', { name: 'Save' });
-  await expect(save).toBeDisabled();
+  const next = page.getByRole('button', { name: 'Next' });
+  await expect(release === undefined ? save : next).toBeDisabled();
   for (const position of [-1, 1, 0]) await move(page, [position, position, position, position]);
+  if (release !== undefined) {
+    await next.click();
+    await expect(status(page)).toContainText('Pull the left stick all the way down and let go');
+    await expect(save).toBeDisabled();
+    await move(page, { 2: -1 });
+    await move(page, { 2: release });
+  }
   await save.click();
   await page.clock.runFor(50);
-  await expect(status(page)).toHaveText('Radiomaster TX16S Joystick is ready.');
+  await expect(status(page)).toHaveText(name + ' is ready.');
 }
 
 test('a gamepad launches, flies, pauses and resets', async ({ page }) => {
@@ -101,12 +111,15 @@ test('a gamepad launches, flies, pauses and resets', async ({ page }) => {
   await press(page, 0);
   await expectState(page, 'flying');
   const start = await throttle(page);
-  await move(page, { 1: -1 }, 200);
-  await move(page, { 1: 0 });
-  const raised = await throttle(page);
-  expect(raised).toBeGreaterThan(start + 20);
-  await page.clock.runFor(300);
-  expect(await throttle(page)).toBe(raised);
+  expect(start).toBe(32);
+  for (const [stick, percent] of [
+    [-1, 100],
+    [1, 0],
+    [0, 32],
+  ]) {
+    await move(page, { 1: stick }, frame);
+    expect(await throttle(page)).toBe(percent);
+  }
   await move(page, { 2: 0.5, 3: -0.5 });
   const right = await knob(page, '#right');
   expect(right.x).toBeGreaterThan(5);
@@ -119,6 +132,115 @@ test('a gamepad launches, flies, pauses and resets', async ({ page }) => {
   await press(page, 8);
   await expectState(page, 'ready');
 });
+
+test('a full controller stick moves the on-screen stick like a full touch, at once', async ({
+  page,
+}) => {
+  await connect(page, xbox);
+  await press(page, 9);
+  for (const [side, channels] of [
+    ['#left', [0, 1]],
+    ['#right', [2, 3]],
+  ])
+    for (const [x, y] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      await move(page, { [channels[0]]: x, [channels[1]]: y }, frame);
+      const controller = await knob(page, side);
+      await move(page, { [channels[0]]: 0, [channels[1]]: 0 }, frame);
+      const dial = await page.locator(`${side} .dial`).boundingBox();
+      const [cx, cy] = [dial.x + dial.width / 2, dial.y + dial.height / 2];
+      await page.mouse.move(cx, cy);
+      await page.mouse.down();
+      await page.mouse.move(cx + x * dial.width, cy + y * dial.height);
+      await page.clock.runFor(frame);
+      const touch = await knob(page, side);
+      await page.mouse.up();
+      await page.clock.runFor(frame);
+      const axis = x ? 'x' : 'y';
+      expect(Math.abs(touch[axis])).toBeGreaterThan(20);
+      expect(controller[axis]).toBeCloseTo(touch[axis], 3);
+    }
+});
+
+test('the throttle of a gamepad follows the stick after a pause, and waits on the ground', async ({
+  page,
+}) => {
+  await connect(page, xbox);
+  await press(page, 9);
+  await move(page, { 1: -0.5 });
+  await press(page, 9);
+  await move(page, { 1: 0 });
+  await press(page, 9);
+  expect(await throttle(page)).toBe(32);
+  await press(page, 8);
+  await page.goto('/?mission=free');
+  await page.clock.runFor(100);
+  await page.getByRole('button', { name: 'Flight settings' }).click();
+  await page.getByLabel('Start position').selectOption('pad');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await connect(page, xbox);
+  await press(page, 9);
+  await page.clock.runFor(1000);
+  await expectState(page, 'flying');
+  expect(await throttle(page)).toBe(0);
+  await move(page, { 1: -0.5 }, frame);
+  expect(await throttle(page)).toBeGreaterThan(50);
+});
+
+for (const mapping of ['', 'standard']) {
+  test(`a RadioMaster Pocket with the mapping "${mapping}" flies without a choice of type`, async ({
+    page,
+  }) => {
+    const name = 'RadioMaster Pocket Joystick',
+      type = page.locator('#controllerType');
+    await connect(page, { ...radio, mapping, id: name + ' (Vendor: 1209 Product: 4f54)' });
+    await expect(page.getByText('Set up controller in settings')).toBeVisible();
+    await openControls(page);
+    await page.clock.runFor(50);
+    await expect(type).toBeHidden();
+    await setUpRadio(page, { name });
+    await expect(type).toBeHidden();
+    await page.getByRole('button', { name: 'Done' }).click();
+    await move(page, { 2: -1 });
+    await page.keyboard.press('Space');
+    await page.clock.runFor(50);
+    await move(page, { 2: 0 });
+    await move(page, { 2: -1 });
+    expect(await throttle(page)).toBe(0);
+    await move(page, { 2: 1 }, frame);
+    expect(await throttle(page)).toBe(100);
+  });
+}
+
+for (const [released, answer] of [
+  [0, 'springs back to the center'],
+  [-1, 'stays where you leave it'],
+]) {
+  test(`the setup of an unknown controller finds that its throttle stick ${answer}`, async ({
+    page,
+  }) => {
+    const id = 'USB Joystick';
+    // An earlier wrong choice. The new setup corrects it.
+    const wrong = released === 0 ? 'transmitter' : 'gamepad';
+    await page.evaluate(
+      ([id, type]) => localStorage.setItem('vector.controllers', JSON.stringify([{ id, type }])),
+      [id, wrong],
+    );
+    await page.reload();
+    await page.clock.runFor(100);
+    await connect(page, { ...radio, id });
+    await openControls(page);
+    await setUpRadio(page, { name: id, release: released });
+    await expect(page.getByRole('button', { name: answer })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+}
 
 test('the game pauses when the controller disconnects, and flies on after it is back', async ({
   page,
@@ -231,10 +353,12 @@ test('the player can reverse an axis and change the type of a controller', async
   await roll.click();
   await page.clock.runFor(50);
   await expect(roll).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'RC transmitter' }).click();
+  const springs = page.getByRole('button', { name: 'springs back' });
+  await expect(springs).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'stays where you leave it' }).click();
   await page.clock.runFor(50);
-  await expect(page.locator('#controllerNote')).toContainText('The stick position is the throttle');
-  await page.getByRole('button', { name: 'Gamepad', exact: true }).click();
+  await expect(page.locator('#controllerNote')).toContainText('At launch, move the stick');
+  await springs.click();
   await page.getByRole('button', { name: 'Done' }).click();
   await press(page, 9);
   await move(page, { 2: 0.5 });

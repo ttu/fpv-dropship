@@ -5,6 +5,7 @@ import { destination } from '../dist/missions.mjs';
 import {
   advanceSetup,
   beginSetup,
+  confirmEdges,
   confirmMiddle,
   controllerFor,
   controllerName,
@@ -15,6 +16,7 @@ import {
   pushedChannel,
   readSticks,
   setupSticks,
+  setupType,
   throttleCue,
   usablePads,
   watchControllers,
@@ -187,20 +189,142 @@ test('the settings show a short controller name', () => {
   assert.equal(controllerName(''), 'Controller');
 });
 
-function throttleAfter(stick, seconds, { dead = 3, from = 0.3 } = {}) {
-  const input = { thr: from };
-  for (let i = 0; i < seconds / step; i++)
-    flySticks(input, 'gamepad', { roll: 0, pitch: 0, yaw: 0, thr: stick }, null, dead, step);
+const centered = { roll: 0, pitch: 0, yaw: 0, thr: 0 };
+// The throttle after one simulation step in the air.
+function gamepadThrottle(stick, settings = {}) {
+  const input = { thr: 0.9 },
+    opt = { ...defaults, ...settings };
+  flySticks(input, 'gamepad', { ...centered, thr: stick }, newThrottle(), opt, false);
   return input.thr;
 }
-test('a gamepad stick moves the throttle, which holds when released', () => {
-  assert.ok(throttleAfter(1, 0.1) > 0.4);
-  assert.ok(throttleAfter(-1, 0.1) < 0.2);
-  assert.ok(throttleAfter(0.5, 0.1) < throttleAfter(1, 0.1));
-  assert.equal(throttleAfter(1, 5), 1);
-  assert.equal(throttleAfter(-1, 5), 0);
-  for (const drift of [0, 0.1, -0.1]) assert.equal(throttleAfter(drift, 60), 0.3);
-  assert.equal(throttleAfter(0.12, 60, { dead: 12 }), 0.3);
+test('a gamepad stick is the throttle at once, and its center is the hover throttle', () => {
+  for (const hover of [20, 32, 50]) {
+    assert.equal(gamepadThrottle(-1, { hover }), 0);
+    assert.equal(gamepadThrottle(0, { hover }), hover / 100);
+    assert.equal(gamepadThrottle(1, { hover }), 1);
+    const middle = { hover, dead: 0 };
+    assert.ok(Math.abs(gamepadThrottle(-0.5, middle) - hover / 200) < 1e-9);
+    assert.ok(Math.abs(gamepadThrottle(0.5, middle) - (1 + hover / 100) / 2) < 1e-9);
+  }
+  for (const drift of [0.1, -0.1]) assert.equal(gamepadThrottle(drift, { dead: 10 }), 0.32);
+});
+
+test('full sticks of a controller turn and lift the drone exactly like full touch sticks', () => {
+  const o = { ...defaults, course: 'free', start: 'hover' };
+  for (const [controller, full] of [
+    [controllerFor([], gamepad()), 1],
+    [setUpRadio(), 0.9],
+    [{ ...setUpRadio(), type: 'gamepad' }, 0.9],
+  ])
+    for (const axis of mode2)
+      for (const sign of [-1, 1]) {
+        const touch = spawn(o),
+          flown = spawn(o),
+          pad = { axes: Array(8).fill(0) },
+          stick = controller.sticks[mode2.indexOf(axis)];
+        pad.axes[stick.axis] = Math.sign(stick.high - stick.low) * sign * full;
+        touch.input.thr = controller.type === 'gamepad' ? 0.32 : 0.5;
+        touch.input[axis] = axis === 'thr' ? (1 + sign) / 2 : sign;
+        // This is a transmitter throttle after its pickup.
+        const throttle = { ...newThrottle(), caught: true },
+          values = readSticks(pad, controller, mode2);
+        for (let i = 0; i < 24; i++) {
+          flySticks(flown.input, controller.type, values, throttle, o, flown.ground);
+          for (const key of mode2)
+            assert.ok(Math.abs(flown.input[key] - touch.input[key]) < 1e-9, key);
+          for (const s of [flown, touch]) advance(s, o);
+        }
+        for (const key of ['x', 'y', 'z', 'r', 'p', 'yaw', 'motor'])
+          assert.ok(Math.abs(flown[key] - touch[key]) < 1e-6, key);
+      }
+});
+
+test('a gamepad does not lift the drone from the ground before the throttle stick moves', () => {
+  const o = { ...defaults, course: 'free', start: 'pad' };
+  for (const rest of [0, 0.1, 0.3, -1]) {
+    const s = spawn(o),
+      throttle = newThrottle(),
+      { y } = s;
+    const fly = (thr, seconds) => {
+      for (let i = 0; i < seconds / step; i++) {
+        flySticks(s.input, 'gamepad', { ...centered, thr }, throttle, o, s.ground);
+        advance(s, o);
+      }
+    };
+    fly(rest, 3);
+    assert.ok(s.ground && s.y === y && s.input.thr === 0);
+    fly(1, step);
+    assert.equal(s.input.thr, 1);
+    fly(1, 0.5);
+    assert.ok(!s.ground && s.y > y + 0.5);
+    fly(0, step);
+    assert.equal(s.input.thr, 0.32);
+  }
+});
+
+// The USB id and the names come from the EdgeTX source, and the id formats from the browser sources.
+// Chrome shows 8 channels. Firefox and Safari on a Mac show 6.
+const pocketIds = [
+  ['RadioMaster Pocket Joystick (Vendor: 1209 Product: 4f54)', 8],
+  ['Radiomaster Pocket Joystick (STANDARD GAMEPAD Vendor: 1209 Product: 4f54)', 8],
+  ['Unknown Gamepad (Vendor: 1209 Product: 4f54)', 8],
+  ['1209-4f54-Radiomaster Pocket Joystick', 6],
+  ['Radiomaster Pocket Joystick Extended Gamepad', 4],
+];
+test('a RadioMaster Pocket is always a transmitter, also with a saved wrong type', () => {
+  for (const [id, channels] of pocketIds)
+    for (const mapping of ['', 'standard']) {
+      const pad = { ...radio(Array(channels).fill(0)), id, mapping };
+      assert.deepEqual(controllerFor([], pad), { id, type: 'transmitter', sticks: null });
+      const sticks = runSetup(pad, radioChannels, { reach: 1, throttleRest: -1 }),
+        controllers = [{ id, type: 'gamepad', sticks }],
+        controller = controllerFor(controllers, pad),
+        input = { thr: 0.32 },
+        throttle = newThrottle();
+      assert.equal(controller.type, 'transmitter');
+      const fly = (position) => {
+        pad.axes[2] = position;
+        const values = readSticks(pad, controller, mode2);
+        flySticks(input, controller.type, values, throttle, defaults, false);
+      };
+      for (const position of [-1, -0.36, -1]) fly(position);
+      assert.equal(input.thr, 0);
+      fly(1);
+      assert.equal(input.thr, 1);
+      // The switches of a radio can show up as buttons.
+      const watch = newWatch();
+      watchControllers(watch, [pad], controllers, false);
+      pad.buttons = buttons(0, 8, 9);
+      assert.deepEqual(watchControllers(watch, [pad], controllers, false).actions, []);
+    }
+  assert.equal(controllerFor([], gamepad()).type, 'gamepad');
+});
+
+test('the released throttle stick shows the type of an unknown controller', () => {
+  for (const [released, type] of [
+    [0.05, 'gamepad'],
+    [-0.9, 'transmitter'],
+    [-0.5, null],
+  ]) {
+    const setup = beginSetup(true),
+      axes = [0, 0, 0, 0];
+    const put = (axis, value) => {
+      axes[axis] = value;
+      advanceSetup(setup, axes);
+    };
+    confirmMiddle(setup, axes);
+    for (const axis of [1, 0, 3, 2]) for (const value of [0.9, 0]) put(axis, value);
+    for (const axis of [0, 1, 2, 3]) for (const value of [-0.9, 0]) put(axis, value);
+    assert.equal(setupType(setup, axes, 1), null);
+    confirmEdges(setup);
+    // A stick that did not go down yet shows nothing.
+    assert.equal(setupType(setup, axes, 1), null);
+    for (const value of [-0.9, released]) {
+      put(1, value);
+      setupType(setup, axes, 1);
+    }
+    assert.equal(setupType(setup, axes, 1), type);
+  }
 });
 
 test('a transmitter throttle waits for the stick and then follows it', () => {
@@ -208,7 +332,7 @@ test('a transmitter throttle waits for the stick and then follows it', () => {
     throttle = newThrottle();
   const put = (position) => {
     const values = { roll: 0.5, pitch: 0, yaw: 0, thr: position * 2 - 1 };
-    flySticks(input, 'transmitter', values, throttle, 3, step);
+    flySticks(input, 'transmitter', values, throttle, defaults, false);
     return throttleCue(input, 'transmitter', values, throttle);
   };
   assert.equal(put(0), 'Raise throttle stick to 32%');
@@ -294,15 +418,14 @@ function land(pad, controllers, writeSticks, mode) {
     goal = destination(o.course, 0, o.level);
   const [x, z] = [goal.x * s.scale, goal.z * s.scale];
   for (let frame = 0; frame < 60 * 60 && !s.complete && !s.crash; frame++) {
-    const held = s.input,
-      wanted = { ...s, input: {} };
+    const wanted = { ...s, input: {} };
     const down = Math.hypot(x - s.x, z - s.z) < 0.5 ? 1.2 : 0;
     steer(wanted, o, flyTo(x - s.x, s.vx), 2 * (-down - s.vy), flyTo(z - s.z, s.vz));
-    writeSticks(pad, axes, { yaw: 0, ...wanted.input }, held.thr);
+    writeSticks(pad, axes, { yaw: 0, ...wanted.input });
     const controller = controllerFor(controllers, pad),
       values = readSticks(pad, controller, axes);
     for (let i = 0; i < 4; i++) {
-      flySticks(s.input, controller.type, values, throttle, o.dead, step);
+      flySticks(s.input, controller.type, values, throttle, o, s.ground);
       advance(s, o);
     }
   }
@@ -313,9 +436,12 @@ for (const mode of [1, 2, 3, 4]) {
     const s = land(
       gamepad(),
       [],
-      (pad, axes, wanted, thr) => {
-        const gap = wanted.thr - thr,
-          stick = { ...wanted, thr: Math.sign(gap) * Math.min(1, 0.1 + 2 * Math.abs(gap)) };
+      (pad, axes, wanted) => {
+        const hover = defaults.hover / 100,
+          up = wanted.thr > hover,
+          x = up ? (wanted.thr - hover) / (1 - hover) : 1 - wanted.thr / hover,
+          dead = defaults.dead / 100,
+          stick = { ...wanted, thr: (up ? 1 : -1) * (dead + (1 - dead) * x) };
         pad.axes = axes.map((axis, i) => (i % 2 ? -stick[axis] : stick[axis]));
       },
       mode,
