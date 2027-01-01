@@ -1,13 +1,13 @@
 import { layoutState, metresText, courseScale } from './scale.mjs';
 import { chases } from './courier.mjs';
-import { passCenter, passes, approachGates, shotLead } from './defence.mjs';
+import { bendCue, approachGates, shotLead } from './defence.mjs';
 import { boardingCue, gapTiming } from './boarding.mjs';
 import { areaWarning } from './bounds.mjs';
 import { beginImpact, beginBreach, advanceImpact } from './impact.mjs';
 import { gyro } from './attitude.mjs';
 import { cockpit, stencil } from './cockpit.mjs';
 import { clock, remaining, mountainWind } from './meridian.mjs';
-import { clearance, terrainWarning, landscape } from './terrain.mjs';
+import { clearance, cliffWarning, terrainWarning, landscape } from './terrain.mjs';
 import { descentCue, flightPhase } from './descent.mjs';
 import { navigation, distance } from './navigation.mjs';
 import {
@@ -626,6 +626,7 @@ function areaGuidance(cue, terrain) {
   // Low flight near a limit needs both warnings, so keep the terrain cue on the line above.
   if (terrain) readout('range', $('advice').textContent);
   $('guidance').classList.add('fast');
+  $('guidance').classList.remove('alarm');
   readout('advice', cue);
 }
 function scheduleFrame() {
@@ -746,6 +747,7 @@ function brief() {
   deck.classList.toggle('outpost', type === 'pad');
   $('defence').hidden = state !== 'flying' || !sim.defence;
   $('guidance').hidden = !hasObjective(type);
+  $('guidance').classList.remove('alarm');
   const title = m.id ? 'Mission ' + m.id : 'Practice';
   const chapter = hasObjective(type)
     ? title + '  /  L' + opt.level + ' ' + levels[opt.level - 1]
@@ -869,34 +871,18 @@ function hullDisplay(body) {
 }
 function valleyGuidance(range, sim, body) {
   const d = sim.defence,
-    { exit, bends, rail } = passes[sim.level - 1];
-  const remaining = exit.z - sim.z,
-    idx = bends.findIndex((b) => b.z > sim.z);
+    { exit } = d;
   const agl = clearance(body, 'valley'),
-    risk = terrainWarning(body, 'valley', 2.4 * sim.scale);
-  // Target the flight path ahead of the nose, accounting for sideways drift.
-  // A pilot already moving across the pass may need to counter-bank early.
-  const vx = sim.vx / sim.scale,
-    vz = sim.vz / sim.scale;
-  const look = clamp(vz * 1.65, 19, 24);
-  const error = passCenter(sim.z + look, sim.level) - sim.x - vx * 1.65;
-  const bank = error < 0 ? 'Bank left' : 'Bank right';
-  let tip = Math.abs(error) > rail * 0.52 ? bank : 'Follow green lights';
-  if (idx !== -1) tip = 'Bend ' + (idx + 1) + '/' + bends.length + ' · ' + tip;
-  else if (remaining < 38 && Math.abs(exit.x - sim.x) < exit.halfWidth - 1)
+    margin = 2.4 * sim.scale,
+    risk = terrainWarning(body, 'valley', margin),
+    cliff = sim.ground ? '' : cliffWarning(body, margin);
+  let tip = bendCue(sim);
+  if (exit.z - sim.z < 38 && Math.abs(exit.x - sim.x) < exit.halfWidth - 1)
     tip = 'Through the green gate';
   if (sim.fwd[2] < 0) tip = 'Turn back toward the exit';
   if (sim.y > d.ceiling - 2 && sim.vy > 0) tip = 'Near radar · Lower throttle';
   if (d.exposed) tip = 'Enemy lock · Descend now';
-  if (risk && !sim.ground) {
-    const drift = passCenter(sim.z + 2 * vz, sim.level) - sim.x - 2 * vx;
-    tip =
-      Math.abs(drift) > rail * 1.35
-        ? drift < 0
-          ? 'Cliff · Bank left'
-          : 'Cliff · Bank right'
-        : 'Rising ground · Climb';
-  }
+  if (risk && !sim.ground) tip = cliff || 'Rising ground · Climb';
   readout(
     'range',
     'EXIT ' +
@@ -909,6 +895,7 @@ function valleyGuidance(range, sim, body) {
   );
   readout('advice', tip);
   $('guidance').classList.toggle('fast', risk || d.exposed || sim.y > d.ceiling - 2);
+  $('guidance').classList.toggle('alarm', !!cliff);
 }
 function gateGuidance(tip, sim) {
   const d = sim.defence,
