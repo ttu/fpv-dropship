@@ -92,9 +92,9 @@ After a flight, the game shows its time or points and the best of today, of the 
 - Missions 01 to 04, mission 06 and Landing practice score the fastest successful time. Gate circuit scores the fastest lap.
 - Follow the Leader scores the longest time before the flight ends. A crash counts.
 - Free flight scores points. A crash, leaving the flight area, a reset or choosing another flight ends the flight, and its points always count. All difficulty levels share one list.
-- City Free Flight has no score.
+- City Free Flight and Harbor Free Flight have no score.
 
-In Free flight and Harbor Free Flight, each metre flown earns (10 − distance in m) × (speed in km/h ÷ 100) points. The distance goes to the nearest surface in any direction, so a mountainside counts like flat ground. ALT still shows the height above the ground. You earn no points at 10 m or more from every surface, below 20 km/h, or while the drone touches a surface and for a moment after.
+In Free flight, each metre flown earns (10 − distance in m) × (speed in km/h ÷ 100) points. The distance goes to the nearest surface in any direction, so a mountainside counts like flat ground. ALT still shows the height above the ground. You earn no points at 10 m or more from every surface, below 20 km/h, or while the drone touches a surface and for a moment after.
 
 Each flight, level, top speed and time scale has its own scores. The game keeps the latest 50 of each, and also the current bests. A best lap from an older version has no date, so it counts only as best ever.
 
@@ -114,7 +114,7 @@ A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 se
 
 ### Harbor Free Flight
 
-Open [Harbor Free Flight](http://127.0.0.1:8080/?mission=harbor) or select it under Practice. It is one fixed place, about 600 m across on Standard. The flight starts in an avenue between tall buildings and leads out over the water. Tall bridges cross open water, and a raised train track runs from south to north. In the west, a small canyon runs between rocky hills, with bridges from rim to rim. The flight area ends about 310 m from the center on Standard, and at a height of 350 m. The game shows a warning first. Points also count the distance to roofs, walls, bridges and all other solid objects.
+Open [Harbor Free Flight](http://127.0.0.1:8080/?mission=harbor) or select it under Practice. It is one fixed place, about 600 m across on Standard. The flight starts in an avenue between tall buildings and leads out over the water. Tall bridges cross open water, and a raised train track runs from south to north. In the west, a small canyon runs between rocky hills, with bridges from rim to rim. The flight area ends about 310 m from the center on Standard, and at a height of 350 m. The game shows a warning first.
 
 ### Bring Them Home
 
@@ -164,7 +164,7 @@ Edit the game in `dist/`. The generated file `dist/offline.json` contains a copy
 | `dist/missions.mjs` | Mission list, objectives and progression |
 | `dist/meridian.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs`, `dist/rescue.mjs` | Mission logic and routes |
 | `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
-| `dist/points.mjs` | Rule for the points in Free flight and Harbor Free Flight |
+| `dist/points.mjs` | Rule for the points in Free flight |
 | `dist/scores.mjs` | Rules for scores: which count, the bests, the limit, the check of saved scores and erasing |
 | `dist/bounds.mjs` | Limits of the flight area and the warning before them |
 | `dist/contact.mjs`, `dist/impact.mjs` | Collision response, hull damage and terminal effects |
