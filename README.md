@@ -110,6 +110,10 @@ In Landing practice, the radar turns green when position, tilt, descent rate and
 
 Open [Long circuit](http://127.0.0.1:8080/?mission=longcircuit) or select it under Practice. A lap has 18 gates and is about 360 m long on Standard, twice as long as Gate circuit. It starts with a fast straight. Then it climbs to a gate 17 m above the ground, dives and ends with a slalom. Gate 08 lies flat, and the arrows above it point down. It counts only when you fly through it from above.
 
+### Free flight
+
+Open [Free flight](http://127.0.0.1:8080/?mission=free) or select it under Practice. The ground around the start is open. A rock arch stands straight ahead, about 90 m from the start on Standard. The opening is about 23 m wide and 16 m high. Behind the arch, a winding canyon runs north between steep cliffs. It is 31 m wide at the near end and 9 m at the far end. The mountain ahead on the right has a flat top, 26 m above the start, where you can land. You can crash into all three, and you earn points close to them.
+
 ### City Free Flight
 
 Open [City Free Flight](http://127.0.0.1:8080/?mission=city) or select it under Practice. The first bridge has 8.4 m of clearance on Standard and 15 m on Original. The city extends in all horizontal directions. Try the narrow service alleys, the gap between the two elevated roads, and the skybridges high above the avenues. The flight area extends to 350 m above street level.
@@ -189,6 +193,7 @@ Edit the game in `dist/`. The files that players get also have version stamps an
 | `dist/scores.mjs` | Rules for scores: which count, the bests, the limit, the check of saved scores and erasing |
 | `dist/bounds.mjs` | Limits of the flight area and the warning before them |
 | `dist/contact.mjs`, `dist/impact.mjs` | Collision response, hull damage and terminal effects |
+| `dist/arch.mjs` | Rock arch of Free flight: shape, distance and collision geometry |
 | `dist/urban.mjs` | City blocks, towers, bridge spans and collision geometry |
 | `dist/harbor.mjs` | Harbor layout, canyon hills and collision geometry |
 | `dist/scenery.mjs` | Far-to-near drawing order for the harbor |

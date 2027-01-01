@@ -9,6 +9,7 @@ import { holdSeconds, recovery, rescues, rescueTarget, roofHeight } from './resc
 import { tracks } from './gates.mjs';
 import { inCity } from './urban.mjs';
 import { entry, colony, colonyObstacle } from './descent.mjs';
+import { groundHeight, onFlatTop } from './terrain.mjs';
 import { landingSites, siteObstacle, surfaceHeight, tooLow } from './landing.mjs';
 export const levels = ['Easy', 'Medium', 'Hard'];
 export const kestrel = { x: 8, y: 0.14, z: 81, vx: 0, vy: 0, vz: 0 };
@@ -16,6 +17,10 @@ const landingPads = landingSites.map(({ height }) => ({ ...kestrel, y: kestrel.y
 // The height in metres of the surface below the drone. The ground has the height 0.
 export function landingFloor(body, course) {
   if (course === 'rescue') return roofHeight(body.level, layoutPoint(body)) * body.scale;
+  if (course === 'free') {
+    const { x, z } = layoutPoint(body);
+    return onFlatTop(x, z) ? groundHeight(body, course, body.x, body.z) : 0;
+  }
   if (course !== 'pad') return 0;
   const { x, y, z } = layoutPoint(body),
     site = landingSites[(body.level ?? 1) - 1];
@@ -100,9 +105,11 @@ export const missions = {
   free: {
     id: '',
     name: 'Free flight',
-    task: 'Fly the passes or skim the ridgelines.',
-    brief: 'Fly between peaks and practice low passes. Watch your clearance over the slopes.',
+    task: 'Fly the arch and the canyon, or land on the flat top.',
+    brief:
+      'Fly between peaks and through a rock arch and a canyon. Land on the mountain with a flat top.',
     tip: 'Fly less than 10 m from any surface and faster than 20 km/h to earn points. Closer and faster earns more.',
+    routes: [2],
   },
   pad: {
     id: '',
@@ -369,6 +376,8 @@ export function failedFlightTip(s, type) {
           : s.crash === 'Outside flight area'
             ? 'Stay below 350 m.'
             : 'Add throttle to level off above the street.';
+  } else if (s.crash === 'Arch strike') {
+    return 'Aim for the middle of the arch or climb over it.';
   } else if (type === 'harbor') {
     return harborTips[s.crash] ?? 'Add throttle to level off above the water.';
   } else if (type === 'courier') {

@@ -43,12 +43,25 @@ const valley = [
 ];
 const freePeaks = [
   [-48, 64, 34, 52, 54],
-  [64, 96, 46, 74, 65],
-  [0, 160, 18, 55, 44],
   [-112, -16, 48, 85, 90],
   [80, -32, 41, 71, 82],
   [0, -112, 64, 82, 72],
 ];
+// The ground is level inside an open area and rises beside it. `margin` is the distance from the area.
+function openGround(value, margin) {
+  const height = value * ease(clamp(margin / 28));
+  return height < 0.18 ? 0 : height;
+}
+// Free flight also has a mountain with a flat top and a canyon through the northern mountains.
+// The foot is half the width of the canyon floor. The south end is wide and the north end is narrow.
+export const flatTop = { x: 96, z: 112, height: 46 };
+export const freeCanyon = {
+  z0: 192,
+  z1: 416,
+  center: (z) => 30 * Math.sin((z - 192) / 38),
+  foot: (z) => 28 - (z - 192) / 11.2,
+  wallRun: 5,
+};
 function profile(course) {
   return toOutpost(course)
     ? course
@@ -130,21 +143,52 @@ function passHeight(x, z, outer, level) {
   }
   return (1 - shoulder) * (bed * run + bank) + shoulder * Math.max(outer, summit * ridge);
 }
-const inCanyon = (z) => z >= canyon.z0 && z <= canyon.z1;
-// The canyon is narrower than its cells. Move the grid lines beside its center
-// onto the walls, so that the mesh needs no more cells.
+const alongCanyon = ({ z0, z1 }, z) => z >= z0 && z <= z1;
+// A pass or a canyon is narrower than its cells. Move the grid lines beside its center
+// onto the walls, so that the mesh needs no more cells. `side` counts the lines from the center.
+const wallLine = (side, center, foot, run) =>
+  center + Math.sign(side) * [0, foot, foot + run][Math.abs(side)];
+// Outside the rims, the rock slopes down to the mountains.
+const wallHeight = (outside, run, rim, outer) =>
+  outside < 0.01 ? 0 : Math.max(outer, rim * clamp(1 - (outside - run) / 96));
 function canyonLine(i, z, spacing, level) {
-  if (!inCanyon(z) || Math.abs(i) > 2) return i * spacing;
-  const foot = canyon.feet[level - 1];
-  return gatePath(z, level).x + Math.sign(i) * [0, foot, foot + canyon.wallRun][Math.abs(i)];
+  return alongCanyon(canyon, z) && Math.abs(i) <= 2
+    ? wallLine(i, gatePath(z, level).x, canyon.feet[level - 1], canyon.wallRun)
+    : i * spacing;
 }
-// The rims are above the gates. Outside them, the rock slopes down to the mountains.
 function canyonHeight(x, z, outer, level) {
   const path = gatePath(z, level),
     outside = Math.abs(x - path.x) - canyon.feet[level - 1];
-  if (outside < 0.01) return 0;
-  const rim = path.y + 18 + 10 * random(x, z, 311);
-  return Math.max(outer, rim * clamp(1 - (outside - canyon.wallRun) / 96));
+  // The rims are above the gates.
+  return wallHeight(outside, canyon.wallRun, path.y + 18 + 10 * random(x, z, 311), outer);
+}
+// This canyon bends more, so the lines farther out move with it, less and less.
+function freeLine(i, z, spacing) {
+  if (!alongCanyon(freeCanyon, z)) return i * spacing;
+  const { center, foot, wallRun } = freeCanyon;
+  return Math.abs(i) > 2
+    ? i * spacing + center(z) * clamp((12 - Math.abs(i)) / 10)
+    : wallLine(i, center(z), foot(z), wallRun);
+}
+// The height at a corner of the mesh in Free flight.
+function freeHeight(x, z, value) {
+  const dx = Math.abs(x - flatTop.x) / 16,
+    dz = Math.abs(z - flatTop.z) / 16,
+    // The corners of the flat top are cut off.
+    ring = Math.max(dx, dz, 0.7 * (dx + dz));
+  if (ring <= 2.1) return flatTop.height;
+  if (ring < 4) return flatTop.height * (0.2 + 0.2 * random(x, z, 311)) * clamp(4 - ring);
+  const { z1, center, foot, wallRun } = freeCanyon;
+  // Keep the start, the arch and both ends of the canyon open.
+  const margin = Math.min(
+    Math.max(Math.abs(x) - 8, Math.abs(z - 18) - 19),
+    Math.max(Math.abs(x + 4) - 48, Math.abs(z - 156) - 44),
+    Math.max(Math.abs(x - center(z1)) - 34, Math.abs(z - 440) - 24),
+  );
+  const height = openGround(value, margin);
+  if (!alongCanyon(freeCanyon, z)) return height;
+  const outside = Math.abs(x - center(z)) - foot(z);
+  return wallHeight(outside, wallRun, 46 + 10 * random(x, z, 311), height);
 }
 function mountainFloor(x, z) {
   // Fold the valley floor in several directions beneath the steeper peaks.
@@ -158,15 +202,11 @@ function mountainFloor(x, z) {
   const basin = ease(clamp((Math.hypot(x - station.x, z - station.z) - 20) / 72));
   return Math.max(0.6, folds) * (0.19 + 0.81 * basin) * clamp(Math.hypot(x, z) / 32);
 }
-const narrowAt = (z) => narrows.find(({ z0, z1 }) => z >= z0 && z <= z1);
-// A pass is narrower than a cell. Move the grid lines beside its center
-// onto the cliffs, so that the mesh needs no more cells.
+const narrowAt = (z) => narrows.find((pass) => alongCanyon(pass, z));
 function gridLine(i, z, spacing, level) {
   const pass = narrowAt(z),
-    side = pass ? i - pass.x / spacing : 0,
-    foot = cliffFoot(level),
-    offset = [0, foot, foot + cliffRun][Math.abs(side)];
-  return pass && offset !== undefined ? pass.x + Math.sign(side) * offset : i * spacing;
+    side = pass ? i - pass.x / spacing : Infinity;
+  return Math.abs(side) <= 2 ? wallLine(side, pass.x, cliffFoot(level), cliffRun) : i * spacing;
 }
 function mountainHeight(x, z, peak, level) {
   let floor = mountainFloor(x, z);
@@ -188,16 +228,15 @@ function shapeValley(x, z, kind, value, level) {
   }
   if (kind === 'narrows') return mountainHeight(x, z, value, level);
   if (kind === 'pass') return passHeight(x, z, value, level);
+  if (kind === 'free') return freeHeight(x, z, value);
   // Keep the settlement foundations and the existing courses clear.
   let margin;
   if (kind === 'descent') {
-    if (inCanyon(z)) return canyonHeight(x, z, value, level);
+    if (alongCanyon(canyon, z)) return canyonHeight(x, z, value, level);
     const lane = z <= 132 ? Math.abs(x) - 10 : Math.abs(x - 10) - 15;
     const runway = Math.max(Math.abs(x - 27) - 63, Math.abs(z - 218) - 58);
     const base = Math.max(Math.abs(x - 27) - 103, Math.abs(z - 266) - 74);
     margin = Math.min(Math.max(lane, z - 183, -100 - z), runway, base);
-  } else if (kind === 'free') {
-    margin = Math.max(Math.abs(x) - 8, Math.abs(z - 18) - 19);
   } else if (kind === 'longcircuit') {
     margin = Math.max(Math.abs(x - 64) - 100, Math.abs(z - 45) - 145);
   } else {
@@ -207,9 +246,10 @@ function shapeValley(x, z, kind, value, level) {
       Math.max(Math.abs(x - 4) - 28, Math.abs(z - 319) - 245),
     );
   }
-  value *= ease(clamp(margin / 28));
-  return value < 0.18 ? 0 : value;
+  return openGround(value, margin);
 }
+export const daylight = (nx, ny, nz) =>
+  clamp(0.24 + (-0.74 * nx + 0.39 * ny + 0.19 * nz) / Math.hypot(nx, ny, nz));
 function build(kind, level) {
   // The canyon needs fine samples at the cliff feet, only along its narrow strip.
   const spacing = kind === 'pass' ? 4 : 16,
@@ -296,12 +336,12 @@ function build(kind, level) {
     const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
     // a and c are in the same row.
     const ny = spacing * Math.abs(c[0] - a[0]);
-    const lighting = clamp(0.24 + (-0.74 * nx + 0.39 * ny + 0.19 * nz) / Math.hypot(nx, ny, nz));
     return {
       vertices: [a, b, c],
       nx: nx / ny,
+      ny: 1,
       nz: nz / ny,
-      light: lighting,
+      light: daylight(nx, ny, nz),
       alt: (a[1] + b[1] + c[1]) / 3,
     };
   }
@@ -313,7 +353,9 @@ function build(kind, level) {
             ? gridLine(i, z, spacing, level)
             : kind === 'descent'
               ? canyonLine(i, z, spacing, level)
-              : i * spacing + centers[j + extent];
+              : kind === 'free'
+                ? freeLine(i, z, spacing)
+                : i * spacing + centers[j + extent];
       points.push([x, shapeValley(x, z, kind, heights[points.length], level), z]);
     }
   for (let j = 0; j < rowCount - 1; j++)
@@ -371,7 +413,7 @@ export function heightAt(course, x, z, level = 1) {
   const gx = (x - center) / spacing + (stride - 1) / 2,
     i = Math.floor(gx);
   if (i < 0 || i >= stride - 1) return 0;
-  if (course === 'narrows' || course === 'descent')
+  if (course === 'narrows' || course === 'descent' || course === 'free')
     return unevenHeight(points, stride, j * stride, i, v, x);
   const u = gx - i,
     n = j * stride + i;
@@ -382,48 +424,62 @@ export function heightAt(course, x, z, level = 1) {
   return u + v <= 1 ? A * (1 - u - v) + B * u + C * v : D * (u + v - 1) + C * (1 - u) + B * (1 - v);
 }
 // The distance to one face of the terrain mesh, or Infinity if its nearest point is on an edge.
-// The corner has the right angle. `way` is 1 if the other corners are at larger x and z, or -1.
-function faceDistance(x, y, z, corner, besideX, besideZ, way, spacing) {
-  const slopeX = (way * (besideX[1] - corner[1])) / spacing,
-    slopeZ = (way * (besideZ[1] - corner[1])) / spacing,
+// `besideX` is in the same row as the corner, and `besideZ` is in the next row.
+function faceDistance(x, y, z, corner, besideX, besideZ) {
+  const across = besideX[0] - corner[0],
+    along = besideZ[2] - corner[2],
+    skew = besideZ[0] - corner[0],
+    slopeX = (besideX[1] - corner[1]) / across,
+    slopeZ = (besideZ[1] - corner[1] - slopeX * skew) / along,
     gap = y - corner[1] - slopeX * (x - corner[0]) - slopeZ * (z - corner[2]),
     steepness = 1 + slopeX * slopeX + slopeZ * slopeZ;
-  const u = (way * (x + (slopeX * gap) / steepness - corner[0])) / spacing,
-    v = (way * (z + (slopeZ * gap) / steepness - corner[2])) / spacing;
+  const v = (z + (slopeZ * gap) / steepness - corner[2]) / along,
+    u = (x + (slopeX * gap) / steepness - corner[0] - v * skew) / across;
   return u >= 0 && v >= 0 && u + v <= 1 ? Math.abs(gap) / Math.sqrt(steepness) : Infinity;
 }
 // The distance to the nearest ground in layout units, or `limit` if no ground is nearer.
-// Use it only for Free flight. Its mesh has square cells
-// and no ground below 0, so the height above the ground covers the flat areas.
+// Use it only for Free flight. Its mesh has no ground below 0,
+// so the height above the ground covers the flat areas.
 export function groundDistance(course, x, y, z, limit) {
   let nearest = Math.min(limit, Math.max(0, y - heightAt(course, x, z)));
   const { points, spacing, extent, stride } = landscape(course),
     across = (stride - 1) / 2,
     last = points.length / stride - 2;
-  const startI = Math.max(0, Math.floor((x - nearest) / spacing) + across),
-    endI = Math.min(stride - 2, Math.floor((x + nearest) / spacing) + across),
+  const from = x - nearest,
+    to = x + nearest,
+    column = Math.max(0, Math.min(stride - 1, Math.floor(from / spacing) + across)),
     startJ = Math.max(0, Math.floor((z - nearest) / spacing) + extent),
     endJ = Math.min(last, Math.floor((z + nearest) / spacing) + extent);
-  for (let j = startJ; j <= endJ; j++)
-    for (let i = startI; i <= endI; i++) {
-      const n = j * stride + i,
-        A = points[n],
-        B = points[n + 1],
-        C = points[n + stride],
-        D = points[n + stride + 1];
+  for (let j = startJ; j <= endJ; j++) {
+    const row = j * stride,
+      next = row + stride;
+    // The lines are not evenly spaced, so find the first one that is outside in both rows.
+    let i = column;
+    while (i > 0 && Math.max(points[row + i][0], points[next + i][0]) > from) i--;
+    for (; i < stride - 1 && Math.min(points[row + i][0], points[next + i][0]) <= to; i++) {
+      const A = points[row + i],
+        B = points[row + i + 1],
+        C = points[next + i],
+        D = points[next + i + 1];
       if (y - Math.max(A[1], B[1], C[1], D[1]) >= nearest) continue;
       // The next cells own the other two edges.
       nearest = Math.min(
         nearest,
-        faceDistance(x, y, z, A, B, C, 1, spacing),
-        faceDistance(x, y, z, D, C, B, -1, spacing),
+        faceDistance(x, y, z, A, B, C),
+        faceDistance(x, y, z, D, C, B),
         segmentDistance(x, y, z, A, B),
         segmentDistance(x, y, z, A, C),
         segmentDistance(x, y, z, B, C),
       );
     }
+  }
   return nearest;
 }
+// The ground is level only where the three corners of a face belong to the flat top.
+export const onFlatTop = (x, z) =>
+  Math.abs(x - flatTop.x) <= 32 &&
+  Math.abs(z - flatTop.z) <= 32 &&
+  heightAt('free', x, z) > flatTop.height - 1e-6;
 export function clearance(s, course) {
   return Math.max(0, s.y - groundHeight(s, course, s.x, s.z));
 }

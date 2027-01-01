@@ -1,0 +1,203 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { advance, defaults, spawn, step } from '../dist/flight.mjs';
+import { arch, archDistance, archTiles } from '../dist/arch.mjs';
+import { failedFlightTip } from '../dist/missions.mjs';
+import { addPoints } from '../dist/points.mjs';
+import { layoutPoint } from '../dist/scale.mjs';
+import { flatTop, freeCanyon, heightAt, onFlatTop } from '../dist/terrain.mjs';
+import { flyTo, steer } from './sticks.mjs';
+
+const settings = { ...defaults, course: 'free', start: 'hover' };
+const presets = [80, 142];
+const { z0, z1, center } = freeCanyon;
+
+// The way from the start through the arch and the canyon.
+function wayAt(z) {
+  if (z >= z0) return center(Math.min(z, z1));
+  return arch.x * (1 - Math.max(0, (z - arch.z) / (z0 - arch.z)));
+}
+test('a pilot with only the sticks flies from the start under the arch and through the canyon', () => {
+  for (const topSpeed of presets) {
+    const o = { ...settings, topSpeed },
+      s = spawn(o),
+      k = s.scale,
+      speed = 18 * k,
+      height = 9 * k,
+      points = { arch: 0, canyon: 0 };
+    let underArch = false;
+    for (let i = 0; i < 90 / step && s.z / k < z1 + 10; i++) {
+      if (i % 24 === 0) {
+        const z = s.z / k,
+          slope = (wayAt(z + 14) - wayAt(z + 6)) / 8,
+          vz = speed / Math.hypot(1, slope);
+        steer(
+          s,
+          o,
+          1.2 * (wayAt(z + 4) * k - s.x) + 2.4 * (slope * vz - s.vx),
+          2 * (height - s.y) - 2.4 * s.vy,
+          2 * (vz - s.vz),
+        );
+      }
+      const before = s.points;
+      advance(s, o);
+      addPoints(s, 'free', step);
+      assert.equal(s.bump.count, 0, `${s.bump.reason} at ${s.x / k}, ${s.z / k}`);
+      const { x, y, z } = layoutPoint(s);
+      if (Math.abs(z - arch.z) < 1) underArch ||= Math.abs(x - arch.x) < 18 && y < 28;
+      if (Math.abs(z - arch.z) < 12) points.arch += s.points - before;
+      else if (z > z0 && z < z1) points.canyon += s.points - before;
+    }
+    assert.ok(s.z / k >= z1 && underArch);
+    assert.ok(points.arch > 0 && points.canyon > 0);
+  }
+});
+test('a flight close below the top of the arch earns points', () => {
+  const s = spawn(settings),
+    k = s.scale;
+  let y = 20;
+  while (archDistance(arch.x, y, arch.z, 50) * k > 2) y += 0.1;
+  Object.assign(s, { x: arch.x * k, y: y * k, z: arch.z * k, vz: 15 });
+  assert.ok(s.y > 12); // The ground is too far away to give points.
+  addPoints(s, 'free', step);
+  assert.ok(s.points > 0);
+});
+test('the canyon is wide at the south end and narrow at the north end, between steep cliffs', () => {
+  const width = (z) => {
+    const edge = (way) => {
+      let d = 0;
+      while (heightAt('free', center(z) + way * d, z) < 12) d += 0.1;
+      return d;
+    };
+    return edge(-1) + edge(1);
+  };
+  const widths = [];
+  for (let z = z0; z <= z1; z += 32) widths.push(width(z));
+  assert.ok(widths.every((w, i) => i === 0 || w < widths[i - 1]));
+  assert.ok(widths[0] > 55 && widths.at(-1) < 20 && widths.at(-1) > 16, widths.join(' '));
+});
+test('a pilot flies to the flat top, lands on it and takes off again', () => {
+  for (const topSpeed of presets) {
+    const o = { ...settings, topSpeed },
+      s = spawn(o),
+      k = s.scale,
+      top = flatTop.height * k;
+    const fly = (seconds, height, sink = 0) => {
+      for (let i = 0; i < seconds / step && !s.ground; i++) {
+        if (i % 24 === 0) {
+          const across = (target, at, v) =>
+            sink || s.y > height - 3 ? flyTo(target * k - at, v) : -1.4 * v;
+          steer(
+            s,
+            o,
+            across(flatTop.x, s.x, s.vx),
+            sink ? 2 * (-sink - s.vy) : flyTo(height - s.y, s.vy),
+            across(flatTop.z, s.z, s.vz),
+          );
+        }
+        advance(s, o);
+      }
+    };
+    fly(45, top + 5);
+    assert.equal(s.bump.count, 0);
+    fly(15, top, 1);
+    assert.ok(s.ground && !s.crash && !s.bump.count);
+    s.input = { pitch: 0, roll: 0, yaw: 0, thr: 0 };
+    for (let i = 0; i < 3 / step; i++) advance(s, o);
+    assert.ok(s.ground && !s.crash && !s.bump.count && Math.hypot(s.vx, s.vz) < 0.01);
+    assert.ok(onFlatTop(s.x / k, s.z / k) && Math.abs(s.y - top - 0.14) < 1e-6);
+    s.input.thr = 0.5;
+    for (let i = 0; i < 1 / step; i++) advance(s, o);
+    assert.ok(s.y > top + 1 && !s.bump.count);
+  }
+});
+test('a fall on the flat top crashes, and its cliffs stop the ship', () => {
+  const s = spawn(settings),
+    k = s.scale;
+  Object.assign(s, { x: flatTop.x * k, y: flatTop.height * k + 1, z: flatTop.z * k, vy: -22 });
+  for (let i = 0; i < 2 / step && !s.bump.count; i++) advance(s, settings);
+  assert.equal(s.crash, 'Ground impact');
+  const beside = Object.assign(spawn(settings), { x: 44 * k, y: 30 * k, z: flatTop.z * k, vx: 15 });
+  for (let i = 0; i < 2 / step && !beside.bump.count; i++) advance(beside, settings);
+  assert.equal(beside.bump.reason, 'Terrain impact');
+});
+// Flies straight at a point of the arch. `gap` is the distance in metres one step before the contact.
+function strikeArch(from, to, topSpeed) {
+  const o = { ...settings, topSpeed },
+    s = spawn(o),
+    k = s.scale,
+    way = to.map((v, i) => v - from[i]),
+    length = Math.hypot(...way),
+    [vx, vy, vz] = way.map((v) => (v / length) * 30);
+  Object.assign(s, { x: from[0] * k, y: from[1] * k, z: from[2] * k, vx, vy, vz });
+  let gap;
+  for (let i = 0; i < 3 / step && !s.bump.count; i++) {
+    const { x, y, z } = layoutPoint(s);
+    gap = k * archDistance(x, y, z, 100);
+    advance(s, o);
+  }
+  return { s, gap };
+}
+test('the arch stops the ship at its surface, from every side', () => {
+  let strikes = 0;
+  for (const topSpeed of presets)
+    for (const tile of archTiles.slice(1, -1))
+      for (let a = 0; a < 12; a++)
+        for (const lift of [-16, 0, 16]) {
+          const angle = (a * Math.PI) / 6,
+            from = [
+              tile.x + 40 * Math.cos(angle),
+              tile.centerY + lift,
+              tile.z + 40 * Math.sin(angle),
+            ];
+          // Do not start in a hill or in the other side of the arch.
+          const inArch = Math.abs(from[0] - arch.x) < 45 && Math.abs(from[2] - arch.z) < 18;
+          if (inArch || heightAt('free', from[0], from[2]) > from[1] - 2) continue;
+          const { s, gap } = strikeArch(from, [tile.x, tile.centerY, tile.z], topSpeed);
+          if (s.bump.reason !== 'Arch strike') continue; // A hill is in the way.
+          // The ship has a radius of 0.14 m and flies at most 0.14 m in one step.
+          assert.ok(gap >= 0.14 && gap < 0.28, String(gap));
+          if (s.bump.loss) strikes++;
+        }
+  assert.ok(strikes > 200, String(strikes));
+  const crash = { ...spawn(settings), crash: 'Arch strike' };
+  assert.match(failedFlightTip(crash, 'free'), /middle of the arch/);
+});
+test('a slow touch pushes the ship off the arch, and the space below the arch is clear', () => {
+  const s = spawn(settings),
+    k = s.scale;
+  Object.assign(s, { x: arch.x * k, y: 20 * k, z: arch.z * k });
+  s.input.thr = 0.4;
+  for (let i = 0; i < 20 / step && !s.bump.count; i++) advance(s, settings);
+  assert.equal(s.bump.reason, 'Arch strike');
+  assert.ok(!s.crash && s.y / k > 25);
+  for (let x = arch.x - 16; x <= arch.x + 16; x += 4)
+    for (let z = arch.z - 14; z <= arch.z + 14; z += 7) {
+      assert.equal(heightAt('free', x, z), 0);
+      for (let y = 2; y <= 18; y += 4) assert.ok(archDistance(x, y, z, 50) > 1, `${x} ${y} ${z}`);
+    }
+});
+test('a new player flies both ways around the start without contact', () => {
+  for (const topSpeed of presets)
+    for (const turn of [-1, 1]) {
+      const o = { ...settings, topSpeed },
+        s = spawn(o),
+        k = s.scale;
+      for (let i = 0; i < 40 / step; i++) {
+        if (i % 24 === 0) {
+          const dz = s.z - 10 * k,
+            r = Math.hypot(s.x, dz),
+            out = 24 * k - r;
+          steer(
+            s,
+            o,
+            1.5 * ((5 * turn * dz + out * s.x) / r - s.vx),
+            2 * (20 * k - s.y) - 2.4 * s.vy,
+            1.5 * ((-5 * turn * s.x + out * dz) / r - s.vz),
+          );
+        }
+        advance(s, o);
+        assert.ok(!s.bump.count, s.bump.reason);
+      }
+    }
+});

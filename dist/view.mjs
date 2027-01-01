@@ -26,6 +26,7 @@ import { passCenter, passes, shotLead } from './defence.mjs';
 import { cliffFoot, cliffRun, landmarks, narrows, toOutpost, waypoint } from './narrows.mjs';
 import { drawImpact, vectorBurst } from './impact.mjs';
 import { flightBars } from './attitude.mjs';
+import { archTiles } from './arch.mjs';
 import { landscape, heightAt } from './terrain.mjs';
 import { atmosphere } from './weather.mjs';
 import { settlement, weather } from './descent.mjs';
@@ -769,24 +770,25 @@ export function renderer(canvas) {
     const { tiles, rows, spacing, extent } = landscape(theme, eye.level);
     const from = rows[Math.max(0, Math.floor((eye.z - far) / spacing) + extent)];
     const to = rows[Math.min(rows.length - 1, Math.ceil((eye.z + far) / spacing) + extent)];
-    for (let index = from; index < to; index++) {
-      const tile = tiles[index];
+    const add = (tile) => {
       const x = tile.x - eye.x,
         z = tile.z - eye.z,
         dist2 = x * x + z * z;
-      if (dist2 > far * far || (theme !== 'valley' && cutoff > tile.peak)) continue;
+      if (dist2 > far * far || (theme !== 'valley' && cutoff > tile.peak)) return;
       // A sphere about the tile centre also covers the canyon's sheared
       // cells and negative elevations. Reject before sorting or shading.
       const y = tile.centerY - eye.y,
         r = tile.radius;
       const depth = x * F[0] + y * F[1] + z * F[2] + r;
-      if (depth < near) continue;
+      if (depth < near) return;
       const lateral = Math.abs(x * R[0] + y * R[1] + z * R[2]) - r;
-      if (lateral * f > mid * depth) continue;
+      if (lateral * f > mid * depth) return;
       const up = x * U[0] + y * U[1] + z * U[2];
-      if ((up - r) * f > cy * depth || (-up - r) * f > (h - cy) * depth) continue;
+      if ((up - r) * f > cy * depth || (-up - r) * f > (h - cy) * depth) return;
       queue.push({ tile, dist2 });
-    }
+    };
+    for (let index = from; index < to; index++) add(tiles[index]);
+    if (theme === 'free') archTiles.forEach(add);
     queue.sort((a, b) => b.dist2 - a.dist2);
     let i = 0;
     // The sunlit faces pick up the local sky colour, with common blue-grey shadows.
@@ -811,9 +813,10 @@ export function renderer(canvas) {
         const strength = clamp(1.13 - d / far, 0.15, 1);
         const back = eye.x - tile.x + (eye.z - tile.z) < 0;
         for (let j = 0; j < tile.faces.length; j++) {
-          const { vertices, nx, nz, alt, light } = tile.faces[back ? tile.faces.length - 1 - j : j];
+          const { vertices, nx, ny, nz, alt, light } =
+            tile.faces[back ? tile.faces.length - 1 - j : j];
           const p = vertices[0];
-          if (eye.y - p[1] + nx * (eye.x - p[0]) + nz * (eye.z - p[2]) <= 0) continue;
+          if (ny * (eye.y - p[1]) + nx * (eye.x - p[0]) + nz * (eye.z - p[2]) <= 0) continue;
           let verts = vertices;
           if (high) {
             if (vertices.every((p) => p[1] <= cutoff)) continue;

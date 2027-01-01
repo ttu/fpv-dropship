@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, defaults, step, basis } from '../dist/flight.mjs';
 import { tracks } from '../dist/gates.mjs';
-import { clearance, landscape, heightAt, terrainWarning } from '../dist/terrain.mjs';
+import { clearance, freeCanyon, landscape, heightAt, terrainWarning } from '../dist/terrain.mjs';
 import { passCenter, gateRoutes, canyon } from '../dist/defence.mjs';
 import { settlement, colony } from '../dist/descent.mjs';
 
@@ -29,7 +29,9 @@ test('height queries match both triangles of the rendered ridges in every landsc
 });
 test('free flight starts clear of the terrain edges and stays clear for three seconds', () => {
   const { points, spacing } = landscape('free');
-  assert.ok(points.every(([x]) => x % spacing === 0));
+  // Only the canyon, far from the start, has moved lines.
+  const nearStart = points.filter(([, , z]) => z < freeCanyon.z0);
+  assert.ok(nearStart.every(([x]) => x % spacing === 0));
   for (const topSpeed of [80, 142])
     for (const start of ['cruise', 'hover', 'pad']) {
       const o = { ...defaults, course: 'free', start, topSpeed };
