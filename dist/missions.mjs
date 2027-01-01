@@ -132,7 +132,7 @@ export const missions = {
     name: 'City Free Flight',
     task: 'Weave between towers and fly under the bridges.',
     brief:
-      'Explore the city in any direction. Dive through alleys, skim the rooftops or follow the elevated rails.',
+      'Explore the city in any direction. Skim the rooftops, dive through alleys and find the park, the building site and the road tunnel.',
     height: 9,
   },
   harbor: {
@@ -353,6 +353,11 @@ const harborTips = {
   'Cargo strike': 'Climb over the containers.',
   'Outside flight area': 'Stay lower and closer to the harbor.',
 };
+const landmarkTips = {
+  'Tree strike': 'Climb over the trees or fly between them.',
+  'Crane strike': 'Fly under the arm of the crane or climb over it.',
+  'Tunnel strike': 'Line up with the lights before you fly in.',
+};
 export function failedFlightTip(s, type) {
   const pos = layoutState(s),
     m = missionCopy(type, s.level, s.scale);
@@ -361,6 +366,7 @@ export function failedFlightTip(s, type) {
   if (type === 'rescue' && s.crash === 'Outside flight area')
     return 'Stay lower. Fly along the streets or just above the rooftops.';
   if (inCity(type)) {
+    if (landmarkTips[s.crash]) return landmarkTips[s.crash];
     return s.crash === 'Bridge strike'
       ? 'Aim below the lit edge or climb over the span.'
       : s.crash === 'Pillar strike'
