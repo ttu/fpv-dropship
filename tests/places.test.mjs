@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
 import { arch, archDistance, archTiles } from '../dist/arch.mjs';
 import { failedFlightTip } from '../dist/missions.mjs';
+import { navigation } from '../dist/navigation.mjs';
 import { addPoints } from '../dist/points.mjs';
 import { layoutPoint } from '../dist/scale.mjs';
-import { flatTop, freeCanyon, heightAt, onFlatTop } from '../dist/terrain.mjs';
+import { flatTop, freeCanyon, heightAt, onFlatTop, terrainWarning } from '../dist/terrain.mjs';
 import { flyTo, steer } from './sticks.mjs';
 
 const settings = { ...defaults, course: 'free', start: 'hover' };
@@ -109,6 +110,21 @@ test('a pilot flies to the flat top, lands on it and takes off again', () => {
     s.input.thr = 0.5;
     for (let i = 0; i < 1 / step; i++) advance(s, o);
     assert.ok(s.y > top + 1 && !s.bump.count);
+  }
+});
+test('over the flat top, ALT shows the height above it and no warning tells the pilot to climb', () => {
+  for (const topSpeed of presets) {
+    const s = spawn({ ...settings, topSpeed }),
+      k = s.scale,
+      top = flatTop.height * k;
+    for (const height of [0.14, 5]) {
+      Object.assign(s, { x: flatTop.x * k, y: top + height, z: flatTop.z * k, vy: -1 });
+      assert.ok(Math.abs(navigation(s, 'free').height - height) < 1e-6);
+      assert.ok(!terrainWarning(s, 'free'));
+    }
+    // Below the top, the same mountain is a cliff.
+    Object.assign(s, { x: 44 * k, y: top - 2, vx: 15, vy: 0 });
+    assert.ok(terrainWarning(s, 'free'));
   }
 });
 test('a fall on the flat top crashes, and its cliffs stop the ship', () => {

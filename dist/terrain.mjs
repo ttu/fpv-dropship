@@ -491,7 +491,11 @@ export function groundHeight(s, course, x, z) {
 const warningStep = 0.38,
   warningSteps = 6;
 function lowAfter(s, course, margin, t) {
-  const h = groundHeight(s, course, s.x + t * s.vx, s.z + t * s.vz);
+  const x = s.x + t * s.vx,
+    z = s.z + t * s.vz,
+    h = groundHeight(s, course, x, z);
+  // From above, the flat top is a place to land, like the level ground.
+  if (course === 'free' && s.y >= h && onFlatTop(x / s.scale, z / s.scale)) return false;
   return (h > 0.2 || course === 'valley') && s.y + s.vy * t - h < margin;
 }
 export function terrainWarning(s, course, margin = 6) {
