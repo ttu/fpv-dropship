@@ -16,6 +16,9 @@ export const drills = [
   { dx: -12, dz: -90, height: 8 },
   { dx: 26, dz: -105, height: 10 },
 ];
+// A mission with a changed route has a route number for each level in `routes`.
+// Raise the number of a level when old times do not compare with its new route.
+// The level then starts a new score list. The game keeps the old list but does not show it.
 export const missions = {
   port: {
     id: '01',
@@ -42,6 +45,7 @@ export const missions = {
     brief: 'Drop from orbit through enemy air defenses. Reach the medics on Pad 07 at the colony.',
     tip: `Miss a gate and the batteries lock on. Clear the next gate or drop below {grid} m. Touch down inside Pad 07 with any hull remaining. Hard landings can damage the ship.`,
     finish: 'Medics reached',
+    routes: [2, 1, 1],
     height: entry.y,
   },
   carrier: {
