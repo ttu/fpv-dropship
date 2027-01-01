@@ -59,7 +59,7 @@ const helpStyle = `#openHelp~main{visibility:hidden}
 
 export function portableHTML() {
   const result = read('index.html')
-    .replace(/<!-- Website only[\s\S]*?<!-- End of website only -->\n/, '')
+    .replace(/ *<!-- Website only[\s\S]*?<!-- End of website only -->\n/g, '')
     .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]*>\n/g, '')
     .replace(
       /href="mark\.svg[^"]*"/,

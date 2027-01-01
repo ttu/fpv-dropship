@@ -308,6 +308,7 @@ test('the settings tabs and the contact links fit on each screen', async ({ page
   await page.goto('/?mission=pad&level=1');
   await openAbout(page);
   for (const size of [
+    { width: 320, height: 568 },
     { width: 360, height: 740 },
     { width: 740, height: 360 },
     { width: 1280, height: 800 },
@@ -319,16 +320,17 @@ test('the settings tabs and the contact links fit on each screen', async ({ page
         const range = button.ownerDocument.createRange();
         range.selectNodeContents(button);
         const { left, right } = range.getBoundingClientRect();
-        return { left, right };
+        return { left, right, height: button.offsetHeight };
       }),
     );
-    expect(tabs).toHaveLength(4);
+    expect(tabs).toHaveLength(5);
+    for (const { height } of tabs) expect(height).toBeGreaterThanOrEqual(44);
     const panel = await page.locator('#panel').boundingBox();
     expect(panel.x).toBeGreaterThanOrEqual(0);
     expect(panel.x + panel.width).toBeLessThanOrEqual(size.width);
     expect(tabs[0].left).toBeGreaterThan(panel.x);
-    expect(tabs[3].right).toBeLessThan(panel.x + panel.width);
-    for (let i = 1; i < 4; i++) expect(tabs[i].left - tabs[i - 1].right).toBeGreaterThan(5);
+    expect(tabs[4].right).toBeLessThan(panel.x + panel.width);
+    for (let i = 1; i < 5; i++) expect(tabs[i].left - tabs[i - 1].right).toBeGreaterThan(5);
     for (const link of [repoLink(page), mailLink(page)]) {
       await expect(link).toBeInViewport({ ratio: 1 });
       expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
