@@ -1,4 +1,4 @@
-import { rates, rad, thrust, dragFactor } from '../dist/flight.mjs';
+import { advance, clamp, rates, rad, step, thrust, dragFactor } from '../dist/flight.mjs';
 
 // Test pilot uses the same two sticks and rate curves as the player.
 // It samples the upcoming curve ten times per second, with no position,
@@ -33,4 +33,19 @@ export function steer(s, o, ax, ay, az) {
     (v) => thrust(v, o),
     (mag + normal * (0.082 + 0.017 * Math.abs(normal))) / 9.81,
   );
+}
+
+// Acceleration that flies to a point and stops there.
+export const flyTo = (error, velocity) => clamp(0.5 * error, -5, 5) - 1.4 * velocity;
+
+// Flies from the start to a hover above a point at the start height, with centered sticks.
+// The point is in metres.
+export function hoverAbove(s, o, x, z) {
+  const height = s.y;
+  for (let i = 0; i < 40 / step; i++) {
+    if (i % 24 === 0)
+      steer(s, o, flyTo(x - s.x, s.vx), 2 * (height - s.y) - 2.4 * s.vy, flyTo(z - s.z, s.vz));
+    advance(s, o);
+  }
+  s.input.pitch = s.input.roll = 0;
 }

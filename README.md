@@ -81,7 +81,7 @@ Each flight, level, top speed and time scale has its own scores. The game keeps 
 
 ### Landing practice
 
-[Easy Kestrel](http://127.0.0.1:8080/?mission=pad&level=1) starts directly above the H at 4.5 m on Standard. With default settings, ease throttle from 32% to 29% and hold. Leave pitch and roll centered. The HUD adapts the suggested throttle to your hover setting.
+[Easy Kestrel](http://127.0.0.1:8080/?mission=pad&level=1) starts in a level hover at 3.9 m, with the pad 42 m ahead on Standard. Medium and Hard start farther away and to one side. Pitch forward to fly to the pad, and pitch back to brake. Close to the pad, it leaves the picture and the radar shows it. When you hover over the H with default settings, ease throttle to 29% and hold. Leave pitch and roll centered. The HUD adapts the suggested throttle to your hover setting.
 
 In mission 3, touch down inside Pad 07 with any hull remaining. The radar turns green over the pad when the ship can survive the current descent rate. A hard touchdown can still damage or destroy the hull. Surviving with even 1% hull completes the mission immediately. The display shows descent and drift in m/s.
 
