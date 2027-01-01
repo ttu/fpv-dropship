@@ -24,8 +24,8 @@ async function launch(page) {
   await expect(deck(page)).toHaveAttribute('data-state', 'flying');
 }
 
-test('Race to the Outpost first shows the way to the first pass', async ({ page }) => {
-  await page.goto('/?mission=port&level=1');
+test('Thread the Passes first shows the way to the first pass', async ({ page }) => {
+  await page.goto('/?mission=narrows&level=1');
   await launch(page);
   await expect(page.locator('#range')).toHaveText(/^First pass · \d+ m$/);
 });

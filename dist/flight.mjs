@@ -16,9 +16,18 @@ import { flightArea, outsideArea } from './bounds.mjs';
 import { newDefence, updateDefence } from './defence.mjs';
 import { entry } from './descent.mjs';
 import { tracks, gateW, gateH, cut, depth } from './gates.mjs';
-import { mountainWind, remaining, sectors } from './meridian.mjs';
+import { mountainWind, remaining } from './meridian.mjs';
+import { outpostSectors, toOutpost } from './narrows.mjs';
 import { heightAt, landscape } from './terrain.mjs';
-import { campaign, missions, contact, kestrel, drills, hasObjective } from './missions.mjs';
+import {
+  campaign,
+  missions,
+  contact,
+  kestrel,
+  drills,
+  hasObjective,
+  landingFloor,
+} from './missions.mjs';
 export const step = 1 / 240,
   rad = Math.PI / 180;
 export const clamp = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n));
@@ -276,14 +285,15 @@ export function advance(s, o, dt = step) {
   else s.time += dt;
   const i = s.input;
   let wind;
-  if (o.course === 'port') {
-    if (remaining(s) < 1e-8) {
-      s.time = sectors[s.level - 1].seconds;
+  if (toOutpost(o.course)) {
+    const limits = outpostSectors[o.course];
+    if (remaining(s, limits) < 1e-8) {
+      s.time = limits[s.level - 1].seconds;
       s.crash = 'Time expired';
       return;
     }
     // Static friction holds a ground start on the launch vertex until lift-off.
-    if (!s.ground) wind = mountainWind(layoutState(s), landscape('port', s.level).peaks);
+    if (!s.ground) wind = mountainWind(layoutState(s), landscape(o.course, s.level).peaks);
   }
   // Gusts add rotation without scaling the pilot’s commanded rates.
   // Closed-loop rate response. Stick centering brakes rotation, never attitude.
@@ -354,12 +364,13 @@ export function advance(s, o, dt = step) {
     checkChase(s, Math.hypot(point.x - p.x, point.y - p.y, point.z - p.z), dt);
   } else if (hasObjective(o.course) && o.course !== 'valley') contact(s, o.course);
   if (s.crash || s.complete) return;
-  if (terrain === 0 && s.y <= 0.14) {
+  const floor = landingFloor(s, o.course) + 0.14;
+  if (terrain === 0 && s.y <= floor) {
     if (uy < 0.79 || s.vy < -3.1 || Math.hypot(s.vx, s.vz) > 5) {
-      resolveContact(s, 'Ground impact', [0, 1, 0, 0.14 - s.y]);
+      resolveContact(s, 'Ground impact', [0, 1, 0, floor - s.y]);
       if (s.crash) return;
     }
-    s.y = 0.14;
+    s.y = floor;
     s.vy = Math.max(s.vy, 0);
     s.vx *= Math.exp(-dt * 12);
     s.vz *= Math.exp(-dt * 12);

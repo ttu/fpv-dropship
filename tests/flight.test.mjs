@@ -6,7 +6,7 @@ import { advance, spawn, step, defaults, axesFor, rad, thrust, rates } from '../
 import { passCenter, passes } from '../dist/defence.mjs';
 import { areaWarning } from '../dist/bounds.mjs';
 import { clearance } from '../dist/terrain.mjs';
-import { contact, approach } from '../dist/missions.mjs';
+import { contact, approach, landingFloor } from '../dist/missions.mjs';
 
 const near = (x, y, tol = 1e-6) => assert.ok(Math.abs(x - y) < tol, `${x} differs from ${y}`);
 function fly(course, commands = [], duration = 16, settings = {}, stopAtContact = false) {
@@ -85,7 +85,8 @@ test('Meridian blocks a straight run at cruise height', () => {
 function landing(s, o) {
   const { dx, dz } = approach(layoutState(s), o.course);
   const brake = (error, v) => Math.max(-5, Math.min(5, error - 1.9 * v));
-  const down = Math.min(3.2, 0.65 + s.y * 0.26);
+  const height = s.y - landingFloor(s, o.course),
+    down = Math.min(3.2, 0.65 + height * 0.26);
   steer(s, o, brake(dx * s.scale, s.vx), (-down - s.vy) * 1.8, brake(dz * s.scale, s.vz));
 }
 test('Kestrel starts at rest, and a pilot lands with the sticks on each level', () => {
@@ -357,4 +358,49 @@ test('sustained radar contact destroys the ship and retry restores the hull', ()
   assert.equal(s.defence.hits, 4);
   assert.equal(s.defence.hull, 0);
   assert.equal(fly('valley', [], 0).defence.hull, 100);
+});
+
+test('both routes around the summits are flyable on the sticks at each difficulty', () => {
+  for (const level of [1, 2, 3])
+    for (const side of [-1, 1]) {
+      const o = { ...defaults, course: 'port', level },
+        s = spawn(o);
+      const points = [
+        [0, 0],
+        [128, side * 70],
+        [232, 0],
+        [336, side * 70],
+        [464, 4],
+        [592, 16 + side * 72],
+        [704, 40],
+        [832, 16 + side * 70],
+        [944, -24],
+        [1056, -32 + side * 72],
+        [1168, -40],
+        [1296, -16 + side * 71],
+        [1408, 8],
+        [1536, 16 + side * 72],
+        [1664, 32],
+        [1792, 32],
+      ];
+      function route(z) {
+        for (let i = 1; i < points.length; i++) {
+          const [a, b] = points[i - 1],
+            [u, v] = points[i];
+          if (z < u) return b + (v - b) * (0.5 - 0.5 * Math.cos((Math.PI * (z - a)) / (u - a)));
+        }
+        return 32;
+      }
+      for (let i = 0; i < 300 / step && !s.complete && !s.crash; i++) {
+        if (i % 24 === 0) bankThroughBends(s, o, route, 34);
+        advance(s, o);
+        assert.equal(areaWarning(s), '');
+        assert.ok(
+          clearance(s, 'port') > 6 * s.scale,
+          JSON.stringify({ level, side, y: s.y, z: s.z, x: s.x, crash: s.crash }),
+        );
+      }
+      assert.ok(s.complete, s.crash);
+      assert.ok(s.time < 168);
+    }
 });

@@ -68,7 +68,7 @@ export function flyToOutpost(o, points, speed, watch = () => {}) {
       let y = station.y;
       for (let d = 0; d < 90; d += 6) {
         const [px, pz] = along(points, done + d);
-        y = Math.max(y, heightAt('port', px, pz, s.level) + 14);
+        y = Math.max(y, heightAt('narrows', px, pz, s.level) + 14);
       }
       steer(
         s,
