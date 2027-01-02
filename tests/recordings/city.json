@@ -1,0 +1,658 @@
+{
+ "1": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "City Free Flight",
+    "task": "Weave between towers and fly under the bridges.",
+    "brief": "Explore the city in any direction. Skim the rooftops, dive through alleys and find the park, the building site and the road tunnel.",
+    "height": 9
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "City Free Flight",
+    "task": "Weave between towers and fly under the bridges.",
+    "brief": "Explore the city in any direction. Skim the rooftops, dive through alleys and find the park, the building site and the road tunnel.",
+    "height": 9
+   },
+   "tips": {
+    "Arch strike": "Add throttle to level off above the street.",
+    "Bridge strike": "Aim below the lit edge or climb over the span.",
+    "Building strike": "Bank earlier or take a wider avenue.",
+    "Cable strike": "Add throttle to level off above the street.",
+    "Cargo strike": "Add throttle to level off above the street.",
+    "Colony collision": "Add throttle to level off above the street.",
+    "Crane strike": "Fly under the arm of the crane or climb over it.",
+    "Escort strike": "Add throttle to level off above the street.",
+    "Excessive tilt": "Add throttle to level off above the street.",
+    "Fallen pillar strike": "Add throttle to level off above the street.",
+    "Gate strike": "Add throttle to level off above the street.",
+    "Glass wall strike": "Add throttle to level off above the street.",
+    "Ground impact": "Add throttle to level off above the street.",
+    "Hard landing": "Add throttle to level off above the street.",
+    "Hull destroyed": "Add throttle to level off above the street.",
+    "Hull strike": "Add throttle to level off above the street.",
+    "Leader escaped": "Add throttle to level off above the street.",
+    "Leader strike": "Add throttle to level off above the street.",
+    "Missed approach": "Add throttle to level off above the street.",
+    "Missed exit": "Add throttle to level off above the street.",
+    "Off pad": "Add throttle to level off above the street.",
+    "Outpost collision": "Add throttle to level off above the street.",
+    "Outside Pad 07": "Add throttle to level off above the street.",
+    "Outside flight area": "Stay below 350 m.",
+    "Pillar strike": "Line up between the striped supports.",
+    "Pipe strike": "Add throttle to level off above the street.",
+    "Radio tower strike": "Add throttle to level off above the street.",
+    "Railway strike": "Add throttle to level off above the street.",
+    "Ram too slow": "Add throttle to level off above the street.",
+    "Roof strike": "Add throttle to level off above the street.",
+    "Ship strike": "Add throttle to level off above the street.",
+    "Split rock strike": "Add throttle to level off above the street.",
+    "Terrain impact": "Add throttle to level off above the street.",
+    "Time expired": "Add throttle to level off above the street.",
+    "Too much drift": "Add throttle to level off above the street.",
+    "Tower strike": "Add throttle to level off above the street.",
+    "Train strike": "Add throttle to level off above the street.",
+    "Tree strike": "Climb over the trees or fly between them.",
+    "Tunnel strike": "Line up with the lights before you fly in.",
+    "Wreck strike": "Add throttle to level off above the street."
+   },
+   "scores": {"kind":{"course":"city","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.city.1.80.1"}
+  },
+  "ground": [
+   ["z -550 to -412",0,0,0,0,0,0],
+   ["z -412 to -275",0,0,0,0,0,0],
+   ["z -275 to -137",0,0,0,0,0,0],
+   ["z -137 to 0",0,0,0,0,0,0],
+   ["z 0 to 138",0,0,0,0,0,0],
+   ["z 138 to 275",0,0,0,0,0,0],
+   ["z 275 to 413",0,0,0,0,0,0],
+   ["z 413 to 550",0,0,0,0,0,0]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Pillar strike":12,"Building strike":296,"Bridge strike":2},"3e19af6b"],
+   ["z -440 to -330",{"Building strike":292,"Tree strike":1,"Bridge strike":13,"Tunnel strike":26},"6fbb1589"],
+   ["z -330 to -220",{"Building strike":356,"Bridge strike":12},"ec231a5c"],
+   ["z -220 to -110",{"Building strike":336},"70fca45f"],
+   ["z -110 to 0",{"Building strike":356,"Bridge strike":2},"937dac18"],
+   ["z 0 to 110",{"Building strike":356},"b5e1c5b6"],
+   ["z 110 to 220",{"Building strike":278,"Bridge strike":1,"Tree strike":2,"Tunnel strike":35},"e523848f"],
+   ["z 220 to 330",{"Building strike":338,"Tunnel strike":35,"Pillar strike":12},"9adb492c"],
+   ["z 330 to 440",{"Building strike":312,"Bridge strike":2},"cfa2b762"],
+   ["z 440 to 550",{"Building strike":348},"0141d6b2"]
+  ],
+  "flights": [
+   {
+    "name": "cruise",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 2880,
+    "sticks": "",
+    "rows": [
+     [2,0,5.616,18.025,5.616,0,38.221,""],
+     [4,0,6.444,41.183,6.444,0,44.375,""],
+     [6,0,7.045,66.687,7.045,0,47.085,""],
+     [8,0,7.397,93.214,7.397,0,48.259,""],
+     [10,0,7.585,120.186,7.585,0,48.77,""],
+     [12,0,7.681,147.351,7.681,0,48.994,""],
+     [12,0,7.681,147.351,7.681,0,48.994,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3612,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,39.919,26.821,39.919,0,99.823,""],
+     [4,0,86.754,59.063,86.754,0,103.102,""],
+     [6,0,134.306,91,134.306,0,103.085,""],
+     [8,0,181.949,122.759,181.949,0,103.05,""],
+     [10,0,229.622,154.451,229.622,0,103.037,""],
+     [12,0,277.304,186.12,277.304,0,103.032,""],
+     [12.1,"Flight area ends · Descend"],
+     [14,0,324.991,217.78,324.991,0,103.03,""],
+     [15.05,0,350.026,234.4,350.026,0,103.03,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay below 350 m.",
+    "wreck": null
+   },
+   {
+    "name": "wander 2",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "pad",
+    "steps": 3092,
+    "sticks": "0093o2dwnu1cb1ksdwn81cevbmdwmi1cffa2dwm81cezb5dwm31celc4dwlz1cegchdwlx1cefcmdwlw1cedcsdwlv1cecczdwlu1cecd3dwlt1cebd5dwls1cebd9dwls1cebdadwls1cecdddwlr1coa7pdwnj1cn68udwlv1cf0bxdwkk1c8recdwk11c98emdwjs1cacexdwjo1cb5f4dwjl1cbof3dwjk1cc4f0dwji1ccheudwji1ccserdwjh1cd1endwjh1cd7ekdwjg1cdaehdwjg1cdcefdwjg1c3jkgdwkq1ckbm1dwjn1cidcvdwjr1ccc8udwjm1cbn9sdwjj1ccjbddwjf1cd4c5dwjc1cdbcgdwj91cdccndwj81cddcvdwj61cded0dwj51cdfd5dwj41cdhd8dwj41cdgdbdwj31cdgdcdwj31cgx62dwjs1cejbtdwj21ccrgodwis1cd2g6dwiq1cdafedwiq1cddf5dwiq1cdef1dwip1cdfevdwiq1cdgeqdwiq1cdgendwiq1cdgekdwiq1cebehdwir1cebegdwir1cdhefdwir1cdheedwir1c4a85dwlk1c8lbsdwl51ch6fwdwko1chofudwkk1cgbfhdwkg",
+    "rows": [
+     [0.017,"on the ground false"],
+     [2,-6.9,5.01,28.197,5.01,0,81.776,""],
+     [4,-10.03,9.758,71.315,9.758,0,63.001,""],
+     [6,14.401,10.419,95.57,10.419,0,62.334,""],
+     [6.192,"contact 1 Building strike, hull 58"],
+     [8,17.643,6.991,126.486,6.991,0,65.204,""],
+     [10,21.713,1.719,161.153,1.719,0,55.432,""],
+     [12,24.013,0.411,190.166,0.411,0,51.285,""],
+     [12.883,"contact 2 Building strike, hull 0"],
+     [12.883,20.552,0.667,203.213,0.667,0,61.92,""]
+    ],
+    "result": "Building strike",
+    "score": null,
+    "points": 0,
+    "tip": "Bank earlier or take a wider avenue.",
+    "wreck": [21.847,0.14,201.212]
+   },
+   {
+    "name": "wander 16",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 1590,
+    "sticks": "008ao1dwnl1caekzdwmz1cf0bndwm91cfr9xdwly1cf9aydwlu1cepc0dwlq1ceicedwln1cegcjdwll1ceecrdwlk1cedcxdwli1cecd1dwlh1cecd5dwlg1cebd7dwlg1cdhdbdwlf1cebdbdwlf1cojh7dwnt1cm6gudwmq1cayckdwlg1c8rbbdwlb1c9yc5dwlh1cbcd9dwlj1cc6ehdwlj1cckefdwlk1ccueedwlk1cd1eddwlk1cd7ecdwll1cdbeddwll1cddecdwll1cdfecdwll1cdfdhdwll1ciu8hdwkx1cehchdwk71cbgfkdwjz1cc1f6dwk2",
+    "rows": [
+     [2,-8.475,12.863,26.971,12.863,0,79.333,""],
+     [4,-12.839,14.84,70.768,14.84,0,80.498,""],
+     [6,14.111,11.219,111.345,11.219,0,91.578,""],
+     [6.625,"contact 1 Tree strike, hull 0"],
+     [6.625,23.519,10.19,123.661,10.19,0,86.651,""]
+    ],
+    "result": "Tree strike",
+    "score": null,
+    "points": 0,
+    "tip": "Climb over the trees or fly between them.",
+    "wreck": [18.448,3.332,118]
+   },
+   {
+    "name": "wander 28",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 937,
+    "sticks": "005ln9dwke1c8sjwdwk01cgpakdwji1cho9ddwja1cgkagdwj31cfibjdwix1cf1c1dwis1cevcadwip1cepcidwin1celcqdwil1cehcxdwij1cegd1dwii1ceed5dwii1cedd9dwih1ceddadwih1cjwmddwm81c8phddwm71cbobndwm41cfsbsdwlz1cfocodwlv",
+    "rows": [
+     [2,-9.193,6.858,12.849,6.858,0,43.733,""],
+     [3.121,"contact 1 Building strike, hull 86"],
+     [3.904,"contact 2 Pillar strike, hull 0"],
+     [3.904,-17.055,5.044,36.898,5.044,0,71.04,""]
+    ],
+    "result": "Pillar strike",
+    "score": null,
+    "points": 0,
+    "tip": "Line up between the striped supports.",
+    "wreck": [-16.119,0.191,31.224]
+   }
+  ],
+  "drawings": [
+   [
+    "flight cruise at 0.5 s, 360x740 balanced clean",
+    19543,
+    "194e1 3032d dbb72 dc13e 609a8 29206 e6ee1 86f4e 0a021 3d722 3f886 43e0c 49a31 d789c e30ea b828b d2d5e 01194 4591b 16e01 a36b2 9288b de431 54b57 aa3ba 49c19 78f10 65f25 933b6 273a6 21387 2c5aa a9641 c6ad2 d77ed 2d3b4 46ee5 631b6 d7829 b47fd"
+   ],
+   [
+    "flight cruise at 3.0 s, 740x360 full weak",
+    21813,
+    "4f3a8 9a3e7 8076b 1d7e1 08706 4852d edb43 656a9 d58f2 f9ead db641 eea7a 2f833 65cad 54682 5a416 91d48 10753 8a81c 04367 320bc 398ca a146e 30506 92ae8 dcb7e 45497 29449 e43b3 e6fe7 2b502 28536 06cad 5d22c dcd8d 3adf9 e6e81 f91f2 e3fb3 7f83f 12899 112ab c40c5 31cd7"
+   ],
+   [
+    "flight cruise at 6.0 s, 1280x800 eco stable",
+    12090,
+    "823d7 2d797 22bf6 8a4d4 a4a01 3f1c6 f7fe6 f4e82 dd1cd b9375 9c60e 24a94 0cdec c1093 2f135 fcc36 e49a9 e8914 528d5 a3621 24c5d 455db a32b5 350db ab821"
+   ],
+   [
+    "flight cruise at 9.0 s, 360x740 full clean",
+    13649,
+    "194e1 8dcdc 25da1 0097a 24ae2 1537c 3a975 599af 8b6fa 516ab bc78b 514a3 599c9 70046 03f73 029d9 613c2 48700 84734 da9de e9916 3ae68 34091 1a0fa 923dc d028f 93a23 3425d"
+   ],
+   [
+    "flight cruise at 12.0 s, 740x360 balanced clean",
+    12419,
+    "4f3a8 3d239 2b31d 9d72b b6079 62aa3 73c4e 79f48 1e222 f9d36 97e07 571e8 ed1e0 5bfca 42642 9a242 b2a5e 4b503 93e33 3e562 92f09 6266d 5aaba 52253 9ac60"
+   ],
+   [
+    "impact of flight wander 2, 1280x800 full weak",
+    16753,
+    "11629 7ce0b 40920 545d7 bc11b 7ccf6 0cb01 f7d9b fbad4 887e4 e25d4 6f747 71adb 78338 9ce93 3f68c a269f 61e3b 046e2 ea274 62221 197bf 7a6fd 250da 848a6 4eaa0 1c2d6 eb3a8 8bfa3 31bc9 ea269 1cd7b d6c03 fbd61"
+   ],
+   ["place 1, 360x740 eco stable",7841,"5908d e4699 9a7fc d0655 777a3 d5c2e f25cc 8904e e2238 5f34c b3189 6cf0f 83511 d266f c1e89 9155b"],
+   [
+    "place 2, 740x360 full clean",
+    17347,
+    "406f0 d2f55 45a09 60029 c2896 a5a85 cd8ff a0a83 48fd3 24380 eb6d5 8aaee 8f077 bcc79 e1908 8f46f 0065e 823cc 318af 800e0 312b6 80b85 4da65 028de 938d4 84f1d 8a088 d8bfc 4533e 604df bd155 0d3e0 c95c5 c5bce 8da45"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    17976,
+    "ccc09 f972e dbb01 1ba32 aa3aa d289a 1cb06 cfa56 bcabf 21442 99655 5e7d4 41032 f68a9 458bd 00d17 29641 ff560 23f9a d3637 5adcb b7cd7 3f498 eed17 f0514 b65b6 a4fb1 eca02 63050 00403 8e61f 01e16 ffec4 36dfe cf8e3 6b921"
+   ],
+   [
+    "place 4, 360x740 full weak",
+    21201,
+    "0d93b ecd92 8b421 549eb 364a1 67729 77ac3 9b12b ef809 75e3a 6f8e5 7270e 75e28 8e780 9ec87 715d1 3a1e3 93847 3d01f af930 e4efb 6a78e fcb53 07a84 3b107 a2824 96b0b 648c4 a0306 53183 21ad6 c2ba9 f241b 9aab5 37b24 b200d 9ce0b a322a 014a1 140c3 c38b2 5cd7c 987ff"
+   ]
+  ]
+ },
+ "2": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "City Free Flight",
+    "task": "Weave between towers and fly under the bridges.",
+    "brief": "Explore the city in any direction. Skim the rooftops, dive through alleys and find the park, the building site and the road tunnel.",
+    "height": 9
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "City Free Flight",
+    "task": "Weave between towers and fly under the bridges.",
+    "brief": "Explore the city in any direction. Skim the rooftops, dive through alleys and find the park, the building site and the road tunnel.",
+    "height": 9
+   },
+   "tips": {},
+   "scores": {"kind":{"course":"city","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.city.2.80.1"}
+  },
+  "ground": [
+   ["z -550 to -412",0,0,0,0,0,0],
+   ["z -412 to -275",0,0,0,0,0,0],
+   ["z -275 to -137",0,0,0,0,0,0],
+   ["z -137 to 0",0,0,0,0,0,0],
+   ["z 0 to 138",0,0,0,0,0,0],
+   ["z 138 to 275",0,0,0,0,0,0],
+   ["z 275 to 413",0,0,0,0,0,0],
+   ["z 413 to 550",0,0,0,0,0,0]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Pillar strike":12,"Building strike":296,"Bridge strike":2},"3e19af6b"],
+   ["z -440 to -330",{"Building strike":292,"Tree strike":1,"Bridge strike":13,"Tunnel strike":26},"6fbb1589"],
+   ["z -330 to -220",{"Building strike":356,"Bridge strike":12},"ec231a5c"],
+   ["z -220 to -110",{"Building strike":336},"70fca45f"],
+   ["z -110 to 0",{"Building strike":356,"Bridge strike":2},"937dac18"],
+   ["z 0 to 110",{"Building strike":356},"b5e1c5b6"],
+   ["z 110 to 220",{"Building strike":278,"Bridge strike":1,"Tree strike":2,"Tunnel strike":35},"e523848f"],
+   ["z 220 to 330",{"Building strike":338,"Tunnel strike":35,"Pillar strike":12},"9adb492c"],
+   ["z 330 to 440",{"Building strike":312,"Bridge strike":2},"cfa2b762"],
+   ["z 440 to 550",{"Building strike":348},"0141d6b2"]
+  ],
+  "flights": [
+   {
+    "name": "cruise",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 2880,
+    "sticks": "",
+    "rows": [
+     [2,0,9.429,17.986,9.429,0,38.092,""],
+     [4,0,9.994,41.074,9.994,0,44.232,""],
+     [6,0,10.284,66.507,10.284,0,46.957,""],
+     [8,0,10.314,92.97,10.314,0,48.143,""],
+     [10,0,10.174,119.879,10.174,0,48.661,""],
+     [12,0,9.941,146.984,9.941,0,48.888,""],
+     [12,0,9.941,146.984,9.941,0,48.888,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 5074,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,30.546,23.463,30.546,0,72.481,""],
+     [4,0,63.43,46.605,63.43,0,72.329,""],
+     [6,0,96.764,69.024,96.764,0,72.297,""],
+     [8,0,130.195,91.281,130.195,0,72.29,""],
+     [10,0,163.648,113.502,163.648,0,72.288,""],
+     [12,0,197.105,135.715,197.105,0,72.288,""],
+     [14,0,230.564,157.926,230.564,0,72.288,""],
+     [16,0,264.023,180.136,264.023,0,72.288,""],
+     [18,0,297.482,202.346,297.482,0,72.288,""],
+     [18.2,"Flight area ends · Descend"],
+     [20,0,330.941,224.556,330.941,0,72.288,""],
+     [21.142,0,350.041,237.235,350.041,0,72.288,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay below 350 m.",
+    "wreck": null
+   },
+   {
+    "name": "wander 2",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "pad",
+    "steps": 3499,
+    "sticks": "0093o2dwnu1cb1ksdwn81cevbmdwmi1cffa2dwm81cezb6dwm41cegcmdwmd1cdaeodwmz1cd8f5dwnr1cd9f6dwoj1cdbf2dwpb1cdbf0dwq11cddexdwqp1cddevdwrb1ccjd8dwr11ceiemdwrf1co7cadwqb1cktbudwom1cfxapdwmd1cd1a4dwlc1cbnb6dwkr1cbdccdwkg1cbod1dwkb1cc6dddwk91ccjecdwk81ccteedwk71cd1eddwk61cd5ecdwk61cd9eddwk51cdcebdwk51cdeebdwk51c3ag0dwl91c6bfudwkl1chfbrdwjs1cj4b9dwjo1chxcpdwjp1cgfeudwjp1cflf0dwjr1cf6evdwju1cewesdwjw1ceoeodwjy1ceiemdwk01cefekdwk21cedejdwk31cecegdwk41cecefdwk51chf67dwkh1cc2c7dwin1ceeeydwie1cf6epdwig1cevepdwii1ceierdwij1cedeodwil1cecendwim1ceceldwio1ccog2dwim1c9llydwkl1cd5g6dwk41cg6a0dwjt1cfxa9dwjl1cfabddwje1c4g84dwls1c8yb0dwld1chferdwkw1chqeudwkq1cg9erdwkp1cewf0dwkq1cdgf2dwkw1cftlxdwm11cepg9dwlb1ceecldwlc1cefcxdwld1cekbudwl11celb3dwkq",
+    "rows": [
+     [0.017,"on the ground false"],
+     [2,-6.694,4.84,27.301,4.84,0,75.77,""],
+     [2.558,"contact 1 Building strike, hull 93"],
+     [4,-3.177,8.234,67.122,8.234,0,66.829,""],
+     [6,24.095,8.723,90.548,8.723,0,64.125,""],
+     [8,36.868,4.013,121.666,4.013,0,65.401,""],
+     [9.138,"contact 2 Ground impact"],
+     [10,41.274,0.361,155.905,0.361,0,55.176,""],
+     [10.8,"contact 3 Ground impact, on the ground true"],
+     [11.004,"on the ground false"],
+     [11.946,"contact 4 Ground impact, on the ground true"],
+     [11.967,"on the ground false"],
+     [12,42.521,0.14,175.559,0.14,0,30.921,""],
+     [13.354,"contact 5 Building strike, hull 41"],
+     [14,26.146,0.812,192.234,0.812,0,44.778,""],
+     [14.013,"contact 6 Building strike"],
+     [14.579,"contact 7 Building strike, hull 0"],
+     [14.579,18.969,1.187,194.469,1.187,0,52.151,""]
+    ],
+    "result": "Building strike",
+    "score": null,
+    "points": 0,
+    "tip": "Bank earlier or take a wider avenue.",
+    "wreck": [21.161,0.14,193.173]
+   },
+   {
+    "name": "wander 13",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 1097,
+    "sticks": "005fmtdwj01c9nihdwir1chq9qdwii1chx9fdwif1cgiatdwic1cffbwdwia1cf1cadwi81cevcjdwi81ceqcqdwi71celcxdwi71ceid2dwi71cefd6dwi71ceed9dwi71ceddbdwi61ceddddwi61cismldwmd1cfeiadwlx1cc1bjdwll1cc7bcdwle1ccrccdwl81cd3csdwl41cd7cvdwl11cd9cxdwkz",
+    "rows": [
+     [2,-6.688,5.58,8.23,5.58,0,29.951,""],
+     [4,-15.504,3.499,26.58,3.499,0,61.367,""],
+     [4.571,"contact 1 Pillar strike, hull 0"],
+     [4.571,-17.05,4.696,36.91,4.696,0,70.142,""]
+    ],
+    "result": "Pillar strike",
+    "score": null,
+    "points": 0,
+    "tip": "Line up between the striped supports.",
+    "wreck": [-15.956,0.172,31.413]
+   },
+   {
+    "name": "wander 16",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 405,
+    "sticks": "008ao1dwnl1caekzdwmz1cf0bndwm91cfr9xdwly1cf9aydwlu1cekcddwlz1cdbefdwmg1cd6f0dwn31cd7f5dwns",
+    "rows": [[1.688,"contact 1 Bridge strike, hull 0"],[1.688,-6.426,8.404,20.183,8.404,0,71.937,""]],
+    "result": "Bridge strike",
+    "score": null,
+    "points": 0,
+    "tip": "Aim below the lit edge or climb over the span.",
+    "wreck": [-4.365,2.08,14.513]
+   }
+  ],
+  "drawings": [
+   [
+    "flight cruise at 0.5 s, 360x740 balanced clean",
+    19441,
+    "194e1 4e88e 95d9d 594ae 3df9a f1199 bf67b 22e2a c6783 a8a37 dca1a 84438 5b5fb 25c69 b9f4f d0317 c2fe4 db3e0 4010c 226eb 9499c b7a1d 83db0 f6cda 3887a fafaf 93cca 09309 d57e3 aef2e 0ae78 3f5aa 4d0e9 9a30d 7da11 fedc5 645cc 0ea41 fc98f"
+   ],
+   [
+    "flight cruise at 3.0 s, 740x360 full weak",
+    22920,
+    "4f3a8 1e10d 25248 d12d8 fd493 8a384 eaec8 fb071 ed199 b632d c3fcd 81d00 e1a4a 37991 fa063 9785c 689ce 1bdd3 3c29c cac51 0ca52 f331c 40d6e 96d39 1729a d831f f87e8 f35a0 66e4b 681a8 30fa7 85951 a8e83 2d7b6 508f5 92612 7e2db 5a9ba 08d28 676e5 3d342 7bc13 59d95 b4e6a 4b54a 2124c"
+   ],
+   [
+    "flight cruise at 6.0 s, 1280x800 eco stable",
+    14473,
+    "b2eaf 713fd 194ec a7267 2fa24 6fdb8 c5039 96124 6d423 f6ade b3b51 d3132 41615 e0d95 0aac2 24641 48ae9 08e02 f4f7f 64aa0 9fcee ddf2c 53b99 b5a7f 83f81 7aeb2 80a73 f067e b83b4"
+   ],
+   [
+    "flight cruise at 9.0 s, 360x740 full clean",
+    15431,
+    "194e1 3186d 21510 870d1 d8c05 662f1 b15fe 4c098 1733f 34634 150eb 2eced 18efa e3780 bda04 7f1f7 4498f 5368d 86265 901d4 4eba2 87ad0 c9e86 b474f 03d80 42f0f d7ed9 a8efb 32f6e 8f7a0 85430"
+   ],
+   [
+    "flight cruise at 12.0 s, 740x360 balanced clean",
+    13700,
+    "4f3a8 947b1 c0e27 542c5 9468e 3cc8a ddae5 f3366 815c0 70f92 1565e f7655 5cd5c c8a2b 46964 76620 68657 7dadd ed277 1a76f e6373 1cc1a ff3ac a733e 2e907 75613 588a3 ae2aa"
+   ],
+   [
+    "impact of flight wander 2, 1280x800 full weak",
+    14339,
+    "151ed 31bf8 a6e18 2350f 393af 77cbb 5a26c 1eb8d d1ae1 023f8 69d94 e6349 7f1e4 9a1a5 13d40 14ba9 b4bda 544ba 2ed75 dadd6 47daf 0e0c1 ccc4f 91576 ded4d 2ecde feb87 5bcdf c1985"
+   ],
+   ["place 1, 360x740 eco stable",7988,"036b3 1e335 dcea5 b7e62 3af76 dafde 1a0c4 5cbd4 18f1f 8193c cfb7a 9dece 025bb d4ee2 fdad1 2652e"],
+   [
+    "place 2, 740x360 full clean",
+    16388,
+    "68233 4ac62 b96a4 4be9b f2925 4351f 7b19c 0758d 2a0db 038f8 18311 349ad a6b83 c8893 6a05f df08f b903c a80b1 f4907 ba16d d1e70 537ab 1d298 eabba 47666 62932 69ec1 c715d 81aa4 d2bb8 4f789 136f6 29ccb"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    19738,
+    "5813b 6b50c 6d8f2 df104 fb02d d569f e69df 728fb 269f2 f2d15 8028c d4fe7 6a14e 7e568 79b8e 7fecf 92914 49976 5f5a9 b5c32 04b02 26c66 fdd3d ed889 7bec9 fc4bf efe83 f1bff cba0e a4466 b2529 7dcc6 4712f 284a3 7ddbe 8710d 16fb3 c5237 875f8 f168d"
+   ],
+   [
+    "place 4, 360x740 full weak",
+    22516,
+    "0d93b ecd92 aa9a1 1a73a e328a 6a233 44321 177d8 36e5e 7e6f6 487f5 3214e 0ef5b 66e9d 989d4 154ec 96e64 fe444 cafa1 9fcca 52b52 a6ce2 0127f 3e4ba 512cf 19b21 f9768 c6ab6 91ffa 5f27d 13ce7 05f91 7000c 802b4 6effc 74931 ab38a cc6ff 37402 ae930 2d222 e37fc d8e68 fb036 cbe7a 8813e"
+   ]
+  ]
+ },
+ "3": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "City Free Flight",
+    "task": "Weave between towers and fly under the bridges.",
+    "brief": "Explore the city in any direction. Skim the rooftops, dive through alleys and find the park, the building site and the road tunnel.",
+    "height": 9
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "City Free Flight",
+    "task": "Weave between towers and fly under the bridges.",
+    "brief": "Explore the city in any direction. Skim the rooftops, dive through alleys and find the park, the building site and the road tunnel.",
+    "height": 9
+   },
+   "tips": {},
+   "scores": {"kind":{"course":"city","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.city.3.80.1"}
+  },
+  "ground": [
+   ["z -550 to -412",0,0,0,0,0,0],
+   ["z -412 to -275",0,0,0,0,0,0],
+   ["z -275 to -137",0,0,0,0,0,0],
+   ["z -137 to 0",0,0,0,0,0,0],
+   ["z 0 to 138",0,0,0,0,0,0],
+   ["z 138 to 275",0,0,0,0,0,0],
+   ["z 275 to 413",0,0,0,0,0,0],
+   ["z 413 to 550",0,0,0,0,0,0]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Pillar strike":12,"Building strike":296,"Bridge strike":2},"3e19af6b"],
+   ["z -440 to -330",{"Building strike":292,"Tree strike":1,"Bridge strike":13,"Tunnel strike":26},"6fbb1589"],
+   ["z -330 to -220",{"Building strike":356,"Bridge strike":12},"ec231a5c"],
+   ["z -220 to -110",{"Building strike":336},"70fca45f"],
+   ["z -110 to 0",{"Building strike":356,"Bridge strike":2},"937dac18"],
+   ["z 0 to 110",{"Building strike":356},"b5e1c5b6"],
+   ["z 110 to 220",{"Building strike":278,"Bridge strike":1,"Tree strike":2,"Tunnel strike":35},"e523848f"],
+   ["z 220 to 330",{"Building strike":338,"Tunnel strike":35,"Pillar strike":12},"9adb492c"],
+   ["z 330 to 440",{"Building strike":312,"Bridge strike":2},"cfa2b762"],
+   ["z 440 to 550",{"Building strike":348},"0141d6b2"]
+  ],
+  "flights": [
+   {
+    "name": "cruise",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 2880,
+    "sticks": "",
+    "rows": [
+     [2,0,5.616,18.025,5.616,0,38.221,""],
+     [4,0,6.444,41.183,6.444,0,44.375,""],
+     [6,0,7.045,66.687,7.045,0,47.085,""],
+     [8,0,7.397,93.214,7.397,0,48.259,""],
+     [10,0,7.585,120.186,7.585,0,48.77,""],
+     [12,0,7.681,147.351,7.681,0,48.994,""],
+     [12,0,7.681,147.351,7.681,0,48.994,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3612,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,39.919,26.821,39.919,0,99.823,""],
+     [4,0,86.754,59.063,86.754,0,103.102,""],
+     [6,0,134.306,91,134.306,0,103.085,""],
+     [8,0,181.949,122.759,181.949,0,103.05,""],
+     [10,0,229.622,154.451,229.622,0,103.037,""],
+     [12,0,277.304,186.12,277.304,0,103.032,""],
+     [12.1,"Flight area ends · Descend"],
+     [14,0,324.991,217.78,324.991,0,103.03,""],
+     [15.05,0,350.026,234.4,350.026,0,103.03,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay below 350 m.",
+    "wreck": null
+   },
+   {
+    "name": "wander 2",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "pad",
+    "steps": 3092,
+    "sticks": "0093o2dwnu1cb1ksdwn81cevbmdwmi1cffa2dwm81cezb5dwm31celc4dwlz1cegchdwlx1cefcmdwlw1cedcsdwlv1cecczdwlu1cecd3dwlt1cebd5dwls1cebd9dwls1cebdadwls1cecdddwlr1coa7pdwnj1cn68udwlv1cf0bxdwkk1c8recdwk11c98emdwjs1cacexdwjo1cb5f4dwjl1cbof3dwjk1cc4f0dwji1ccheudwji1ccserdwjh1cd1endwjh1cd7ekdwjg1cdaehdwjg1cdcefdwjg1c3jkgdwkq1ckbm1dwjn1cidcvdwjr1ccc8udwjm1cbn9sdwjj1ccjbddwjf1cd4c5dwjc1cdbcgdwj91cdccndwj81cddcvdwj61cded0dwj51cdfd5dwj41cdhd8dwj41cdgdbdwj31cdgdcdwj31cgx62dwjs1cejbtdwj21ccrgodwis1cd2g6dwiq1cdafedwiq1cddf5dwiq1cdef1dwip1cdfevdwiq1cdgeqdwiq1cdgendwiq1cdgekdwiq1cebehdwir1cebegdwir1cdhefdwir1cdheedwir1c4a85dwlk1c8lbsdwl51ch6fwdwko1chofudwkk1cgbfhdwkg",
+    "rows": [
+     [0.017,"on the ground false"],
+     [2,-6.9,5.01,28.197,5.01,0,81.776,""],
+     [4,-10.03,9.758,71.315,9.758,0,63.001,""],
+     [6,14.401,10.419,95.57,10.419,0,62.334,""],
+     [6.192,"contact 1 Building strike, hull 58"],
+     [8,17.643,6.991,126.486,6.991,0,65.204,""],
+     [10,21.713,1.719,161.153,1.719,0,55.432,""],
+     [12,24.013,0.411,190.166,0.411,0,51.285,""],
+     [12.883,"contact 2 Building strike, hull 0"],
+     [12.883,20.552,0.667,203.213,0.667,0,61.92,""]
+    ],
+    "result": "Building strike",
+    "score": null,
+    "points": 0,
+    "tip": "Bank earlier or take a wider avenue.",
+    "wreck": [21.847,0.14,201.212]
+   },
+   {
+    "name": "wander 16",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 1590,
+    "sticks": "008ao1dwnl1caekzdwmz1cf0bndwm91cfr9xdwly1cf9aydwlu1cepc0dwlq1ceicedwln1cegcjdwll1ceecrdwlk1cedcxdwli1cecd1dwlh1cecd5dwlg1cebd7dwlg1cdhdbdwlf1cebdbdwlf1cojh7dwnt1cm6gudwmq1cayckdwlg1c8rbbdwlb1c9yc5dwlh1cbcd9dwlj1cc6ehdwlj1cckefdwlk1ccueedwlk1cd1eddwlk1cd7ecdwll1cdbeddwll1cddecdwll1cdfecdwll1cdfdhdwll1ciu8hdwkx1cehchdwk71cbgfkdwjz1cc1f6dwk2",
+    "rows": [
+     [2,-8.475,12.863,26.971,12.863,0,79.333,""],
+     [4,-12.839,14.84,70.768,14.84,0,80.498,""],
+     [6,14.111,11.219,111.345,11.219,0,91.578,""],
+     [6.625,"contact 1 Tree strike, hull 0"],
+     [6.625,23.519,10.19,123.661,10.19,0,86.651,""]
+    ],
+    "result": "Tree strike",
+    "score": null,
+    "points": 0,
+    "tip": "Climb over the trees or fly between them.",
+    "wreck": [18.448,3.332,118]
+   },
+   {
+    "name": "wander 28",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 937,
+    "sticks": "005ln9dwke1c8sjwdwk01cgpakdwji1cho9ddwja1cgkagdwj31cfibjdwix1cf1c1dwis1cevcadwip1cepcidwin1celcqdwil1cehcxdwij1cegd1dwii1ceed5dwii1cedd9dwih1ceddadwih1cjwmddwm81c8phddwm71cbobndwm41cfsbsdwlz1cfocodwlv",
+    "rows": [
+     [2,-9.193,6.858,12.849,6.858,0,43.733,""],
+     [3.121,"contact 1 Building strike, hull 86"],
+     [3.904,"contact 2 Pillar strike, hull 0"],
+     [3.904,-17.055,5.044,36.898,5.044,0,71.04,""]
+    ],
+    "result": "Pillar strike",
+    "score": null,
+    "points": 0,
+    "tip": "Line up between the striped supports.",
+    "wreck": [-16.119,0.191,31.224]
+   }
+  ],
+  "drawings": [
+   [
+    "flight cruise at 0.5 s, 360x740 balanced clean",
+    19543,
+    "194e1 3032d dbb72 dc13e 609a8 29206 e6ee1 86f4e 0a021 3d722 3f886 43e0c 49a31 d789c e30ea b828b d2d5e 01194 4591b 16e01 a36b2 9288b de431 54b57 aa3ba 49c19 78f10 65f25 933b6 273a6 21387 2c5aa a9641 c6ad2 d77ed 2d3b4 46ee5 631b6 d7829 b47fd"
+   ],
+   [
+    "flight cruise at 3.0 s, 740x360 full weak",
+    21813,
+    "4f3a8 9a3e7 8076b 1d7e1 08706 4852d edb43 656a9 d58f2 f9ead db641 eea7a 2f833 65cad 54682 5a416 91d48 10753 8a81c 04367 320bc 398ca a146e 30506 92ae8 dcb7e 45497 29449 e43b3 e6fe7 2b502 28536 06cad 5d22c dcd8d 3adf9 e6e81 f91f2 e3fb3 7f83f 12899 112ab c40c5 31cd7"
+   ],
+   [
+    "flight cruise at 6.0 s, 1280x800 eco stable",
+    12090,
+    "823d7 2d797 22bf6 8a4d4 a4a01 3f1c6 f7fe6 f4e82 dd1cd b9375 9c60e 24a94 0cdec c1093 2f135 fcc36 e49a9 e8914 528d5 a3621 24c5d 455db a32b5 350db ab821"
+   ],
+   [
+    "flight cruise at 9.0 s, 360x740 full clean",
+    13649,
+    "194e1 8dcdc 25da1 0097a 24ae2 1537c 3a975 599af 8b6fa 516ab bc78b 514a3 599c9 70046 03f73 029d9 613c2 48700 84734 da9de e9916 3ae68 34091 1a0fa 923dc d028f 93a23 3425d"
+   ],
+   [
+    "flight cruise at 12.0 s, 740x360 balanced clean",
+    12419,
+    "4f3a8 3d239 2b31d 9d72b b6079 62aa3 73c4e 79f48 1e222 f9d36 97e07 571e8 ed1e0 5bfca 42642 9a242 b2a5e 4b503 93e33 3e562 92f09 6266d 5aaba 52253 9ac60"
+   ],
+   [
+    "impact of flight wander 2, 1280x800 full weak",
+    16753,
+    "11629 7ce0b 40920 545d7 bc11b 7ccf6 0cb01 f7d9b fbad4 887e4 e25d4 6f747 71adb 78338 9ce93 3f68c a269f 61e3b 046e2 ea274 62221 197bf 7a6fd 250da 848a6 4eaa0 1c2d6 eb3a8 8bfa3 31bc9 ea269 1cd7b d6c03 fbd61"
+   ],
+   [
+    "place 1, 360x740 eco stable",
+    16065,
+    "753ac ae952 07470 42c6a a6e17 85c13 d8d51 cda6e 5503d b4bf2 6815b d91e8 81873 444c6 ad313 6b572 50802 cf433 8c453 c64b9 f7b7b a4479 92670 ecfc0 17d64 53e33 1a7d1 d4fa0 e11de d3671 f0c77 04cc5 229d9"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    19417,
+    "8318e f4060 0cee7 3afac b722c 34be3 e9b01 4c1b2 76918 c1feb 89165 aa1bd 6bd25 0f81c 464e9 c5248 a48f0 015b8 72d35 b73b2 f2387 e5c1c c05f3 07281 9b4e8 f36e7 adfcd 7f444 231b1 fa3eb 91eca b0cd6 6bdca 9fab7 9a3d1 f9595 9d9ad 64ee7 4a93d"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    12336,
+    "d9a5c 2913f 28cdb 6990f aac35 f3af4 1bd8e 06084 53d73 a7ad1 1487b 5da1a 75420 102b6 28a1e e6564 4d8ae e81af d267e d1dc1 accd7 5c00e 9116f 1412f 5d078"
+   ],
+   [
+    "place 4, 360x740 full weak",
+    23363,
+    "bf5f9 38420 73dad 2306b ba37e 9cae7 5fc7c c05e3 f5b2f 88163 ef702 5a6cb ea5a2 fe967 320a3 0396d 9c9ba 88403 fffba b76a2 de13e 8e736 2ce59 bb8ec 893f9 ba352 61278 6937e 2c3de e4a12 10688 a5532 46179 085bc a2820 6aaa3 4bced d43aa b32d5 14978 07878 1dcd6 c7a49 e4eb7 d6359 ea038 8be9e"
+   ]
+  ]
+ }
+}

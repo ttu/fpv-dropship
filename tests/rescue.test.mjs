@@ -13,90 +13,14 @@ import {
   rescues,
   rescueTarget,
 } from '../dist/rescue.mjs';
-import { courseScale, layoutState, standardScale } from '../dist/scale.mjs';
+import { courseScale, layoutState } from '../dist/scale.mjs';
 import { nearbyBlocks, urbanContact } from '../dist/urban.mjs';
 import { steer } from './sticks.mjs';
+import { flyRescue, flyTo, hoverOver, ways } from './trips.mjs';
 
 const topSpeeds = [80, 142];
 const settings = (changes) => ({ ...defaults, course: 'rescue', start: 'hover', ...changes });
 
-// Holds a point in layout units with the two sticks. `speed` is the limit in m/s.
-function steerTo(s, o, { x, y, z }, speed) {
-  const dx = x * s.scale - s.x,
-    dz = z * s.scale - s.z,
-    distance = Math.max(0.01, Math.hypot(dx, dz));
-  const pace = Math.min(speed, Math.sqrt(3.6 * distance), distance * 0.8);
-  const climb = Math.max(-4, Math.min(0.8 * speed, 1.2 * (y * s.scale - s.y)));
-  steer(
-    s,
-    o,
-    1.6 * ((dx / distance) * pace - s.vx),
-    climb - 2 * s.vy,
-    1.6 * ((dz / distance) * pace - s.vz),
-  );
-}
-function flyTo(s, o, point, speed, done, limit = 60) {
-  for (let i = 0; i < limit / step && !s.crash && !s.complete && !done(s); i++) {
-    if (i % 24 === 0) steerTo(s, o, point, speed);
-    advance(s, o);
-  }
-}
-// The corners on the way from the clinic to each patient, with a height of 8 if there is no other.
-// The pillars of a bridge are in the middle of its street, so the way passes beside them.
-const ways = [
-  [[{ x: 0, z: 472 }]],
-  [
-    [{ x: 0, z: 436.5 }],
-    [
-      { x: 0, z: 48.5 },
-      { x: 108, z: 48.5 },
-    ],
-  ],
-  [
-    [
-      { x: 72, z: 184 },
-      { x: 72, z: 336.5 },
-      { x: 108, z: 336.5 },
-    ],
-    [
-      { x: 72, z: 184 },
-      { x: 72, z: 1 },
-    ],
-    [
-      { x: -72, z: 184, y: 66 },
-      { x: -72, z: 235, y: 66 },
-    ],
-  ],
-];
-const hoverOver = ({ x, z, roof = 0 }) => ({ x, z, y: roof + 6 });
-// Returns the time of each trip, from the start or a hand-over to the next hand-over.
-function flyMission(o, speed, order = rescues[o.level - 1].stops.map((_, i) => i)) {
-  const s = spawn(o),
-    trips = [];
-  const at =
-    ({ x, y = 8, z }) =>
-    () =>
-      Math.hypot(s.x - x * s.scale, s.y - y * s.scale, s.z - z * s.scale) < 2.5;
-  const follow = (path) => {
-    for (const p of path) flyTo(s, o, { y: 8, ...p }, speed, at(p));
-  };
-  // A longer course on the Original top speed needs a faster pilot for the same clock.
-  speed *= s.scale / standardScale;
-  const crossing = { x: 0, z: 184 };
-  if (o.level === 3) follow([crossing]);
-  for (const i of order) {
-    const { clinic, stops } = rescues[o.level - 1],
-      way = ways[o.level - 1][i],
-      { since, patient } = s.rescue;
-    follow(way);
-    flyTo(s, o, hoverOver(stops[i]), speed, () => s.rescue.aboard);
-    if (s.rescue.aboard) assert.equal(s.rescue.stop, stops[i]);
-    follow([...way].reverse());
-    flyTo(s, o, hoverOver(clinic), speed, () => s.rescue.patient > patient);
-    trips.push((s.complete ? s.time : s.rescue.since) - since);
-  }
-  return { s, trips };
-}
 // Puts the drone at the first patient before the flight starts.
 function atPatient(changes, height, dx = 0) {
   const o = settings(changes),
@@ -126,7 +50,7 @@ for (const [level, speed] of [
   for (const topSpeed of topSpeeds)
     for (const order of orders[level])
       test(`${levels[level - 1]} at ${topSpeed} km/h: the sticks bring every patient home in time in the order ${order}`, (t) => {
-        const { s, trips } = flyMission(settings({ level, topSpeed }), speed, order);
+        const { s, trips } = flyRescue(settings({ level, topSpeed }), speed, order);
         t.diagnostic(trips.map((x) => x.toFixed(1)).join(' '));
         assert.equal(s.crash, '');
         assert.ok(s.complete);
@@ -201,7 +125,7 @@ test('on Hard the nearest waiting patient is the target and all who wait have a 
     advance(s, o);
     assert.equal(s.rescue.stop, stop);
   }
-  const first = flyMission(o, 12, [2]).s;
+  const first = flyRescue(o, 12, [2]).s;
   const left = patientMarkers(first.rescue, 3).map(({ place }) => place);
   assert.deepEqual(left, ['under a bridge', 'in an alley']);
   assert.equal(patientMarkers(spawn(settings({ level: 2 })).rescue, 2).length, 1);

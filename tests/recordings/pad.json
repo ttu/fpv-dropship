@@ -1,0 +1,746 @@
+{
+ "1": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Landing practice",
+    "task": "Fly to the amber pad and land at 8 m/s down or less.",
+    "brief": "Begin in a level hover, fly to the pad and set down on the H.",
+    "tip": "Pitch forward to fly to the pad. Pitch back to brake, then level out over it. Touch down at 8 m/s down and 10 m/s across or less, within 50° of level.",
+    "finish": "Touchdown",
+    "routes": [1,2,2],
+    "height": 7,
+    "limit": 8,
+    "driftLimit": 10,
+    "tiltLimit": 50,
+    "padRadius": 12.5
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Landing practice",
+    "task": "Fly to the amber pad and land at 8 m/s down or less.",
+    "brief": "Begin in a level hover, fly to the pad and set down on the H.",
+    "tip": "Pitch forward to fly to the pad. Pitch back to brake, then level out over it. Touch down at 8 m/s down and 10 m/s across or less, within 50° of level.",
+    "finish": "Touchdown",
+    "routes": [1,2,2],
+    "height": 7,
+    "limit": 8,
+    "driftLimit": 10,
+    "tiltLimit": 50,
+    "padRadius": 12.5
+   },
+   "tips": {
+    "Arch strike": "Aim for the middle of the arch or climb over it.",
+    "Bridge strike": "Aim for the lit opening and approach from behind.",
+    "Building strike": "Brake over the pad, then descend between the buildings.",
+    "Cable strike": "Aim for the lit opening and approach from behind.",
+    "Cargo strike": "Aim for the lit opening and approach from behind.",
+    "Colony collision": "Stay above the rooftops and follow the amber approach lights.",
+    "Crane strike": "Aim for the lit opening and approach from behind.",
+    "Escort strike": "Aim for the lit opening and approach from behind.",
+    "Excessive tilt": "Land level at 8 m/s down and 10 m/s across or less.",
+    "Fallen pillar strike": "Aim for the lit opening and approach from behind.",
+    "Gate strike": "Aim for the lit opening and approach from behind.",
+    "Glass wall strike": "Climb over the glass wall before you descend to the pad.",
+    "Ground impact": "Level out and raise throttle to arrest the descent.",
+    "Hard landing": "Land level at 8 m/s down and 10 m/s across or less.",
+    "Hull destroyed": "A missed gate triggers fire. Clear the next gate to escape.",
+    "Hull strike": "Aim for the lit opening and approach from behind.",
+    "Leader escaped": "Level out and raise throttle to arrest the descent.",
+    "Leader strike": "Aim for the lit opening and approach from behind.",
+    "Missed approach": "Aim for the lit opening and approach from behind.",
+    "Missed exit": "Cross between the green uprights below the top bar.",
+    "Off pad": "Center the amber circle on the radar before descending.",
+    "Outpost collision": "Approach between the two amber light rows.",
+    "Outside Pad 07": "Slow down over the amber circle before touching down.",
+    "Outside flight area": "Stay lower and closer to the course.",
+    "Pillar strike": "Aim for the lit opening and approach from behind.",
+    "Pipe strike": "Aim for the lit opening and approach from behind.",
+    "Radio tower strike": "Fly around the radio tower and the wreck.",
+    "Railway strike": "Aim for the lit opening and approach from behind.",
+    "Ram too slow": "Level out and raise throttle to arrest the descent.",
+    "Roof strike": "Aim for the lit opening and approach from behind.",
+    "Ship strike": "Aim for the lit opening and approach from behind.",
+    "Split rock strike": "Aim for the lit opening and approach from behind.",
+    "Terrain impact": "Climb above the ridge or follow the valley floor.",
+    "Time expired": "Level out and raise throttle to arrest the descent.",
+    "Too much drift": "Land level at 8 m/s down and 10 m/s across or less.",
+    "Tower strike": "Stay above the tower until the pad is below you.",
+    "Train strike": "Aim for the lit opening and approach from behind.",
+    "Tree strike": "Aim for the lit opening and approach from behind.",
+    "Tunnel strike": "Aim for the lit opening and approach from behind.",
+    "Wreck strike": "Fly around the radio tower and the wreck."
+   },
+   "scores": {"kind":{"course":"pad","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.pad.1.80.1"}
+  },
+  "ground": [
+   ["z -550 to -412",23095.705,24001.755,24443.782,21233.483,23350.091,25226.623],
+   ["z -412 to -275",27376.119,26126.244,19950.604,27778.474,19474.939,20995.719],
+   ["z -275 to -137",12577.321,19826.692,24115.148,23891.631,17773.353,23803.543],
+   ["z -137 to 0",25699.591,21507.217,23531.598,17399.142,25131.657,21248.685],
+   ["z 0 to 138",13805.547,25463.997,10804.899,6039.476,21826.73,22683.566],
+   ["z 138 to 275",15610.065,22011.092,21603.149,10947.852,23813.217,19388.635],
+   ["z 275 to 413",15609.376,21752.287,13744.343,13844.648,25082.103,25621.749],
+   ["z 413 to 550",22136.308,19962.286,14102.089,18786.897,16220.587,21443.33]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Terrain impact":396},"70acb26d"],
+   ["z -440 to -330",{"Terrain impact":396},"70acb26d"],
+   ["z -330 to -220",{"Terrain impact":396},"70acb26d"],
+   ["z -220 to -110",{"Terrain impact":396},"70acb26d"],
+   ["z -110 to 0",{"Terrain impact":321,"Off pad":75},"29385607"],
+   ["z 0 to 110",{"Terrain impact":234,"Off pad":141,"Outpost collision":5},"32059ceb"],
+   ["z 110 to 220",{"Terrain impact":264,"Off pad":132},"a1d579d5"],
+   ["z 220 to 330",{"Terrain impact":264,"Off pad":132},"a1d579d5"],
+   ["z 330 to 440",{"Terrain impact":264,"Off pad":132},"a1d579d5"],
+   ["z 440 to 550",{"Terrain impact":264,"Off pad":132},"a1d579d5"]
+  ],
+  "flights": [
+   {
+    "name": "full",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 4521,
+    "sticks": "00f2l8dwip0oesjidwin0oeigtdwik0odgd4dwii0odcbpdwih0odbbadwig0odbb9dwig0odbbfdwif0odcbodwif0oddbxdwie0oddc5dwie0odeccdwie0odecjdwid0odecodwid0odfctdwid0odgcydwid0odgd1dwid0odgd4dwid0odgd6dwid0odgd8dwic0odgdadwic0odgdbdwic0odhdcdwid0odhdedwic1cdhdedwid0odhdfdwic1cdgdgdwic0odhdgdwid0odhdgdwic20dhdgdwid0odhdhdwic1cebdhdwic0oebdhdwid0oebdhdwic0oebdgdwic0oebdhdwic0oebdhdwid0oebdhdwic20ebdhdwid0oebdhdwic20ecdhdwid0oebdhdwic1cebdgdwic0oebdhdwid0oebebdwic20ebebdwid0oebebdwic20ebebdwid0oebebdwic20ebebdwid0oebebdwic20ebebdwid0oebecdwic0oebebdwic0oebdhdwic0oebdhdwid0oebdhdwic20ebdhdwid0oebdhdwic1cebdhdwid0oebdhdwic20ebdgdwid0oecdhdwic0oebebdwic0odhebdwic0odhebdwid0odhebdwic20dhebdwid0odhebdwic20dhd7dwic0odhcsdwic0odhcmdwic0odgcldwic0odhcmdwic0odhcqdwic0odhctdwic0odhcxdwic0oebd1dwic0oebd4dwic0oebd6dwic0oebd9dwic0oebdbdwic0oebdddwic0oebdedwic0oebdgdwic0oebebdwic0oebecdwic0oebeddwic0oebeedwic0oebefdwid0oebefdwic20ebegdwic3cebefdwic0oebegdwic20ebefdwic0oecefdwic0oebegdwic0odhefdwic3cdheedwic20dhefdwic0odheedwic20dgeddwic0odheddwic0odheedwic0odheddwic0oebeddwic3cebdedwhl0oebdgdwho0oebecdwht0oebeedwhw0oebeedwhz0oebeddwi10oebeddwi30oebeddwi40oebeddwi50oebecdwi60oebecdwi71cebecdwi82oebecdwi90oebebdwi90oececdwi90oebebdwi90odhebdwi90odhecdwi91cdhebdwi91cdhecdwi90odhebdwi91cdhecdwi90odhebdwi90odhecdwi90odhebdwi90odgebdwi90odhebdwi90odhecdwi90oebebdwi9",
+    "rows": [
+     [2,4.722,3.994,8.093,3.994,37.47,12.527,"Approach the amber pad"],
+     [4,4.914,3.981,15.189,3.981,30.376,12.853,"Approach the amber pad"],
+     [6,4.997,3.963,22.332,3.963,23.235,12.856,"Approach the amber pad"],
+     [8,5.033,3.944,29.473,3.944,16.099,12.857,"Center the pad on radar"],
+     [10,5.049,3.926,36.608,3.926,8.972,12.617,"Center the pad on radar"],
+     [12,5.056,3.897,41.873,3.897,3.731,6.06,"Over pad · Land at ≤ 8 m/s"],
+     [14,5.058,3.861,43.965,3.861,1.692,2.093,"Over pad · Land at ≤ 8 m/s"],
+     [16,5.061,3.439,44.665,3.439,1.058,3.475,"Over pad · Land at ≤ 8 m/s"],
+     [18,5.06,1.146,44.891,1.146,0.874,4.323,"Over pad · Land at ≤ 8 m/s"],
+     [18.838,5.061,0.14,44.932,0.14,0.844,4.37,"Over pad · Land at ≤ 8 m/s"]
+    ],
+    "result": "complete",
+    "score": 18.837,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3154,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,8,42.74,6,42.74,75,95.031,"Approach the amber pad"],
+     [4,8,97.366,6,97.366,75,99.404,"Approach the amber pad"],
+     [6,8,152.637,6,152.637,75,99.515,"Approach the amber pad"],
+     [8,8,207.924,6,207.924,75,99.518,"Approach the amber pad"],
+     [10,8,263.212,6,263.212,75,99.518,"Approach the amber pad"],
+     [10.2,"Flight area ends · Descend"],
+     [12,8,318.499,6,318.499,75,99.518,"Approach the amber pad"],
+     [13.142,8,350.059,6,350.059,75,99.518,"Approach the amber pad"]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the course.",
+    "wreck": null
+   },
+   {
+    "name": "wander 14",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "pad",
+    "steps": 2513,
+    "sticks": "0063nddwkp1c9ajtdwka1cgfaldwjr1ch89hdwjj1cg8aldwjc1cfcbldwj51cexc2dwj11cescadwix1ceocidwiu1cejcpdwis1cehcxdwiq1cefd1dwip1cedd5dwip1cedd8dwio1cecdadwin1cnglodwjs1cjaicdwjk1c9rasdwja1c9eaadwj91caxbkdwj71cc3cidwj31cckcqdwj01ccrcvdwiy1ccyczdwiw1cd4d3dwiv1cf0jjdwi61cdgkqdwjv1cddgvdwky1ceccjdwky1cecczdwky1c4acrdwmh1c9qd5dwmb1cgmegdwma1cfbeedwm91cd5dgdwma1cdadgdwm91cecebdwma1cecebdwm91cebebdwma1cebebdwm91cebebdwma1cebebdwm91cebebdwma1cebebdwm91cebebdwma1co7a2dwnx1ckwaudwng1cc7bzdwmq1caucadwmd1cc1cedwm81ccxcldwm51cd4ctdwm41cd7d0dwm2",
+    "rows": [
+     [2,-0.794,6.083,20.093,6.083,61.539,45.764,"Approach the amber pad"],
+     [2.2,"Terrain"],
+     [3.5,"no warning"],
+     [4,-10.384,2.983,44.715,2.983,40.676,55.312,"Approach the amber pad"],
+     [4.854,"contact 1 Off pad, hull 95"],
+     [5.125,"on the ground true"],
+     [5.508,"contact 2 Ground impact"],
+     [6,-8.686,0.14,64.96,0.14,23.146,5.437,"Level the ship"],
+     [6.163,"contact 3 Ground impact"],
+     [6.817,"contact 4 Ground impact"],
+     [7.471,"contact 5 Ground impact"],
+     [8,-11.17,0.14,68.04,0.14,23.14,6.982,"Level the ship"],
+     [8.125,"contact 6 Ground impact"],
+     [8.779,"contact 7 Ground impact"],
+     [9.067,"on the ground false"],
+     [10,-10.608,0.618,80.113,0.618,18.629,65.968,"Level the ship"],
+     [10.471,"contact 8 Outpost collision, hull 0"],
+     [10.471,-6.881,1.089,88.863,1.089,16.83,78.316,"Level the ship"]
+    ],
+    "result": "Outpost collision",
+    "score": null,
+    "points": 0,
+    "tip": "Approach between the two amber light rows.",
+    "wreck": [-8.588,0.14,85.425]
+   },
+   {
+    "name": "wander 16",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 1701,
+    "sticks": "008ao1dwnl1caekzdwmz1cf0bndwm91cfr9xdwly1cf9aydwlu1cepc0dwlq1ceicedwln1cegcjdwll1ceecrdwlk1cedcxdwli1cecd1dwlh1cecd5dwlg1cebd7dwlg1cdhdbdwlf1cebdbdwlf1cojh7dwnt1cm6gudwmq1cayckdwlg1c8rbbdwlb1c9yc5dwlh1cbcd9dwlj1cc6ehdwlj1cckefdwlk1ccueedwlk1cd1eddwlk1cd7ecdwll1cdbeddwll1cddecdwll1cdfecdwll1cdfdhdwll1ciu8hdwkx1cehchdwk71cbgfkdwjz1cc1f6dwk21ccveudwk51cd8epdwk6",
+    "rows": [
+     [2,-0.475,10.863,32.971,10.863,48.771,79.333,"Approach the amber pad"],
+     [4,-4.839,12.84,76.768,12.84,13.518,80.498,"Level the ship"],
+     [4.7,"Terrain"],
+     [6,22.111,9.219,117.345,9.219,38.988,91.578,"Level the ship"],
+     [7.088,"contact 1 Terrain impact, hull 0"],
+     [7.088,38.623,7.393,137.914,0.14,64.63,83.72,"Approach the amber pad"]
+    ],
+    "result": "Terrain impact",
+    "score": null,
+    "points": 0,
+    "tip": "Climb above the ridge or follow the valley floor.",
+    "wreck": [36.745,8.298,143.695]
+   },
+   {
+    "name": "wander 1",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1celcadwki1cedctdwkj1cdedcdwkn1cdbegdwkr1cdcejdwkx1cdceldwl21cdceldwl71cddeldwlc1cdeekdwlg1coghkdwnl1cl2h3dwmo1cbqbvdwll1c9xb4dwlf1cajcodwlm1cbmf4dwlx1ccgfedwmb1ccxf8dwmr1cd7f4dwn61cdef1dwnk1cdgeydwnx1ceceudwo81cedeqdwoj1cedeqdwos1cedendwp11c39b1dwph1c5lc0dwn81ca5a3dwle1cfva4dwkn1chbbfdwk91ch7cndwk21cgndedwjz1cg1ekdwjz1cfkepdwjz1cf6epdwk11ceweodwk21cepemdwk41cekekdwk51cegeidwk71cefeidwk81co07cdwkt1ckh9xdwjm1cakc2dwj31c98dcdwiv1ca8exdwis1cb8f6dwip1cbtf3dwio1cc6eydwin1cchesdwin1ccsepdwim1cd1eldwim1cd5ejdwim1cd9egdwim1cdbegdwim1cddeedwin1c56gfdwiq1cbgepdwik1ci1cldwii1chbcrdwij1cfxd8dwij1cf7dedwij1cf0dedwij1ceudfdwij1cepdfdwii1cekdfdwii1c8bibdwhx1cf8cndwi51ch6bhdwib1cc3gadwhy1cdcemdwi0",
+    "rows": [
+     [2,-3.878,6.648,25.016,6.648,22.189,63.998,"Brake to 10 m/s"],
+     [2.2,"Terrain"],
+     [3.3,"no warning"],
+     [4,-8.701,8.377,60.028,8.377,19.583,67.484,"Level the ship"],
+     [4.4,"Terrain"],
+     [6,14.343,6.922,93.31,6.922,48.752,76.098,"Approach the amber pad"],
+     [6.9,"no warning"],
+     [7.8,"Terrain"],
+     [8,9.391,5.795,125.307,5.795,79.894,62.695,"Approach the amber pad"],
+     [10,-7.463,5.069,153.914,5.069,109.01,50.999,"Approach the amber pad"],
+     [10.3,"no warning"],
+     [12,-6.353,3.394,180.92,3.394,135.792,48.041,"Approach the amber pad"],
+     [12.6,"Terrain"],
+     [13.846,"contact 1 Terrain impact, hull 95"],
+     [14,-10.1,1.139,206.366,0.176,161.465,45.349,"Approach the amber pad"],
+     [14.588,"contact 2 Terrain impact"],
+     [15,-12.143,1.562,218.787,0.199,174.022,45.589,"Approach the amber pad"]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight full at 0.8 s, 360x740 balanced clean",
+    11957,
+    "64c2d fb3d0 7e12d b70b5 a4061 851d4 114a3 37c19 feff9 d3952 e9427 eada7 0a790 3d547 57144 b5141 3bfd5 e66c9 8b45b edbbd 34720 21fe8 c5edd c9cf3"
+   ],
+   [
+    "flight full at 4.7 s, 740x360 full weak",
+    18337,
+    "4377f 2f745 45d12 3d605 aee3e b2524 390b7 9af8a a2cf0 db159 707da ff365 e5375 69674 5fec2 c3db1 58260 ada38 6fa97 d6da5 ec963 3567a 30b84 bfb79 73174 15ff1 ab64a 39f13 eb5c9 c5913 56ff3 cb207 6a19c 74dce 8e3a0 0ac30 bbdfd"
+   ],
+   [
+    "flight full at 9.4 s, 1280x800 eco stable",
+    9447,
+    "57acf 7b5dc 46f39 2067f 077c8 d8a39 67953 678a6 c6669 60060 8cba0 c99ff de767 ccd11 b1c6f caea0 aa5b7 b005e 3fadb"
+   ],
+   [
+    "flight full at 14.1 s, 360x740 full clean",
+    10758,
+    "c49de 5f3d8 a71f3 1717b 62c71 2ce31 1c9d8 deea5 efda7 256eb ae44c 111d9 decc8 ef908 9f2a0 4a626 5f66e 163bd 1eec0 cc3ce 934ec 5da03"
+   ],
+   ["flight full at 18.8 s, 740x360 balanced clean",2719,"8ffb9 e2e5c c96f1 2bf39 f9c25 2da90"],
+   [
+    "impact of flight wander 14, 1280x800 full weak",
+    11933,
+    "1d919 79c0e b192d 7fd23 d9fec c3e28 042d1 2a661 3d6fb 5f412 48b18 bf621 224a1 8ce57 e1981 fc152 7b0a9 4fe7b c7125 82baa 3dbd9 e9431 ad2aa 9a6cf"
+   ],
+   [
+    "place 1, 360x740 eco stable",
+    10634,
+    "b1ea0 65579 bee90 6f9cc 4b3d2 1bd0e bfd1a 6636d 83b8a 896da 47cbb 35826 1a03c 7fd12 26147 b2ef3 baa31 e7312 d4b1b bed3b 9e591 5d7ae"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    18272,
+    "cce7d d2f55 48023 1055c 81df5 28eca 9a92c 04d79 d9cbf 08278 f0af5 fff4a 4ecf5 16518 4e331 9d974 38101 15166 34ae6 b0e58 69551 17e5d 6b450 79978 a9ca3 a9a05 f2a8f 53fb1 6c253 ab892 dba0b 2a0d2 28a10 e36c0 99028 8d908 2af6f"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    10422,
+    "2e3c2 f972e 5f57f 324b7 7642a aaec3 3f31d 09f87 c7be3 6ccfb 78aef 7a372 83925 1b089 d616a 97192 db337 d708b 01e75 10fee 03cfb"
+   ]
+  ]
+ },
+ "2": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Landing practice",
+    "task": "Land on top of the tower at 5 m/s down or less.",
+    "brief": "Fly to the raised pad and set down on the H. A landing beside the pad does not count.",
+    "tip": "Pitch forward to fly to the pad. Pitch back to brake, then level out over it. Touch down at 5 m/s down and 7 m/s across or less, within 40° of level.",
+    "finish": "Touchdown",
+    "routes": [1,2,2],
+    "height": 7,
+    "limit": 5,
+    "driftLimit": 7,
+    "tiltLimit": 40,
+    "padRadius": 11
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Landing practice",
+    "task": "Land on top of the tower at 5 m/s down or less.",
+    "brief": "Fly to the raised pad and set down on the H. A landing beside the pad does not count.",
+    "tip": "Pitch forward to fly to the pad. Pitch back to brake, then level out over it. Touch down at 5 m/s down and 7 m/s across or less, within 40° of level.",
+    "finish": "Touchdown",
+    "routes": [1,2,2],
+    "height": 7,
+    "limit": 5,
+    "driftLimit": 7,
+    "tiltLimit": 40,
+    "padRadius": 11
+   },
+   "tips": {
+    "Excessive tilt": "Land level at 5 m/s down and 7 m/s across or less.",
+    "Hard landing": "Land level at 5 m/s down and 7 m/s across or less.",
+    "Too much drift": "Land level at 5 m/s down and 7 m/s across or less."
+   },
+   "scores": {"kind":{"course":"pad","level":2,"topSpeed":80,"speed":1},"key":"vector.scores.pad.2.80.1.route2"}
+  },
+  "ground": [
+   ["z -550 to -412",23095.705,24001.755,24443.782,21233.483,23350.091,25226.623],
+   ["z -412 to -275",27376.119,26126.244,19950.604,27778.474,19474.939,20995.719],
+   ["z -275 to -137",12577.321,19826.692,24115.148,23891.631,17773.353,23803.543],
+   ["z -137 to 0",25699.591,21507.217,23531.598,17399.142,25131.657,21248.685],
+   ["z 0 to 138",13805.547,25463.997,10804.899,6039.476,21826.73,22683.566],
+   ["z 138 to 275",15610.065,22011.092,21603.149,10947.852,23813.217,19388.635],
+   ["z 275 to 413",15609.376,21752.287,13744.343,13844.648,25082.103,25621.749],
+   ["z 413 to 550",22136.308,19962.286,14102.089,18786.897,16220.587,21443.33]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Terrain impact":396},"70acb26d"],
+   ["z -440 to -330",{"Terrain impact":396},"70acb26d"],
+   ["z -330 to -220",{"Terrain impact":396},"70acb26d"],
+   ["z -220 to -110",{"Terrain impact":396},"70acb26d"],
+   ["z -110 to 0",{"Terrain impact":321,"Off pad":75},"29385607"],
+   ["z 0 to 110",{"Terrain impact":234,"Off pad":158,"Tower strike":12},"c5703182"],
+   ["z 110 to 220",{"Terrain impact":264,"Off pad":132},"a1d579d5"],
+   ["z 220 to 330",{"Terrain impact":264,"Off pad":132},"a1d579d5"],
+   ["z 330 to 440",{"Terrain impact":264,"Off pad":132},"a1d579d5"],
+   ["z 440 to 550",{"Terrain impact":264,"Off pad":132},"a1d579d5"]
+  ],
+  "flights": [
+   {
+    "name": "full",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 8526,
+    "sticks": "00kvkvdwj00ojcjddwix0ogygydwis0oefeddwio0oc2bzdwim0obkbhdwik0obibedwij0obnbidwii0obwbpdwih0oc5bydwig0ocdc6dwig0ockcddwif0ocrcjdwie0ocwcpdwie0od1ctdwie0od4cxdwie0od2d1dwid0ocrd4dwid0ocmd6dwid0ocld8dwid0ocndadwic0ocqdbdwic0octdbdwic0ocwdcdwic0od0dddwic0od2dedwic0od5dfdwic0od7dfdwic0od8dfdwic0od9dfdwic0odbdfdwic0odcdgdwic0odddgdwid0odedgdwic1cdfdgdwic0odfdgdwid0odgdhdwic1cdgdgdwic0odgdhdwid0odhdhdwic0odhdgdwic0odhdhdwid0odhdhdwic1cdhdgdwic0odhdhdwid0oebdhdwic1cecdhdwid0oebdhdwic0oecdhdwic0oebdgdwic0oebdhdwid0oecdhdwic1cebdhdwic0oebdhdwid0oecdhdwic1cebdhdwic0oebdhdwid0oecdhdwic0oebdhdwic0oebdhdwid0oecdhdwic1cebdhdwic0oebdgdwid0oebdhdwic0oecdhdwic0oebebdwic0oebebdwid0oecebdwic0oebebdwic1cecebdwid0oebebdwic20ecebdwid0oebebdwic20ecebdwid0oebebdwic20ebebdwid0oebecdwic0oecebdwic0oebdhdwic0oebdhdwid0oebdhdwic1cecdhdwic0oebdhdwid0oebdhdwic20ebdgdwid0oebdhdwic0oebebdwic1cecebdwid0oebebdwic20ebebdwid0oebebdwic20ebebdwid0oebebdwic20ecebdwid0oebebdwic20ebebdwid0oebebdwic20ebebdwid0oebecdwic0oebebdwic0oebdhdwid0oebdhdwic20ebdhdwid0oebdhdwic20ebdhdwid0oebdhdwic1cebdgdwic0oebdhdwid0oebebdwic1cecebdwic0oebebdwid0oebebdwic0odhebdwic1cdhebdwid0odhebdwic20dhebdwid0odhebdwic20dhebdwid0odhebdwic20dhebdwid0odhecdwic0odhebdwic0odhdhdwic0odhdhdwid0odhdhdwic20dhdhdwid0odhdhdwic20dhdgdwid0odhdhdwic0odgebdwic0odhebdwic0oebebdwid0oebebdwic20ebebdwid0oebebdwic20ebebdwid0oecebdwic0oebebdwic1cebebdwid0oebebdwic20ebebdwid0oebecdwic0oebebdwic0odhdhdwic0odhdhdwid0odhdhdwic1cdhdhdwid0odhdhdwic20dhdhdwid0odhdhdwic0odhdgdwic0odhdhdwic0odhdhdwid0odhebdwic20dhebdwid0odhebdwic20dhebdwid0odhebdwic20dhebdwid0odhebdwic20dhebdwid0odhebdwic20dhebdwid0odhecdwic0odhd1dwic0odhcpdwic0odhckdwic0odhcldwic0oebcodwic0oebcrdwic0oebcudwic0oebcydwic0oebd2dwic0oebd4dwic0oebd7dwic0oebdadwic0oebdcdwic0oebdddwic0oecdfdwic0oebdgdwic0oebecdwic1cebeddwic0odheedwic0odhefdwic20dhegdwic1cdhegdwid0odhegdwic20dhefdwic0odhegdwic1cdhefdwic0odhegdwic0odhefdwic5cdheedwic2odgeedwic0odheedwic0oebeedwic0oebeddwic5cebdedwhl0oebdgdwho0oececdwht0oebeddwhw0oebeedwhz0odheedwi10odheddwi30odheddwi40odhecdwi50odhecdwi60odheddwi70odhecdwi70odhecdwi82odhebdwi91cdhecdwi91cdhebdwi91cdhecdwi91cdhebdwi920dhecdwi90odgebdwi90odhecdwi90oebebdwi920ebecdwi90oebebdwi920ebecdwi90oebebdwia0oebebdwi920ecebdwi90oebecdwi90oebebdwia0odhebdwi93cdhecdwia0odhebdwi940dhebdwia0odhebdwi93cdhebdwia0odhebdwi91cdhecdwi90odhebdwi90odgebdwi90odhebdwia",
+    "rows": [
+     [2,0.298,24.178,-4.3,24.178,85.647,16.563,"Approach the amber pad"],
+     [4,5.031,24.183,2.802,24.183,78.254,14.154,"Approach the amber pad"],
+     [6,7.283,24.166,9.948,24.166,71.055,13.124,"Approach the amber pad"],
+     [8,8.265,24.149,17.093,24.149,63.907,12.904,"Approach the amber pad"],
+     [10,8.686,24.132,24.234,24.132,56.771,12.867,"Approach the amber pad"],
+     [12,8.866,24.113,31.375,24.113,49.632,12.851,"Approach the amber pad"],
+     [14,8.944,24.096,38.515,24.096,42.495,12.86,"Approach the amber pad"],
+     [16,8.977,24.08,45.657,24.08,35.357,12.849,"Center the pad on radar"],
+     [18,8.995,24.061,52.798,24.061,28.219,12.855,"Center the pad on radar"],
+     [20,8.999,24.043,59.938,24.043,21.086,12.855,"Center the pad on radar"],
+     [22,9.002,24.027,67.08,24.027,13.956,12.852,"Center the pad on radar"],
+     [24,9.004,24.009,73.978,8.009,7.094,10.524,"Over pad · Land at ≤ 5 m/s"],
+     [26,9.003,23.98,77.898,7.98,3.26,4.173,"Over pad · Land at ≤ 5 m/s"],
+     [28,9.004,23.949,79.311,7.949,1.965,1.395,"Over pad · Land at ≤ 5 m/s"],
+     [30,9.002,22.79,79.776,6.79,1.582,4.159,"Over pad · Land at ≤ 5 m/s"],
+     [32,9.003,20.409,79.927,4.409,1.469,4.359,"Over pad · Land at ≤ 5 m/s"],
+     [34,9.001,17.985,79.974,1.985,1.433,4.363,"Over pad · Land at ≤ 5 m/s"],
+     [35.525,9.002,16.14,79.987,0.14,1.425,4.373,"Over pad · Land at ≤ 5 m/s"]
+    ],
+    "result": "complete",
+    "score": 35.525,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 4174,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,-2.25,44.613,-5.062,44.613,51.073,71.44,"Approach the amber pad"],
+     [4,-2.25,84.302,-5.062,84.302,51.073,71.441,"Approach the amber pad"],
+     [6,-2.25,123.992,-5.062,123.992,51.073,71.441,"Approach the amber pad"],
+     [8,-2.25,163.681,-5.062,163.681,51.073,71.441,"Approach the amber pad"],
+     [10,-2.25,203.37,-5.062,203.37,51.073,71.441,"Approach the amber pad"],
+     [12,-2.25,243.06,-5.062,243.06,51.073,71.441,"Approach the amber pad"],
+     [14,-2.25,282.749,-5.062,282.749,51.073,71.441,"Approach the amber pad"],
+     [14.4,"Flight area ends · Descend"],
+     [16,-2.25,322.438,-5.062,322.438,51.073,71.441,"Approach the amber pad"],
+     [17.392,-2.25,350.056,-5.062,350.056,51.073,71.441,"Approach the amber pad"]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the course.",
+    "wreck": null
+   },
+   {
+    "name": "wander 8",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "pad",
+    "steps": 2764,
+    "sticks": "00lwnqdwlz1cjmladwlj1cccbtdwku1caj9edwki1cbcaadwkb1cccbfdwk41ccyc2dwjz1cdccndwjy1cefd6dwjz1cejdhdwk21cejehdwk61cejejdwka1cejekdwke1cehejdwki1cegekdwkl1c6548dwk31c9878dwie1cexcvdwht1cgch3dwht1cg3h6dwhz1cflgidwi41cfafzdwi71cf2fmdwi81cevfcdwi81ceqf4dwi91celeydwi91ceiesdwia1cegepdwia1cefekdwia1cedeidwia1cm1mhdwki1chzigdwkj1cb2b5dwki1cavavdwke1chgmndwkx1cf7i8dwkm1cbjaadwk61caw8udwk31cjyjrdwkw1cdbc1dwk81c9t8tdwk21cad97dwk81cc3andwkb1ceec0dwkd1cmelzdwl41c4omcdwmr1c4mmfdwmj1c7hh4dwlk1cfbazdwkk1cgpaedwk71cc5abdwkd1cbqaqdwkk1ccubedwkp1cejc3dwkt1ckkfmdwkp1cbzcddwkx1c9rbzdwl81cbgcqdwle",
+    "rows": [
+     [2,9.56,11.375,14.284,11.375,31.685,63.071,"Approach the amber pad"],
+     [2.5,"Terrain"],
+     [4,25.541,7.226,43.171,7.226,21.176,41.535,"Climb above the tower"],
+     [6,33.579,4.045,59.551,3.601,32.269,30.171,"Approach the amber pad"],
+     [6.608,"contact 1 Terrain impact, hull 71"],
+     [7.508,"contact 2 Terrain impact, hull 50"],
+     [8,49.479,9.942,73.185,1.944,52.783,47.999,"Approach the amber pad"],
+     [8.725,"contact 3 Terrain impact, hull 15"],
+     [9.425,"contact 4 Terrain impact"],
+     [10,58.815,17.666,97.438,0.38,75.108,55.914,"Approach the amber pad"],
+     [10.663,"contact 5 Terrain impact, hull 8"],
+     [11.517,"contact 6 Terrain impact, hull 0"],
+     [11.517,42.295,23.312,115.878,0.14,79.829,65.311,"Approach the amber pad"]
+    ],
+    "result": "Terrain impact",
+    "score": null,
+    "points": 0,
+    "tip": "Climb above the ridge or follow the valley floor.",
+    "wreck": [38.614,23.987,123.272]
+   },
+   {
+    "name": "wander 1",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1cemc7dwkh1cekcddwkd1cehcldwka1ceectdwk81cedcydwk61cedd2dwk41cecd5dwk31cecd8dwk21cebdadwk21cojg7dwmt1cm5g9dwly1cb2cxdwkz1c8sbxdwkr1c9xckdwkr1cbcdedwkp1cc3eidwko1ccfehdwkm1ccqefdwkl1cd0eddwkl1cd6eedwkk1cd9eddwkk1cddecdwkj1cdedgdwkj1cdfebdwkj1c3c9gdwnj1c4aamdwm91cbncidwl21cird2dwkg1cifdbdwk41chaemdwjx1cgjevdwjs1cg2exdwjp1cfoetdwjn1cfaeqdwjl1ceyendwjk1cerekdwjj1cemehdwji1ceiegdwji1cefeedwji1cogbzdwkb1cldcydwje1c9uctdwiv1c8jcpdwis1c9yd5dwir1cb8eddwiq1cbvehdwip1cc8ehdwip1ccjefdwio1ccseedwin1cd0eddwin1cd5eddwin1cd9ecdwin1cdbecdwin1cddecdwim1c58bndwit1cbfd8dwim1chxeodwij1chbeldwij1cfyejdwij1cf8eidwij1cf0ehdwii1cevefdwii1ceoefdwii1cekeddwii1ceheddwii1cegecdwii1ceeecdwii1cecebdwii1cedecdwii",
+    "rows": [
+     [2,-12.415,26.728,12.741,26.728,71.246,65.001,"Approach the amber pad"],
+     [4,-17.663,28.783,48.427,27.968,41.468,68.738,"Approach the amber pad"],
+     [6,5.509,27.728,83.301,11.728,3.391,78.456,"Level the ship"],
+     [8,2.419,28.316,116.027,28.316,35.469,62.339,"Brake to 7 m/s"],
+     [10,-12.804,28.138,144.724,28.138,67.034,49.395,"Approach the amber pad"],
+     [12,-10.624,26.263,171.552,26.263,92.448,48.528,"Approach the amber pad"],
+     [14,-13.825,23.682,197.225,23.682,118.257,46.84,"Approach the amber pad"],
+     [15,-16.942,22.219,209.767,21.531,131.16,46.801,"Approach the amber pad"]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "wander 2",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "pad",
+    "steps": 3600,
+    "sticks": "0093o2dwnu1cazkwdwn71cevbmdwmh1cfga0dwm71cf0b3dwm41cegcldwmd1cdbeodwmz1cd8f3dwnr1cd9f5dwoj1cdbf3dwpb1cdbf0dwq11cddexdwqp1cddevdwrb1cddesdwrs1cdfendwrs1co4cedwqy1ckpc4dwo91chqa6dwly1cev9vdwku1cbaaudwka1casc2dwk11cb6cydwjz1cbsdhdwjz1ccbehdwjz1ccpehdwk01ccxehdwk01cd3efdwk11cd8efdwk11cdbeedwk21cddeddwk21c3acxdwl91c6bevdwkk1chjc3dwjs1cj5brdwjo1chvd4dwjp1clamndwk41cgngtdwjo1cb497dwje1cbd9hdwji1cc7b2dwjk1ccnc8dwjk1ccucpdwjm1ccyd0dwjn1cd4d6dwjp1cd8dcdwjr1ckf7ddwjx1cf1bjdwiz1cbkejdwio1cc1ekdwio1cckendwio1ccuepdwip1cd0eodwip1cd5eldwiq1cd9ekdwiq1cdcehdwir1cddegdwir1cdfefdwir1cdfeedwir1cdheddwir1cdgecdwir1c4z69dwln1c91aldwl71cgqgjdwkq1ch5gqdwkm1cfqg6dwko1ceifrdwks1cdafhdwky1cd8f8dwl41cd8f1dwla1cd7evdwlg1cd7eqdwlm1cd8emdwlr1cd8ekdwlv1cdaeidwlz1cdbegdwm3",
+    "rows": [
+     [2,-8.957,18.41,22.225,18.41,26.939,75.766,"Approach the amber pad"],
+     [2.6,"Terrain"],
+     [3.2,"no warning"],
+     [4,-10.313,21.861,61.871,21.606,22.031,63.34,"Level the ship"],
+     [4.5,"Terrain"],
+     [6,16.159,22.085,84.64,22.085,40.78,63.583,"Approach the amber pad"],
+     [6.921,"contact 1 Terrain impact, hull 70"],
+     [7.5,"no warning"],
+     [7.7,"Terrain"],
+     [8,22.582,19.959,113.045,6.417,69.863,58.386,"Approach the amber pad"],
+     [8.854,"contact 2 Terrain impact"],
+     [10,24.573,16.255,145.644,4.683,102.075,52.727,"Approach the amber pad"],
+     [12,27.281,15.546,173.503,1.087,129.952,49.575,"Approach the amber pad"],
+     [12.8,"no warning"],
+     [14,12.166,16.711,201.988,16.711,156.613,66.356,"Approach the amber pad"],
+     [14.8,"Terrain"],
+     [15,-0.231,17.691,216.075,17.691,170.578,68.608,"Approach the amber pad"]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight full at 1.4 s, 360x740 balanced clean",
+    11735,
+    "8d8e3 50820 b0eb7 25843 6d1a1 30c3e 22afa 644ba 5c2c6 578fb e1a74 3a59f 9d940 0b34a c178c c0cd5 84364 7a85e d2a91 3b63a 2842b a101c e93c4 ff653"
+   ],
+   [
+    "flight full at 8.9 s, 740x360 full weak",
+    17347,
+    "4230f 9f177 eb7c2 00872 b2481 c6344 f9511 1330d e57c1 c057f 905eb 66fad 054e5 101d0 c7cb5 67f88 a67a4 4e5aa 3d064 50d4b 8c1e7 526d7 1d912 e29d2 b6574 a7d44 501f0 4b4ac c8a2c 56b9a 6f095 c9ce1 27e35 8c0b7 b44e7"
+   ],
+   [
+    "flight full at 17.8 s, 1280x800 eco stable",
+    8970,
+    "f8be9 32dc9 fdc00 be55d 24883 45808 6fe88 3e4d9 cc877 5b355 1acc3 948dc ec863 4ccb9 219f7 307bb 014e5 daa44"
+   ],
+   [
+    "flight full at 26.6 s, 360x740 full clean",
+    10459,
+    "65cec 6d5a6 c24eb ee071 9d202 f3774 af80f 638a0 c4fc3 99ecf 3fe9e 8f612 1b725 38ee9 988f1 5d449 3b0cc 7e799 8a76a e1fea d5f62"
+   ],
+   ["flight full at 35.5 s, 740x360 balanced clean",3008,"a7425 91b61 6d3ac ba642 f1eb0 f6f72 eee68"],
+   [
+    "impact of flight wander 8, 1280x800 full weak",
+    15211,
+    "5a71f 75c0d 1bdf2 9253c da128 f78be d5bfd 549d9 e6a86 1a78b 092ae 2e896 64e4a f1f4e 11bd9 163e5 d4e0b d1fca 63bf4 362b6 b6fba 0706b 22f89 9b120 cc3b2 53dee a0324 28273 e11ec 2886d e342d"
+   ],
+   ["place 1, 360x740 eco stable",7820,"d5536 c9c54 608de fd9b0 2b30f a3920 1073e c82dd 23d1f eee12 165e7 d61c9 d1a22 253da ab8ef 4cd15"],
+   [
+    "place 2, 740x360 full clean",
+    16887,
+    "11adf c8d5c 68e34 0628b eb41a 9208a b10f7 d7809 97732 202f6 c7bbd d55f0 a1404 7a13b ddabf 5b36c a6b9c a0656 889b4 5b196 11c48 63b0b 4bf28 de633 46e4f 760cb e6c59 f64d0 8563f d5bb4 7e813 6d76c 1879c 3a5fc"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    11782,
+    "975ac 940f6 bde75 8a2de c007a babe1 48eb8 422d2 22a71 afdf3 26353 f2d79 fbb5f d6953 57b28 5523a d319f ae095 5c377 36e6e 9c9b2 0e39b b4c0b 9f706"
+   ]
+  ]
+ },
+ "3": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Landing practice",
+    "task": "Fly over the glass wall and land at 1.7 m/s down or less.",
+    "brief": "Fly over the glass wall, then descend steeply between the buildings to the small pad.",
+    "tip": "Pitch forward to fly to the pad. Pitch back to brake, then level out over it. Touch down at 1.7 m/s down and 3 m/s across or less, within 25° of level.",
+    "finish": "Touchdown",
+    "routes": [1,2,2],
+    "height": 7,
+    "limit": 1.7,
+    "driftLimit": 3,
+    "tiltLimit": 25,
+    "padRadius": 8
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Landing practice",
+    "task": "Fly over the glass wall and land at 1.7 m/s down or less.",
+    "brief": "Fly over the glass wall, then descend steeply between the buildings to the small pad.",
+    "tip": "Pitch forward to fly to the pad. Pitch back to brake, then level out over it. Touch down at 1.7 m/s down and 3 m/s across or less, within 25° of level.",
+    "finish": "Touchdown",
+    "routes": [1,2,2],
+    "height": 7,
+    "limit": 1.7,
+    "driftLimit": 3,
+    "tiltLimit": 25,
+    "padRadius": 8
+   },
+   "tips": {
+    "Excessive tilt": "Land level at 1.7 m/s down and 3 m/s across or less.",
+    "Hard landing": "Land level at 1.7 m/s down and 3 m/s across or less.",
+    "Too much drift": "Land level at 1.7 m/s down and 3 m/s across or less."
+   },
+   "scores": {"kind":{"course":"pad","level":3,"topSpeed":80,"speed":1},"key":"vector.scores.pad.3.80.1.route2"}
+  },
+  "ground": [
+   ["z -550 to -412",23095.705,24001.755,24443.782,21233.483,23350.091,25226.623],
+   ["z -412 to -275",27376.119,26126.244,19950.604,27778.474,19474.939,20995.719],
+   ["z -275 to -137",12577.321,19826.692,24115.148,23891.631,17773.353,23803.543],
+   ["z -137 to 0",25699.591,21507.217,23531.598,17399.142,25131.657,21248.685],
+   ["z 0 to 138",13805.547,25463.997,10804.899,6039.476,21826.73,22683.566],
+   ["z 138 to 275",15610.065,22011.092,21603.149,10947.852,23813.217,19388.635],
+   ["z 275 to 413",15609.376,21752.287,13744.343,13844.648,25082.103,25621.749],
+   ["z 413 to 550",22136.308,19962.286,14102.089,18786.897,16220.587,21443.33]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Terrain impact":396},"70acb26d"],
+   ["z -440 to -330",{"Terrain impact":396},"70acb26d"],
+   ["z -330 to -220",{"Terrain impact":396},"70acb26d"],
+   ["z -220 to -110",{"Terrain impact":396},"70acb26d"],
+   ["z -110 to 0",{"Terrain impact":321,"Off pad":75},"29385607"],
+   ["z 0 to 110",{"Terrain impact":234,"Off pad":143,"Building strike":45},"22414d02"],
+   ["z 110 to 220",{"Terrain impact":264,"Off pad":132},"a1d579d5"],
+   ["z 220 to 330",{"Terrain impact":264,"Off pad":132},"a1d579d5"],
+   ["z 330 to 440",{"Terrain impact":264,"Off pad":132},"a1d579d5"],
+   ["z 440 to 550",{"Terrain impact":264,"Off pad":132},"a1d579d5"]
+  ],
+  "flights": [
+   {
+    "name": "full",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 5921,
+    "sticks": "006xkvdwj00o8gjddwix0oaugydwis0oddeddwio0ofqbzdwim0og8bhdwik0ogabedwij0og5bidwii0ofwbpdwih0ofnbydwig0offc6dwig0of8cddwif0of1cjdwie0oewcpdwie0oerctdwie0oeocxdwie0oeld1dwid0oejd4dwid0oehd6dwid0oegd8dwid0oesdadwid0of1dbdwid0of5dcdwic0of5dddwic0of2dddwic0oezdedwic0oewdedwic0oetdfdwic0oeqdfdwic0oeodfdwic0oemdgdwic0oekdgdwic0oejdgdwic0oeidgdwic0oegdgdwid0oefdgdwic1ceedgdwic0oeddgdwid0oeddhdwic0oecdgdwic0oecdhdwic0oecdhdwid0oecdhdwic0oebdgdwic0oebdgdwid0oebebdwic0oebdhdwic1cebdhdwid0odhdhdwic20dgdgdwid0odhdhdwic0odgdhdwic0odhdhdwid0odgdhdwic0odhdhdwic1cdgdhdwid0odgdhdwic0odhdhdwic1cdgdhdwid0odhdhdwic0odhdgdwic0odgdhdwic0odgdhdwid0odhebdwic20dgebdwid0odhebdwic0odgebdwic0odhebdwid0odhebdwic0odgebdwic0odhebdwic0odhebdwid0odgebdwic0odhebdwic1cdhebdwid0odgebdwic0odhebdwic1cdhebdwid0odhebdwic0odgebdwic0odhebdwic0odhebdwid0odhebdwic0odgebdwic0odhebdwic0odhebdwid0odhebdwic20dhebdwid0odgebdwic0odhebdwic1cdhebdwid0odhebdwic20dhebdwid0odgebdwic0odhebdwic1cdhebdwid0odhebdwic20dhebdwid0odhebdwic20dgebdwid0odhebdwic20dhebdwid0odhebdwic20dhebdwid0odhebdwic20dhebdwid0odhebdwic20dhebdwid0odhebdwic20dhebdwid0odhebdwic1cdhebdwid0odhdddwic0odgcvdwic0odhcmdwic0odhcldwic0odhcmdwic0odhcpdwic0odhcsdwic0odhcwdwic0odhczdwic0odgd3dwic0odhd5dwic0odhd8dwic0odhdbdwic0odhdcdwic0odhdedwic0odhdgdwic0odhebdwic0odhecdwic0odheddwic0oebeedwic1cebefdwic2oebegdwic40ebegdwid0oebefdwic0oebegdwic0oebefdwic1cebegdwic0oebefdwic2oebeedwic1cebefdwic0oebeedwic3cebeddwic60ebdedwhk0oebdgdwho0oebeddwht0oebeddwhw0oebeedwhz0oebeddwi10oebeddwi30oebeddwi40oebecdwi50oebecdwi60oebeddwi70oebecdwi70oebecdwi820ebebdwi90oebecdwi91cebebdwi90oecebdwi90oebecdwi90odhecdwi90odhebdwi920dhecdwi91cdhebdwi91cdgebdwi90odhecdwi90odhebdwi920dhecdwi90odhebdwi92odhecdwia0odhebdwi93cdhecdwi9",
+    "rows": [
+     [2,14.822,5.24,-8.8,5.24,55.334,16.673,"Approach the amber pad"],
+     [4,9.63,5.252,-1.697,5.252,47.537,14.529,"Approach the amber pad"],
+     [6,7.045,5.235,5.45,5.235,40.193,13.209,"Approach the amber pad"],
+     [8,5.912,5.217,12.594,5.217,32.999,12.922,"Approach the amber pad"],
+     [10,5.424,5.201,19.735,5.201,25.844,12.863,"Approach the amber pad"],
+     [12,5.216,5.182,26.873,5.182,18.703,12.851,"Brake to 3 m/s"],
+     [14,5.127,5.164,34.011,5.164,11.568,12.848,"Brake to 3 m/s"],
+     [16,5.09,5.148,40.406,5.148,5.19,8.508,"Center the pad on radar"],
+     [18,5.073,5.115,43.443,5.115,2.196,3.123,"Over pad · Land at ≤ 1.7 m/s"],
+     [20,5.064,5.087,44.493,5.087,1.21,1.029,"Ease throttle below 32% to descend"],
+     [22,5.059,3.343,44.835,3.343,0.918,4.25,"Over pad · Land at ≤ 1.7 m/s"],
+     [24,5.061,0.948,44.946,0.948,0.833,4.376,"Over pad · Land at ≤ 1.7 m/s"],
+     [24.671,5.062,0.14,44.962,0.14,0.822,4.378,"Over pad · Land at ≤ 1.7 m/s"]
+    ],
+    "result": "complete",
+    "score": 24.671,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3137,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,34,44.74,-24,44.74,108.171,95.031,"Approach the amber pad"],
+     [4,34,99.366,-24,99.366,108.171,99.404,"Approach the amber pad"],
+     [6,34,154.637,-24,154.637,108.171,99.515,"Approach the amber pad"],
+     [8,34,209.924,-24,209.924,108.171,99.518,"Approach the amber pad"],
+     [10,34,265.212,-24,265.212,108.171,99.518,"Approach the amber pad"],
+     [10.1,"Flight area ends · Descend"],
+     [12,34,320.499,-24,320.499,108.171,99.518,"Approach the amber pad"],
+     [13.071,34,350.101,-24,350.101,108.171,99.518,"Approach the amber pad"]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the course.",
+    "wreck": null
+   },
+   {
+    "name": "wander 10",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 2132,
+    "sticks": "00mjlzdwkb1cibhxdwjx1camaudwji1ca9agdwja1cbhbgdwj41ccdc5dwiy1ccpcfdwiu1ccwcldwis1cd3csdwiq1cd7cydwio1cd9d2dwin1cdcd6dwim1cded8dwim1cdfdbdwil1cdgdcdwil1c39gzdwmn1c55gmdwly1cewdfdwl11citcadwkh1ci4codwk81cgtd8dwk11cfydhdwjv1cfidgdwjq1cf6dfdwjn1cexdfdwjk1ceqdfdwji1cekdfdwjh1cegdfdwjg1cefdgdwjf1ceedgdwje1cnmmedwm51clxl9dwlk1ccedadwkk1c989jdwk91c9xa5dwka1cb6bhdwk91cc0c9dwk51ccgcjdwk21ccrcpdwk01cd0cwdwjx1cd5d0dwjv1cd9d5dwju1cdcd8dwjt1cddd9dwjs1cdfdcdwjr",
+    "rows": [
+     [2,43.895,9.625,-14.589,9.625,102.106,36.712,"Approach the amber pad"],
+     [4,51.356,11.534,1.635,11.534,90.435,42.882,"Approach the amber pad"],
+     [6,29.623,12.848,21.756,12.848,63.067,57.293,"Approach the amber pad"],
+     [8,26.031,10.672,53.501,10.672,32.883,71.092,"Level the ship"],
+     [8.6,"Terrain"],
+     [8.883,"contact 1 Building strike, hull 0"],
+     [8.883,29.277,8.181,70.923,8.181,23.543,74.163,"Level the ship"]
+    ],
+    "result": "Building strike",
+    "score": null,
+    "points": 0,
+    "tip": "Brake over the pad, then descend between the buildings.",
+    "wreck": [27.77,1.777,64.932]
+   },
+   {
+    "name": "wander 25",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 2625,
+    "sticks": "00n3lwdwli1cjeijdwl01cb1bgdwkg1ca4apdwk51cbabkdwjy1cccc8dwjr1ccrcidwjm1ccycmdwji1cd3csdwjf1cd7cydwjd1cdbd2dwjb1cddd5dwja1cdfd8dwj91cdgdbdwj81cdgdcdwj81c3ehddwo21c3uhpdwnb1c9hfadwm61cigbvdwl91cirbvdwkw1chkcndwkp1cggdfdwkk1cfmetdwkl1ceyf3dwkp1cehf1dwkv1cdeeydwl31cdbevdwla1cdaesdwlh1cdaeqdwln1cdaendwlt1cmikudwnx1cfzh3dwnq1c6f90dwmy1ccrcrdwn31ch4fudwnh1cfyfjdwo91cenfadwp11cdff6dwps1cdff2dwqg1cdeexdwr31cdceudwro1cdderdwrs1cdgeedwrs1cecdedwrs1cecdgdwrs1c5aa8dwqq1ca9bhdwp71cfhbddwnx1cfrbfdwn91cfmc9dwmq1cfgcrdwmc1cfaczdwm11cf4d1dwls1cexd4dwlk1cesd5dwld",
+    "rows": [
+     [1.8,"Terrain"],
+     [2,33.613,7.013,-1.727,7.013,55.533,50.71,"Approach the amber pad"],
+     [3.4,"no warning"],
+     [4,46.606,10.896,18.918,10.6,49.829,49.248,"Approach the amber pad"],
+     [6,20.553,9.95,42.305,9.95,16.381,68.922,"Level the ship"],
+     [6.242,"contact 1 Building strike, hull 48"],
+     [6.3,"Terrain"],
+     [6.4,"no warning"],
+     [8,11.943,13.051,79.546,13.051,34.789,78.691,"Approach the amber pad"],
+     [9.4,"Terrain"],
+     [10,-5.325,14.213,118.355,14.213,73.453,73.191,"Raise throttle to slow down"],
+     [10.938,"contact 2 Terrain impact, hull 0"],
+     [10.938,-19.258,11.801,130.46,0.14,88.159,70.189,"Raise throttle to slow down"]
+    ],
+    "result": "Terrain impact",
+    "score": null,
+    "points": 0,
+    "tip": "Climb above the ridge or follow the valley floor.",
+    "wreck": [-18.262,6.293,137.528]
+   },
+   {
+    "name": "wander 64",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 1525,
+    "sticks": "00janwdwlo1cgxk9dwl61ccfardwkl1cbx9jdwka1cchandwk31cczbndwjw1cd6c1dwjr1cd9c9dwjn1cdbcidwjk1cddcpdwjh1cdecvdwjf1cdfd1dwjd1cdgd4dwjc1cdgd7dwjb1cdgdadwjb1c3fitdwly1c6dhndwlh1chbcndwks1ciybgdwkp1chlcbdwkp1cg5d8dwkm1cffdgdwkk1cf5dfdwki1cewdedwkh1ceodfdwkg1cejdgdwkf1cegdgdwkf1ceedgdwke1ceddfdwke1cecdhdwke1ckq6fdwlh1cfrbqdwk6",
+    "rows": [
+     [2,39.728,10.424,-4.81,10.424,91.488,55.681,"Approach the amber pad"],
+     [4,41.943,10.38,27.412,10.38,63.433,69.035,"Raise throttle to slow down"],
+     [6,20.274,5.711,63.739,5.711,21.18,79.817,"Level the ship"],
+     [6.354,"contact 1 Glass wall strike, hull 0"],
+     [6.354,16.227,5.346,70.379,5.346,13.434,76.408,"Climb over the walls"]
+    ],
+    "result": "Glass wall strike",
+    "score": null,
+    "points": 0,
+    "tip": "Climb over the glass wall before you descend to the pad.",
+    "wreck": [19.662,0.203,64.984]
+   }
+  ],
+  "drawings": [
+   [
+    "flight full at 1.0 s, 360x740 balanced clean",
+    12518,
+    "d13a9 53a3d 95f38 39534 c79d4 9fd3b 97ca7 e43eb f771d a5f3f e3e39 a8111 8e091 ae970 40a5f 1c92e 23e0a eea4d 05ee4 36bd7 e09f2 b5577 e5cf8 3a78d 6ee3b bc5e2"
+   ],
+   [
+    "flight full at 6.2 s, 740x360 full weak",
+    18522,
+    "3cd7b 7c5ec 12363 63b64 35191 cf076 571d6 1ab8f 8ad6f 55710 aa683 bba3a 4ac5a ed6f6 db215 52fbb 8fed5 9843b afb6c a2c46 88b34 2532d 0eb9a 046db 497f7 39a25 253f9 68cdc 81310 acb64 f291b 2baff acf33 52ba2 ac5b9 196f0 961a4 35d3d"
+   ],
+   [
+    "flight full at 12.3 s, 1280x800 eco stable",
+    10130,
+    "394c6 68b46 40eb9 62ed4 2c2a2 4fce5 c8f70 3bed4 70195 e2082 b228c 3b88b 4ee28 4872f 02bfd c4a1c feab8 ae53d 04552 54bb5 2bd3a"
+   ],
+   [
+    "flight full at 18.5 s, 360x740 full clean",
+    10841,
+    "24037 f8085 31392 c6869 f8e1a a563b a4da0 0e5fa b8822 48895 f4e69 f02bb feb61 236ae a7b81 37521 8cfb9 4d9cc b81c8 fa0dc 17a43 bbde8"
+   ],
+   ["flight full at 24.7 s, 740x360 balanced clean",2386,"51c31 bc76e 55c34 15798 8300a"],
+   [
+    "impact of flight wander 10, 1280x800 full weak",
+    15871,
+    "a3481 15d08 93c4f 91b3a 0e6d2 ea47b 2e359 037b4 c0cc3 3554e 6dbc2 c0080 d29f0 2994f 29b13 395a6 752b6 9c7c4 c8c09 aa2d0 5e698 06839 cadf1 2d9db f0d83 f5157 08bd3 75b26 eb71b 63a6c 0b5b2 4223c"
+   ],
+   [
+    "place 1, 360x740 eco stable",
+    9949,
+    "56fe8 0ecf0 23d11 4b497 e4879 ddec9 e7957 98896 ca2d1 c521e 16d1a 41747 5b908 f18d8 475d3 78f30 22bc0 702ed 9cd76 35e8d"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    18105,
+    "820de f4060 026e3 8752c bf8e0 02cad 03b16 12932 0a988 8c660 2e8c7 bfc53 a6b13 e8248 4c15c 1499f bec2c b3551 8a4ec 9379c 9460d 4a8b7 a52b4 6d83c 15dd9 2a096 014bb 33e81 a9ff1 bd360 46b2d d43df 024d7 4bb96 9a903 d2346 6be32"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    14170,
+    "8de0e 9c1a2 4637a 33b2a c028d 3ac84 f0eff 3ae9c 8793a 5bb47 cf7bf f395f 05106 add80 71515 b9912 247b8 0b4ec 8c316 1914a a6127 77556 1aeab 572fd 828c5 ad863 e4b69 7ab88 b10ea"
+   ]
+  ]
+ }
+}

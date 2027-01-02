@@ -1,0 +1,786 @@
+{
+ "1": {
+  "texts": {
+   "copy": {
+    "id": "05",
+    "name": "Follow the Leader",
+    "finish": "Leader tracked",
+    "routes": [2,2,2],
+    "height": 13,
+    "seconds": 75,
+    "range": 36.5,
+    "task": "Track the amber ship for 01:15. Stay within 36.5 m.",
+    "brief": "The leader flies at 17 to 22 km/h. Expect wide turns, a low bridge and a low roof.",
+    "tip": "Stay within 36.5 m for 01:15. If you fall behind, catch up within 6 seconds and finish in range. Red engines mean that the leader brakes."
+   },
+   "copyAtTopSpeed": {
+    "id": "05",
+    "name": "Follow the Leader",
+    "finish": "Leader tracked",
+    "routes": [2,2,2],
+    "height": 13,
+    "seconds": 75,
+    "range": 65,
+    "task": "Track the amber ship for 01:15. Stay within 65 m.",
+    "brief": "The leader flies at 31 to 40 km/h. Expect wide turns, a low bridge and a low roof.",
+    "tip": "Stay within 65 m for 01:15. If you fall behind, catch up within 6 seconds and finish in range. Red engines mean that the leader brakes."
+   },
+   "tips": {
+    "Arch strike": "Aim for the middle of the arch or climb over it.",
+    "Bridge strike": "Dive with the leader and aim below the lit edge.",
+    "Building strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Cable strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Cargo strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Colony collision": "Follow the amber trail between buildings. Leave room to bank.",
+    "Crane strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Escort strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Excessive tilt": "Follow the amber trail between buildings. Leave room to bank.",
+    "Fallen pillar strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Gate strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Glass wall strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Ground impact": "Add throttle as you bank to hold altitude.",
+    "Hard landing": "Follow the amber trail between buildings. Leave room to bank.",
+    "Hull destroyed": "Follow the amber trail between buildings. Leave room to bank.",
+    "Hull strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Leader escaped": "Stay within 36.5 m. Follow the amber trail around corners.",
+    "Leader strike": "Pitch back to brake. Leave room for the leader to turn.",
+    "Missed approach": "Follow the amber trail between buildings. Leave room to bank.",
+    "Missed exit": "Follow the amber trail between buildings. Leave room to bank.",
+    "Off pad": "Follow the amber trail between buildings. Leave room to bank.",
+    "Outpost collision": "Follow the amber trail between buildings. Leave room to bank.",
+    "Outside Pad 07": "Follow the amber trail between buildings. Leave room to bank.",
+    "Outside flight area": "Follow the amber trail between buildings. Leave room to bank.",
+    "Pillar strike": "Fly beside the railway, like the leader.",
+    "Pipe strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Radio tower strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Railway strike": "Fly beside the railway, like the leader.",
+    "Ram too slow": "Follow the amber trail between buildings. Leave room to bank.",
+    "Roof strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Ship strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Split rock strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Terrain impact": "Follow the amber trail between buildings. Leave room to bank.",
+    "Time expired": "Follow the amber trail between buildings. Leave room to bank.",
+    "Too much drift": "Follow the amber trail between buildings. Leave room to bank.",
+    "Tower strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Train strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Tree strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Tunnel strike": "Follow the amber trail between buildings. Leave room to bank.",
+    "Wreck strike": "Follow the amber trail between buildings. Leave room to bank."
+   },
+   "scores": {"kind":{"course":"courier","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.courier.1.80.1.route2"}
+  },
+  "ground": [
+   ["z -550 to -386",0,0,0,0,0,0],
+   ["z -386 to -222",0,0,0,0,0,0],
+   ["z -222 to -58",0,0,0,0,0,0],
+   ["z -58 to 106",0,0,0,0,0,0],
+   ["z 106 to 270",0,0,0,0,0,0],
+   ["z 270 to 434",0,0,0,0,0,0],
+   ["z 434 to 598",0,0,0,0,0,0],
+   ["z 598 to 762",0,0,0,0,0,0]
+  ],
+  "solids": [
+   ["z -550 to -419",{},"03cbc3a0"],
+   ["z -419 to -288",{},"03cbc3a0"],
+   ["z -288 to -156",{},"03cbc3a0"],
+   ["z -156 to -25",{"Building strike":104},"0a711d88"],
+   ["z -25 to 106",{"Building strike":199},"d317e8ed"],
+   ["z 106 to 237",{"Building strike":359},"5448509c"],
+   ["z 237 to 368",{"Building strike":207},"60f6b244"],
+   ["z 368 to 500",{"Building strike":403},"ad2b8554"],
+   ["z 500 to 631",{"Building strike":304},"085249b2"],
+   ["z 631 to 762",{"Building strike":234},"9d31e327"]
+  ],
+  "flights": [
+   {
+    "name": "full",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 18000,
+    "sticks": "00dwl0dwit0odwi3dwim0odwbadwif0odw8mdwic0odw99dwic0odwaedwic0odwbldwic0odwcndwic0odwecdwic0odweudwic0odwf2dwic0odwf4dwic0odwf3dwic0odwf0dwic0odwevdwic0odwerdwid0odweodwid0odweldwid0odweidwid0odwefdwid0odweedwid0odwecdwic0odwecdwid1cdwebdwid1cdwecdwid0odwebdwic0odwebdwid0odwecdwid1cdwebdwid1cdwebdwic0odwebdwid0odwecdwid1cdwebdwid1cdwebdxic0odwebdzid0odwebe1id0odwebe3id0odwebe6id0odwebeaid0odweceeic0odhebeiid0odhebelid0odhebepid0odhebesid0odgebevid0odgebexic0odgdhezid0oefebf2id0oeoecf3id0of0ecf5id0ofbedf6id0ofgedf7id0offedf7id0of8edf7ie0oexebf7ie0oemdff7ie0oeddef8ie0oddddf8ie0odadcf8ie0odadcf7id0odbdcf7ie0odcdcf6ie0odcddf5id0odcdef5id0odedef4ie0odfdef3ie0odfdff2id0odfdff1ie0odgdff0id0odgdfezid0odfdgeyie0odfdgexie0odfdgewid1cdedgevie0odedgeuid0odfdgetid0odedgesie0odedgerid0odedgeqid0odedgepid0odedheoie0odedhenid0odedhemid1cdedgelie0odedhekid0odedhejid0odedheiid0odedgehie0oddebegid0oddebefid0oddebeeid0odeebedid0odeebecid0oddebebie0oddeceaid0oddebe9id0oddebe8id0odeebe7id0oddebe5id0oddece3id0oddebe1id0oddebdyid0odcebdwie0odcebdtid0odcebdqid0odcebdnid0odcecdjid0odbebdfid0odbdhdcid0odbdhd8id0odbdhd5id0odbdhd3id0odbdgd1id0odbdhczid0odbdgcyid0odbdhcwid0odbdhcvid0odbdgcuid0odbdhctid0odbdhcsid0odbdgcqid0odbdgcpid0odadhcpid0odadgcoid0odadgcnid0odbdgcmid0odadgclid0odadgckid0odbdgckid0odadgcjid0odadgciie0odbdgciid0odadgciid0odadfcjid1cd9dfclid0od9dfcmid0odadfcnid0odadfcoid0odadecqid0od9decsid0odadectid0odadecvid0odadecwid0odadecyid0odbded0id0odhded1id0oemdfd3ic0oexdgd5ia0of8ebd7i90ofeecd9i70ofdecdbi60of6ecddi60oewebdfi50oeldhdgi50oebdgdhi50odcdfdhi50od9dfdhi50od9dfdhi60odadgdhi60odbdgdgi60odddgdgi60odedhdgi60odfdhdgi70odgdhdgi70odhebdgi70oebebdgi80oececdgi80oececdhi80oececdhi90oebecdhi90oebecdhia1cececdgia0oebecdhib1cececdhic0oebecdhic0oebecdhid1cebecdhie0oebebdhie0oebebdhif1cebdhdhig1cebdgdhih20ebdfdhii0oebdgdhii0oecdfdhii0oebdfdhij0oebdgdhij1cebdgdhii0odhebdhih0odhecdhif0odhecdhie0odheddhid0odhecdhid0odgecdhid0odhecdhid0odhebdhid0oebebdhid1cebebdgid0oebebdfid0oebebdeid0oebdhdcic0oecdhdaid0oebdhd8id0oebdhd6id0oecdhd4ic0oecdgd1id0oecdhczid0oecdhcxid0oecdhcuid0oecdhcsic0oecdhcqid0oecdhcoid0odedhcmid0od2ecckid0ocoeccjid0ocdeechid0oc7eechie0oc9eechie0ochedcgie0ocsebcgif0od4dfcgif0odeddcgie0oefdccgif0oeidbcgif0oeidacgie1cehdbchif0oegdcciie0oefdcciif0oeeddcjie0oedddckie0oecdeclif0oecdfcmie0oecdfcnie0oeddecoie0oeddfcpif0oeddfcpie0oecdfcqie0oecdgcrie0oecdgcsie0oeddfctie0oeddgctie0oeedgcuif0oeedgcvie0oecdfcwie0oeddgcwie0oeddgcxie0oeddgcyie0oeedgczie0oeddgczie0oecdgd0ie0oeddhd1ie0oeedhd2ie0oeedgd2ie0oeddgd3ie0oeddhd3ie0oecdhd4ie0oeddhd5ie0oeedgd6ie0oeedhd6ie0oeddgd7ie0oecdhd7ie0oeddhd8ie0oeedhd9ie0oeddhd9ie0oecdhdaie0oeddhdaid0oeddgdbie0oeddhdcie0oeddhdcid0oeddhddie0oeedhdeid0oeedhdeie0oeddhdfie0oedebdfid0oeddhdgie0oedebdhid0oedebdhie0oedebdiie0oeeebdjid0oeeebdjie0oedecdkid0oeeebdmie0oedebdnid0oeeebdoie0oeeecdqid0oeeebdsie0oeeebduie0oedebdwid0oeedhdyid0oefdhe0ie0oefdhe3ie0oeedhe5id0oefdhe8id0oefdhebie0oegdheeid0oefdgehie0oefdhekid0oefdhemid0oegdhenie0oegdhepie0oefdheqid0oefdherid0oefdhesid0oegdgetie0oegdheuid0oefdhevid0oefdgewie0oegdhexid0oegdheyid0oegdgezie0oegdhf0id0oegdgf1id1cehdhf2id0oehdgf3ie0oehdhf4id0oegdgf5id0oehdgf6id0oehdgf7id0oehdgf8id0oeidgf9id1ceidgfaid0oejdgfbid0oeidgfcid0oeidgfdid0oejdffdid0oejdffeid0oeidffeid1cejdfffid1cejdffgid0oekdefgid0oejdefhid0oejdffhid0oejdefiid1cejdcfjid0oejd7fjid0oehcyfjic0oegcnfjic0oegcefjic0oegc8fkic0oeecafkic0oecckfjic0odfd0fjic0oddeffjic0odceyfiic0odcfafiic0oddfefhic0oddfbfhic0oddf2fgid0odfesffid0odgeifeic0oecdffeid0oeedbfdid0oeed9fcic0oedd7fbid0oecd8faic0odhd9faic0oecdaf9id0oecdcf8id0odhdcf7ic0odfddf6ic0odfdef6id0odgdff5ic0odhdff4id0odgdff3ic0odedff3ic0odedff2id0odfdff1ic0odgdgf0ic0odfdgezid0odedgezic0odfdgeyid0odgdgexic0odfdfewic0odedgevic0odfdgevid0odgdgeuic0odfdgetid0odedhesic0odfdgesic0odgdheric0odfdgeqid0odedheqic0odfdgepic0odgdheoid0odfdheoic0odfdgenic0odfdgenid0odfebemic0odfdhelic1cdgdhekid0odfdhejic0odfdgejic0odgdheiid0odfdheiic0odfdhehic0odfdhegic0odfdhegid0odfdhefic0odgdhefic0odfdgeeid0odfdheeic0odfebedic0odfebedid0odfebecic0odfebebic0odgebebic0odfebeaid0odfece9ic0odfebe9ic0odfebe8id0odeebe6ic0odfebe5ic0odfebe4id0odeebe2ic0odeebe1ic0odfebdzid0odeecdxic0odeebdvic0odfdhdtid0odedhdqic0odedhdoid0odedhdlic0odddgdiic0odddhdfid0odedhdcic0odddhdaic0odddhd8id0odddhd6ic0odedhd4id0odddhd3ic0odddgd2ic0odedgd1id0odddhd0id0oddebczic0odedhcyic0odedhcxid0odddhcwid0odcdhcvic0odddgcvid0odddhcuic0odcdgctid0odcdgcsic0odedhcrid0odddhcrid0odcdgcqic0odbdgcpid0odddgcoid0odcdhcnic0odbdgcmid0odbdgclid0odcdgckid0odcdgckic0odadgcjid0odadgciid0odcdgchid0odcdgcgid0odbdgcgid0odadfcfid0odadfceid0odbdgcdid0odbdfcdid1cd9dfceid0od9dfcfid0odadfcgid0odbdfchid0odbdecjid0odbdeckid0od9decmid0odadecoid0odbdecqid0odbdectid0odaddcvie0odbddcxie0odaddczid0oddebd1id0oeield3ie0oetewd5id0of4f6d7ie0ofbfdd8ie0ofcffd9ie0of7fad9ie0oeyeydaie0oeneddbie0oeeczdcie0odfckddie0odcccdeie0odaccdfid0odbcjdgid0odccsdgid0oddd3dgid0odedcdgid0odfecdgid0odgegdgid0odgehdhid0oebehdhid0oecehdgid0oecegdgid0oebeedhid1ceceddgid0oebecdhid0oebebdhic0oecdhdhid0oebdhdgid0oebdhdhid0oebdhdhic0oecdgdhid0oebdhdhid1cebdgdhid0oebdhdhic0oebdhdgid0oebdhdhid20ebdhdhic0oebdhdhid3cebdhdhic0oebdgdhid0oebdhdhid0oebebdhid20ebebdhic0oebebdhid0oebecdhid0oebebdhid0oecebdhid0oebebdhid0odhebdhic0odhdhdhid0odhebdhid20dgebdhid0odhdhdhic0odhdhdhid3cebdddhic0oebd3dhic0oeccsdhid0oeccjdhic0oeccddhic1cecckdhid0oeccydhid0oeceddhie0odhewdhig0odgfadhih0odgffdhii0odffddhii0odgf6dhij0odgewdhij0odhemdhij0oebeedhij0oebdedhij0oecdcdhij0oebdbdhii0oebdadhii0oebdbdhii0oebdcdhii0oebdedhii0oebdfdhii0oebdhdhii0oebebdhii0oebecdhih20ececdhih0oebeddhig0odhecdhig0odheddhig0odheddhif0odgeddhif0odheddhif0odheddhie0odhecdhie0odheddhie0odheddhid0odhecdhid0odgeddhid0odheddhic0odhecdhic0oebecdhic1cebecdhib1cebecdhia0oebebdhia0oebdhdhia0oebdhdhi91cebdhdhi80oebdgdhi820ecdgdhi80oebdgdhi80oebdfdhi80odhdfdhi90odhdedhia0odhdfdhib0odhdfdhic0odhdgdhic1cdhdhdhid0odhebdhid0odhecdhid0odhecdhic0odhebdhid0odgebdhic0odhebdhid1cebebdhic0oebebdhid0oebecdhid0oebebdhic0oebdhdhid0oebebdhic0oecdhdhid0oebdhdhid0oebdhdhic0odhdhdhid0odhdhdhic0odhdhdhid1cdhdhdhic0odhdgdhid0odhdhdhic0odhecdhid0odgegdhid0odheqdhid0odgf1dhid0odgfadhid0odgffdhid0odgfedhie0odgf8dhie0odgeydhif0odhepdhif0odhehdhif0odhecdhif0odhdedhif20dhdfdhif0odhdhdhif0odhdgdhif0odhdbdhif0odhd1dhie0oebcsdhie0oecckdhie0oecchdhie0oeccjdhid0oebcrdhid0oebd1dhid0oebdadhid0oebecdhid0oebegdhid0oeceidhid0oebeidhie0odheidhid0odhehdhid0odhefdhie0odheedhid0odheddhid0odgecdhie0odhecdhid0odhdhdhid1cdhdgdhie0oebdhdhid0oebdgdhid0oebdhdhie0oebdhdhid1cebdgdhid0oebdhdhie0oebdhdhid20ebdhdhie0oebdhdhid0oebdgdhid0oebdhdhid0oecdhdhie0oebebdhid0odhdhdhid0odhdhdhie0odhebdgid1cdhebdfid0odhebdeie0odhebddid0odhdhdbid0odhdedaid0odhd6d8id0oebcvd7id0oeccmd5id0oecced3id0oeccdd1id0oecchczic0oeccpcxic0oeccycvic0odfd7cuic0od8eccsic0oczeocqic0ocqf0cpic0oclfacnic0oclfgcmic0ocqfhcmic0ocyfbclic0od8f0cmic0odfepcmid0oedeecmid0oefdccmic0oegd8cmid0oefd6cmic0oeed6cnic",
+    "rows": [
+     [2,0,7.329,11.443,7.329,10.495,19.433,"in range"],
+     [4,0,7.326,22.173,7.326,10.451,19.255,"in range"],
+     [6,0.06,7.327,32.862,7.327,10.414,19.221,"in range"],
+     [8,2.356,7.404,43.267,7.404,10.435,19.235,"in range"],
+     [10,6.726,7.561,53.006,7.561,10.446,19.226,"in range"],
+     [12,11.583,7.742,62.519,7.742,10.437,19.239,"in range"],
+     [14,15.489,7.883,72.45,7.883,10.409,19.237,"in range"],
+     [16,16.799,7.917,83.02,7.917,10.433,19.236,"in range"],
+     [18,16.807,6.619,93.613,6.619,10.441,19.226,"in range"],
+     [20,16.813,5.14,104.189,5.14,10.449,19.247,"in range"],
+     [22,16.814,5.066,114.875,5.066,10.44,19.242,"in range"],
+     [24,16.513,5.098,125.548,5.098,10.414,19.24,"in range"],
+     [26,13.192,5.363,135.669,5.363,10.431,19.226,"in range"],
+     [28,7.739,5.831,144.83,5.831,10.445,19.233,"in range"],
+     [30,1.466,6.384,153.462,6.384,10.446,19.231,"in range"],
+     [32,-4.778,6.916,162.118,6.916,10.437,19.236,"in range"],
+     [34,-10.084,7.362,171.368,7.362,10.405,19.232,"in range"],
+     [36,-13.018,7.611,181.593,7.611,9.487,19.165,"in range"],
+     [38,-12.238,7.603,191.255,7.603,9.32,17.225,"in range"],
+     [40,-8.517,7.458,200.036,7.458,9.336,17.198,"in range"],
+     [42,-3.306,7.259,208.037,7.259,9.347,17.207,"in range"],
+     [44,2.405,7.044,215.701,7.044,9.348,17.209,"in range"],
+     [46,7.936,6.84,223.498,6.84,9.336,17.212,"in range"],
+     [48,12.443,6.68,231.915,6.68,9.304,17.213,"in range"],
+     [50,14.613,6.596,241.183,6.596,10.105,17.217,"in range"],
+     [52,14.654,6.585,251.54,6.585,10.435,19.246,"in range"],
+     [54,14.666,6.6,262.217,6.6,10.446,19.234,"in range"],
+     [56,14.666,6.603,272.903,6.603,10.293,19.234,"in range"],
+     [58,14.667,6.602,283.447,6.602,9.303,17.5,"in range"],
+     [60,14.666,7.585,292.907,7.585,9.353,17.233,"in range"],
+     [62,14.666,9.178,302.337,9.178,9.344,17.219,"in range"],
+     [64,14.666,9.571,311.888,9.571,9.347,17.212,"in range"],
+     [66,14.666,9.569,321.449,9.569,10.202,17.216,"in range"],
+     [68,14.667,9.577,331.891,9.577,12.108,21.729,"in range"],
+     [70,14.669,9.558,344.284,9.558,12.09,22.226,"in range"],
+     [72,14.669,9.555,356.651,9.555,11.69,22.272,"in range"],
+     [74,14.646,9.557,368.622,9.557,10.377,19.255,"in range"],
+     [75,14.172,9.527,373.883,9.527,10.443,19.249,"in range"]
+    ],
+    "result": "complete",
+    "score": 75,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 2270,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,43.919,26.821,43.919,33.232,99.823,"in range"],
+     [4,0,90.754,59.063,90.754,77.758,103.102,"lost for 0.5 s"],
+     [6,0,138.306,91,138.306,126.052,103.085,"lost for 2.5 s"],
+     [8,0,185.949,122.759,185.949,175.302,103.05,"lost for 4.5 s"],
+     [9.458,0,220.709,145.871,220.709,211.572,103.039,"lost for 6.0 s"]
+    ],
+    "result": "Leader escaped",
+    "score": 9.458,
+    "points": 0,
+    "tip": "Stay within 65 m. Follow the amber trail around corners.",
+    "wreck": null
+   },
+   {
+    "name": "wander 1",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 740,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1celcadwki1cedctdwkj1cdedcdwkn1cdbegdwkr1cdcejdwkx1cdceldwl21cdceldwl71cddeldwlc1cdeekdwlg1coghkdwnl",
+    "rows": [
+     [2,-8.378,10.023,21.641,10.023,13.62,63.998,"in range"],
+     [3.083,"contact 1 Building strike, hull 0"],
+     [3.083,-15.207,11.167,40.397,11.167,28.138,69.162,"in range"]
+    ],
+    "result": "Building strike",
+    "score": 1.083,
+    "points": 0,
+    "tip": "Follow the amber trail between buildings. Leave room to bank.",
+    "wreck": [-13.047,4.941,35.05]
+   },
+   {
+    "name": "wander 2",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "pad",
+    "steps": 3377,
+    "sticks": "0093o2dwnu1cb1ksdwn81cevbmdwmi1cffa2dwm81cezb5dwm31celc4dwlz1cegchdwlx1cefcmdwlw1cedcsdwlv1cecczdwlu1cecd3dwlt1cebd5dwls1cebd9dwls1cebdadwls1cecdddwlr1coa7pdwnj1cn68udwlv1cf0bxdwkk1c8recdwk11c98emdwjs1cacexdwjo1cb5f4dwjl1cbof3dwjk1cc4f0dwji1ccheudwji1ccserdwjh1cd1endwjh1cd7ekdwjg1cdaehdwjg1cdcefdwjg1c3jkgdwkq1c5vizdwk61chgbsdwjg1cjja4dwje1ci7b6dwjg1cglcgdwjd1cfqcxdwjb1cfcd0dwj91cf3d4dwj71cevd6dwj61ceod9dwj41cekdbdwj41cegdddwj31cefdddwj31ceedfdwj21cel61dwjs1cdfbudwj31cdggpdwiu1ceeg6dwir1cedfedwiq1cedf4dwiq1ccvgydwih1cd4gwdwip1cbmlrdwkl1cecfkdwk41cfa9tdwjt1cf5a6dwjl1cesb9dwje1cc1izdwju1cehcsdwjm1c4b8vdwlu1c8zawdwle1chhcsdwkw1ch7g5dwks1cf2j8dwm01cfcdedwlf1cfob0dwl31cd1d4dwl21cbxg4dwlj1cf9ccdwl61cc6fzdwlu",
+    "rows": [
+     [0.017,"on the ground false"],
+     [2,-6.9,5.01,28.197,5.01,13.365,81.776,"in range"],
+     [4,-10.03,9.758,71.315,9.758,43.123,63.001,"in range"],
+     [6,14.401,10.419,95.57,10.419,49.291,62.334,"in range"],
+     [8,25.618,5.9,126.605,5.9,64.374,66.177,"in range"],
+     [10,28.987,0.208,161.727,0.208,80.423,56.225,"lost for 1.9 s"],
+     [10.063,"contact 1 Ground impact, on the ground true"],
+     [10.067,"on the ground false"],
+     [10.396,"on the ground true"],
+     [10.604,"on the ground false"],
+     [11.413,"contact 2 Ground impact, on the ground true"],
+     [11.483,"on the ground false"],
+     [12,29.578,0.155,177.553,0.155,77.634,32.256,"lost for 3.9 s"],
+     [12.592,"contact 3 Ground impact, on the ground true"],
+     [12.771,"on the ground false"],
+     [13.383,"contact 4 Ground impact, on the ground true"],
+     [13.454,"on the ground false"],
+     [13.496,"on the ground true"],
+     [13.504,"on the ground false"],
+     [13.529,"on the ground true"],
+     [13.538,"on the ground false"],
+     [13.575,"on the ground true"],
+     [13.583,"on the ground false"],
+     [13.596,"on the ground true"],
+     [13.6,"on the ground false"],
+     [13.904,"on the ground true"],
+     [14,20.612,0.14,192.366,0.14,74.322,14.876,"lost for 5.9 s"],
+     [14.013,"on the ground false"],
+     [14.071,20.398,0.141,192.598,0.141,73.964,18.178,"lost for 6.0 s"]
+    ],
+    "result": "Leader escaped",
+    "score": 11.071,
+    "points": 0,
+    "tip": "Stay within 65 m. Follow the amber trail around corners.",
+    "wreck": null
+   },
+   {
+    "name": "wander 7",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 2029,
+    "sticks": "00k1n4dwlj1cgtisdwkz1cc1ardwkg1cbra9dwk61ccgb9dwjy1ccxc0dwjs1cd4c9dwjn1cd6cgdwjk1cdacmdwjh1cdccudwjf1cddcydwjd1cded3dwjc1cdgd6dwjb1cdgd9dwja1cdgdbdwj91c7iladwh21cebaddwhj1chi9adwhs1cgbbgdwhw1cevd1dwi01cegdbdwi31cehd8dwi71ceidbdwi91cegdddwia1ceededwib1ceddgdwic1ceddgdwid1cecdhdwid1cecdgdwie1cececdwie1c7ckqdwks1cc0gudwko1cggbydwkl1cg4cddwkk1cf8ehdwkl1cesevdwkp1cemevdwkv1ceieudwl11cegesdwl71ceeeqdwld1cedepdwli1cebendwln1cecemdwlr",
+    "rows": [
+     [2,6.894,11.599,15.691,11.599,9.253,48.117,"in range"],
+     [4,16.156,14.386,40.911,14.386,25.904,47.32,"in range"],
+     [6,22.027,10.193,65.999,10.193,40.067,46.86,"lost for 0.5 s"],
+     [8,21.341,9.361,99.316,9.361,59.454,67.979,"lost for 2.5 s"],
+     [8.454,"contact 1 Bridge strike, hull 0"],
+     [8.454,20.551,9.45,107.932,9.45,65.035,69.095,"lost for 2.9 s"]
+    ],
+    "result": "Bridge strike",
+    "score": 6.454,
+    "points": 0,
+    "tip": "Dive with the leader and aim below the lit edge.",
+    "wreck": [21.424,3.226,102.288]
+   }
+  ],
+  "drawings": [
+   [
+    "flight full at 3.0 s, 360x740 balanced clean",
+    10326,
+    "f5ddb ea6aa 68beb c5785 7a71b 51ab1 e6d31 27ea5 0fdc3 61f05 a1c46 bb7b4 7f443 eba54 bc908 ae1f5 858ba a3765 3021a 280f6 0081e"
+   ],
+   [
+    "flight full at 18.8 s, 740x360 full weak",
+    16433,
+    "487c3 df483 f5905 cfffb 497df 9b5d2 1cbbc c09d0 14973 2172f 03b75 7df4d 35f8e bf0b4 52574 d6b97 d0cdd d0416 c170b 21cdc fbd91 cf249 a4eb3 cce76 9796c 73c0d e53d2 72a9d 42af6 84db0 5cb43 3a0d0 db70e"
+   ],
+   [
+    "flight full at 37.5 s, 1280x800 eco stable",
+    7187,
+    "ac23d 270cb ff8fd 061d8 82247 98d5c 81433 dba22 380fd 68194 f2805 d347e 9f655 ae148 28508"
+   ],
+   [
+    "flight full at 56.3 s, 360x740 full clean",
+    11077,
+    "c86b8 ce067 35cb8 2e046 5132e c288e 4fbbe 95d6f a91a5 9f79a 0a172 8a29f ad5b5 f8096 bcc04 af82f 369e9 d2cd9 f8c57 0c496 fb2eb 0f636 7001a"
+   ],
+   [
+    "flight full at 75.0 s, 740x360 balanced clean",
+    15489,
+    "a9c7f 69758 9eb09 50225 1bc5f a7372 9831e 887ee 303d9 beb8f 2f168 28ec7 b0ec1 5e4da 5c4b6 216e9 47869 af505 897d4 2aef9 1e135 9e01f 04a34 1f40c 7130f d86e9 1ebdb 9f91b 82340 5d72f 8cb83"
+   ],
+   [
+    "impact of flight wander 1, 1280x800 full weak",
+    13964,
+    "fa7a0 85510 f7281 ab610 ad1b7 5c405 be594 5ed8a 68b0d 75e6d e6f39 d6aa7 1c176 f92ff 3ad02 1c2b1 976ad de230 1b5c6 883cb 0b6b3 71285 73dca a4a01 d36e8 21749 f23b6 6ec49"
+   ],
+   ["place 1, 360x740 eco stable",6414,"5908d e4699 9a7fc d0655 777a3 d5c2e f25cc 12201 e900e 0641c 96f9a 66128 2b135"],
+   [
+    "place 2, 740x360 full clean",
+    11779,
+    "406f0 d2f55 45a09 60029 c2896 a5a85 cd8ff a0a83 48fd3 24380 eb6d5 8aaee 8f077 bcc79 e1908 8f46f 0065e 823cc 318af 800e0 312b6 80b85 daa08 273b8"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    9658,
+    "ccc09 f972e dbb01 1ba32 aa3aa d289a 1cb06 cfa56 bcabf 21442 99655 5e7d4 41032 88c7b 76420 b76ad c0adf 3db34 fa9ec 482c6"
+   ]
+  ]
+ },
+ "2": {
+  "texts": {
+   "copy": {
+    "id": "05",
+    "name": "Follow the Leader",
+    "finish": "Leader tracked",
+    "routes": [2,2,2],
+    "height": 13,
+    "seconds": 85,
+    "range": 27,
+    "task": "Track the amber ship for 01:25. Stay within 27 m.",
+    "brief": "The leader flies at 20 to 32 km/h. Expect a bridge, a roof, a circle around a tower and a raised railway.",
+    "tip": "Stay within 27 m for 01:25. If you fall behind, catch up within 4 seconds and finish in range. Red engines mean that the leader brakes."
+   },
+   "copyAtTopSpeed": {
+    "id": "05",
+    "name": "Follow the Leader",
+    "finish": "Leader tracked",
+    "routes": [2,2,2],
+    "height": 13,
+    "seconds": 85,
+    "range": 48,
+    "task": "Track the amber ship for 01:25. Stay within 48 m.",
+    "brief": "The leader flies at 36 to 58 km/h. Expect a bridge, a roof, a circle around a tower and a raised railway.",
+    "tip": "Stay within 48 m for 01:25. If you fall behind, catch up within 4 seconds and finish in range. Red engines mean that the leader brakes."
+   },
+   "tips": {"Leader escaped":"Stay within 27 m. Follow the amber trail around corners."},
+   "scores": {"kind":{"course":"courier","level":2,"topSpeed":80,"speed":1},"key":"vector.scores.courier.2.80.1.route2"}
+  },
+  "ground": [
+   ["z -550 to -371",0,0,0,0,0,0],
+   ["z -371 to -191",0,0,0,0,0,0],
+   ["z -191 to -12",0,0,0,0,0,0],
+   ["z -12 to 168",0,0,0,0,0,0],
+   ["z 168 to 347",0,0,0,0,0,0],
+   ["z 347 to 526",0,0,0,0,0,0],
+   ["z 526 to 706",0,0,0,0,0,0],
+   ["z 706 to 885",0,0,0,0,0,0]
+  ],
+  "solids": [
+   ["z -550 to -406",{},"03cbc3a0"],
+   ["z -406 to -263",{},"03cbc3a0"],
+   ["z -263 to -119",{},"03cbc3a0"],
+   ["z -119 to 24",{"Building strike":142,"Leader strike":5},"1c2299df"],
+   ["z 24 to 168",{"Building strike":316},"4e58244d"],
+   ["z 168 to 311",{"Building strike":486,"Bridge strike":3},"31a99862"],
+   ["z 311 to 455",{"Building strike":221},"b93778d7"],
+   ["z 455 to 598",{"Building strike":417,"Pillar strike":3},"2f9330b4"],
+   ["z 598 to 742",{"Building strike":405},"63ce737e"],
+   ["z 742 to 885",{"Building strike":305},"2c3735af"]
+  ],
+  "flights": [
+   {
+    "name": "full",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 20400,
+    "sticks": "00dwngdwn30odwmddwmc0odwk0dwl90odwfjdwk50odwa9dwju0odw8ldwjn0odw7ydwjh0odw7wdwjb0odw88dwj40odw8tdwiy0odw9kdwis0odwaedwio0odwbadwil0odwc3dwij0odwctdwij0odwdfdwij0odwepdwij0odwewdwij0odwf0dwij0odwf1dwik0odwf0dwik0odweydwil0odwexdwil0odweudwim0odwerdwim0odwepdwim0odwemdwim0odweldwim0odwejdwin0odweidxin0odwehe0in0odwege4in0odwefeain0odwefeiin0odheeeqin0odheeeyin0odgedf6in0odfedfdin0odeedfjin0oeuedfpin0og0eeftio0oh3ehfsip0ohwelfnis0oiaenfdiw0oi3ekf0j00ohedgeqj20ogdd3elj30of7ctemj20odbcmesj20ocockf1j10occclfaiz0oc7cnfhiy0oc8crflix0ocbcwfnix0ocfd0fniw0ocid4fliv0ockd8fjiu0ocndcffit0ocodffcit0ocpecf9is0ocpedf5is0ocqeef2ir0ocqefezir0ocrefevir0ocregesir0ocqegepiq0ocqefeliq0ocqegeiiq0ocpegefiq0ocpegebiq0ocoefe8iq0ocnefe4iq0ocmefdzip0ockefdtip0ocjeedmiq0ocgeedeiq0oceedd6ip0occeccyiq0ocaebcsiq0oc8dhcmiq0oc7dgcgiq0oc5decciq0oc2ddc8iq0oc0dcc4iq0obzdbc3ir0obyd9c3ir0obxd8c4is0obwd5c7is0obsd2c9it0obtczccit0obwcvcfiu0obxcsciiu0obwcocliv0oc0cmcniv0ocpctcqis0oewd6cqim0og6ejcpid0ohcf2cmi40oi7fecjhw0oidfccfhs0ohxf2cchp0ogyekceho0ofod8cjhn0oedcwcqhn0ocqcscxho0ochctd4ho0ochcvd9hp0ocmczdchr0octd3ddhs0od0d6dfhu0od7dadfhw0odddedfhy0odhdgdgi10oedecdgi30oeeeddgi60oeeeddgi80oeeeddgib0oededdgie0oedecdhih0oecdhdhik0oecdfdgim0oecdddhip0oecdcdhis0oecdadhiv0oecd8dhiy0oecd7dhj10oecd5dhj30oecd4dhj60oebd2dgj80oebd1dhja0oecd2dhjb0oebd7dhja0odhdfdhj70odgejdhj30odgetdhix0odgeydhis0odgeydhip0odgevdhio0odhepdhin0oebeidhin0oebeddhin0oecdgdhin0oebdfdhin1cecdedhin0oebdedhin0oebdfdhin1cebdgdhin1cdhdhdhin2odhdgdhin0oebd5dhin0oecc6dhil0oeeazdhij0oeg9wdhih0oeh94dhig0oeh92dhij0oega2dhio0oeec1dhiu0odhfqdhj00odeh8dhj70oddhqdhjd0odehhdhjh0odegvdhjk0odfg1dhjl0odgf6dijl0oebegdijk0oecd6dijj0oecczdiji0oebczdijh0oebd1dijf0oebd5dije0oebdadijd0oebdfdijc0oebefdija0oebejdij90oebemdij80oebepdij70odherdij70odhetdij50odgeudij41cdhevdij20odgewdij10odhewdij00odgexdiiz0odgexdiiy0odheydiiw0odgezdiiv0odgf0diit0odhf1diis0odgf2diiq0odgf3diin0odgf2diil0odgf3diij0odhf3diig0odgf3dhid0odgf2dhib0odgezdhi70odgewdhi40odgetdhi00odgendhhx0odhegdhht0odhdbdhhq0oebcrdhho0oecc3dhhq0oedbodhhv0oeebjdhi10oeebpdhi80oedc3dhic0oeccjdhif0oebd0dhig0oebdddhih0odhehdhih0odheldhih0odgemdhih0odgeldhih0odhekdhih0odheidhii0odhehdhii0odgefdhih0odheedgih0odhecddii0oebecd9ii0oebecd5ih0oecdhczih0oecdgcuii0oecdgcpih0oeddgcjii0oeedhceih0odgdhc9ih0ocuedc4ih0obwehc0ig0oayembzig0oa7esc0if0o9veuc3ig0oa4eqc7ih0oaqehcbih0obnd9ccih0ococxcbih0oehcoc8ig0of0cjc4ig0of8cic1if0of9cjbzif0of8cmbzie0of6cpc0ie0of3ctc2ie0of0cyc4id0oeyd1c7id0oewd4c9id0oesd7cbic0oeqd9ceic0oerdbcgic0oerdcciic0oeqdeckic0oepdecmic0oemdfcoic0oemdfcqic0oeodfcric0oeodgctic0oeldgcuic0oejdgcwic0oekdgcxic0oendhczic0oeldgd0ib0oejdgd2ic0oejdhd3ic0oeldhd4ic0oekdhd5ic0oejdgd7ic0oeidgd8ic0oekdhd9ic0oekebdaic0oejebdbic0oejebddic0oekebdeic0oekebdfic0oejebdgic0oekebdhic0oekecdiic0oelebdkic0oekebdmic0oekebdoid0oemecdqid0oemebdtid0oemebdwid0oemebdzid0oeoebe3id0oepebe7id0oeoebebid0oepdhegid0oerdgekie0oesdgeoie0oeqdgerie0oeqdgeuie0oetdgexie0oevdgezie0oetdff2if0oesdgf4if0oeudff6if0oexdef8if0oexdefaig0oewdefcig0oewdefeig0oexdefhih0of1ddfjih0of3dcflii0of3dcfnii0of3dbfpij0of4dafsik0of6dafuik0of7d9fwil0of8d8fxil0of9d7fyim0of8d5fyin0of9d4fwio0of9d3ftip0ofbd2fqip0ofbd0fniq0ofbcyfjir0ofbcwfeis0of9cufait0of8csf6iu0oevcsf1iu0od3cxexit0oc1d4eviq0ob4dcevin0oaieeexil0oaeekf0ij0oaqemf2ii0obeekf3ii0oc9ejf1ii0od6egexih0oemefesih0oeweeenih0oezedejih0oexedefii0oetecedii0oeoecebih0oekdheaih0oegdheaih0oeddgeaii0oecdheaih0odgdheaih1cdfdgebii0odgdhebih1cdgdgebii0odgebebih0odgdhebih0odgdhecih0odhdhecii0odhdhebih1cdhdhebii0odhdhebih0odhdgebih0odgdhecih0odhdhebii0odhebebih0odhdhebih0odhdhebii0odhebebih1cdhebebii0odhebebih0odhebedih0odgebefih0odhebekii0odheceqih0odgdhewih0odgdhf3ii0odgdhfbih0odfdgfiih0odddhfqii0odcdhfyih0oepecg5ih0ofveggbii0oh1engfii0ohxewgfik0oief2gcio0oiaf1g6ir0ohqeqg1it0ogxddfyiv0og0cufziv0of7ceg4iv0oeoc4gciv0oegc0gkiv0oefbygqiv0oekbzgtiv0oepc1gviu0oeuc3gviu0oexc6gviu0of0c9guiu0of1ccgtiu0of2cdgtiu0of1cfgtiu0of2cfgtiu0of1cggsiu0of1cfgtiu0of1cggtiu0of1cfgtiu1cf2cfgtit0of1cfgtiu1cf1cfgtit0of1cfgtiu1cf1cfgtit0of1cegtiu1cf1cegtit0of1cegtiu0of1cfgtit0of1cegtiu0of1cfgtiu0of2cfgtit0of1cegtiu1cf1cegtit0of2cegtiu0of1cfgtiu0of1cfgsit0of1cegtiu0of2cegtit0of1cegtiu0of1cfgtiu0of1cegtit0of2cegtiu0of1cfgtiu0of1cegtit0of2cegtiu0of1cfgsit0of1cegtiu1cf1cegtit0of2cegtiu0of1cfgtit0of1cegtiu0of1cfgtiu0of1cegtit0of2cegtiu0of1cfgtiu0of1cegsit0of2cegtiu0of1cfgtit0of1cegtiu1cf2cegtit0of1cegtiu0of1cfgtit0of2cegtiu0of1cfgsiu0of1cegtit0of1cegtiu0of1cfgtit0of2cegtiu0of1cegtiu0of1cegtit0of1cegtiu0of1cfgtit0of2cegtiu0of1cfgsiu0of1cegtit0of2cegtiu0of1cfgtit0of1cegtiu1cf1cfgtit0of2cegtiu0of1cegtit0of1cegsiu0of2cfgtiu0of1cegtit0of1cegtiu0of1cegtit0of2cegtiu0of1cfgtiu0of1cfgtit0of1cegtiu0of1cegtit0of1cegsiu0of2cegtiu0of1cfgtit0of1cegtiu0of2cegtit0of1cegtiu0of1cfgtit0of1cegtiu0of1cfgtiu0of1cegtit0of2cegtiu0of1cfgtit0of1cegtiu1cf2cegtit0of1cegsiu0of1cfgsit0of1cegqiu0of1cfgoiu0of1cigliu0oewd0gjiu0oenewggix0oecfugfj00odbghggj60odbgogjjc0oeggfglji0oezfngljn0ofeddghjp0ofobxg7jo0ofsaxfujm0ofoacfhji0ofea7f9je0oewagf5ja0odfayf5j60ocwbmf8j30oclcbfcj10ocgcxffiz0oceddfiiy0ocfehfjix0ociemfjix0ockeofjix0ocneofhiw0ocqemffiw0ocselfciw0ocvekfaiv0ocxeif7iv0ocyegf4iv0oczegf1iv0od0efeziv0od0eeewiu0od1edeuiu0od0eceriu0od0ecepiu0od1edemiu0od0edekiu0od0edeiiu0oczecefiu0oczededit0ocyecebit0ocxede9it0ocxede6it0ocwede2it0ocweddyit0ocueddtit0ocsecdoit0ocrecdhit0ocpecdais0ocnecd4is0oclebcxis0ocjdhcsis0ochdhcnit0ocfdhciis0occdgceis0ocadfc9is0oc7dfc5is0oc5dec2it0oc2ddbyit0obzddbuis0obwdbbrit0obtdabqit0obrd8brit0obnd5btiu0obid3byiu0obgczc3iv0obgcucaiv0obhcpchiw0obecjcoiw0obccccvix0obncdd3iy0octd1d9ix0oflfbdaix0oh1gkd5iy0oi2hhcsj20oidhvc6ja0ohzhnbgjh0oh4h3aujo0og1gaamjs0oewffavjv0od6dhbfjw0ocrcec4ju0ocobjcqjq0ocrawd6jl0ocxandgjg0od3asdmja0od9b8doj60odfbwdpj30oeccmdqj00oedd7dpiz0oeeegdpiz0oeeeodpiz0oeeerdoiz0oeeerdoj00oedepdnj00oecendnj10oebeldnj10oebejdnj10oebegdmj10oebefdmj20oebeedmj20oebecdmj21cebdhdmj21cecdgdmj20oebdhdmj21cebdgdmj20odhdgdmj20odhdhdmj21cdhdhdmj10odhdgdmj20odhebdmj21cdhebdmj10odhdhdmj20odhebdmj21cdhebdmj10odhdhdmj220dhdhdmj10odhdgdmj20oebebdmj21cebebdmj10oebdhdmj20oebebdmj21cebecdmj20oebebdmj10oebdhdmj22oebdhdmj10oebdgdmj20oebebdmj21cecebdmj10oebdhdmj20odhebdmj21cdhebdmj10odhdhdmj20odhebdmj20odgebdmj20odhecdmj10odhdhdmj20oebd4dmj10oecc8dliz0oedb1dkiv0oee9zdiiq0oef92dfil0oef8rdbih0oef91d7ie0oed9nd2id0oecajcxic0oecbgcrib0oeccbclia0odbcvcgi90ocpeccbi90obzfic4i80obcgtbwi70oayhwboi70oazilbki90obiiqblid0oc9i9bpif0od2hdbuih0oejg6bxii0oesevbyij0oetcybzii0oercec0ii0oenc7c1ih0oejc6c4ih0oegcac6ig0oefcfc9if0oegclcbie0oehcrccie0oegcxceie0oegd2cgid0oehd6chid0oeid9ciid0oeidbckid0oejddclid0oejdfcmid0oekdfcoid0oeidfcpid0oeidgcqic0oejdfcric0oekdfcsid0oejdgcuid0oejdgcvic0oeidgcwic0oehdgcxid0oeidgcyid0oeidhczic0oeidgd0ic0oeidgd1id0oegdgd3id0oehdhd4ic0oeidgd4id0oejdhd5id0oehdhd6ic0oehdgd8id0oehdhd8id0oeidhd9ic0oeidgdaid0oehdhdbid0oehebdcid0oeiebddid0oeiebdeid0oeiebdfid0oehebdgid0oeiecdhid0oeiebdiid0oeiebdjid0oejebdkid0oejebdmid0oejebdnid0oejecdpid0oekebdrid0oekebduid0oelebdwid0oekdhdzie0oelebe2ie0oemdhe6ie0oendhe9ie0oendgedie0oemdgehie0oendhekie0oepdgenie0oepdgeqie0oepdgesif0oeodgeuif0oeodgevif0oeqdgexif0oerdfezif0oeqdff0if0oepdff2ig0oeqdff3ig0oeqdff4ig0oesdef6ig0oetdef7ih0oetdef9ih0oeudefaih0oeuddfcih0oeuddfdii0oevddfeii0oewdcfgii0oewdbfhij0oewdbfiij0oewdbfkij0oexdaflik0oeydafmik0oeyd9fnil0oezd9foil0oezd8foim0oezd7fmim0oezd6flim0oeyd6fiin0oeyd5ffio0oexd4fcio0oexd4f9io0oexd3f5ip0oewd2f1ip0oepdeeyip0od9f7euiq0ocigaesiq0obvh7esis0obghteuix0obehxf0j20obohgf8j70oc4ggffj90ocneufhj90od5c3fej70oedawf6j30oela9ewiz0oepa9eoiu0oepaoeiir0oembceeio0oejc5ecin0oegcwebim0oeedhebil0oecemebil0odherebil0odgetebim0odfesebim0odfepebim0odgenecin0odgekecin0odgeiecin0odgegebin0odheeecin0odhedebin0odhecebin0odhdhebin0odhdgebin0odgdhecin0odhdgebin0odhdgedin0odhdhegin0odhdhekin0odgdheqin0odgdgewin0odgdhf4in0odfdhfbin0odedhfiin0odddgfoin0odcdgfvin0oeuecg1in0og8efg5io0ohhemg3iq0oidesfviu0oisewfjiz0oikerf4j40ohteceqj70ogpd0ejj80ofeclekj70od9cberj60ocjc7f3j40oc7c8ffj30oc2cbfoj10oc2cgfuj00oc7clfxiz0ocbcsfxix0ocgcxfviw0ocjd3ftiv0ocmd7fpiu0ocpdbfmiu0ocsdffjit0ocsdhffit0ocuecfcis0ocvedfais0ocvedf7ir0ocxeef5ir0ocyedf2ir0ocyeef0ir0oczeeexir0od0edevir0od1edetiq0od1eceriq",
+    "rows": [
+     [2,0,13.2,26.299,13.2,18.702,48.023,"in range"],
+     [4,0.007,13.022,51.839,13.022,17.983,45.187,"in range"],
+     [6,6.435,13.542,75.665,13.542,18.096,45.071,"in range"],
+     [8,19.603,14.728,96.844,14.728,18.001,44.98,"in range"],
+     [10,25.792,15.104,120.695,15.104,18.071,44.975,"in range"],
+     [12,25.763,9.613,145.027,9.613,18.049,44.937,"in range"],
+     [14,25.779,6.968,169.76,6.968,18.127,44.884,"in range"],
+     [16,25.779,6.99,194.715,6.99,14.768,43.687,"in range"],
+     [18,25.773,11.612,214.269,11.612,14.536,36.039,"in range"],
+     [20,25.768,20.771,232.012,20.771,14.441,35.963,"in range"],
+     [22,25.769,23.029,251.82,23.029,14.461,35.996,"in range"],
+     [24,25.677,22.985,271.778,22.985,14.377,35.902,"in range"],
+     [26,18.415,21.579,290.118,21.579,14.459,36.009,"in range"],
+     [28,5.722,19.158,305.33,19.158,14.491,35.969,"in range"],
+     [30,-7.621,16.586,319.989,16.586,14.477,35.999,"in range"],
+     [32,-18.238,14.539,336.711,14.539,14.386,36.041,"in range"],
+     [34,-20.167,14.135,356.476,14.135,14.48,35.911,"in range"],
+     [36,-20.232,14.147,376.456,14.147,14.5,35.996,"in range"],
+     [38,-20.232,14.147,396.454,14.147,14.307,36.003,"in range"],
+     [40,-14.544,14.127,414.997,14.127,14.181,36.381,"in range"],
+     [42,3.887,14.097,420.584,14.097,14.107,36.048,"in range"],
+     [44,18.482,14.095,408.121,14.095,14.101,36.023,"in range"],
+     [46,15.873,14.095,389.113,14.095,14.097,36.014,"in range"],
+     [48,-1.531,14.094,381.044,14.094,14.093,36.009,"in range"],
+     [50,-17.718,14.094,391.33,14.094,14.465,36,"in range"],
+     [52,-17.669,14.507,412.071,14.507,18.073,46.044,"in range"],
+     [54,-2.993,16.876,432.092,16.876,18.087,44.81,"in range"],
+     [56,13.556,19.567,450.568,19.567,17.985,44.981,"in range"],
+     [58,22.535,21.01,473.374,21.01,21.969,46.329,"in range"],
+     [60,22.46,20.977,504.175,20.977,23.168,57.635,"in range"],
+     [62,22.481,21.006,536.149,21.006,23.194,57.597,"in range"],
+     [64,22.484,21.011,568.148,21.011,23.195,57.597,"in range"],
+     [66,22.484,21.009,600.141,21.009,18.569,57.327,"in range"],
+     [68,21.629,20.862,624.129,20.862,14.495,34.97,"in range"],
+     [70,13.527,19.394,642.302,19.394,14.485,36.021,"in range"],
+     [72,1.771,17.292,658.326,17.292,14.496,35.99,"in range"],
+     [74,-10.549,15.082,673.918,15.082,14.488,35.999,"in range"],
+     [76,-20.927,13.219,690.869,13.219,14.432,36.023,"in range"],
+     [78,-24.869,12.51,710.382,12.51,17.81,38.179,"in range"],
+     [80,-24.858,12.503,735.091,12.503,18.101,44.91,"in range"],
+     [82,-24.841,12.504,760.066,12.504,17.86,44.967,"in range"],
+     [84,-16.38,13.074,783.059,13.074,18.072,45.056,"in range"],
+     [85,-8.326,13.673,792.57,13.673,18.098,44.899,"in range"]
+    ],
+    "result": "complete",
+    "score": 85,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 1383,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,36.792,15.059,36.792,31.211,71.738,"lost for 0.2 s"],
+     [4,0,75.126,25.746,75.126,68.979,71.599,"lost for 2.2 s"],
+     [5.763,0,109.228,33.824,109.228,102.767,71.573,"lost for 4.0 s"]
+    ],
+    "result": "Leader escaped",
+    "score": 5.762,
+    "points": 0,
+    "tip": "Stay within 27 m. Follow the amber trail around corners.",
+    "wreck": null
+   },
+   {
+    "name": "wander 1",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 3364,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1cemc7dwkh1cekcddwkd1cehcldwka1ceectdwk81cedcydwk61cedd2dwk41cecd5dwk31cecd8dwk21cebdadwk21cojg7dwmt1cligadwl81caecsdwkk1c8tc0dwkl1cacctdwko1cbxeedwkm1cclegdwkl1ccseddwkl1cd0eddwkk1cd6eddwkk1cdaecdwkj1cdddhdwkj1cdfdhdwkj1cdfebdwkj1cdgebdwkj1c3c9ldwnk1c49aqdwm91cblcjdwl21cisd0dwkg1cifd8dwk41chbekdwjx1cgkevdwjs1cg3ewdwjp1cfnetdwjn1cfaepdwjl1cezemdwjk1c6kdedwko1cd6endwk81cetdfdwkh1ceydfdwkj1cobaydwin1cl9bqdwiu1cbln4dwl91cavibdwkm1cbqa4dwk11cdgf5dwkp1cdef1dwko1cd7dgdwkp1ccubwdwkc1cckatdwjw1ccmavdwjl1ccvbbdwjc1cd2brdwj61cd6c4dwj11cd9ccdwiy1c5fh8dwix1cbjdbdwiq1chtbmdwin1ch4c0dwin1cfscodwim1cf4czdwil1cewd3dwik1c8igmdwit1cctepdwir1cg5cqdwiq1cgkcgdwip",
+    "rows": [
+     [2,-8.415,15.728,21.741,15.728,9.016,65.001,"in range"],
+     [3.175,"contact 1 Building strike, hull 92"],
+     [4,-10.655,17.907,57.527,17.907,17.161,72.706,"in range"],
+     [6,13.536,17.242,92.763,17.242,25.7,78.751,"in range"],
+     [8,10.446,17.854,125.524,17.854,35.192,62.38,"in range"],
+     [8.063,"contact 2 Building strike, hull 67"],
+     [8.717,"contact 3 Building strike"],
+     [9.279,"contact 4 Building strike, hull 14"],
+     [9.933,"contact 5 Building strike"],
+     [10,9.291,17.352,143.859,17.352,34.24,4.057,"in range"],
+     [12,11.971,15.86,155.583,15.86,22.466,42.325,"in range"],
+     [13.342,"contact 6 Building strike, hull 9"],
+     [14,9.634,13.19,179.732,13.19,24.121,44.427,"in range"],
+     [14.013,"contact 7 Bridge strike"],
+     [14.017,"contact 8 Building strike, hull 0"],
+     [14.017,9.602,13.163,179.934,13.163,24.131,44.462,"in range"]
+    ],
+    "result": "Building strike",
+    "score": 12.017,
+    "points": 0,
+    "tip": "Follow the amber trail between buildings. Leave room to bank.",
+    "wreck": [10.272,7.782,176.566]
+   },
+   {
+    "name": "wander 3",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 2029,
+    "sticks": "0064l8dwib1cbtepdwid1chr9mdwif1ch3afdwie1cfobtdwib1ceychdwia1cercpdwia1ceocudwia1cekd0dwia1cehd5dwi91cegd8dwi91ceedadwi91cecdcdwi91cecdedwi92o8h3ndwmx1ca66mdwm21cenfjdwl61cfrhrdwki1cfehadwk11cevgrdwjq1cenggdwji1cekg6dwjd1cehfvdwj91cdc6rdwk61cddcrdwjr1ceeehdwjx1ceeeldwjx1cedefdwjy1cebecdwjy1cn96gdwn31cia9ndwmo1ca3g2dwm51ca0gudwlu1cb6fzdwlo1cc2f5dwll1cceeqdwlk1ccreodwlj1cd0emdwli1cd6ejdwli1cd9egdwli1cdceedwlh1cddeedwlh",
+    "rows": [
+     [2,-4.751,8.609,19.516,8.609,26.293,43.044,"in range"],
+     [4,-13.557,6.026,35.015,6.026,39.088,26.808,"in range"],
+     [4.708,"contact 1 Building strike, hull 85"],
+     [5.371,"contact 2 Building strike"],
+     [6,-28.376,9.128,31.141,9.128,74.71,28.122,"lost for 1.5 s"],
+     [6.033,"contact 3 Building strike"],
+     [6.692,"contact 4 Building strike"],
+     [7.35,"contact 5 Building strike"],
+     [8,-21.947,10.739,31.141,10.739,95.469,29.464,"lost for 3.5 s"],
+     [8.008,"contact 6 Building strike"],
+     [8.454,-18.165,10.641,31.141,10.641,98.764,30.356,"lost for 4.0 s"]
+    ],
+    "result": "Leader escaped",
+    "score": 8.454,
+    "points": 0,
+    "tip": "Stay within 48 m. Follow the amber trail around corners.",
+    "wreck": null
+   },
+   {
+    "name": "wander 7",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "00k1n4dwlj1cgtisdwkz1cc1ardwkg1cbra9dwk61ccgb9dwjy1ccxc0dwjs1cd4c9dwjn1cd6cgdwjk1cdacmdwjh1cdccudwjf1cddcydwjd1cded3dwjc1cdgd6dwjb1cdgd9dwja1cdgdbdwj91c7iladwh21cebaddwhj1chi9adwhs1cgbbgdwhw1cevd1dwi01ck6cidwid1cd4dddwid1cckdedwig1cd7dddwii1cd9dgdwij1cbueedwih1cbreedwih1cc9efdwig1ccqeedwif1ccyecdwif1c73krdwkr1cbtgudwko1cgfbxdwkl1cg2c1dwkg1cf6crdwkb1cerd2dwk81cend4dwk51celd4dwk41cehd8dwk21cegd9dwk11ceedbdwk01cecdcdwjz1cecdddwjz1cecdedwjy2o4g8ydwku1c9wccdwk41ci1f9dwjq1chtf1dwjr1cgeexdwjs1c79fodwkt1ceneydwkd1cklmbdwmg1chghedwlo1cd7aidwl01cexfqdwli1ceof9dwlg1cejefdwlf1cehdfdwlf1ceeecdwlf1cnulbdwou1ck2indwoa1caibldwni1ca0afdwmv1cb7b8dwmj1cc0c6dwmc1ccfcndwm71ccqcudwm51ccxczdwm31cd4d4dwm11cejd1dwly1cghc5dwll1cgic5dwlf1cfycidwlc1cffcudwl9",
+    "rows": [
+     [2,6.894,17.287,15.691,17.287,9.19,48.117,"in range"],
+     [3.913,"contact 1 Building strike"],
+     [4,15.838,20.074,40.911,20.074,17.821,45.898,"in range"],
+     [4.575,"contact 2 Building strike"],
+     [6,17.852,15.837,66.035,15.837,15.148,46.68,"in range"],
+     [8,16.99,15.028,99.748,15.028,8.861,69.53,"in range"],
+     [9.95,"contact 3 Building strike, hull 79"],
+     [10,9.952,15.734,137.49,15.734,28.371,60.048,"in range"],
+     [10.392,"contact 4 Building strike, hull 32"],
+     [11.046,"contact 5 Building strike"],
+     [11.708,"contact 6 Building strike"],
+     [12,-3.75,17.374,143.859,17.374,30.581,33.11,"in range"],
+     [12.367,"contact 7 Building strike"],
+     [13.021,"contact 8 Building strike"],
+     [13.679,"contact 9 Building strike"],
+     [14,10.437,13.81,143.876,13.81,25.343,55.567,"in range"],
+     [15,26.239,9.821,152.08,9.821,23.482,77.351,"in range"]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight full at 3.4 s, 360x740 balanced clean",
+    12131,
+    "c6e39 2300e 34c69 c7107 08fd0 02556 28e90 2b6ea ecd11 294df 66b17 c44c5 3411c 53178 adcf5 00114 d0332 3a467 5c7b3 bfdf9 c1bb9 e2dc6 6970e 87d49 06911"
+   ],
+   [
+    "flight full at 21.3 s, 740x360 full weak",
+    17890,
+    "626a1 b213c e62da 54508 4e222 0127a d8662 2418f 69ca8 71e02 687e7 69c2a 5b36e 743af 35c42 89b8b 02a85 1b7a2 4f4d2 41141 4a4e5 42b16 14934 56ec9 8fe2e f5877 792f9 0eaf4 0a2dd 9c64e d2d68 fec3d 4de77 f4f54 e196c fb6cf"
+   ],
+   [
+    "flight full at 42.5 s, 1280x800 eco stable",
+    8492,
+    "3c655 47b09 90f1a 28185 8d469 28ef2 fa7f0 db7d3 0243a 7b630 d6864 7dc32 662a8 2081f 01c50 f86c3 adc58"
+   ],
+   [
+    "flight full at 63.8 s, 360x740 full clean",
+    12893,
+    "86a1e 581f6 5ee92 9bc11 b68f6 a5ec0 4bf9c 8109a fb083 484f2 0c738 95d83 1b257 a5942 229ea 777d6 d631b 85b0f 46632 7a7a6 cce7a a59d1 92446 773e4 26aed 250ff"
+   ],
+   [
+    "flight full at 85.0 s, 740x360 balanced clean",
+    16888,
+    "fdde5 baea5 f62bc f26e3 33c3f 07d7c 25f86 d6688 eecca e363c 602e7 bd4a0 a64c7 5cc1b 82fff 30a4e b57b3 2fa62 d85b4 da4ee 81e37 79973 12ed3 7b48e 453b9 95bd2 ff530 f81a8 40798 dad51 b2a3f d10c7 bd87a a72c8"
+   ],
+   [
+    "impact of flight wander 1, 1280x800 full weak",
+    17430,
+    "080c8 016d7 f4bef a0e44 626ad f5049 68d1b 8ffd2 78dab a6441 7d933 c6860 f442b ff2bf 2c3d3 2664f 85c76 6eba3 3a8a7 5c02e f7b97 9ce86 c0838 04b55 e22f1 ff4dc 87b25 77c71 afb4d 95fb8 6feb7 2dcfa e8da7 1240d 5b65e"
+   ],
+   [
+    "place 1, 360x740 eco stable",
+    8422,
+    "036b3 1e335 dcea5 b7e62 3af76 dafde 1a0c4 240ee 7dc23 aea9b 473e3 e5f9e 16b96 5948f 36c18 ed9de 60a3c"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    12052,
+    "68233 4ac62 b96a4 4be9b f2925 4351f 7b19c 0758d 2a0db 038f8 18311 349ad a6b83 c8893 6a05f df08f b903c a80b1 f4907 ba16d d1e70 537ab 12415 654f2 f44dc"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    12583,
+    "5813b 6b50c 6d8f2 df104 fb02d d569f e69df 728fb 269f2 f2d15 8028c d4fe7 1cc3a 277a8 b9076 829d2 a7828 e468c 7cf0f 71008 87e83 79380 36967 d54bb cb167 98687"
+   ]
+  ]
+ },
+ "3": {
+  "texts": {
+   "copy": {
+    "id": "05",
+    "name": "Follow the Leader",
+    "finish": "Leader tracked",
+    "routes": [2,2,2],
+    "height": 13,
+    "seconds": 95,
+    "range": 19.6,
+    "task": "Track the amber ship for 01:35. Stay within 19.6 m.",
+    "brief": "The leader flies at 23 to 43 km/h. Expect steep climbs and dives, tight alleys and sudden braking.",
+    "tip": "Stay within 19.6 m for 01:35. If you fall behind, catch up within 3 seconds and finish in range. Red engines mean that the leader brakes."
+   },
+   "copyAtTopSpeed": {
+    "id": "05",
+    "name": "Follow the Leader",
+    "finish": "Leader tracked",
+    "routes": [2,2,2],
+    "height": 13,
+    "seconds": 95,
+    "range": 35,
+    "task": "Track the amber ship for 01:35. Stay within 35 m.",
+    "brief": "The leader flies at 41 to 76 km/h. Expect steep climbs and dives, tight alleys and sudden braking.",
+    "tip": "Stay within 35 m for 01:35. If you fall behind, catch up within 3 seconds and finish in range. Red engines mean that the leader brakes."
+   },
+   "tips": {"Leader escaped":"Stay within 19.6 m. Follow the amber trail around corners."},
+   "scores": {"kind":{"course":"courier","level":3,"topSpeed":80,"speed":1},"key":"vector.scores.courier.3.80.1.route2"}
+  },
+  "ground": [
+   ["z -550 to -334",0,0,0,0,0,0],
+   ["z -334 to -118",0,0,0,0,0,0],
+   ["z -118 to 97",0,0,0,0,0,0],
+   ["z 97 to 313",0,0,0,0,0,0],
+   ["z 313 to 529",0,0,0,0,0,0],
+   ["z 529 to 745",0,0,0,0,0,0],
+   ["z 745 to 960",0,0,0,0,0,0],
+   ["z 960 to 1176",0,0,0,0,0,0]
+  ],
+  "solids": [
+   ["z -550 to -377",{},"03cbc3a0"],
+   ["z -377 to -205",{},"03cbc3a0"],
+   ["z -205 to -32",{"Building strike":24},"60f96ed2"],
+   ["z -32 to 140",{"Building strike":288},"bf362dd6"],
+   ["z 140 to 313",{"Building strike":360},"e8954222"],
+   ["z 313 to 486",{"Building strike":324},"6343bd70"],
+   ["z 486 to 658",{"Building strike":264},"f71cde72"],
+   ["z 658 to 831",{"Building strike":388,"Pillar strike":6},"a3849879"],
+   ["z 831 to 1003",{"Building strike":328},"b2f0562c"],
+   ["z 1003 to 1176",{"Building strike":348,"Bridge strike":2},"5ea44fe5"]
+  ],
+  "flights": [
+   {
+    "name": "full",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 22800,
+    "sticks": "00dwm6dwjj0odwjkdwj40odwbndwiq0odw7kdwih0odw84dwig0odw9ddwie0odwaqdwic0odwc0dwic0odwd4dwic0odwerdwic0odwf5dwic0odwfadwid1cdwf7dwid0odwf2dwie0odwexdwie0odwetdwif0odwepdwif0odwemdwif0odwejdwif0odwehdwif0odwefdwig0odweedwig0odweddxif0odwece1if0odweceaig0odweceoig0odhecf4if0odhebfkig0odgecfyif0oekecgbig0og0ecgmih0ohkeegsik0oioeigqiq0oj7enghiy0oizeig3j60oi3d8fnj90ogpcnfbj90oeyc6f7j70oc4bwf9j20ob4bufhiy0oalc0fpiv0oagc9fuis0oajclfviq0oapcyfqio0oaydafjim0ob7eef9il0obhemeyik0oboerelik0obteve8ij0obvewdtij0obuevdcij0obqetcrii0obmeqc6ii0obfemboij0ob6ejbaij0oayegb4ik0oandhb4il0oagdab8im0oa6czbhio0oa4cmbtiq0oa4c9c7it0oavchckiu0ocqdfcvit0og9fmcyir0oi4gtcsir0oj1hkcciv0oj0hmbpj00oidh6b0j50ohageamj80og0f5aoj80oetcob4j70od1bjbrj40ocmapceiz0ochaacsiv0ockaacvir0ocqa3crin0ocx9ochik0od395c3ih0od48nboig0ocn8kb7ih0oaz9baqii0o9ib3a3ih0o8gf69eij0o87hm8yiq0o8wiq94iy0oaiio9rj30ocshtaij40ofxgcayj10oh3edb2ix0ohkbzazit0ohpbcawiq0ohjb7ayio0oh7bbb4im0ogsbmbeik0ogdc1bqij0og1cgc0ih0ofqcvcaih0ofgd8cjig0of9eccqif0of5ejcxif0of1emd3if0of0eod8if0of0endeie0of0emdjie0of1eldpif0of3ejdwif0of5eie5if0of8egefif0ofceeerif0ofgedf3if0ofkebffif0ofodgfrig0ofsdfg2ih0ofzdegeih0og7dcgqii0ogddbh0ik0ogidah6il0ogtd7h6io0oh2d2h2iq0ohbcvguiu0ohfclgliy0ohkc7gbj30ohfbug0j70oglbqfqj60of0bsfkj10obmbwfiiq0o9mc5fjid0o8bchfmi40o7zcqfli00o8gczfehy0o9jd7f3hx0ob3deerhx0ocpeeehhw0oeveiechx0offeke9hx0ofmeje8hx0ofkeje8hy0ofeehe9hz0of6egeai00oexegebi10oeqefeci30oekefedi40oefeeedi50oeceeedi60odgededi70odeededi90odeeeedia0odfedecib0odfedecid0odfedecif0odfececig0odgececih0odgdgecij0odgdgecik0odgdfebim0odgdeebin0odhddecip0odhddebiq0odhdcebir0odgdbebit0odhdaebiu1cdgdbebiu0odhddecit0oebebebiq0oebefebin0oeceiebik0oebekebii0oebdfebig0odgcbebie0odeaxebid0odc9oebie0odb8zebih0odb9bebim0oddatebir0odgdgebiv0oedgrebiz0oefhuebj20oefhwebj60oeehfebj80oedglebj80oecfmebj80oecepebj70oebd7ebj70odhcwebj50odgctebj40odgcuebj30odhcyebj20odgd3ebj10odhd9ebj00odhdeebiz0odhecebiy0odhefebiy0oebeiebix0oebekebiw1cebelebiv0oecemebiv0oebemeaiu0oebeleaiu0oebelebit0oecelebit0oebeleais1cebeleair0oecelebir0oebeleaiq0oebemeaiq0oebemeaip0oecenebio0oebeneaio0oebeneain0oebeoeaim0oecepebil0oecepeaik0oebepeaij0oebeqeaii0oecereaih0oebereaig0oebesebie0oecerebic0oecerebib0oebesebi90oecerebi60oebepebi40oeceoebi20oebekebhz0oebegebhw0oebdgebht0oebdaebhr0oebd3ebho0oebcsebhn0odhcgebho0odgc9ebht0odfc9ebhy0odfceebi40odgcoebi80odgczebib0oebd9ebid0oebebecie0oecegegie0oebeieoid0oebejf1ie0odheifgie0odgehfwid0odfefgbie0oehelgnid0ofifegwia0ogzgmh3i50oikhwhai00ojsiyhehz0ok8jbhci40ojyirgxi80oj8h4g8i90oi4cwfhi60ogj9sf0i00odc81eyhw0obd7ef7hv0oae7mfghv0o9y8dfjhw0o9w9gfbhw0oa3aqevhw0oagc0ebhv0oavd6duhv0obdevdehv0obtfad2hw0oc7ffcuhx0ocjfecrhx0ocsfacrhy0ocyf5cshz0od1ezcsi00od3eucti00od2epcsi10od0emcqi10ocyejcoi20ocuehcki30ocrefcei30ocnefc9i40ockefc2i60ocfegbui70ocaegbki80oc5ehbbia0obzeib2id0obuejavig0oboejapik0obieiamip0ob9eeakiv0ob2dcaij30oazckaijd0oaybdakjm0ob3acanjv0obb9jark20obp95auk30oc69bavjz0ocv9xawjp0oepb1axjb0ofncpaziz0ogafcb3iq0ogkg1b7im0ogkg2baik0ogdfnbcik0og1f0bfik0ofpeibjik0offdbbnij0of7d4brij0of2d3bwii0oexd3c0ii0oevd5c5ih0oetd7c8ih0oesdaccig0oerdccfig0oeqddciig0oepdfclig0oepdgcnif0oepebcqif0oeoeccsif0oeoeccvif0oeneccxif0oemecczif0oelebd1if0oemebd3if0oemecd5if0oelecd8if0oelebdaif0oelebdcif0oemecdeie0oemebdgie0oemebdjif0oemecdlie0oenebdpie0oeoecdsif0oepebdxie0oepebe2ie0oepebe8if0oeqebeeie0oesdhelie0oeudgesif0oevdgeyie0oewdff3ie0oexdff8if0oeydgfdie0oezdffiie0of1defnif0of2ddfsie0of4ddfxif0of6dcg2if0of9dbg6if0ofcdbgbif0ofed9ggif0ofhd7gkif0ofkd6gnif0ofmd4goif0ofnd1glig0ofoczghig0ofpcvgcih0ofocrg4ih0ofncofwii0of6d5foii0od6f6fhii0obxgbfbii0ob0h9f7ik0oajhsf8io0oakhpfdis0oaygvfkiv0objfbfpiv0ocaccfpis0od0avfiip0oeha4f7im0oeua2exik0oeyaheoii0oexb7eiig0oeuc2efig0oepcxeeif0oeleeedif0oegerecif0oedevecif0oebeweeif0odgeueiif0odgeseqif0odfelf1if0odecxfdif0oddbifpie0odha7g2id0of397geie0ogh90gqih0ohm9zh3ik0oi9c5hiim0oibg5huip0ohkhrhvis0og5i3hkiu0odghlh5iv0obzgjgviu0obaf3gqis0ob3cugqir0ob5c4goip0obcbwglio0obnbxgfim0obzc3g7il0oc8ccfzik0ochcnfsij0ocncyflii0ocsd7fgih0ocxdefbih0od1edf6ih0od2egf2ih0od2eheyig0od4eievig0od5eiesig0od5eheqig0od4egenig0od4egekig0od4efehif0od4edeeif0od4edebif0od3ede8ig0od2ede4if0od1ecdzif0od2ecduif0oczecdnif0ocxebdgif0ocwebd7if0ocwdhczif0ocudgcqif0ocqdgciif0ocndgcbif0ocldfc3if0ocjdfbvif0ocgdebnif0occddbeif0oc7ddb6if0oc3dbayif0obxdaarig0obrd8aoig0obkd6aqig0obdd2auih0ob8cwb1ii0ob4cpb9ij0ob2cfbiik0obdc7bsik0ocfc4c1ik0ofac5c8ii0oh2c9cdif0oiachceid0oiqcrcgid0oigd1ciie0ohodacnif0ogleccuif0ofdehd0ie0odfekd6ie0ocsemdbie0ockeldeie0ockekdgie0ocneidiie0ocsehdiie0ocyefdjie0od4eddjid0od9ecdiid0odeebdiie0odgebdhie0oecebdhid0oecdhdgid0oeddgdgie0oeddgdgid1ceddhdgie0oecdhdgid0oecdhdgie0oecdhdfid0oebdgdeid0oebdgd9ie0oecdhd2id0oecdhcuie0oecdhclid0oecdhcbid0odfdhc0ie0ocvdhbqid0obxecbgie0ob1eeb8ie0oaceib2ig0oa1emayii0oa6ejaxik0oaqdfawil0obid2awim0ocbcoavim0oczcdatim0odec5apim0oecc1amim0odgbzalil0oddc0akil0odac3akil0od7c5akil0od4c8alil0od2cbalil0ocycdalil0oczcealil0od0cfalil0od0cgalil0od1chalil1cczchalil0ocychakil0oczcgakil0od0cgalil1cd1cfakil0od1cgalil0ocxcgakil0ocycfakil0od0cfalil1cd0cgalil0od1cgakil0oczcfakil0ocycfalil0oczcfalil0od0cfakil0od0cfalil0od0cgalil0od0cgakil0ocycfakil0ocycfalil0oczcfalil0od0cfalil0od0cgakik0od1cfalil0oczcgalil0ocycfakil0oczcfakil0oczcfalil0od0cfalik0od0cfalil0od1cgalil0ocycgakil0ocycfakil0oczcfalik0od0cfalil1cd0cgakil0oczcgalik0ocxcfalil0oczcfakil0od0cfalil1cd1cfakil0od1cgalik0ocycfalil0ocycfakil0oczcgakil0oczcfalil0od0cgalil0od0cgalik0oczcfalil0ocxcfakil0oczcfalil0od0cfalil0od0cfakil0od1cgalik0od1cfalil0ocycfakil0ocxcgakil0oczcfalil0od0cfalil0od0cfalik0od0cgalil1ccxcfakil0oczcfakil0oczcfalil0od0cfalil0od0cgalik0od1cgalil0ocycfakil1cczcfalil0od0cfalil0od0cfalik0od0cgalil0od0cgakil0ocxcfahil0ocycfafil0od0cfacil0od0cga8ik0od0cga5il1ccucta6il0ocjera8il0ocafvacin0oc2gpagip0obrh6amit0oblh2asix0obhg7b0iz0objedbaiz0obqbkblix0oc1a9bwiu0ocn9ic3iq0oee9dc7in0ofc9oc7ik0ofyadc6ii0og9b8c5ig0ogdc4c7if0ogecwcbie0og9ebcgid0og2epcmid0ofuewcric0ofneycxic0offeyd1id0ofaewd6id0of6etdbid0of3eqdgid0of2endkid0of2ekdqid0of3ehdxid0of4efe5id0of6edeeie0of9eceqie0ofddgf1ie0ofgdffbif0ofldfflif0ofqddfvig0oftddg5ih0ofwdcgeii0og3dagnij0ogad8gxil0ogfd6h7im0ogld3hiip0ogod0hsis0ogvcwhyiv0ogwcri0iy0ogzckhzj20oh0cahvj70ohbbqhojh0ohfb9hbjr0ohdatgtk20oh0ajgbkb0og8aefwke0oezabfoka0ockabfpk20obfaifwjt0oajaug5ji0oa3beggja0o9zc1gmj30oa5cqgpiz0oahdegmiw0oawergfit0obcf1g7is0obsf7fyiq0oc6f8fpiq0ocif8fgip0ocqf5f7ip0ocvf1ezip0ocwewerio0ocxesejio0ocxeoecio0ocvele5io0octejdwin0ocpehdlin0ockefd8in0oceedcsin0oc9edcbim0oc2edbuim0obuedbaim0obkefaqim0obaehabil0oatela2im0oabepa3im0o9seraaio0o94epaniq0o8hdfb8iv0o80cnc1j20o8fc7d0j80o9ycadvj90ocxcuebj40ohyf0e9iw0ok6gfdkit0okqh3c5iz0okah3aij50oj6gh9dja0ohlf997ja0ofucq9tj80odebnauj40ochawbtj00oc5ahckiv0oc5akd3is0occazdeip0ocmbodkim0ocvchdnil0od5d9doik0odcemdoik0odgeudoik0oedexdnik0oefexdnik0oefeudmik0oefeqdmil0oeeendlil0oedekdlil0oedehdlil0oecefdkil0oeceddkil0oebebdkil0oebdhdkil0oebdgdkil1cecdgdkil0oebdgdjil2oebdhdjim0oebebdjil0oecdhdjil0oebdgdjil0oebdhdjil1cebdhdjim0oebdhdjil0oebdgdjil0oebdhdjil1cebdgdjil0oebdhdjim0oebebdjil40ebebdjim0oebecdjil0oebdhdjil1cebdgdjil0oecd9djil0oecc9djik0oedaxdiii0oef9pdeig0oeh8td8if0oeg8fczig0oee8rcoih0oeb9hcaii0odfagbtih0od0blbbig0obzcvarid0oaxfla5ia0oa5h69ji80o9vig96i70oagj799i80obtj49pia0oejiaaaic0ofwgwaric0oghf0b1ic0oglccb7ib0oggbkbcia0og8bbbjia0ofxbdbri90ofobnbyi90offbzc5i80of9cccbi80of3cpcgi80oezd1cki80oexdbcoi80oeuebcri80oerefcvi80oepehcxi90oeqeid0i80oepeid3i90oeoeid5i90oeoehd8i90oenegdai90oeoefddi90oepeedfi90oeoeddii90oeoeddli90oepecdoi90oepecdti90oeqecdyia0oesece4ia0oesecebia0oetecejia0oeuebeqib0oexebeyib0oeydhf5ib0oezdgfbib0of0dgfhic0of1dgfoic0of4dffuid0of7dfg0ie0of9dfg6ie0ofcddgcif0offdcgjig0ofidbgqii0ofmdagvij0ofpd8gxik0ofsd5gxim0ofvd2guio0ofzcxgoir0og0crggit0og0ckg7iw0oftckfyix0of6d3foiy0od3f5fgiw0obtgcfaiu0oathbf7it0oaahtf9it0oachkffiv0oasglfoiv0obheufuiu0ocbbtfsir0od4akfjio0oema2f7il0oeya7ewij0of1aqenih0oezbieiig0oevceefif0oepd6edif0oelejecif0oegesecif0oedewedif0oebevekif0odgetewif0odfeqfbif0odeemfsif0odcejg8if0odbehgnig0oenefh0ig0ogpehhaih0oiheqhdik0ojoeyh8is0ok1f6gvj30ojlewgajc0oifd7fojg0ogrc9faje0oehbkf6j90obhb4fej30oahb2friy0oa2b9g5iu0oa0bmgcir0oa7c0gdio0oakcfg9im0oazcvg1il0obgd9fsik0obueefjij0oc6emfaij0ocgerf3ii0ocnesevii0ocreseoih0octereiih0octepebih0ocseme5ih0ocqekdxih0ocoejdoih0ockehdcih0ocfeeczih0ocbedclii0oc5ecc7ii0obydgbtii0obsdfbfii0obldfb1ij0obddeaoij0ob3ddagil0oaqdcafim0oagdaajip0oa3d2asis0o9ucqb5ix0o9kc8blj30o9pbvc4j80oapc5cnj90ocqd0czj60ogkfad1j10oilgpctix0ojkhjc8iy0ojhhmbej20oirh7amj60ohjgba7j90og4euacj80oescdaxj60ocwbaboj20ochakcdiy0occaacsiu0ocfaacyiq0ocna1cwim0ocw9jcpij0od290ceig0od68lc1ig0oci8obmih0ob89mb4ig0o9wbkaiid0o91fq9tib0o8qhy9bie0o9fiy9bij0oaxiv9tin0ocxi1afip0ofrgnavio0ogmerb2im0ogycbb4il0ogybmb5ij0ogubeb9ii0ogjbhbfih0og8bpbnif0ofzc0bwie0ofscec4ie0ofkcqcbid0ofdd2ciid0of8dbcoic0of5ebctic0of3egcyic0of1eid2ic0oezejd6ic0oezejdaic0oeyejdeic0oezeidjic0oezehdnic0of0egdsid0of2efdzid0of4eee6id0of5edefid0of7ecepid0ofadhezie0ofddgf8ie0ofhdffgif0ofjdefoif0ofmddfwig0ofpdcg4ih0ofudbgbii0ofyd9giik0og1d8gpil0og6d4gsin0og9d2grip0ogfcxgnir0oggcrghiu0ogjckgaix0ogiccg2j00ogdc5fuj20ofoc3fnj10odac8fhix0objcffeiq0oa3crfdii0o96d3fcib0o8zddfbi80o9hedf8i60oaeehf2i50obqeiewi50od1eiepi50oeteieki50of9eiegi50ofcegedi50ofaefeci50of5eeebi60oeyedebi60oerecebi7",
+    "rows": [
+     [2,0,7.348,18.664,7.348,10.024,31.758,"in range"],
+     [4,1.154,7.584,35.987,7.584,9.988,31.567,"in range"],
+     [6,11.234,9.072,50.163,9.072,10.643,31.278,"in range"],
+     [8,12.134,9.206,70.834,9.206,10.262,42.024,"in range"],
+     [10,4.85,8.884,86.329,8.884,9.939,31.807,"in range"],
+     [12,-7.663,8.38,98.392,8.38,9.756,31.353,"in range"],
+     [14,-9.486,6.97,115.411,6.97,9.893,31.232,"in range"],
+     [16,-9.566,3.418,132.423,3.418,9.935,31.387,"in range"],
+     [18,-9.571,3.354,148.874,3.354,7.173,22.231,"in range"],
+     [20,-9.566,9.1,160.128,9.1,7.401,23.3,"in range"],
+     [22,-9.563,16.708,170.58,16.708,7.367,23.262,"in range"],
+     [24,-9.564,19.729,182.981,19.729,7.366,23.489,"in range"],
+     [26,-7.199,18.016,196.298,18.016,10.148,33.272,"in range"],
+     [28,4.325,9.73,206.801,9.73,9.864,31.214,"in range"],
+     [30,10.413,5.161,220.176,5.161,7.184,23.572,"in range"],
+     [32,3.252,5.7,230.673,5.7,7.335,23.141,"in range"],
+     [34,-5.74,6.422,239.891,6.422,7.358,23.272,"in range"],
+     [36,-11.758,6.907,251.103,6.907,8.993,23.559,"in range"],
+     [38,-11.736,6.896,267.638,6.896,8.742,31.295,"in range"],
+     [40,-8.526,7.314,281.071,7.314,7.416,23.752,"in range"],
+     [42,1.069,8.54,289.722,8.54,7.363,23.244,"in range"],
+     [44,8.935,9.571,299.7,9.571,7.393,23.396,"in range"],
+     [46,9.066,9.579,312.669,9.579,7.36,23.198,"in range"],
+     [48,9.071,9.587,325.589,9.587,7.241,23.235,"in range"],
+     [50,1.988,9.571,335.632,9.571,7.218,23.529,"in range"],
+     [52,-10.075,9.563,333.179,9.563,7.193,23.398,"in range"],
+     [54,-12.738,9.576,321.18,9.576,7.188,23.385,"in range"],
+     [56,-2.875,9.576,313.853,9.576,7.188,23.386,"in range"],
+     [58,7.841,9.578,319.864,9.578,7.335,23.384,"in range"],
+     [60,5.625,9.173,333.652,9.173,9.905,32.709,"in range"],
+     [62,-6.51,7.749,346.076,7.749,9.816,31.247,"in range"],
+     [64,-9.651,7.801,361.575,7.801,9.901,32.921,"in range"],
+     [66,4.03,11.954,371.543,11.954,9.758,31.143,"in range"],
+     [68,10.622,14.087,386.909,14.087,13.511,40.576,"in range"],
+     [70,10.693,14.048,410.609,14.048,13.437,42.353,"in range"],
+     [72,10.709,14.052,434.199,14.052,13.471,42.512,"in range"],
+     [74,10.71,14.074,457.497,14.074,8.021,36.45,"in range"],
+     [76,6.579,12.828,469.918,12.828,7.389,23.743,"in range"],
+     [78,-2.506,10.143,478.748,10.143,7.363,23.256,"in range"],
+     [80,-9.467,8.104,489.198,8.104,8.872,23.509,"in range"],
+     [82,-9.496,8.046,505.607,8.046,9.83,31.352,"in range"],
+     [84,-4.311,8.372,521.353,8.372,9.924,32.137,"in range"],
+     [86,8.967,9.151,532.589,9.151,9.739,31.305,"in range"],
+     [88,12.085,9.342,551.296,9.342,11.685,43.634,"in range"],
+     [90,8.255,8.744,569.523,8.744,9.992,31.94,"in range"],
+     [92,-3.617,6.95,582.244,6.95,9.881,31.346,"in range"],
+     [94,-9.685,5.953,597.993,5.953,9.91,31.73,"in range"],
+     [95,-9.563,5.199,606.676,5.199,9.914,31.277,"in range"]
+    ],
+    "result": "complete",
+    "score": 95,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 1138,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,43.919,26.821,43.919,39.251,99.823,"lost for 0.3 s"],
+     [4,0,90.754,59.063,90.754,79.156,103.102,"lost for 2.3 s"],
+     [4.742,0,108.368,70.939,108.368,95.773,103.117,"lost for 3.0 s"]
+    ],
+    "result": "Leader escaped",
+    "score": 4.742,
+    "points": 0,
+    "tip": "Stay within 35 m. Follow the amber trail around corners.",
+    "wreck": null
+   },
+   {
+    "name": "wander 1",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 1391,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1celcadwki1cedctdwkj1cgplbdwmk1cemfzdwlq1cd9cidwly1cddcndwm01cdgd9dwm01cdhdfdwm11cdgdgdwm11cniiddwno1chtfvdwnb1c9sc1dwmt1ca3bqdwmi1cbicfdwmc1ccccydwm81ccod6dwm61ccwd9dwm51cd2dadwm41cd8dcdwm41cfgc4dwlo1cg4bgdwlb1cfxbndwl51cfmcgdwl5",
+    "rows": [
+     [1.558,"contact 1 Building strike, hull 35"],
+     [2,-8.492,10.4,14.484,10.4,9.597,23.75,"in range"],
+     [2.213,"contact 2 Building strike"],
+     [2.871,"contact 3 Building strike"],
+     [3.525,"contact 4 Building strike"],
+     [4,-13.138,12.569,14.484,12.569,20.049,28.436,"lost for 0.4 s"],
+     [4.183,"contact 5 Building strike"],
+     [4.842,"contact 6 Building strike"],
+     [5.796,"contact 7 Building strike, hull 0"],
+     [5.796,5.191,11.359,21.826,11.359,21.024,62.224,"lost for 2.2 s"]
+    ],
+    "result": "Building strike",
+    "score": 3.796,
+    "points": 0,
+    "tip": "Follow the amber trail between buildings. Leave room to bank.",
+    "wreck": [1.621,5.377,18.089]
+   },
+   {
+    "name": "wander 3",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 1442,
+    "sticks": "005nl8dwhy1cbufodwi51ci7aadwi91chfazdwia1cfsc9dwi81cezctdwi81cescydwi81cepd2dwi91celd6dwi91ceid9dwi91cefdbdwi91cfkmudwkg1cehhgdwjx1cd59rdwjg1ceffddwk21c8i3ddwl61c8a4ndwkd1ccmb4dwjz1cgmhtdwjo1cgbhcdwji1cde8fdwk31cdhbmdwjy1cenevdwjx1cf0gedwjp1cf3gzdwjh1c6tjkdwkb1ccxgjdwjw1cezffdwjy1cesf4dwjy1cgmejdwjp1cmz4kdwmt",
+    "rows": [
+     [2,-4.646,2.96,20.605,2.96,10.288,43.143,"in range"],
+     [2.108,"contact 1 Building strike, hull 66"],
+     [2.771,"contact 2 Building strike"],
+     [3.833,"contact 3 Building strike, hull 58"],
+     [4,-13.08,1.569,20.391,1.569,31.781,25.167,"lost for 1.0 s"],
+     [4.875,"contact 4 Building strike, hull 42"],
+     [5.538,"contact 5 Building strike"],
+     [5.938,"contact 6 Building strike, hull 22"],
+     [6,-20.283,4.659,12.036,4.659,58.722,14.553,"lost for 3.0 s"],
+     [6.008,-20.314,4.669,12.046,4.669,58.808,14.816,"lost for 3.0 s"]
+    ],
+    "result": "Leader escaped",
+    "score": 6.008,
+    "points": 0,
+    "tip": "Stay within 19.6 m. Follow the amber trail around corners.",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight full at 3.8 s, 360x740 balanced clean",
+    15890,
+    "bd1d4 1769f bbd98 235db 07372 e8272 97bfd 3049f b9608 1cb90 56ae0 6e33a 11733 3e078 5fab9 c53db 4b144 3dc45 40ed3 fab52 c08f2 30638 dfea9 c39cf b85eb 70f7e 1854d dc5f8 69c7c 25661 427f9 fc830"
+   ],
+   [
+    "flight full at 23.8 s, 740x360 full weak",
+    21110,
+    "cf989 a6546 887b2 8e2bf 504d6 23ada 85206 4596a 0f936 60bb5 90d77 1ad68 88eec 56781 8457e 97c54 bdd6e 91f10 5e922 d0cc9 a3e60 4828e 16bc4 37128 9325d bf15f e1aa3 7295b b59f8 b941e 15eb3 6167e f9f1b 4a339 18272 74a3a 33464 6a7ba f4900 e710b 61010 ecf8b a1534"
+   ],
+   [
+    "flight full at 47.5 s, 1280x800 eco stable",
+    11457,
+    "47606 26756 b266d 9adcf 421f5 672db 8c508 343cc 339d0 9aa72 4b51e 52596 833be e1be1 3e5da 8bd96 a9f1b 009b4 c27bb 24461 6156c 22237 513df"
+   ],
+   [
+    "flight full at 71.3 s, 360x740 full clean",
+    16779,
+    "5a218 6e746 988a4 b3ce1 c53e1 377ee 64423 a4d20 3c554 aaf88 55a15 44cb5 c401d 14352 6fa9d 69566 42913 1f3e7 ce260 98983 95e57 0595c 5f2da 282a6 57472 b471f ba74a 5a584 fa6b5 94f65 10205 dc6f9 42698 06450"
+   ],
+   [
+    "flight full at 95.0 s, 740x360 balanced clean",
+    22200,
+    "b17a6 fa052 6814d 779e6 464d2 e12e5 97a71 3b66c d9c7b 55572 500b6 61104 d603d d1a35 67d29 f0103 cdabe 9a87b 1db2c e96c7 2b769 6327c 23ee0 dd239 b2418 8c13c 8dd1c 8e506 aa59c 1a540 871c3 50a97 d5c8c 7374f 1cefe bc6e7 c54b4 12a72 ffb91 4eb52 598ce 502b1 0efe7 96315 184f0"
+   ],
+   [
+    "impact of flight wander 1, 1280x800 full weak",
+    16244,
+    "af8ee 73a51 2bcef f1b19 82371 9b7de 9a7e8 30032 d7676 f9a21 f6b9b 2c61d 454cf 68a1a 60a90 d09e9 87086 0640b d1293 28445 7acba a5d66 d8687 1df56 e0b4f 5291d b6c20 01d38 32696 655a2 6dfbb b673b 3ce4d"
+   ],
+   ["place 1, 360x740 eco stable",7527,"753ac ae952 07470 42c6a a6e17 85c13 d8d51 53a38 b61e3 c8e96 288d3 df2ce 0a0a1 2546b ea718 a5704"],
+   [
+    "place 2, 740x360 full clean",
+    11581,
+    "8318e f4060 0cee7 3afac b722c 34be3 e9b01 4c1b2 76918 c1feb 89165 aa1bd 6bd25 0f81c 464e9 c5248 a48f0 015b8 72d35 b73b2 f2387 e5c1c 829c1 d7288"
+   ],
+   ["place 3, 1280x800 balanced clean",7737,"d9a5c 2913f 28cdb 6990f aac35 f3af4 1bd8e 06084 53d73 a7ad1 1487b d99c3 73014 139e6 7ec96 9935a"]
+  ]
+ }
+}

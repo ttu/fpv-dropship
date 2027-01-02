@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults, rad } from '../dist/flight.mjs';
-import { areaWarning } from '../dist/bounds.mjs';
 import { hides } from '../dist/scenery.mjs';
-import { steer } from './sticks.mjs';
+import { flyConvoy } from './convoy.mjs';
 import {
   checkConvoy,
   boardingCue,
@@ -152,70 +151,10 @@ test('a ram requires forward closing speed at the marked hatch', () => {
     assert.ok(win.complete && !win.crash && fx.boarded);
   }
 });
-// Use only stick inputs, like the ground course tests. Bank through
-// each bend, use throttle for the altitude changes and lead the hatch.
-function pilot(level, rush = false, topSpeed = defaults.topSpeed, watch = () => {}) {
-  const o = { ...opts, level, topSpeed },
-    s = spawn(o),
-    run = runs[level - 1],
-    k = s.scale;
-  const point = (p) => ({ x: p.x * k, y: p.y * k, z: p.z * k });
-  const gates = run.gates.map((g) => ({ ...g, ...point(g) })),
-    end = run.end * k;
-  // Fly straight on until the end of the wreck, then turn to the hatch.
-  const wreck = run.objects.find((b) => b.kind === 'wreck');
-  const points = [{ x: 0, y: 0, z: 0 }, ...gates, point({ ...wreck, z: wreck.z1 })];
-  for (let i = 0; i < 105 / step && !s.crash && !s.complete; i++) {
-    if (i % 24 === 0) {
-      const n = s.defence.next;
-      const pace = [k === 1 ? 17 : 16, k === 1 ? 16 : 15, 11, 14, 14, 14, 14, 14, 12.5, 14, 15];
-      const speed = rush
-        ? 18 * k
-        : n === gates.length
-          ? k === 1
-            ? 18
-            : 19
-          : k * (level < 3 ? 8 : pace[n]);
-      const target = point(wayfarer(s.time + (end - s.z) / speed, level));
-      const follow = (axis) => {
-        const pos = (t) => {
-          const z = s.z + (t + 0.15) * s.vz;
-          let j = points.findLastIndex((p) => p.z <= z);
-          if (j < 0) return 0;
-          const a = points[j],
-            b = points[j + 1] ?? target;
-          const k = Math.min(1, (z - a.z) / (b.z - a.z));
-          return a[axis] + (b[axis] - a[axis]) * (0.5 - 0.5 * Math.cos(Math.PI * k));
-        };
-        const x = pos(0),
-          before = pos(-0.5),
-          after = pos(0.5);
-        return (
-          4 * (after + before - 2 * x) +
-          2.6 * (after - before - s['v' + axis]) +
-          2 * (pos(-0.15) - s[axis])
-        );
-      };
-      // Speed up gently, so the camera does not point at the floor of the wreck.
-      steer(s, o, follow('x'), follow('y'), Math.min(4, speed - s.vz));
-    }
-    const next = s.defence.next;
-    advance(s, o);
-    watch(s);
-    if (!rush) assert.equal(areaWarning(s), '');
-    if (rush && s.bump.count) break;
-    if (next !== s.defence.next && gates[next].patrol)
-      assert.ok(
-        gapTiming(gates[next], s.time).open,
-        JSON.stringify({ level, next, time: s.time, patrol: gates[next].patrol }),
-      );
-  }
-  return s;
-}
 test('a pilot can time all the patrols and ram the Wayfarer on every level', () => {
   for (const topSpeed of [80, 142])
     for (const level of [1, 2, 3]) {
-      const s = pilot(level, false, topSpeed);
+      const s = flyConvoy(level, false, topSpeed);
       assert.ok(s.complete, s.crash);
       if (level === 3) assert.ok(s.time < runs[2].seconds);
       assert.equal(s.defence.cleared, s.defence.gates.length);
@@ -343,7 +282,7 @@ test('the route leads past a big ship, through a trench and a wreck, and the way
     const wreck = passages(run).at(-1),
       seconds = Object.fromEntries(kinds.map((kind) => [kind, 0]));
     let engines = 0;
-    pilot(tier + 1, false, defaults.topSpeed, (s) => {
+    flyConvoy(tier + 1, false, defaults.topSpeed, (s) => {
       const [x, y, z] = [s.x / s.scale, s.y / s.scale, s.z / s.scale];
       for (const { kind, solids } of passages(run)) {
         // The parts of the ships at the height of the drone, on its left and right.
@@ -371,7 +310,7 @@ test('on Easy the next gate shows on a phone 2 to 3 seconds before each turn', (
   const run = runs[0],
     flight = [],
     passed = [];
-  pilot(1, false, defaults.topSpeed, (s) => {
+  flyConvoy(1, false, defaults.topSpeed, (s) => {
     if (s.defence.next > passed.length) passed.push(s.time);
     flight.push({ ...s });
   });
@@ -422,7 +361,7 @@ test('Hard requires precision, changes altitude and cannot be finished at launch
 });
 
 test('on Hard rushing the first switchbacks intercepts a crossing frigate', () => {
-  const s = pilot(3, true);
+  const s = flyConvoy(3, true);
   assert.equal(s.bump.reason, 'Escort strike');
   assert.ok(s.defence.hull < 100);
   assert.equal(s.defence.cleared, 2);
