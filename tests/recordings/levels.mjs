@@ -1,11 +1,11 @@
 // Describes what does not need a flight: the texts of a level, its ground and the things to hit.
 import { createHash } from 'node:crypto';
-import { advance, spawn } from '../../dist/flight.mjs';
-import { destination } from '../../dist/missions.mjs';
-import { failedFlightTip, missionCopy } from '../../dist/missions/index.mjs';
+import { advance } from '../../dist/shared/flight.mjs';
+import { missions, failedFlightTip, missionCopy } from '../../dist/missions/index.mjs';
 import { scoreKind, scoresKey } from '../../dist/scores.mjs';
-import { heightAt } from '../../dist/terrain.mjs';
+import { heightAt } from '../../dist/shared/terrain.mjs';
 import { optionsOf } from './flights.mjs';
+import { spawn } from '../spawn.mjs';
 
 export const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 8);
 const range = (count) => Array.from({ length: count }, (_, i) => i);
@@ -81,7 +81,7 @@ function textsOf(course, level) {
 export function boundsOf(course, level) {
   const o = optionsOf(course, { level, topSpeed: 142, start: 'hover' }),
     s = spawn(o),
-    target = destination(course, 0, level, s.rescue),
+    target = missions[course].target?.(s),
     limit = (value, other) => (Number.isFinite(value) ? value : other);
   return {
     o,
@@ -102,7 +102,7 @@ function groundOf(course, level) {
     for (const i of range(samples))
       for (const j of range(samples))
         sum += heightAt(
-          course,
+          missions[course].ground,
           x + ((i + 0.43) / samples) * width,
           z + ((j + 0.57) / samples) * length,
           level,
@@ -134,7 +134,7 @@ function solidsOf(course, level) {
         const t = ((column + 0.37) / columns) * 2 - 1,
           x = side * t ** 3,
           z = z0 + ((row + 0.61) / rows) * length,
-          ground = heightAt(course, x, z, level);
+          ground = heightAt(missions[course].ground, x, z, level);
         for (const y of heights) hits.push(hit(x, ground + y, z));
       }
     for (const reason of hits) if (reason) counts[reason] = (counts[reason] ?? 0) + 1;

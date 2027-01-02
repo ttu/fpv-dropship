@@ -1,5 +1,6 @@
-import { harborSolids } from './harbor.mjs';
-import { landscape } from './terrain.mjs';
+import { harborSolids } from './missions/harbor/solids.mjs';
+import { harborGround } from './missions/harbor/ground.mjs';
+import { landscape } from './shared/terrain.mjs';
 // A tree of level and upright cuts through a fixed scene. It gives the correct
 // far-to-near order from every eye position, which a sort by distance cannot do
 // for long bridges, tall towers and hills. The items must not overlap.
@@ -122,7 +123,7 @@ export function farToNear(node, eye, visible, visit) {
 // Each square of the hills is one item. It reaches a little below its lowest
 // corner, so a level square also has a thickness.
 export function harborHills() {
-  const { tiles, spacing } = landscape('harbor');
+  const { tiles, spacing } = landscape(harborGround);
   return tiles.map((tile) => {
     const heights = tile.faces.flatMap(({ vertices }) => vertices.map((v) => v[1]));
     return {

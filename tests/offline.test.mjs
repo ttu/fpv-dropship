@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { portableHTML } from '../scripts/portable.mjs';
 import { filesIn, generatedFiles } from '../scripts/version.mjs';
-import { advance, spawn, defaults } from '../dist/flight.mjs';
+import { advance } from '../dist/shared/flight.mjs';
 import { campaign, practice } from '../dist/missions/index.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const read = (file) => readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8');
 const generated = generatedFiles();
@@ -92,12 +93,14 @@ test('the offline script loads all bundled dependencies without a module loader'
     for (const [name, value] of Object.entries(exports))
       assert.notEqual(value, undefined, file + ' ' + name);
   }
-  const flight = modules['flight.mjs'];
+  const flight = modules['shared/flight.mjs'],
+    { spawn: spawnOffline } = modules['shared/spawn.mjs'],
+    { missions } = modules['missions/index.mjs'];
   for (const course of [...campaign, ...practice])
     for (const level of [1, 2, 3]) {
       const o = { ...defaults, course, level },
         s = spawn(o),
-        offline = flight.spawn(o);
+        offline = spawnOffline(missions[course], o);
       for (let i = 0; i < 120; i++) {
         advance(s, o);
         flight.advance(offline, o);

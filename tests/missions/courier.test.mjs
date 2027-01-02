@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chases } from '../../dist/courier.mjs';
-import { advance, defaults, spawn, step } from '../../dist/flight.mjs';
-import { navigation } from '../../dist/navigation.mjs';
+import { chases } from '../../dist/missions/courier/chases.mjs';
+import { advance, step } from '../../dist/shared/flight.mjs';
+import { navigation } from '../../dist/shared/navigation.mjs';
 import { flightScore, recordScore } from '../../dist/scores.mjs';
 import {
   assertDistances,
@@ -12,13 +12,14 @@ import {
   textsOf,
 } from '../level-checks.mjs';
 import { bests, kindOf, memoryStore, noon, settings } from '../score-store.mjs';
+import { defaults, spawn } from '../spawn.mjs';
 
 test('the texts of Follow the Leader name the range, and the flight starts inside it', () => {
   assertName('courier', '05', 'Follow the Leader');
   for (const [i, { seconds, range, task }] of textsOf('courier').entries()) {
     assert.ok(seconds > 0 && task.includes(range + ' m'));
     const s = spawn({ ...defaults, course: 'courier', level: i + 1 });
-    assert.ok(navigation(s, 'courier').range < range);
+    assert.ok(navigation(s).range < range);
   }
   assertDistances('courier', (s) => chases[s.level - 1].range * s.scale);
 });

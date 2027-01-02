@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, defaults, step, basis } from '../dist/flight.mjs';
-import { flightArea } from '../dist/bounds.mjs';
-import { tracks } from '../dist/gates.mjs';
-import { clearance, freeCanyon, landscape, heightAt, terrainWarning } from '../dist/terrain.mjs';
-import { passCenter, gateRoutes, canyon } from '../dist/defence.mjs';
-import { settlement, colony } from '../dist/descent.mjs';
+import { advance, step, basis } from '../dist/shared/flight.mjs';
+import { flightArea } from '../dist/shared/bounds.mjs';
+import { clearance, landscape, heightAt, terrainWarning } from '../dist/shared/terrain.mjs';
+import { freeCanyon } from '../dist/missions/free/places.mjs';
+import { passCenter } from '../dist/missions/valley/route.mjs';
+import { gateRoutes, canyon } from '../dist/missions/descent/route.mjs';
+import { settlement, colony } from '../dist/missions/descent/colony.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 test('height queries match both triangles of the rendered ridges in every landscape', () => {
   for (const course of [
@@ -19,17 +22,17 @@ test('height queries match both triangles of the rendered ridges in every landsc
     'narrows',
   ]) {
     for (const level of ['port', 'descent', 'narrows'].includes(course) ? [1, 2, 3] : [1])
-      for (const tile of landscape(course, level).tiles)
+      for (const tile of landscape(missions[course].ground, level).tiles)
         for (const {
           vertices: [a, b, c],
         } of tile.faces) {
           const [x, y, z] = a.map((v, i) => 0.5 * v + 0.4 * b[i] + 0.1 * c[i]);
-          assert.ok(Math.abs(heightAt(course, x, z, level) - y) < 1e-8);
+          assert.ok(Math.abs(heightAt(missions[course].ground, x, z, level) - y) < 1e-8);
         }
   }
 });
 test('free flight starts clear of the terrain edges and stays clear for three seconds', () => {
-  const { points, spacing } = landscape('free');
+  const { points, spacing } = landscape(missions.free.ground);
   // Only the canyon, far from the start, has moved lines.
   const nearStart = points.filter(([, , z]) => z < freeCanyon.z0);
   assert.ok(nearStart.every(([x]) => x % spacing === 0));
@@ -37,19 +40,19 @@ test('free flight starts clear of the terrain edges and stays clear for three se
     for (const start of ['cruise', 'hover', 'pad']) {
       const o = { ...defaults, course: 'free', start, topSpeed };
       const s = spawn(o);
-      assert.ok(start === 'pad' || !terrainWarning(s, o.course));
+      assert.ok(start === 'pad' || !terrainWarning(s));
       const label = `${start} at ${topSpeed} km/h`;
       for (let i = 0; i < 3 / step; i++) {
         advance(s, o);
         const x = s.x / s.scale;
         assert.ok(Math.abs(x - spacing * Math.round(x / spacing)) > 3, label);
         assert.ok(!s.bump.count && !s.crash, label);
-        if (start !== 'pad') assert.ok(clearance(s, o.course) > 1, label);
+        if (start !== 'pad') assert.ok(clearance(s) > 1, label);
       }
     }
 });
 test('mountains fill the whole flight area of Free flight and go on beyond the view at its limits', () => {
-  const { side } = flightArea('free', 1, 1),
+  const { side } = flightArea(missions.free, 1, 1),
     view = 254; // The renderer draws the terrain up to this distance.
   // No area as large as the view is flat.
   for (let x = -side - view; x < side + view; x += 200)
@@ -59,14 +62,18 @@ test('mountains fill the whole flight area of Free flight and go on beyond the v
         for (let v = 0; v <= 200; v += 8)
           highest = Math.max(
             highest,
-            heightAt('free', Math.min(x + u, side + view - 1), Math.min(z + v, side + view - 1)),
+            heightAt(
+              missions.free.ground,
+              Math.min(x + u, side + view - 1),
+              Math.min(z + v, side + view - 1),
+            ),
           );
       assert.ok(highest > 10, `${highest} at ${x}, ${z}`);
     }
 });
 test('Free flight has summits of many heights in every part of the area', () => {
-  const { side } = flightArea('free', 1, 1),
-    { points, stride } = landscape('free'),
+  const { side } = flightArea(missions.free, 1, 1),
+    { points, stride } = landscape(missions.free.ground),
     summits = points.filter(([x, y, z], n) => {
       if (y < 12 || Math.abs(x) > side || Math.abs(z) > side) return false;
       for (let row = -2; row <= 2; row++)
@@ -104,18 +111,16 @@ test('a 34 m ridge blocks low flight and clears the same path one metre above th
       q: [0, -Math.SQRT1_2, 0, Math.SQRT1_2],
     });
     basis(s);
-    const initial = clearance(s, o.course);
-    assert.equal(terrainWarning(s, o.course), true);
+    const initial = clearance(s);
+    assert.equal(terrainWarning(s), true);
     for (let i = 0; i < 5 / step && !s.bump.count; i++) advance(s, o);
     if (y === 16) {
       assert.equal(s.bump.reason, 'Terrain impact');
       assert.ok(!s.crash);
-      assert.ok(
-        clearance(s, o.course) >= 0.14 - 1e-6 && clearance(s, o.course) < 0.16 && initial > 10,
-      );
+      assert.ok(clearance(s) >= 0.14 - 1e-6 && clearance(s) < 0.16 && initial > 10);
     } else {
       assert.ok(!s.crash && s.x < -48);
-      assert.equal(heightAt(o.course, -48, 64), 34);
+      assert.equal(heightAt(missions[o.course].ground, -48, 64), 34);
     }
   }
 });
@@ -131,25 +136,32 @@ test('a broadside coast hits the lower slope but loses speed before the crest at
   }
 });
 test('gates, pad and settlement foundations are clear and descent peaks rise above cloud', () => {
-  for (const [course, gates] of Object.entries(tracks))
-    for (const g of gates) assert.equal(heightAt(course, g.x, g.z), 0);
+  for (const { ground, track } of [missions.circuit, missions.longcircuit])
+    for (const g of track) assert.equal(heightAt(ground, g.x, g.z), 0);
   for (let x = -12; x <= 12; x++)
     for (let z = -12; z <= 12; z++)
-      assert.equal(heightAt('descent', colony.x + x, colony.z + z), 0);
+      assert.equal(heightAt(missions.descent.ground, colony.x + x, colony.z + z), 0);
   for (const b of settlement)
     for (const i of [-1, 0, 1])
       for (const j of [-1, 0, 1]) {
         assert.equal(
-          heightAt('descent', colony.x + b.x + (i * b.w) / 2, colony.z + b.z + (j * b.d) / 2),
+          heightAt(
+            missions.descent.ground,
+            colony.x + b.x + (i * b.w) / 2,
+            colony.z + b.z + (j * b.d) / 2,
+          ),
           0,
         );
       }
-  assert.ok(heightAt('descent', -96, 128) > 150 && heightAt('descent', 128, 160) > 150);
+  assert.ok(
+    heightAt(missions.descent.ground, -96, 128) > 150 &&
+      heightAt(missions.descent.ground, 128, 160) > 150,
+  );
 });
 
 test('the last four gates stand between rock walls, closer together on each level', () => {
   const widths = gateRoutes.map((gates, i) => {
-    const height = (x, z) => heightAt('descent', x, z, i + 1);
+    const height = (x, z) => heightAt(missions.descent.ground, x, z, i + 1);
     for (const g of gates.slice(-4)) {
       for (let u = -g.halfWidth; u <= g.halfWidth; u++) assert.equal(height(g.x + u, g.z), 0);
       for (const side of [-1, 1]) {
@@ -180,12 +192,12 @@ test('the launch pad remains usable and a low pass collides with the first crest
     z: 12 * pad.scale,
     vz: 12 * pad.scale,
   });
-  assert.ok(clearance(s, 'valley') > 3 * pad.scale);
-  assert.ok(terrainWarning(s, 'valley', 2.4 * pad.scale));
+  assert.ok(clearance(s) > 3 * pad.scale);
+  assert.ok(terrainWarning(s, 2.4 * pad.scale));
   for (let i = 0; i < 3 / step && !s.bump.count; i++) advance(s, o);
   assert.equal(s.bump.reason, 'Terrain impact');
   assert.ok(!s.crash);
-  assert.ok(clearance(s, 'valley') >= 0.14 - 1e-6 && clearance(s, 'valley') < 0.16);
+  assert.ok(clearance(s) >= 0.14 - 1e-6 && clearance(s) < 0.16);
 });
 
 test('a ship in a deep gully may descend below launch height before impact', () => {
@@ -193,7 +205,7 @@ test('a ship in a deep gully may descend below launch height before impact', () 
   const s = spawn(o);
   Object.assign(s, { x: passCenter(144) * s.scale, z: 144 * s.scale, y: -2 * s.scale });
   advance(s, o);
-  assert.ok(!s.ground && !s.crash && clearance(s, o.course) > 2 * s.scale);
+  assert.ok(!s.ground && !s.crash && clearance(s) > 2 * s.scale);
   s.input.thr = 0;
   for (let i = 0; i < 2 / step && !s.bump.count; i++) advance(s, o);
   assert.equal(s.bump.reason, 'Terrain impact');

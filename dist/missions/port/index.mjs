@@ -1,7 +1,8 @@
-import { clock } from '../../meridian.mjs';
+import { clock } from '../../shared/clock.mjs';
 import { outpostOtherTip, outpostTips } from '../../shared/tips.mjs';
 import { strayArch, strayLandmarks } from '../../shared/recorded-tips.mjs';
 import { limits } from './limits.mjs';
+import { rules } from './rules.mjs';
 
 export const port = {
   id: '01',
@@ -10,6 +11,7 @@ export const port = {
   routes: [2, 2, 2],
   height: 26,
   limits,
+  ...rules,
   texts(level) {
     const { seconds } = limits[level - 1],
       time = clock(seconds);

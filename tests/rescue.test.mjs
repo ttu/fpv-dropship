@@ -1,22 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, defaults, spawn, step } from '../dist/flight.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
 import { failedFlightTip, levels } from '../dist/missions/index.mjs';
-import { navigation } from '../dist/navigation.mjs';
+import { navigation } from '../dist/shared/navigation.mjs';
 import {
   holdSeconds,
   launch,
   patientMarkers,
   patientTime,
   recovery,
-  rescueCue,
   rescues,
   rescueTarget,
-} from '../dist/rescue.mjs';
-import { layoutState } from '../dist/scale.mjs';
-import { nearbyBlocks, urbanContact } from '../dist/urban.mjs';
+} from '../dist/missions/rescue/trip.mjs';
+import { rescueCue } from '../dist/missions/rescue/cue.mjs';
+import { layoutState } from '../dist/shared/scale.mjs';
 import { steer } from './sticks.mjs';
 import { flyRescue, flyTo, hoverOver, ways } from './trips.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { nearbyBlocks, urbanContact } from './streets.mjs';
 
 const topSpeeds = [80, 142];
 const settings = (changes) => ({ ...defaults, course: 'rescue', start: 'hover', ...changes });
@@ -145,7 +146,7 @@ test('a pilot can land on the roof and take the patient aboard', () => {
     }
     assert.ok(s.ground && s.rescue.aboard);
     assert.ok(Math.abs(s.y - roof * s.scale - 0.14) < 0.01);
-    assert.ok(Math.abs(navigation(s, 'rescue').height - 0.14) < 0.01);
+    assert.ok(Math.abs(navigation(s).height - 0.14) < 0.01);
     assert.equal(s.bump.hull, 100);
   }
 });
@@ -203,7 +204,7 @@ test('the distance points to the clinic after a recovery and to the next patient
   const o = settings({ level: 2 }),
     { stops, clinic, seconds } = rescues[1];
   const [s] = atPatient({ level: 2 }, 6);
-  const range = () => navigation(s, 'rescue').range;
+  const range = () => navigation(s).range;
   const from = ({ x, z }) => Math.hypot(x * s.scale - s.x, z * s.scale - s.z);
   assert.equal(range(), from(stops[0]));
   flyTo(s, o, hoverOver(stops[0]), 9, () => s.rescue.aboard);

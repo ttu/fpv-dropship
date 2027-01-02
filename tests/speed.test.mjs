@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, basis, defaults, spawn, step, rad } from '../dist/flight.mjs';
-import { navigation } from '../dist/navigation.mjs';
-import { layoutPoint } from '../dist/scale.mjs';
-import { blockSize, urbanContact } from '../dist/urban.mjs';
+import { advance, basis, step, rad } from '../dist/shared/flight.mjs';
+import { navigation } from '../dist/shared/navigation.mjs';
+import { layoutPoint } from '../dist/shared/scale.mjs';
+import { blockSize } from '../dist/shared/city-blocks.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { urbanContact } from './streets.mjs';
 
 const city = { ...defaults, course: 'city', start: 'hover' };
 const original = { ...city, topSpeed: 142 };
@@ -24,7 +26,7 @@ function run(o) {
   assert.ok(!s.crash, s.crash);
   assert.ok(Math.abs(s.vy) < 0.01);
   const speed = 3.6 * (s.z - start);
-  assert.ok(Math.abs(navigation(s, 'city').kmh - speed) < 0.01);
+  assert.ok(Math.abs(navigation(s).kmh - speed) < 0.01);
   return { speed, blockTime: blockSize / (layoutPoint(s).z - ref.z) };
 }
 

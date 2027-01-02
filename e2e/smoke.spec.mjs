@@ -100,11 +100,11 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height });
     // The canyon is at the end of a long descent, so this flight starts there, close to the left wall.
-    await page.route('**/flight.mjs*', async (route) => {
+    await page.route('**/spawn.mjs*', async (route) => {
       const response = await route.fetch();
       const source = await response.text();
-      const start = 'Object.assign(s, { x: -20, y: 45, z: 40 });';
-      const body = source.replace('  s.scale = k;', start + '$&');
+      const start = 'Object.assign(s, { x: -20 * k, y: 45 * k, z: 40 * k });';
+      const body = source.replace('  basis(s);', start + '$&');
       expect(body).toContain(start);
       await route.fulfill({ response, body });
     });

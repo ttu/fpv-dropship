@@ -1,6 +1,7 @@
-import { runs } from '../../boarding.mjs';
 import { strayArch } from '../../shared/recorded-tips.mjs';
 import { limits } from './limits.mjs';
+import { rules } from './rules.mjs';
+import { runs } from './runs.mjs';
 
 const sternTip = 'Aim between the amber chevrons on the stern.',
   openingTip = 'Slow down before the opening. Line up with the green gate at its entrance.';
@@ -22,6 +23,7 @@ export const carrier = {
   routes: [2, 2, 2],
   height: 0,
   limits,
+  ...rules,
   texts(level) {
     const { ram, seconds } = limits[level - 1];
     if (seconds) return hardTexts(level);

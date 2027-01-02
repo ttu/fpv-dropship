@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, axesFor, defaults, spawn, step } from '../dist/flight.mjs';
-import { destination } from '../dist/missions.mjs';
+import { advance, axesFor, step } from '../dist/shared/flight.mjs';
 import {
   advanceSetup,
   beginSetup,
@@ -23,6 +22,8 @@ import {
   withController,
 } from '../dist/gamepad.mjs';
 import { flyTo, steer } from './sticks.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 const buttons = (...held) =>
   Array.from({ length: 17 }, (_, i) => ({ pressed: held.includes(i), value: 0 }));
@@ -415,7 +416,7 @@ function land(pad, controllers, writeSticks, mode) {
     s = spawn(o),
     throttle = newThrottle(),
     axes = axesFor(mode),
-    goal = destination(o.course, 0, o.level);
+    goal = missions[o.course].target({ level: o.level });
   const [x, z] = [goal.x * s.scale, goal.z * s.scale];
   for (let frame = 0; frame < 60 * 60 && !s.complete && !s.crash; frame++) {
     const wanted = { ...s, input: {} };

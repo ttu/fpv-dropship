@@ -1,9 +1,10 @@
-import { clock } from '../../meridian.mjs';
-import { holdSeconds, rescues } from '../../rescue.mjs';
-import { metresText } from '../../scale.mjs';
+import { clock } from '../../shared/clock.mjs';
+import { metresText } from '../../shared/scale.mjs';
 import { strayCityPlaces } from '../../shared/recorded-tips.mjs';
 import { cityTips, streetTip } from '../../shared/tips.mjs';
 import { limits } from './limits.mjs';
+import { rules } from './rules.mjs';
+import { holdSeconds, rescues } from './trip.mjs';
 
 function task(level) {
   const { stops, anyOrder } = rescues[level - 1],
@@ -21,6 +22,7 @@ export const rescue = {
   routes: [2, 2, 2],
   height: 9,
   limits,
+  ...rules,
   texts(level, scale) {
     const { ceiling, speed } = limits[level - 1];
     return {

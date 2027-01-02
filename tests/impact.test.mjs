@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, step, defaults } from '../dist/flight.mjs';
-import { beginImpact, advanceImpact, drawImpact } from '../dist/impact.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { beginImpact, advanceImpact } from '../dist/shared/impact.mjs';
+import { drawImpact } from '../dist/shared/burst.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 test('a fatal cliff collision cuts the motors, spins the airframe, and preserves the original flight', () => {
   const o = { ...defaults, course: 'valley', level: 3 },
@@ -9,8 +11,8 @@ test('a fatal cliff collision cuts the motors, spins the airframe, and preserves
   s.defence.hull = 5;
   for (let i = 0; i < 12 / step && !s.crash; i++) advance(s, o);
   assert.equal(s.crash, 'Terrain impact');
-  const original = structuredClone(s),
-    fx = beginImpact(s, o.course);
+  const original = structuredClone({ ...s, mission: null }),
+    fx = beginImpact(s);
   assert.ok(fx);
   assert.equal(fx.body.motor, 0);
   let peakRoll = 0;
@@ -24,8 +26,8 @@ test('a fatal cliff collision cuts the motors, spins the airframe, and preserves
   assert.ok(peakRoll > 0);
   assert.equal(advanceImpact(fx, 0.3), true);
   assert.equal(fx.age, fx.duration);
-  assert.deepEqual(s, original);
-  assert.equal(beginImpact(spawn(o), o.course), null);
+  assert.deepEqual({ ...s, mission: null }, original);
+  assert.equal(beginImpact(spawn(o)), null);
 });
 
 // Sum angular travel over the whole animation. A final attitude alone could
@@ -54,7 +56,7 @@ test('slow impacts bounce in practice and finish the mission on Pad 07', () => {
     assert.equal(Math.round(s.bump.speed), 18);
     if (course === 'descent') assert.ok(s.complete && !s.crash && s.ground && s.vy === 0);
     else assert.ok(!s.crash && !s.complete && s.vy > 0 && s.vy < 1);
-    assert.equal(beginImpact(s, course), null);
+    assert.equal(beginImpact(s), null);
     assert.ok((s.defence ?? s.bump).hull >= 90);
   }
 });
@@ -69,7 +71,7 @@ test('rotation follows impact speed across the 50 km/h mark on both practice cou
         vz: kmh / 3.6,
         crash: 'Ground impact',
       });
-      const { degrees } = motion(beginImpact(s, course));
+      const { degrees } = motion(beginImpact(s));
       assert.ok(degrees > previous);
       if (kmh <= 51) assert.ok(degrees < 12);
       if (kmh === 100) assert.ok(degrees < 40);
@@ -88,11 +90,11 @@ test('each survivable shot keeps the pilot in control until hull destruction', (
     advance(s, pass);
     if (s.defence.hits === hits) continue;
     hits++;
-    if (hits < 4) assert.equal(beginImpact(s, 'valley'), null);
+    if (hits < 4) assert.equal(beginImpact(s), null);
   }
   assert.equal(hits, 4);
   assert.equal(s.crash, 'Hull destroyed');
-  const fx = beginImpact(s, 'valley');
+  const fx = beginImpact(s);
   assert.ok(fx);
   assert.equal(advanceImpact(fx, 0.8), false);
   assert.notDeepEqual(fx.body.up, s.up);
@@ -101,8 +103,15 @@ test('each survivable shot keeps the pilot in control until hull destruction', (
 
 test('only physical failures and hull loss start the crash sequence', () => {
   const s = spawn(pass);
-  for (const crash of ['Missed approach', 'Missed exit', 'Outside flight area', '']) {
-    assert.equal(beginImpact({ ...s, crash }, 'valley'), null);
+  for (const [course, crash] of [
+    ['carrier', 'Missed approach'],
+    ['courier', 'Leader escaped'],
+    ['port', 'Time expired'],
+    ['valley', 'Missed exit'],
+    ['valley', 'Outside flight area'],
+    ['valley', ''],
+  ]) {
+    assert.equal(beginImpact({ ...spawn({ ...pass, course }), crash }), null);
   }
   for (const crash of [
     'Ground impact',
@@ -116,7 +125,7 @@ test('only physical failures and hull loss start the crash sequence', () => {
     'Outside Pad 07',
     'Approach too fast',
   ]) {
-    const fx = beginImpact({ ...s, crash }, 'valley');
+    const fx = beginImpact({ ...s, crash });
     assert.ok(fx);
     assert.equal(advanceImpact(fx, 0.5), false);
     assert.ok(advanceImpact(fx, 2));
@@ -126,7 +135,7 @@ test('only physical failures and hull loss start the crash sequence', () => {
 test('reduced motion gives a brief impact cue with a stationary camera', () => {
   const s = spawn(pass);
   s.crash = 'Ground impact';
-  const fx = beginImpact(s, 'valley', true);
+  const fx = beginImpact(s, true);
   assert.ok(!advanceImpact(fx, 0.2));
   assert.deepEqual(fx.body.q, s.q);
   assert.equal(fx.body.z, s.z);
@@ -162,7 +171,7 @@ test('impact graphics use only red line strokes and clear before retry', () => {
     },
   };
   for (const reduced of [true, false]) {
-    const fx = beginImpact({ ...spawn(pass), crash: 'Terrain impact', vz: 70 }, 'valley', reduced);
+    const fx = beginImpact({ ...spawn(pass), crash: 'Terrain impact', vz: 70 }, reduced);
     for (const time of reduced ? [0.2] : [0.1, fx.duration * 0.5, fx.duration * 0.85]) {
       strokes.length = 0;
       fx.age = time;

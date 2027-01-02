@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { missionCopy } from '../../dist/missions/index.mjs';
-import { rescues } from '../../dist/rescue.mjs';
-import { courseScale } from '../../dist/scale.mjs';
+import { rescues } from '../../dist/missions/rescue/trip.mjs';
+import { courseScale } from '../../dist/shared/scale.mjs';
 import {
   assertDistances,
   assertName,

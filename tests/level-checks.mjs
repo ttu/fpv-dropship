@@ -1,6 +1,6 @@
 // Checks that the test files of the levels in tests/missions/ share.
 import assert from 'node:assert/strict';
-import { advance, defaults, spawn, step } from '../dist/flight.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
 import { failedFlightTip, levels, missionCopy, missions } from '../dist/missions/index.mjs';
 import {
   eraseAllScores,
@@ -11,6 +11,7 @@ import {
   scoresKey,
 } from '../dist/scores.mjs';
 import { bests, memoryStore, noon } from './score-store.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 export const everyLevel = [1, 2, 3];
 /** The texts of Easy, Medium and Hard. */

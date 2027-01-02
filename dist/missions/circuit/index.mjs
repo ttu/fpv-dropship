@@ -1,9 +1,15 @@
 import { strayTips } from '../../shared/recorded-tips.mjs';
 import { boundaryTip, gateTip, generalTip, ridgeTip } from '../../shared/tips.mjs';
+import { trainingGround } from '../../shared/training-ground.mjs';
+import { track } from './track.mjs';
 
 export const circuit = {
   id: '',
   name: 'Gate circuit',
+  ground: trainingGround,
+  track,
+  // Older versions of the game saved the best lap of this flight in another way.
+  oldBestLap: true,
   texts: () => ({
     task: 'Fly through all 12 gates and return to the start.',
     brief: 'Practice linked turns and fly a timed lap.',

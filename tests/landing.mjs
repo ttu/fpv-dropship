@@ -1,12 +1,15 @@
-import { advance, spawn, step } from '../dist/flight.mjs';
-import { approach, destination, landingFloor } from '../dist/missions.mjs';
-import { layoutState } from '../dist/scale.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { approach } from '../dist/shared/target.mjs';
+import { landingFloor } from '../dist/shared/landing.mjs';
+import { layoutState } from '../dist/shared/scale.mjs';
 import { flyTo, steer } from './sticks.mjs';
+import { spawn } from './spawn.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 export function landing(s, o) {
-  const { dx, dz } = approach(layoutState(s), o.course);
+  const { dx, dz } = approach(layoutState(s));
   const brake = (error, v) => Math.max(-5, Math.min(5, error - 1.9 * v));
-  const height = s.y - landingFloor(s, o.course),
+  const height = s.y - landingFloor(s),
     down = Math.min(3.2, 0.65 + height * 0.26);
   steer(s, o, brake(dx * s.scale, s.vx), (-down - s.vy) * 1.8, brake(dz * s.scale, s.vz));
 }
@@ -32,7 +35,7 @@ export function pilotDescent(o, { move = (g) => g, each = () => {} } = {}) {
     if (i % 24 === 0) {
       const j = s.defence.next;
       if (j === s.defence.gates.length) {
-        const { dx, dz, overPad } = approach(layoutState(s), o.course);
+        const { dx, dz, overPad } = approach(layoutState(s));
         // Glide to the pad first. The colony is close below.
         if (overPad) landing(s, o);
         else
@@ -69,7 +72,7 @@ export function pilotDescent(o, { move = (g) => g, each = () => {} } = {}) {
 // Flies from the normal start to a point on the pad, in layout units from its center.
 export function landAt(o, dx, dz, watch = () => {}) {
   const s = spawn(o),
-    p = destination(o.course, 0, o.level);
+    p = missions[o.course].target({ level: o.level });
   const x = (p.x + dx) * s.scale,
     z = (p.z + dz) * s.scale;
   for (let i = 0; i < 60 / step && !s.complete && !s.crash && !s.bump.count; i++) {

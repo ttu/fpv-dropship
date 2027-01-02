@@ -25,7 +25,7 @@ test('docs and added tests need no review, game code needs a quick one', () => {
   assert.equal(level(file('tests/flight.test.mjs')), 'review:quick');
   // One added line can skip a whole test.
   assert.equal(level(file('tests/flight.test.mjs', { deletions: 0 })), 'review:quick');
-  assert.equal(level(file('dist/flight.mjs'), file('README.md')), 'review:quick');
+  assert.equal(level(file('dist/shared/flight.mjs'), file('README.md')), 'review:quick');
   for (const path of [
     'dist/missions/index.mjs',
     'dist/missions/port/rules.mjs',

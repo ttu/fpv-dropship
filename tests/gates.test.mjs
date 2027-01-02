@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, defaults, rad, spawn, step } from '../dist/flight.mjs';
-import { depth, gateH, gateW, tracks } from '../dist/gates.mjs';
-import { layoutPoint, standardScale } from '../dist/scale.mjs';
-import { heightAt } from '../dist/terrain.mjs';
+import { advance, rad, step } from '../dist/shared/flight.mjs';
+import { depth, gateH, gateW } from '../dist/shared/gates.mjs';
+import { layoutPoint, standardScale } from '../dist/shared/scale.mjs';
+import { heightAt } from '../dist/shared/terrain.mjs';
 import { distance, dot, flyLaps, line, position } from './laps.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 const course = 'longcircuit',
-  gates = tracks[course],
+  gates = missions[course].track,
   dive = gates.find((g) => g.dive),
   screens = [
     [360, 740],
@@ -72,12 +74,12 @@ test('the next gate comes into view within 0.25 seconds of each gate, also on a 
 test('Long circuit is twice as long as Gate circuit and climbs at least 15 m on Standard', () => {
   const length = (track) =>
     track.reduce((sum, a, i) => sum + distance(a, track[(i + 1) % track.length]), 0);
-  const ratio = length(gates) / length(tracks.circuit);
+  const ratio = length(gates) / length(missions.circuit.track);
   assert.ok(ratio > 1.9 && ratio < 2.2, String(ratio));
   assert.equal(gates.length, 18);
   const heights = gates.map((g) => g.y * standardScale);
   assert.ok(Math.max(...heights) - Math.min(...heights) >= 15);
-  for (const [x, , z] of line(gates, 1)) assert.equal(heightAt(course, x, z), 0);
+  for (const [x, , z] of line(gates, 1)) assert.equal(heightAt(missions[course].ground, x, z), 0);
 });
 
 // Starts next to the dive gate. The offsets are in layout units to its right, up and ahead.

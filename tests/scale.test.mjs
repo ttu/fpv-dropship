@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn, advance, defaults, step } from '../dist/flight.mjs';
-import { gateW, tracks } from '../dist/gates.mjs';
-import { campaign, practice, missionCopy } from '../dist/missions/index.mjs';
-import { navigation } from '../dist/navigation.mjs';
-import { layoutPoint } from '../dist/scale.mjs';
-import { passes } from '../dist/defence.mjs';
-import { chases, lead } from '../dist/courier.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { gateW } from '../dist/shared/gates.mjs';
+import { missions, campaign, practice, missionCopy } from '../dist/missions/index.mjs';
+import { navigation } from '../dist/shared/navigation.mjs';
+import { layoutPoint } from '../dist/shared/scale.mjs';
+import { passes } from '../dist/missions/valley/route.mjs';
+import { chases, lead } from '../dist/missions/courier/chases.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + ' vs ' + y);
 test('all courses cover the same amount of scenery per second at their respective top speeds', () => {
@@ -17,8 +18,8 @@ test('all courses cover the same amount of scenery per second at their respectiv
         standard = launch(80);
       near(standard.scale, 9 / 16);
       near(original.scale, 1);
-      const before = navigation(original, course),
-        after = navigation(standard, course);
+      const before = navigation(original),
+        after = navigation(standard);
       near(after.range, (before.range * 9) / 16);
       near(after.height, (before.height * 9) / 16);
       for (const axis of ['x', 'y', 'z']) {
@@ -35,7 +36,7 @@ test('both presets use the same physical pilot clearance at a circuit gate', () 
       const o = { ...defaults, course: 'circuit', topSpeed, start: 'hover' },
         s = spawn(o);
       s.x = gateW * s.scale - gap;
-      s.z = tracks.circuit[0].z * s.scale - 0.005;
+      s.z = missions.circuit.track[0].z * s.scale - 0.005;
       s.vz = 4;
       advance(s, o);
       assert.equal(s.bump.reason, gap < 0.14 ? 'Gate strike' : '');
@@ -55,7 +56,7 @@ test('Shadow Pass locks on at the real ceiling and shows it rounded down for bot
         s.y = ceiling * s.scale + dy;
         advance(s, o);
         assert.equal(s.defence.exposed, dy > 0);
-        near(navigation(s, o.course).height, s.y);
+        near(navigation(s).height, s.y);
         const label =
           level === 1 ? (topSpeed === 80 ? '11.2 m' : '20 m') : topSpeed === 80 ? '8.4 m' : '15 m';
         assert.ok(missionCopy('valley', level, s.scale).task.includes(label));
@@ -72,6 +73,6 @@ test('the standard flying start matches the courier on the first straight', () =
     near(s.vz, chases[level - 1].speed * s.scale);
     for (let i = 0; i < 3 / step; i++) advance(s, o);
     assert.equal(s.crash, '');
-    assert.ok(Math.abs(navigation(s, o.course).range - lead * s.scale) < 0.2);
+    assert.ok(Math.abs(navigation(s).range - lead * s.scale) < 0.2);
   }
 });

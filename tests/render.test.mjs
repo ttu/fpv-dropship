@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { frameClock, displayScale, cameraScale, receiver } from '../dist/video.mjs';
-import { landscape } from '../dist/terrain.mjs';
+import { landscape } from '../dist/shared/terrain.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 test('frame budgets tolerate fractional refresh cadence, stalls and forced redraws', () => {
   for (const [quality, limit] of [
@@ -99,7 +100,7 @@ test('balanced and eco retain analog playback without copying or filtering color
 
 test('terrain culling bounds contain all corners, including the shear and dips of the hard pass', () => {
   for (const course of ['port', 'narrows', 'valley', 'descent']) {
-    for (const tile of landscape(course, 3).tiles) {
+    for (const tile of landscape(missions[course].ground, 3).tiles) {
       for (const face of tile.faces)
         for (const [x, y, z] of face.vertices) {
           assert.ok(

@@ -1,16 +1,18 @@
-import { advance, spawn, step } from '../dist/flight.mjs';
-import { passes, wayCenter } from '../dist/defence.mjs';
-import { rockDistance } from '../dist/rocks.mjs';
-import { heightAt } from '../dist/terrain.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { passes, wayCenter } from '../dist/missions/valley/route.mjs';
+import { rockDistance } from '../dist/missions/valley/rocks.mjs';
+import { heightAt } from '../dist/shared/terrain.mjs';
 import { steer } from './sticks.mjs';
+import { spawn } from './spawn.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 // The middle of the largest free space between the ground, the obstacles and the radar grid.
 function freeHeight(x, z, level) {
   const { ceiling } = passes[level - 1];
   let best = [0, 0],
     from = null;
-  for (let y = heightAt('valley', x, z, level) + 1; y <= ceiling; y += 0.5) {
-    const free = rockDistance(level, x, y, z, 1.5) >= 1.5;
+  for (let y = heightAt(missions.valley.ground, x, z, level) + 1; y <= ceiling; y += 0.5) {
+    const free = rockDistance(level, { x, y, z }, 1.5) >= 1.5;
     if (free) from ??= y;
     if (from !== null && y - from > best[1] - best[0]) best = [from, y];
     if (!free) from = null;
@@ -41,7 +43,7 @@ export function canyonRoute(level, short = false) {
   );
   // The smooth line can cut off the top of a steep rise.
   const clear = heights.map((y, i) =>
-    Math.max(y, heightAt('valley', route[i].x, route[i].z, level) + 3),
+    Math.max(y, heightAt(missions.valley.ground, route[i].x, route[i].z, level) + 3),
   );
   const line = smooth(clear, 8);
   return route.map((point, i) => ({ ...point, y: line[i] }));

@@ -1,33 +1,36 @@
-import { layoutState } from './scale.mjs';
-import {
-  harborSolids,
-  waters,
-  roads,
-  island,
-  railX,
-  cableRadius,
-  canyonCenter,
-} from './harbor.mjs';
+import { layoutState } from './shared/scale.mjs';
+import { harborSolids } from './missions/harbor/solids.mjs';
+import { waters, roads, island, railX, cableRadius } from './missions/harbor/place.mjs';
+import { canyonCenter } from './missions/harbor/ground.mjs';
 import { harborScene, orderTree, farToNear, hides } from './scenery.mjs';
-import { nearbyBlocks, blockSize, inCity } from './urban.mjs';
-import { patientMarkers, rescues, rescueTarget } from './rescue.mjs';
-import { courierAt, cityAt } from './courier.mjs';
-import { runs, boardingCue, wayfarer, escortAt, aboard, gapTiming, flagship } from './boarding.mjs';
-import { nearShortcut, passes, shotLead, wayCenter } from './defence.mjs';
-import { obstacles, rockBetween } from './rocks.mjs';
-import { cliffFoot, cliffRun, landmarks, narrows, toOutpost, waypoint } from './narrows.mjs';
-import { drawImpact, vectorBurst } from './impact.mjs';
-import { flightBars } from './attitude.mjs';
-import { archTiles } from './arch.mjs';
-import { landscape, heightAt } from './terrain.mjs';
+import { blockSize } from './shared/city-blocks.mjs';
+import { patientMarkers, rescues, rescueTarget } from './missions/rescue/trip.mjs';
+import { courierAt, cityAt } from './missions/courier/route.mjs';
+import { runs, wayfarer } from './missions/carrier/runs.mjs';
+import { boardingCue } from './missions/carrier/rules.mjs';
+import { escortAt, gapTiming } from './missions/carrier/traffic.mjs';
+import { aboard, flagship } from './missions/carrier/ships.mjs';
+import { valleyGround } from './missions/valley/ground.mjs';
+import { nearShortcut, passes, wayCenter } from './missions/valley/route.mjs';
+import { shotLead } from './shared/defence.mjs';
+import { obstacles, rockBetween } from './missions/valley/rocks.mjs';
+import { cliffFoot, cliffRun } from './shared/outpost.mjs';
+import { landmarks } from './missions/narrows/landmarks.mjs';
+import { narrows } from './missions/narrows/route.mjs';
+import { drawImpact, vectorBurst } from './shared/burst.mjs';
+import { flightBars, cameraTilt } from './attitude.mjs';
+import { archTiles } from './missions/free/arch.mjs';
+import { landscape, heightAt } from './shared/terrain.mjs';
 import { atmosphere } from './weather.mjs';
-import { settlement, weather } from './descent.mjs';
+import { settlement } from './missions/descent/colony.mjs';
+import { weather } from './missions/descent/sky.mjs';
 import { receiver, displayScale } from './video.mjs';
-import { landingSites } from './landing.mjs';
-import { approach, cameraTilt, touchdownView, limits } from './missions.mjs';
-import { hasObjective } from './missions/index.mjs';
-import { clamp, rad } from './flight.mjs';
-import { tracks, gateW as W, gateH as H, cut, depth } from './gates.mjs';
+import { landingSites } from './missions/pad/sites.mjs';
+import { approach } from './shared/target.mjs';
+import { hasObjective, missions } from './missions/index.mjs';
+import { clamp } from './shared/numbers.mjs';
+import { rad } from './shared/flight.mjs';
+import { gateW as W, gateH as H, cut, depth } from './shared/gates.mjs';
 const pi = Math.PI,
   tau = 2 * pi,
   sin = Math.sin,
@@ -144,7 +147,10 @@ const guide = (gates) =>
       return { p, q, s: (q[0] - p[0]) / l, c: (q[1] - p[1]) / l, k };
     });
   });
-const guides = { circuit: guide(tracks.circuit), longcircuit: guide(tracks.longcircuit) };
+const guides = {
+  circuit: guide(missions.circuit.track),
+  longcircuit: guide(missions.longcircuit.track),
+};
 // The lamp posts of Gate circuit would stand in the way on Long circuit.
 const clearField = field.filter(([x, z]) =>
   guides.longcircuit.every(({ p }) => Math.hypot(x - p[0], z - p[1]) > 14),
@@ -750,7 +756,7 @@ export function renderer(canvas) {
     const far = drop ? 338 : theme === 'valley' ? 104 : 254,
       queue = [];
     // Only visit terrain rows in view range.
-    const { tiles, rows, spacing, extent } = landscape(theme, eye.level);
+    const { tiles, rows, spacing, extent } = landscape(eye.mission.ground, eye.level);
     const from = rows[Math.max(0, Math.floor((eye.z - far) / spacing) + extent)];
     const to = rows[Math.min(rows.length - 1, Math.ceil((eye.z + far) / spacing) + extent)];
     const add = (tile) => {
@@ -939,7 +945,7 @@ export function renderer(canvas) {
   }
   function beacons() {
     for (const [x, z, height, m] of theme === 'longcircuit' ? clearField : field) {
-      if (heightAt(theme, x, z) > 0.1) continue;
+      if (heightAt(eye.mission.ground, x, z) > 0.1) continue;
       const top = cam(x, height, z),
         bottom = cam(x, 0, z);
       if (top[2] < 0.12 || Math.abs(top[0]) * f > mid * top[2] + f * 2.75) continue;
@@ -1107,13 +1113,13 @@ export function renderer(canvas) {
   }
   // Port structures, approach markers and the carrier all share the same world projection.
   function mission(course, playing, section) {
-    const p = section ?? approach(eye, course).p;
+    const p = section ?? approach(eye).p;
     const dx = p.x - eye.x,
       dy = p.y - eye.y,
       dz = p.z - eye.z;
     const a = { dx, dy, dz, dist: Math.hypot(dx, dy, dz) };
     const at = (x, y, z) => cam(p.x + x, p.y + y, p.z + z);
-    const accent = course === 'pad' ? amber : toOutpost(course) ? ice : mint;
+    const accent = course === 'pad' ? amber : eye.mission.waypoint ? ice : mint;
     const unit = clamp(f / Math.max(1, a.dist), 0.8, 36),
       e = clamp(unit * 0.095, 0.7, 2.4);
     const dark = '#152536',
@@ -1405,7 +1411,7 @@ export function renderer(canvas) {
       if (!site.height) siteBlocks(site);
     }
     function outpost() {
-      const rim = limits(course, eye.level).padRadius;
+      const rim = eye.mission.limits[eye.level - 1].padRadius;
       for (let side of [-1, 1]) {
         let x = side * 18;
         box(x, 3, 15, 10, 6, 14, '#324655');
@@ -1424,7 +1430,7 @@ export function renderer(canvas) {
       }
     }
     function padMarkings() {
-      const rim = limits(course, eye.level).padRadius;
+      const rim = eye.mission.limits[eye.level - 1].padRadius;
       const onPad = (r, j) => at(r * cos((j * tau) / 48), -0.08, r * sin((j * tau) / 48));
       for (let j = 0; j < 48; j++) {
         face([at(0, -0.08, 0), onPad(rim, j), onPad(rim, j + 1)], '#0e1e2b', '#0e1e2b', 1);
@@ -1475,7 +1481,7 @@ export function renderer(canvas) {
       // The pad markings live in the horizontal plane, visible from any bank angle.
       const edgePoint = (r, i) =>
         atGround(Math.cos((i * tau) / 48) * r, Math.sin((i * tau) / 48) * r);
-      const rim = limits(course, eye.level).padRadius;
+      const rim = eye.mission.limits[eye.level - 1].padRadius;
       face(
         Array.from({ length: 48 }, (_, i) => edgePoint(rim, i)),
         '#102233',
@@ -1603,7 +1609,7 @@ export function renderer(canvas) {
       colony();
       return;
     }
-    if (toOutpost(course)) {
+    if (eye.mission.waypoint) {
       if (section) landmark(section);
       else port();
       return;
@@ -1646,7 +1652,7 @@ export function renderer(canvas) {
   function mountainScene(hills, playing) {
     const distanceTo = (p) => Math.hypot(p.x - eye.x, p.z - eye.z),
       pass = narrows.find(({ z0 }) => z0 > eye.z),
-      scene = [{ d: approach(eye, theme).dist, show: () => mission(theme, playing) }];
+      scene = [{ d: approach(eye).dist, show: () => mission(theme, playing) }];
     for (const landmark of landmarks)
       scene.push({ d: distanceTo(landmark), show: () => mission(theme, playing, landmark) });
     if (pass)
@@ -1710,7 +1716,7 @@ export function renderer(canvas) {
     const { z0, z1 } = passes[eye.level - 1].shortcut;
     return z > z0 && z < z1;
   };
-  const bed = (x, z) => heightAt('valley', x, z, eye.level);
+  const bed = (x, z) => heightAt(valleyGround, x, z, eye.level);
   // `part` is 'all', or 'short' or 'long' for the two sides of the line halfway between the ways.
   function section(z, part) {
     const key = eye.level + '/' + z + part;
@@ -1910,7 +1916,11 @@ export function renderer(canvas) {
       stroke('#fff5b4', 1.4);
       c.drawImage(halos[red], u - 28, v - 28, 56, 56);
     } else {
-      vectorBurst(c, x, y, Math.min(w, h) * 0.23, since / 0.36, side * 0.4);
+      vectorBurst(c, x, y, {
+        size: Math.min(w, h) * 0.23,
+        phase: since / 0.36,
+        angle: side * 0.4,
+      });
     }
     c.restore();
   }
@@ -2110,8 +2120,8 @@ export function renderer(canvas) {
     stroke(color, width);
   }
   function approachHud() {
-    const a = approach(eye, theme),
-      p = toOutpost(theme) ? waypoint(eye, theme) : a.p,
+    const a = approach(eye),
+      p = eye.mission.waypoint?.(eye) ?? a.p,
       unit = clamp(f / Math.max(1, a.dist), 0.8, 36);
     if (eye.rescue) {
       // The player can also choose a patient who is not the nearest one.
@@ -2123,15 +2133,21 @@ export function renderer(canvas) {
     }
     // Inside the circle, the arrow has no useful direction. The radar shows the center.
     const offscreen = !a.inside && locator(p);
-    if (a.dist > 9 && !(offscreen && toOutpost(theme))) {
+    if (a.dist > 9 && !(offscreen && eye.mission.waypoint)) {
       const r = clamp(unit * 0.84, 9, 24);
       if (eye.rescue) diamond(p, r, eye.rescue.aboard ? mint : amber, 2.3);
-      else diamond(p, r, toOutpost(theme) ? '#84eaff' : '#e8ffff', toOutpost(theme) ? 2.3 : 1.2);
+      else
+        diamond(
+          p,
+          r,
+          eye.mission.waypoint ? '#84eaff' : '#e8ffff',
+          eye.mission.waypoint ? 2.3 : 1.2,
+        );
     }
     if (a.ground && a.offset < 40) radar(a);
   }
   function descentHud() {
-    const a = approach(eye, 'descent'),
+    const a = approach(eye),
       approachGates = eye.defence.gates;
     if (eye.defence.next < approachGates.length) {
       locator(approachGates[eye.defence.next]);
@@ -2208,7 +2224,7 @@ export function renderer(canvas) {
     c.fillStyle =
       theme === 'courier' || (eye.rescue && !eye.rescue.aboard)
         ? amber
-        : toOutpost(theme)
+        : eye.mission.waypoint
           ? '#84eaff'
           : '#99ffc8';
     c.fill();
@@ -2220,7 +2236,7 @@ export function renderer(canvas) {
     const near = d < 83,
       far = d > (quality === 'eco' ? 100 : 145);
     const edge = far ? '#4b7f91' : near ? '#619ba6' : '#406b85';
-    const urban = inCity(theme);
+    const urban = eye.mission.streets;
     const light = urban
       ? ['#89ebca', '#78c4e6', '#83d5d9', '#6cafef'][id % 4]
       : id % 3 === 0
@@ -2515,7 +2531,7 @@ export function renderer(canvas) {
         visible.push({ b, d: d + dy * dy });
       }
     };
-    nearbyBlocks(eye.x, eye.z, range, collect, theme);
+    eye.mission.streets.nearbyBlocks(eye.x, eye.z, range, collect);
     for (const place of places) landmarkGround(place);
     if (eye.rescue) clinicPad();
     for (const place of patients) if (!place.roof) ring(place, amber);
@@ -3123,8 +3139,8 @@ export function renderer(canvas) {
     stroke(eye.lost ? '#ff785f' : '#ffd481', 1.8);
   }
   function draw(body, o, playing, impact) {
-    const landed = o.course === 'pad' && body.complete;
-    const s = layoutState(landed ? touchdownView(body) : body);
+    const { landedView } = body.mission;
+    const s = layoutState(landedView && body.complete ? landedView(body) : body);
     if (mode !== o.video || quality !== o.graphics) resize(o.video, o.graphics);
     c = screen;
     eye = s;
@@ -3144,7 +3160,7 @@ export function renderer(canvas) {
     theme = o.course;
     dynamic = playing;
     background();
-    if (inCity(theme)) {
+    if (eye.mission.streets) {
       cityPractice();
       record();
       return;
@@ -3171,7 +3187,7 @@ export function renderer(canvas) {
         { s, w, h, f, mid, cy, R, U, F, rot, quality },
         () => {
           floor();
-          hills(Math.max(0, approach(s, theme).offset - 50));
+          hills(Math.max(0, approach(s).offset - 50));
           mission(theme, playing);
           hills();
         },
@@ -3191,17 +3207,17 @@ export function renderer(canvas) {
       record();
       return;
     }
-    if (!toOutpost(theme)) {
+    if (!eye.mission.waypoint) {
       floor();
       beacons();
     }
     if (theme === 'narrows') mountainScene(hills, playing);
     else if (hasObjective(o.course)) {
-      hills(Math.max(0, approach(s, theme).dist - 20));
+      hills(Math.max(0, approach(s).dist - 20));
       mission(o.course, playing);
       hills();
     } else hills();
-    const gates = tracks[theme];
+    const gates = eye.mission.track;
     if (gates) {
       runway(guides[theme]);
       const d = (g) => (g.x - s.x) ** 2 + (g.z - s.z) ** 2 + (g.y - s.y) ** 2;
@@ -3221,7 +3237,7 @@ export function renderer(canvas) {
     c = display;
     c.lineJoin = 'round';
     c.lineCap = 'round';
-    if (tracks[theme]) locator(tracks[theme][eye.next]);
+    if (eye.mission.track) locator(eye.mission.track[eye.next]);
     if (o.horizon === 'both') flightBars(c, { R, U, F, mid, cy, f, w, h });
     if (theme === 'courier') {
       if (state !== 'complete') courierHud();
@@ -3232,7 +3248,7 @@ export function renderer(canvas) {
       if (state === 'flying') incoming();
       return;
     }
-    if (toOutpost(theme) && (state === 'ready' || state === 'paused')) approachHud();
+    if (eye.mission.waypoint && (state === 'ready' || state === 'paused')) approachHud();
     if (state === 'flying' && hasObjective(theme)) {
       if (eye.defence) incoming();
       if (theme === 'descent') descentHud();

@@ -1,7 +1,9 @@
-import { advance, spawn, step } from '../dist/flight.mjs';
-import { station } from '../dist/meridian.mjs';
-import { heightAt } from '../dist/terrain.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { station } from '../dist/shared/outpost.mjs';
+import { heightAt } from '../dist/shared/terrain.mjs';
 import { steer } from './sticks.mjs';
+import { spawn } from './spawn.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 // Two ways to the outpost, as x and z in layout units. They differ only between the tower and the wreck.
 const split = [30, 440],
@@ -105,7 +107,7 @@ export function flyToOutpost(o, points, speed, watch = () => {}) {
       let y = station.y;
       for (let d = 0; d < 90; d += 6) {
         const [px, pz] = along(points, done + d);
-        y = Math.max(y, heightAt(o.course, px, pz, s.level) + 14);
+        y = Math.max(y, heightAt(missions[o.course].ground, px, pz, s.level) + 14);
       }
       steer(
         s,

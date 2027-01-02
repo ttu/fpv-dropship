@@ -1,14 +1,18 @@
-import { layoutState } from '../dist/scale.mjs';
+import { layoutState } from '../dist/shared/scale.mjs';
 import { landing, pilotDescent } from './landing.mjs';
 import { flyTo, steer, stickFor } from './sticks.mjs';
 import { canyonRoute, flyCanyon } from './canyon.mjs';
+import { advance, step, axesFor, rad, thrust, rates } from '../dist/shared/flight.mjs';
+import { bendCue } from '../dist/missions/valley/cue.mjs';
+import { canyonTurn } from '../dist/missions/descent/route.mjs';
+import { passCenter, passes } from '../dist/missions/valley/route.mjs';
+import { areaWarning } from '../dist/shared/bounds.mjs';
+import { clearance, groundHeight, terrainWarning } from '../dist/shared/terrain.mjs';
+import { cliffWarning } from '../dist/missions/valley/warnings.mjs';
+import { approach } from '../dist/shared/target.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, step, defaults, axesFor, rad, thrust, rates } from '../dist/flight.mjs';
-import { bendCue, canyonTurn, passCenter, passes } from '../dist/defence.mjs';
-import { areaWarning } from '../dist/bounds.mjs';
-import { clearance, cliffWarning, groundHeight, terrainWarning } from '../dist/terrain.mjs';
-import { contact, approach } from '../dist/missions.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const near = (x, y, tol = 1e-6) => assert.ok(Math.abs(x - y) < tol, `${x} differs from ${y}`);
 function fly(course, commands = [], duration = 16, settings = {}, stopAtContact = false) {
@@ -96,10 +100,10 @@ test('Kestrel starts at rest, and a pilot lands with the sticks on each level', 
       near(hover.x, s.x);
       near(hover.z, s.z);
     }
-    const offset = approach(layoutState(s), o.course).offset;
+    const offset = approach(layoutState(s)).offset;
     assert.ok(offset > [70, 85, 100][level - 1]);
     for (let i = 0; i < 60 / step && !s.complete && !s.crash; i++) {
-      const { dx, dz, overPad } = approach(layoutState(s), o.course);
+      const { dx, dz, overPad } = approach(layoutState(s));
       if (i % 24 === 0) {
         if (overPad) landing(s, o);
         else steer(s, o, flyTo(dx * s.scale, s.vx), -2 * s.vy, flyTo(dz * s.scale, s.vz));
@@ -108,7 +112,7 @@ test('Kestrel starts at rest, and a pilot lands with the sticks on each level', 
       advance(s, o);
     }
     assert.ok(s.complete, s.crash);
-    assert.ok(approach(layoutState(s), 'pad').offset < 2);
+    assert.ok(approach(layoutState(s)).offset < 2);
   }
 });
 test('Hard landing limits are enforced independently', () => {
@@ -128,7 +132,7 @@ test('Hard landing limits are enforced independently', () => {
       vz: 0,
       up: [0, Math.cos(tilt * rad), 0],
     };
-    contact(s, 'pad', 81, step);
+    s.mission.check(s);
     assert.equal(s.bump.reason, reason);
     assert.ok(!s.crash && !s.complete);
   }
@@ -178,7 +182,7 @@ function onPhone(s, o, p) {
 function inSight(s, o, p) {
   for (let t = 0; t < 1; t += 0.02) {
     const at = (axis) => s[axis] + t * (p[axis] * s.scale - s[axis]);
-    if (groundHeight(s, o.course, at('x'), at('z')) > at('y')) return false;
+    if (groundHeight(s, at('x'), at('z')) > at('y')) return false;
   }
   return true;
 }
@@ -197,7 +201,7 @@ test('flights through all fourteen windows can touch down at every level', () =>
       },
     });
     assert.equal(s.bump.count, 0);
-    const a = approach(layoutState(s), 'descent');
+    const a = approach(layoutState(s));
     assert.equal(s.defence.cleared, 14);
     assert.equal(s.defence.hull, 100);
     assert.ok(s.complete, s.crash);
@@ -240,7 +244,7 @@ test('a pilot who does not turn in the canyon hits a wall, and the warning names
         each(s) {
           if (hit) return;
           if (s.bump.count) hit = { reason: s.bump.reason, z: s.z / s.scale };
-          else if (terrainWarning(s, 'descent')) cue = canyonTurn(layoutState(s));
+          else if (terrainWarning(s)) cue = canyonTurn(layoutState(s));
         },
       });
       assert.equal(hit.reason, 'Terrain impact');
@@ -266,7 +270,7 @@ test('colony obstacles block landing but survivable hard contacts count', () => 
       vz: 0,
       up: [0, 1, 0],
     };
-    contact(s, 'descent', z, step);
+    s.mission.check(s);
     assert.equal(s.bump.reason, reason);
     assert.ok(!s.crash);
     assert.equal(!!s.complete, reason === 'Hard landing' || reason === 'Too much drift');
@@ -303,7 +307,7 @@ test('the pass can be flown without radar or terrain contact on both presets', (
         watch: (s) => {
           assert.equal(areaWarning(s), '');
           assert.ok(
-            !s.defence.exposed && clearance(s, 'valley') > 0.8 * s.scale,
+            !s.defence.exposed && clearance(s) > 0.8 * s.scale,
             JSON.stringify({ level, y: s.y, z: s.z, x: s.x, exposed: s.defence.exposed }),
           );
         },
@@ -343,7 +347,7 @@ test('the cliff warning names the side of the cliff that the drone hits', () => 
         for (let i = 0; i < 20 / step && !s.bump.count && !s.crash; i++) {
           s.input.roll = s.time > 1 && s.time < 1.25 ? roll : 0;
           cue = cliffWarning(s, margin);
-          if (cue) assert.ok(terrainWarning(s, 'valley', margin));
+          if (cue) assert.ok(terrainWarning(s, margin));
           advance(s, o);
         }
         assert.equal(s.bump.reason, 'Terrain impact');
@@ -418,7 +422,7 @@ test('both routes around the summits are flyable on the sticks at each difficult
         advance(s, o);
         assert.equal(areaWarning(s), '');
         assert.ok(
-          clearance(s, 'port') > 6 * s.scale,
+          clearance(s) > 6 * s.scale,
           JSON.stringify({ level, side, y: s.y, z: s.z, x: s.x, crash: s.crash }),
         );
       }

@@ -1,10 +1,12 @@
 import { strayTips } from '../../shared/recorded-tips.mjs';
 import { generalTip, ridgeTip } from '../../shared/tips.mjs';
+import { rules } from './rules.mjs';
 
 export const free = {
   id: '',
   name: 'Free flight',
   routes: [2],
+  ...rules,
   texts: () => ({
     task: 'Fly the passes or skim the ridgelines.',
     brief:

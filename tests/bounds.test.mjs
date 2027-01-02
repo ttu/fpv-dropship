@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, step, defaults } from '../dist/flight.mjs';
-import { areaWarning, flightArea } from '../dist/bounds.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { areaWarning, flightArea } from '../dist/shared/bounds.mjs';
 import { steer } from './sticks.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 const outside = 'Outside flight area';
 const hover = (course, level = 1, topSpeed = defaults.topSpeed) => {
@@ -104,18 +106,18 @@ test('the flight area keeps its limits on both course scales', () => {
   for (const k of [9 / 16, 1]) {
     const box = { side: 550 * k, bottom: -Infinity, top: 350, back: -550 * k, front: 550 * k };
     const free = { ...box, side: 1100 * k, back: -1100 * k, front: 1100 * k };
-    assert.deepEqual(flightArea('free', 1, k), free);
+    assert.deepEqual(flightArea(missions.free, 1, k), free);
     for (const course of ['harbor', 'pad', 'circuit', 'longcircuit'])
-      assert.deepEqual(flightArea(course, 1, k), box);
-    assert.deepEqual(flightArea('port', 1, k), { ...box, front: 1920 * k });
-    assert.deepEqual(flightArea('descent', 1, k), { ...box, top: 420 * k, back: -770 * k });
-    assert.deepEqual(flightArea('carrier', 1, k), {
+      assert.deepEqual(flightArea(missions[course], 1, k), box);
+    assert.deepEqual(flightArea(missions.port, 1, k), { ...box, front: 1920 * k });
+    assert.deepEqual(flightArea(missions.descent, 1, k), { ...box, top: 420 * k, back: -770 * k });
+    assert.deepEqual(flightArea(missions.carrier, 1, k), {
       side: 125 * k,
       bottom: -85 * k,
       top: 85 * k,
       back: -90 * k,
       front: Infinity,
     });
-    assert.equal(flightArea('city', 1, k).top, 350);
+    assert.equal(flightArea(missions.city, 1, k).top, 350);
   }
 });

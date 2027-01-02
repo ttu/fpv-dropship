@@ -1,5 +1,5 @@
 // Makes the stick inputs for the recordings. Only record.mjs uses this file.
-import { advance, spawn, step } from '../../dist/flight.mjs';
+import { advance, step } from '../../dist/shared/flight.mjs';
 import { canyonRoute, flyCanyon } from '../canyon.mjs';
 import { flyChase } from '../chase.mjs';
 import { flyConvoy } from '../convoy.mjs';
@@ -9,6 +9,7 @@ import { flyToOutpost, openRoute, routePoints } from '../outpost.mjs';
 import { steer } from '../sticks.mjs';
 import { flyRescue } from '../trips.mjs';
 import { encodeSticks, optionsOf, replay } from './flights.mjs';
+import { spawn } from '../spawn.mjs';
 
 // Flights from the start to the end of a mission or a lap.
 const fullFlights = {

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attitude, cameraHorizon } from '../dist/attitude.mjs';
-import { cameraTilt } from '../dist/missions.mjs';
-import { descentCue } from '../dist/descent.mjs';
-import { basis, defaults, spawn, rad } from '../dist/flight.mjs';
+import { attitude, cameraHorizon, cameraTilt } from '../dist/attitude.mjs';
+import { descentCue } from '../dist/missions/descent/cue.mjs';
+import { basis, rad } from '../dist/shared/flight.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const near = (v, expected) =>
   assert.ok(Math.abs(v - expected) < 1e-8, `${v} differs from ${expected}`);

@@ -1,6 +1,6 @@
 // Tips after a crash that several levels use. A level can replace each of them with its own text.
-import { jetBase } from '../meridian.mjs';
-import { layoutPoint } from '../scale.mjs';
+import { layoutPoint } from './scale.mjs';
+import { jetBase } from './wind.mjs';
 
 export const generalTip = 'Level out and raise throttle to arrest the descent.',
   boundaryTip = 'Stay lower and closer to the course.',

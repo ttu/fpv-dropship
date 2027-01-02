@@ -1,8 +1,9 @@
-import { nearShortcut, passes, wayCenter } from '../../defence.mjs';
-import { layoutPoint, metresText } from '../../scale.mjs';
+import { layoutPoint, metresText } from '../../shared/scale.mjs';
 import { strayTips } from '../../shared/recorded-tips.mjs';
 import { boundaryTip, generalTip } from '../../shared/tips.mjs';
 import { limits } from './limits.mjs';
+import { nearShortcut, passes, wayCenter } from './route.mjs';
+import { rules } from './rules.mjs';
 
 const gridText = (level, scale) => metresText(limits[level - 1].ceiling * scale);
 function cliffTip(s) {
@@ -19,6 +20,7 @@ export const valley = {
   routes: [2, 2, 2],
   height: 10.4,
   limits,
+  ...rules,
   texts(level, scale) {
     const grid = gridText(level, scale),
       bends = passes[level - 1].bends.length,

@@ -1,17 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, step, defaults } from '../dist/flight.mjs';
-import { beginImpact } from '../dist/impact.mjs';
-import { heightAt, landscape } from '../dist/terrain.mjs';
-import { clock, remaining, mountainWind, shortcut, station, summits } from '../dist/meridian.mjs';
-import { cliffFoot, cliffRun } from '../dist/narrows.mjs';
-import { missionCopy } from '../dist/missions/index.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { beginImpact } from '../dist/shared/impact.mjs';
+import { heightAt, landscape } from '../dist/shared/terrain.mjs';
+import { clock, remaining } from '../dist/shared/clock.mjs';
+import { mountainWind } from '../dist/shared/wind.mjs';
+import { shortcut, summits } from '../dist/missions/port/ground.mjs';
+import { station, cliffFoot, cliffRun } from '../dist/shared/outpost.mjs';
+import { missions, missionCopy } from '../dist/missions/index.mjs';
 import { limits } from '../dist/missions/port/limits.mjs';
-import { standardScale } from '../dist/scale.mjs';
+import { standardScale } from '../dist/shared/scale.mjs';
 import { flyToOutpost, openRoute } from './outpost.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const o = { ...defaults, course: 'port', start: 'hover' };
-const { peaks } = landscape(o.course);
+const { peaks } = landscape(missions[o.course].ground);
 
 test('the terrain, gusts and shear use the same summits', () => {
   for (const [x, z, height] of summits) {
@@ -19,7 +22,7 @@ test('the terrain, gusts and shear use the same summits', () => {
     const split = x === shortcut.x && z > shortcut.z0 && z < shortcut.z1,
       cliffTop = split ? cliffFoot(1) + cliffRun : 0;
     for (const side of [-1, 1])
-      assert.ok(Math.abs(heightAt('port', x + side * cliffTop, z) - height) < 1e-9);
+      assert.ok(Math.abs(heightAt(missions.port.ground, x + side * cliffTop, z) - height) < 1e-9);
     const high = mountainWind({ x, y: height + 1, z, time: 0, level: 1 }, peaks);
     assert.equal(high.shear, 1);
   }
@@ -87,18 +90,18 @@ test('the shortcut is about 15, 11 and 8 m wide with low ground, and the ways ar
     const highest = (from, to, z) => {
       let height = 0;
       for (let dx = from; dx <= to; dx++)
-        height = Math.max(height, heightAt('port', x + dx, z, level));
+        height = Math.max(height, heightAt(missions.port.ground, x + dx, z, level));
       return height;
     };
     for (let z = z0 + 48; z <= z1 - 48; z += 4) {
       const edge = (way) => {
         let d = 0;
-        while (heightAt('port', x + way * d, z, level) < station.y) d += 0.1;
+        while (heightAt(missions.port.ground, x + way * d, z, level) < station.y) d += 0.1;
         return d;
       };
       const metres = (edge(-1) + edge(1)) * standardScale;
       assert.ok(Math.abs(metres - [15, 11, 8][level - 1]) < 1.3, `${level} ${z}: ${metres}`);
-      assert.ok(heightAt('port', x, z, level) < 18);
+      assert.ok(heightAt(missions.port.ground, x, z, level) < 18);
       assert.ok(highest(-66, -50, z) < station.y && highest(50, 66, z) < station.y, `${z}`);
     }
   }
@@ -114,7 +117,7 @@ test('time expires without a physical crash and a fresh launch resets the timer'
     assert.equal(clock(remaining(s, limits)), '00:01');
     advance(s, opts);
     assert.equal(s.crash, 'Time expired');
-    assert.equal(beginImpact(s, 'port'), null);
+    assert.equal(beginImpact(s), null);
     assert.equal(remaining(s, limits), 0);
     assert.equal(remaining(spawn(opts), limits), seconds);
   }
@@ -133,7 +136,7 @@ test('a wide flyby can turn back and reach the station at speed from either side
 });
 
 test('Meridian has continuous sloping terrain all the way to the distant station', () => {
-  const { tiles, spacing, stride, rows } = landscape('port');
+  const { tiles, spacing, stride, rows } = landscape(missions.port.ground);
   assert.equal(station.z, 4 * 448);
   assert.equal(tiles.length, (stride - 1) * (rows.length - 1));
   assert.ok(tiles.at(-1).z > station.z + spacing);
@@ -151,8 +154,8 @@ test('a ground start holds against the wind until the pilot takes off', () => {
 
 test('taller Meridian peaks shelter low flight and leave a higher band before the jet', () => {
   for (const level of [1, 2, 3]) {
-    assert.equal(heightAt('port', 0, 128, level), 91 * 1.5);
-    assert.equal(heightAt('port', -144, 1536, level), 145 * 1.5);
+    assert.equal(heightAt(missions.port.ground, 0, 128, level), 91 * 1.5);
+    assert.equal(heightAt(missions.port.ground, -144, 1536, level), 145 * 1.5);
     const wind = (x, y, z) => mountainWind({ x, y, z, time: 1, level }, peaks);
     const low = wind(54, 24, 128),
       high = wind(54, 80, 128);

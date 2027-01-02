@@ -1,6 +1,6 @@
 // The list of missions and practice flights, in the order of the picker. The keys identify
 // links and saved data. "A level" in AGENTS.md describes one entry.
-import { standardScale } from '../scale.mjs';
+import { standardScale } from '../shared/scale.mjs';
 import { port } from './port/index.mjs';
 import { valley } from './valley/index.mjs';
 import { descent } from './descent/index.mjs';

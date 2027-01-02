@@ -1,16 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import { failedFlightTip } from '../dist/missions/index.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { failedFlightTip, missions } from '../dist/missions/index.mjs';
 import { orderTree } from '../dist/scenery.mjs';
-import { nearbyBlocks, urbanContact } from '../dist/urban.mjs';
 import { steer } from './sticks.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { nearbyBlocks } from './streets.mjs';
 
 const topSpeeds = [80, 142];
 const settings = (topSpeed) => ({ ...defaults, course: 'city', start: 'hover', topSpeed });
 function landmarksNear(x, z, radius) {
   const places = [];
-  nearbyBlocks(x, z, radius, ({ place }) => place && places.push(place), 'city');
+  missions.city.streets.nearbyBlocks(x, z, radius, ({ place }) => place && places.push(place));
   return places;
 }
 const near = landmarksNear(0, 220, 100);
@@ -124,7 +125,8 @@ test('the drone hits every part that it sees, and each part has its own message'
     y: (b.base + b.height) / 2,
     z: (b.z0 + b.z1) / 2,
   });
-  for (const place of near) for (const b of place.solids) assert.ok(urbanContact(at(b), 'city'));
+  for (const place of near)
+    for (const b of place.solids) assert.ok(missions.city.streets.obstacle(at(b)));
   for (const [kind, part, reason, tip] of [
     ['park', 'crown', 'Tree strike', /trees/],
     ['site', 'jib', 'Crane strike', /crane/],

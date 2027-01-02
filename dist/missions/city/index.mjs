@@ -1,9 +1,11 @@
 import { cityTips, streetTip } from '../../shared/tips.mjs';
+import { rules } from './rules.mjs';
 
 export const city = {
   id: '',
   name: 'City Free Flight',
   height: 9,
+  ...rules,
   texts: () => ({
     task: 'Weave between towers and fly under the bridges.',
     brief:

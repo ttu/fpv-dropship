@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, step, defaults } from '../dist/flight.mjs';
-import { heightAt } from '../dist/terrain.mjs';
-import { station } from '../dist/meridian.mjs';
-import { cliffFoot, landmarks, narrows, waypoint } from '../dist/narrows.mjs';
-import { failedFlightTip } from '../dist/missions/index.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { heightAt } from '../dist/shared/terrain.mjs';
+import { station, cliffFoot } from '../dist/shared/outpost.mjs';
+import { landmarks } from '../dist/missions/narrows/landmarks.mjs';
+import { narrows, waypoint } from '../dist/missions/narrows/route.mjs';
+import { missions, failedFlightTip } from '../dist/missions/index.mjs';
 import { limits } from '../dist/missions/narrows/limits.mjs';
-import { areaWarning } from '../dist/bounds.mjs';
-import { layoutPoint, layoutState, standardScale } from '../dist/scale.mjs';
+import { areaWarning } from '../dist/shared/bounds.mjs';
+import { layoutPoint, layoutState, standardScale } from '../dist/shared/scale.mjs';
 import { flyToOutpost, routePoints } from './outpost.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const routes = ['slot', 'valley'];
 test('a pilot with only the sticks finishes each level by the slot and by the valley, and the slot is faster', () => {
@@ -47,7 +49,7 @@ test('the narrow passes are about 15, 11 and 8 m wide between steep cliffs', () 
         for (const y of [26, 38, 50]) {
           const edge = (way) => {
             let d = 0;
-            while (heightAt('narrows', x + way * d, z, level) < y) d += 0.1;
+            while (heightAt(missions.narrows.ground, x + way * d, z, level) < y) d += 0.1;
             return d;
           };
           const metres = (edge(-1) + edge(1)) * standardScale;
@@ -73,7 +75,7 @@ function opensAt(height, level) {
       const key = a + ',' + b;
       if (seen.has(key) || Math.abs(a * cell) > 550 || Math.abs(j * cell) > 1920) continue;
       seen.add(key);
-      if (heightAt('narrows', a * cell, b * cell, level) < height) open.push([a, b]);
+      if (heightAt(missions.narrows.ground, a * cell, b * cell, level) < height) open.push([a, b]);
     }
   }
   return false;
@@ -90,7 +92,7 @@ function sees(s, p) {
   for (let i = 1; i < 100; i++) {
     const t = i / 100,
       at = (axis) => s[axis] + (p[axis] - s[axis]) * t;
-    if (heightAt('narrows', at('x'), at('z'), s.level) > at('y')) return false;
+    if (heightAt(missions.narrows.ground, at('x'), at('z'), s.level) > at('y')) return false;
   }
   return true;
 }
@@ -146,7 +148,7 @@ test('on Easy, the pilot sees the place of each big turn 2.5 seconds before it',
 test('the marker leads from the start through the first pass without contact, and then to the outpost', () => {
   for (const level of [1, 2, 3]) {
     const o = { ...defaults, course: 'narrows', level },
-      start = waypoint(layoutState(spawn(o)), 'narrows');
+      start = waypoint(layoutState(spawn(o)));
     assert.ok(Math.abs(start.x - narrows[0].x) < 1 && start.z === narrows[0].z0);
     let passed = false;
     flyToOutpost(
@@ -158,7 +160,7 @@ test('the marker leads from the start through the first pass without contact, an
       ],
       17,
       (s) => {
-        passed ||= waypoint(layoutState(s), 'narrows') === station;
+        passed ||= waypoint(layoutState(s)) === station;
         if (!passed) assert.equal(s.bump.count, 0);
       },
     );
@@ -171,7 +173,7 @@ test('the landmarks stand on the ground and stop the ship', () => {
       for (const [x0, x1, y0, , z0, z1] of boxes.filter((box) => box[2] === 0))
         for (const dx of [x0, x1])
           for (const dz of [z0, z1]) {
-            const ground = heightAt('narrows', x + dx, z + dz, level);
+            const ground = heightAt(missions.narrows.ground, x + dx, z + dz, level);
             assert.ok(ground >= y + y0 && ground < y + 11, `${strike}: ${ground}`);
           }
     const [x0, , y0, y1, z0, z1] = boxes[0],

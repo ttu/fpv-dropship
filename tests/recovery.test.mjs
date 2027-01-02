@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, step, defaults } from '../dist/flight.mjs';
-import { beginImpact } from '../dist/impact.mjs';
-import { urbanContact } from '../dist/urban.mjs';
-import { runs, wayfarer } from '../dist/boarding.mjs';
-import { kestrel } from '../dist/missions.mjs';
-import { lockDelay } from '../dist/defence.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { beginImpact } from '../dist/shared/impact.mjs';
+import { runs, wayfarer } from '../dist/missions/carrier/runs.mjs';
+import { kestrel } from '../dist/missions/pad/sites.mjs';
+import { lockDelay } from '../dist/shared/defence.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { urbanContact } from './streets.mjs';
 
 const city = { ...defaults, course: 'city', start: 'hover' };
 function ticks(s, o, n) {
@@ -48,11 +49,11 @@ test('direct impact damage rises with closing speed and only severe hits end a f
       if (kmh < 65) {
         assert.ok(!s.crash && s.bump.hull > 0 && s.vz < 0);
         assert.equal(urbanContact(s), '');
-        assert.equal(beginImpact(s, 'city'), null);
+        assert.equal(beginImpact(s), null);
       } else {
         assert.equal(s.bump.hull, 0);
         assert.equal(s.crash, 'Bridge strike');
-        assert.ok(beginImpact(s, 'city'));
+        assert.ok(beginImpact(s));
       }
     }
   }
