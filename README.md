@@ -154,6 +154,20 @@ Fly from the clinic to a patient in the city and back, one patient at a time. To
 
 The distances are for Standard. The time of a patient runs until the clinic. An amber light marks the patient, and a green light marks the clinic when a patient is aboard.
 
+### Fly Under the Radar
+
+The canyon has parts that differ, in this order: a wide entrance, narrow walls, rock pillars, a deep drop, a rock step, a split rock, a fork, an open bowl and a long straight. A rock roof over the drop reaches the radar grid, so the only way is under it. Green lights on the floor lead past each obstacle. A green line marks the side of a bridge or a pipe that borders the free way.
+
+At the fork, the left way is a narrow shortcut. The right way is wider and takes about 3 seconds longer. The two ways meet again.
+
+| Level | Length | Bends | Obstacles |
+| --- | --- | --- | --- |
+| Easy | 714 m | 15 | Pillars, a split rock and bridges |
+| Medium | 868 m | 21 | Also fallen pillars, low pipes and tight switchbacks |
+| Hard | 954 m | 26 | Also high pipes |
+
+The lengths are for Standard.
+
 ### Thread the Passes
 
 The route goes to the same outpost as mission 1, through narrow passes with open valleys between them. Green lights mark the next pass. The cyan marker shows the first pass, then the outpost. Low ridges cross the valleys, so no flight can stay at one height.
@@ -205,6 +219,7 @@ Edit the game in `dist/`. The files that players get also have version stamps an
 | `dist/gamepad.mjs` | Rules for gamepads and RC transmitters: channels, setup, throttle, buttons and which input flies |
 | `dist/missions.mjs` | Mission list, objectives and progression |
 | `dist/meridian.mjs`, `dist/narrows.mjs`, `dist/defence.mjs`, `dist/descent.mjs`, `dist/boarding.mjs`, `dist/courier.mjs`, `dist/rescue.mjs` | Mission logic and routes |
+| `dist/rocks.mjs` | Obstacles of mission 2: pillars, split rocks, the rock roof, bridges and pipes, with their collision and warnings |
 | `dist/landing.mjs` | The pads of Landing practice: tower, buildings, glass wall and their collision geometry |
 | `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
 | `dist/points.mjs` | Rule for the points in Free flight |

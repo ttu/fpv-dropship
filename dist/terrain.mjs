@@ -8,7 +8,7 @@ import {
   cliffFoot,
   toOutpost,
 } from './narrows.mjs';
-import { passCenter, passes, canyon, gatePath } from './defence.mjs';
+import { nearShortcut, passes, passShape, wayCenter, canyon, gatePath } from './defence.mjs';
 import { hillHeight } from './harbor.mjs';
 import { segmentDistance } from './contact.mjs';
 import { inCity } from './urban.mjs';
@@ -205,28 +205,39 @@ for (const spur of spursInPass) {
     slopes.get(z).push(spur);
   }
 }
+// In the fork, the ground is the lower one of the shortcut and the long way.
 function passHeight(x, z, outer, level) {
-  const offset = x - passCenter(z, level),
+  const shape = passShape(z, level),
+    { x: short, z0, z1, width } = passes[level - 1].shortcut,
+    height = wayHeight(x, z, outer, level, shape);
+  return z <= z0 || z >= z1
+    ? height
+    : Math.min(height, wayHeight(x, z, outer, level, { ...shape, x: short, width }));
+}
+function wayHeight(x, z, outer, level, { x: center, width, floor }) {
+  const offset = x - center,
     d = Math.abs(offset),
     tier = level - 1;
-  const { width, wall, exit } = passes[tier];
+  const { wall, exit, width: narrowest } = passes[tier];
   // Alternating buttresses interrupt the cliff faces. Keep the centre clear
   // when the floor climbs toward the radar ceiling.
   const side = Math.sign(offset),
     wave = Math.sin(0.087 * z + side * 1.6);
   const foot = width + 1.15 * wave + 0.65 * Math.cos(z * 0.16 + side);
-  const shoulder = ease(clamp((d - foot) / wall));
-  const ridge = 1 - ease(clamp((d - 51) / 57));
+  // The cliffs are steep beside a narrow floor and less steep around an open area.
+  const shoulder = ease(clamp((d - foot) / (wall + 0.35 * (width - narrowest))));
+  const ridge = 1 - ease(clamp((d - width - 42) / 57));
   const summit = (41 + tier * 6 + wave * 8) * (0.78 + 0.46 * random(x, z, 173));
   const bank = ease(clamp((d - width * 0.53) / (width * 0.65))) * (1 + random(x, z, 249) * 2.1);
   // The launch patch and exit are level. The intervening gullies drop below
   // the launch datum. The collision mesh includes both positive and negative Y.
   const run = ease(clamp(z / 12)) * ease(clamp((exit.z - 4 - z) / 22));
-  let bed = 0.1 + random(x, z, 57) * 0.9;
+  let rises = 0;
   for (const [crest, h, span, skew] of slopes.get(z) ?? []) {
     const t = Math.abs(z - crest + offset * skew) / span;
-    if (t < 1) bed += h * ease(1 - t) * (1 + tier * 0.17);
+    if (t < 1) rises += h * ease(1 - t) * (1 + tier * 0.17);
   }
+  const bed = 0.1 + random(x, z, 57) * 0.9 + floor + rises * clamp(1 - Math.abs(floor) / 4);
   return (1 - shoulder) * (bed * run + bank) + shoulder * Math.max(outer, summit * ridge);
 }
 const alongCanyon = ({ z0, z1 }, z) => z >= z0 && z <= z1;
@@ -237,6 +248,21 @@ const wallLine = (side, center, foot, run) =>
 // Outside the rims, the rock slopes down to the mountains.
 const wallHeight = (outside, run, rim, outer) =>
   outside < 0.01 ? 0 : Math.max(outer, rim * clamp(1 - (outside - run) / 96));
+// The grid lines follow the shortcut. In the fork, `forkLines` steps to the right of it, the lines
+// follow the long way. The lines between them move together where the two ways meet.
+const forkLines = 12,
+  blend = 40;
+const passLineCenter = (z, level) => wayCenter(z, level, true);
+function passLine(i, z, spacing, level) {
+  const { z0, z1 } = passes[level - 1].shortcut,
+    center = passLineCenter(z, level),
+    outside = clamp(Math.max(z0 - z, z - z1) / blend),
+    even = forkLines * spacing,
+    closest = even / 3,
+    gap = Math.max(wayCenter(z, level, false) - center, closest + (even - closest) * outside);
+  if (i <= 0) return center + i * spacing;
+  return center + (i < forkLines ? (gap * i) / forkLines : gap + (i - forkLines) * spacing);
+}
 function canyonLine(i, z, spacing, level) {
   return alongCanyon(canyon, z) && Math.abs(i) <= 2
     ? wallLine(i, gatePath(z, level).x, canyon.feet[level - 1], canyon.wallRun)
@@ -430,7 +456,7 @@ function build(kind, level) {
   // Shear the pass mesh along its course. Every strip has a centre vertex
   // and a continuous bed even when the heading changes by almost 90 degrees.
   const centers = Array.from({ length: rowCount }, (_, j) =>
-    kind === 'pass' ? passCenter((j - extent) * spacing, level) : 0,
+    kind === 'pass' ? passLineCenter((j - extent) * spacing, level) : 0,
   );
   const points = [],
     tiles = [],
@@ -459,7 +485,9 @@ function build(kind, level) {
               ? canyonLine(i, z, spacing, level)
               : kind === 'free'
                 ? freeLine(i, z, spacing)
-                : i * spacing + centers[j + extent];
+                : kind === 'pass'
+                  ? passLine(i, z, spacing, level)
+                  : i * spacing;
       points.push([x, shapeValley(x, z, kind, heights[points.length], level), z]);
     }
   for (let j = 0; j < rowCount - 1; j++)
@@ -493,10 +521,12 @@ export function landscape(course, level = 1) {
 }
 // The height where the grid lines are not evenly spaced. `row` is the first point of the row
 // before z, `v` is the part of the way to the next row and `i` is the line to start from.
+// The height outside the mesh is 0.
 function unevenHeight(points, stride, row, i, v, x) {
   const lineX = (n) => (1 - v) * points[row + n][0] + v * points[row + stride + n][0];
   while (i > 0 && x < lineX(i)) i--;
   while (i < stride - 2 && x >= lineX(i + 1)) i++;
+  if (x < lineX(i) || x >= lineX(i + 1)) return 0;
   const A = points[row + i],
     B = points[row + i + 1],
     C = points[row + stride + i],
@@ -516,9 +546,11 @@ export function heightAt(course, x, z, level = 1) {
     center = centers[j] + v * (centers[j + 1] - centers[j]);
   const gx = (x - center) / spacing + (stride - 1) / 2,
     i = Math.floor(gx);
+  if (['valley', 'port', 'narrows', 'descent', 'free'].includes(course)) {
+    const start = Math.max(0, Math.min(stride - 2, i));
+    return unevenHeight(points, stride, j * stride, start, v, x);
+  }
   if (i < 0 || i >= stride - 1) return 0;
-  if (['port', 'narrows', 'descent', 'free'].includes(course))
-    return unevenHeight(points, stride, j * stride, i, v, x);
   const u = gx - i,
     n = j * stride + i;
   const A = points[n][1],
@@ -619,12 +651,19 @@ export function terrainWarning(s, course, margin = 6) {
 // Names the side of the cliff in the pass as the pilot sees it.
 // The ground between the green lights is the floor, not a cliff.
 export function cliffWarning(s, margin) {
+  let short = false;
   for (let i = 0; i <= warningSteps; i++) {
-    const t = i * warningStep;
-    if (!lowAfter(s, 'valley', margin, t)) continue;
-    const offset = (s.x + t * s.vx) / s.scale - passCenter((s.z + t * s.vz) / s.scale, s.level);
-    if (Math.abs(offset) <= passes[s.level - 1].rail) continue;
-    return offset * s.right[0] < 0 ? 'Cliff left!' : 'Cliff right!';
+    const t = i * warningStep,
+      x = (s.x + t * s.vx) / s.scale,
+      z = (s.z + t * s.vz) / s.scale;
+    if (i === 0) short = nearShortcut(x, z, s.level);
+    const offset = x - wayCenter(z, s.level, short);
+    if (lowAfter(s, 'valley', margin, t) && Math.abs(offset) > passes[s.level - 1].rail)
+      return offset * s.right[0] < 0 ? 'Cliff left!' : 'Cliff right!';
+    // A rock step stops the drone before it gets to the cliff.
+    if (lowAfter(s, 'valley', 0, t)) return '';
+    // The rock between the two ways is beside the way that the drone is in before it.
+    short = nearShortcut(x, z, s.level);
   }
   return '';
 }
