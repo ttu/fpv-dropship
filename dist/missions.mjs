@@ -477,7 +477,10 @@ export function failedFlightTip(s, type) {
     s.crash === 'Excessive tilt'
   )
     return `Land level at ${m.limit} m/s down and ${m.driftLimit} m/s across or less.`;
-  else if (s.crash === 'Outside flight area') return 'Stay lower and closer to the course.';
+  else if (s.crash === 'Outside flight area')
+    return type === 'free'
+      ? 'Stay lower and turn back when the warning shows.'
+      : 'Stay lower and closer to the course.';
   else return 'Level out and raise throttle to arrest the descent.';
 }
 // Only a completed Kestrel landing looks down, at the landing spot.
