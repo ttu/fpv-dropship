@@ -118,6 +118,12 @@ Open [Free flight](http://127.0.0.1:8080/?mission=free) or select it under Pract
 
 Open [City Free Flight](http://127.0.0.1:8080/?mission=city) or select it under Practice. The first bridge has 8.4 m of clearance on Standard and 15 m on Original. The city extends in all horizontal directions. Try the narrow service alleys, the gap between the two elevated roads, and the skybridges high above the avenues. The flight area extends to 350 m above street level.
 
+Three places help you to know where you are. The first of each is within 300 m of the start, and more of them are farther away. The city of Bring Them Home does not have them.
+
+- **Park**: a low, open lawn with trees between the towers.
+- **Building site**: an unfinished skyscraper with two cranes. Each open floor has 6.7 m of clearance on Standard and 12 m on Original, so you can fly in on one side and out on another.
+- **Road tunnel**: a lit road through two blocks in a row, 7.8 m high on Standard and 14 m on Original.
+
 A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 seconds to pass at top speed. All seven missions and six practices use the same scale for scenery, collision geometry and distances.
 
 ### Harbor Free Flight
@@ -195,6 +201,7 @@ Edit the game in `dist/`. The files that players get also have version stamps an
 | `dist/contact.mjs`, `dist/impact.mjs` | Collision response, hull damage and terminal effects |
 | `dist/arch.mjs` | Rock arch of Free flight: shape, distance and collision geometry |
 | `dist/urban.mjs` | City blocks, towers, bridge spans and collision geometry |
+| `dist/landmarks.mjs` | Park, building site and road tunnel of City Free Flight: where they are and their parts |
 | `dist/harbor.mjs` | Harbor layout, canyon hills and collision geometry |
 | `dist/scenery.mjs` | Far-to-near drawing order for the harbor |
 | `dist/view.mjs`, `dist/terrain.mjs`, `dist/video.mjs` | World rendering, terrain and analog video |
