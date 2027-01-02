@@ -38,8 +38,9 @@ export const missions = {
     name: 'Race to the Outpost',
     task: 'Reach the cyan diamond within {time}. Stay low between peaks.',
     brief: 'Find a route through the mountains to the outpost. Restore the uplink within {time}.',
-    tip: 'The cyan diamond marks the outpost. Gusts build near the slopes. Expect strong turbulence above the peaks.',
+    tip: 'The cyan diamond marks the outpost. Halfway, a narrow gap through a mountain saves time. Expect strong turbulence above the peaks.',
     finish: 'Uplink restored',
+    routes: [2, 2, 2],
     height: 26,
   },
   valley: {

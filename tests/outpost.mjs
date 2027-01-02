@@ -37,6 +37,43 @@ export const routePoints = (way) => [
   [-20, 1570],
   [station.x, station.z],
 ];
+// Mission 1. The ways differ only at the mountain with the shortcut.
+const pastMountain = {
+  gap: [
+    [16, 780],
+    [16, 884],
+  ],
+  left: [
+    [0, 710],
+    [-44, 820],
+    [-44, 850],
+  ],
+  right: [
+    [50, 710],
+    [76, 820],
+    [74, 850],
+  ],
+};
+export const openRoute = (way) => [
+  [0, 0],
+  [46, 88],
+  [52, 160],
+  [40, 250],
+  [51, 372],
+  [50, 480],
+  [72, 585],
+  [72, 610],
+  ...pastMountain[way],
+  [16, 980],
+  [20, 1050],
+  [20, 1110],
+  [8, 1190],
+  [40, 1290],
+  [40, 1380],
+  [72, 1530],
+  [72, 1610],
+  [station.x, station.z],
+];
 function along(points, length) {
   for (let i = 1; i < points.length; i++) {
     const [ax, az] = points[i - 1],
@@ -68,7 +105,7 @@ export function flyToOutpost(o, points, speed, watch = () => {}) {
       let y = station.y;
       for (let d = 0; d < 90; d += 6) {
         const [px, pz] = along(points, done + d);
-        y = Math.max(y, heightAt('narrows', px, pz, s.level) + 14);
+        y = Math.max(y, heightAt(o.course, px, pz, s.level) + 14);
       }
       steer(
         s,

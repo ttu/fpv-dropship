@@ -2,9 +2,9 @@
 // Positions and radii use the local flight coordinates, before conversion to metres.
 export const station = { x: 32, y: 26, z: 1792, vx: 0, vy: 0, vz: 0 };
 export const sectors = [
-  { seconds: 300, radius: 32, gust: 1 },
-  { seconds: 220, radius: 27, gust: 1.35 },
-  { seconds: 168, radius: 23, gust: 1.7 },
+  { seconds: 120, radius: 32, gust: 1 },
+  { seconds: 105, radius: 27, gust: 1.35 },
+  { seconds: 85, radius: 23, gust: 1.7 },
 ];
 // Raise the relief without moving the peaks or changing their footprints.
 export const peakScale = 1.5,
@@ -56,6 +56,9 @@ export const summits = [
   [16, 1936, 122, 123, 97],
   [0, -144, 92, 122, 88],
 ].map(([x, z, h, rx, rz]) => [x, z, h * peakScale, rx, rz]);
+// A narrow gap splits the mountain at z 832 from south to north. It is an optional shortcut.
+// The center and the bounds are on the 16-unit grid of the terrain.
+export const shortcut = { x: 16, z0: 768, z1: 896 };
 export function remaining(s, limits = sectors) {
   return Math.max(0, limits[s.level - 1].seconds - s.time);
 }
