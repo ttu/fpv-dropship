@@ -1,13 +1,11 @@
-import { peakScale, sectors, station } from './meridian.mjs';
+import { peakScale, station } from './meridian.mjs';
+import { limits as narrowsLimits } from './missions/narrows/limits.mjs';
+import { limits as portLimits } from './missions/port/limits.mjs';
 // Mission 7 uses the outpost, the wind and the coordinates of mission 1, with its own mountains.
-// `passWidth` is the width of each narrow pass at flying height.
-export const narrowSectors = [
-  { seconds: 130, radius: 32, passWidth: 26.7 },
-  { seconds: 110, radius: 27, passWidth: 19.6 },
-  { seconds: 95, radius: 23, passWidth: 14.2 },
-];
+// The width of each narrow pass at flying height, for each level.
+const passWidths = [26.7, 19.6, 14.2];
 // The missions that end at the outpost.
-export const outpostSectors = { port: sectors, narrows: narrowSectors };
+export const outpostSectors = { port: portLimits, narrows: narrowsLimits };
 export const toOutpost = (course) => Object.hasOwn(outpostSectors, course);
 // The narrow passes run north between steep cliffs. The second one is the short slot.
 // The bounds and the centers are on the 16-unit grid of the terrain.
@@ -96,7 +94,7 @@ export const waypoint = (s, course) =>
 // The cliffs beside a narrow pass. Each one leans out from its foot,
 // so that the pass has its nominal width at flying height.
 export const cliffRun = 4,
-  cliffFoot = (level) => narrowSectors[level - 1].passWidth / 2 - 1;
+  cliffFoot = (level) => passWidths[level - 1] / 2 - 1;
 // The distance to the nearest valley, or a negative number inside one.
 export function outsideValleys(x, z) {
   let nearest = Infinity;

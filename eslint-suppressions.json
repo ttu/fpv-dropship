@@ -183,22 +183,19 @@
   },
   "dist/missions.mjs": {
     "complexity": {
-      "count": 5
+      "count": 3
     },
     "max-depth": {
       "count": 3
     },
-    "max-lines": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 3
+      "count": 1
     },
     "max-params": {
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 20
+      "count": 3
     }
   },
   "dist/navigation.mjs": {

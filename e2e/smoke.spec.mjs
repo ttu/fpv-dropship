@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { test as base, expect } from '@playwright/test';
-import { missions } from '../dist/missions.mjs';
+import { missions } from '../dist/missions/index.mjs';
 import { landAtKestrel } from './kestrel.mjs';
 import { portableHTML } from '../scripts/portable.mjs';
 

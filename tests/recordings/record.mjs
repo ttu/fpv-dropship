@@ -4,7 +4,7 @@
 //   npm run record                         all missions and practice flights
 //   npm run record -- port valley          only these
 //   npm run record -- --calls port 2 3     print the canvas calls of view 3 on Medium
-import { missions } from '../../dist/missions.mjs';
+import { missions } from '../../dist/missions/index.mjs';
 import { describeDrawings, drawLevel } from './drawings.mjs';
 import { describe, load, save } from './file.mjs';
 import { flightsOf } from './pilots.mjs';

@@ -3,17 +3,10 @@ import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults } from '../dist/flight.mjs';
 import { beginImpact } from '../dist/impact.mjs';
 import { heightAt, landscape } from '../dist/terrain.mjs';
-import {
-  clock,
-  remaining,
-  sectors,
-  mountainWind,
-  shortcut,
-  station,
-  summits,
-} from '../dist/meridian.mjs';
+import { clock, remaining, mountainWind, shortcut, station, summits } from '../dist/meridian.mjs';
 import { cliffFoot, cliffRun } from '../dist/narrows.mjs';
-import { missionCopy } from '../dist/missions.mjs';
+import { missionCopy } from '../dist/missions/index.mjs';
+import { limits } from '../dist/missions/port/limits.mjs';
 import { standardScale } from '../dist/scale.mjs';
 import { flyToOutpost, openRoute } from './outpost.mjs';
 
@@ -76,7 +69,7 @@ test('a pilot with only the sticks finishes each level at both top speeds, and t
       });
       const label = `${topSpeed} ${level}: ${[gap, left, right]}`;
       assert.ok(Math.min(left, right) - gap > 0.4, label);
-      const { seconds } = sectors[level - 1],
+      const { seconds } = limits[level - 1],
         margin = [2, 1.7, 1.4][level - 1];
       for (const time of [gap, left, right])
         assert.ok(Math.abs(seconds / time - margin) < 0.15, label);
@@ -114,16 +107,16 @@ test('time expires without a physical crash and a fresh launch resets the timer'
   for (const level of [1, 2, 3]) {
     const opts = { ...o, level },
       s = spawn(opts),
-      seconds = sectors[level - 1].seconds;
+      seconds = limits[level - 1].seconds;
     assert.ok(missionCopy('port', level).task.includes(clock(seconds)));
     s.time = seconds - 2 * step;
     advance(s, opts);
-    assert.equal(clock(remaining(s)), '00:01');
+    assert.equal(clock(remaining(s, limits)), '00:01');
     advance(s, opts);
     assert.equal(s.crash, 'Time expired');
     assert.equal(beginImpact(s, 'port'), null);
-    assert.equal(remaining(s), 0);
-    assert.equal(remaining(spawn(opts)), seconds);
+    assert.equal(remaining(s, limits), 0);
+    assert.equal(remaining(spawn(opts), limits), seconds);
   }
 });
 test('a wide flyby can turn back and reach the station at speed from either side', () => {

@@ -113,7 +113,7 @@ fails, stop and tell the human. The flow cannot work without both.
 The input is a list of rough items, often one sentence each. If there is no
 list, look for problems yourself:
 - failing `npm test`
-- differences between `README.md` and the app
+- differences between `README.md` or `docs/missions/` and the app
 - problems that you find when you use the app with Playwright
 - TODOs
 

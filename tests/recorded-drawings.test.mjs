@@ -2,7 +2,7 @@
 // See "Recordings" in AGENTS.md.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { missions } from '../dist/missions.mjs';
+import { missions } from '../dist/missions/index.mjs';
 import { describeDrawings, drawLevel, partLength } from './recordings/drawings.mjs';
 import { levelName, load } from './recordings/file.mjs';
 

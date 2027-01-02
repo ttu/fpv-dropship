@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { campaign, missions } from '../dist/missions.mjs';
+import { campaign, missions } from '../dist/missions/index.mjs';
 import { describe, firstDifference, levelName, load } from './recordings/file.mjs';
 
 const courses = Object.keys(missions);

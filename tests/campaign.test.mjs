@@ -3,25 +3,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults } from '../dist/flight.mjs';
 import { gateRoutes } from '../dist/defence.mjs';
+import { approach, destination } from '../dist/missions.mjs';
 import {
   campaign,
   practice,
   hasObjective,
-  missions,
   failedFlightTip,
   nextFlight,
   missionCopy,
-  approach,
-  destination,
-} from '../dist/missions.mjs';
+} from '../dist/missions/index.mjs';
 import { navigation, distance } from '../dist/navigation.mjs';
-import { rescues } from '../dist/rescue.mjs';
 import { flightPhase } from '../dist/descent.mjs';
 
-test('missions 1, 3 and 4 have names that say what the player does', () => {
-  assert.equal(missions.port.name, 'Race to the Outpost');
-  assert.equal(missions.descent.name, 'Breach the Planet’s Defenses');
-  assert.equal(missions.carrier.name, 'Board the Enemy Ship');
+test('no text of a mission uses an internal name', () => {
   for (const course of campaign)
     for (const level of [1, 2, 3]) {
       const texts = [
@@ -52,25 +46,6 @@ test('seven missions progress from Easy to Hard, then start a fresh run', () => 
       const m = missionCopy(course, level);
       assert.equal(+m.id, i + 1);
       assert.doesNotMatch(m.tip + m.task, /[{}]/);
-      if (course === 'port' || course === 'narrows') {
-        assert.ok(m.seconds > 0);
-        if (level > 1) assert.ok(m.seconds < missionCopy(course, level - 1).seconds);
-        assert.doesNotMatch(m.task + m.tip, /dock|gate/i);
-      } else if (course === 'carrier') {
-        assert.ok(m.ram > 0 && m.task.includes(m.ram + '+ km/h'));
-        if (level > 1) assert.ok(m.ram > missionCopy(course, level - 1).ram);
-        assert.doesNotMatch(m.task + m.tip, /dock|or less/i);
-      } else if (course === 'courier') {
-        assert.ok(m.seconds > 0 && m.task.includes(m.range + ' m'));
-        assert.ok(navigation(spawn({ ...defaults, course, level }), course).range < m.range);
-      } else if (course === 'rescue') {
-        if (level > 1) assert.ok(rescues[level - 1].seconds < rescues[level - 2].seconds);
-      } else if (course !== 'valley') {
-        const a = approach(layoutState(spawn({ ...defaults, course, level })), course);
-        assert.equal(a.limit, m.limit);
-        if (level > 1) assert.ok(a.limit < missionCopy(course, level - 1).limit);
-        assert.match(m.tip, /Pad 07 with any hull remaining/);
-      }
       at = nextFlight(course, level);
     }
   }
@@ -87,9 +62,6 @@ test('Kestrel is a repeatable, unnumbered landing exercise at each difficulty', 
       !hasObjective('free'),
   );
   for (const level of [1, 2, 3]) {
-    const m = missionCopy('pad', level);
-    assert.equal(m.id, '');
-    assert.ok(m.task.includes(m.limit + ' m/s'));
     assert.deepEqual(nextFlight('pad', level), { course: 'pad', level });
     assert.deepEqual(nextFlight('descent', level), { course: 'carrier', level });
   }

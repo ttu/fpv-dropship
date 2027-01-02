@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { portableHTML } from '../scripts/portable.mjs';
 import { filesIn, generatedFiles } from '../scripts/version.mjs';
 import { advance, spawn, defaults } from '../dist/flight.mjs';
-import { campaign, practice } from '../dist/missions.mjs';
+import { campaign, practice } from '../dist/missions/index.mjs';
 
 const read = (file) => readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8');
 const generated = generatedFiles();

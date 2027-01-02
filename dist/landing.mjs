@@ -35,6 +35,14 @@ const courtyard = {
   ],
 };
 export const landingSites = [openPad, tower, courtyard];
+// Start points relative to the pad, in layout units. The height is above the ground.
+// A phone on its side shows about 6 degrees below the horizon above the instruments,
+// so the pad must not be far below.
+export const drills = [
+  { dx: 0, dz: -75, height: 7 },
+  { dx: -12, dz: -90, height: 24 },
+  { dx: 26, dz: -105, height: 9 },
+];
 
 // The height of the surface below the drone. A drone just below the edge of the deck is beside it.
 // The tolerance is larger than the distance that the fastest drone moves in one step.

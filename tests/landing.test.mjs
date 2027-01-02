@@ -5,14 +5,13 @@ import {
   approach,
   contact,
   destination,
-  missionCopy,
   practiceThrottle,
   practiceCue,
   cameraTilt,
   kestrel,
   touchdownView,
-  failedFlightTip,
 } from '../dist/missions.mjs';
+import { missionCopy, failedFlightTip } from '../dist/missions/index.mjs';
 import { layoutState } from '../dist/scale.mjs';
 import { landAt } from './landing.mjs';
 import { flyTo, hoverAbove, steer } from './sticks.mjs';

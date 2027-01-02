@@ -1,7 +1,8 @@
 // Describes what does not need a flight: the texts of a level, its ground and the things to hit.
 import { createHash } from 'node:crypto';
 import { advance, spawn } from '../../dist/flight.mjs';
-import { destination, failedFlightTip, missionCopy } from '../../dist/missions.mjs';
+import { destination } from '../../dist/missions.mjs';
+import { failedFlightTip, missionCopy } from '../../dist/missions/index.mjs';
 import { scoreKind, scoresKey } from '../../dist/scores.mjs';
 import { heightAt } from '../../dist/terrain.mjs';
 import { optionsOf } from './flights.mjs';

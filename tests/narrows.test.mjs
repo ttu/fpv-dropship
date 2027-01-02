@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults } from '../dist/flight.mjs';
 import { heightAt } from '../dist/terrain.mjs';
 import { station } from '../dist/meridian.mjs';
-import { cliffFoot, landmarks, narrows, narrowSectors, waypoint } from '../dist/narrows.mjs';
-import { failedFlightTip } from '../dist/missions.mjs';
+import { cliffFoot, landmarks, narrows, waypoint } from '../dist/narrows.mjs';
+import { failedFlightTip } from '../dist/missions/index.mjs';
+import { limits } from '../dist/missions/narrows/limits.mjs';
 import { areaWarning } from '../dist/bounds.mjs';
 import { layoutPoint, layoutState, standardScale } from '../dist/scale.mjs';
 import { flyToOutpost, routePoints } from './outpost.mjs';
@@ -19,7 +20,7 @@ test('a pilot with only the sticks finishes each level by the slot and by the va
     );
     for (const s of [slot, valley]) assert.ok(s.complete && !s.bump.count, s.crash);
     assert.ok(valley.time - slot.time > 5);
-    const { seconds } = narrowSectors[level - 1],
+    const { seconds } = limits[level - 1],
       margin = [2, 1.7, 1.4][level - 1];
     for (const { time } of [slot, valley])
       assert.ok(Math.abs(seconds / time - margin) < 0.2, `${level}: ${seconds / time}`);
@@ -56,7 +57,7 @@ test('the narrow passes are about 15, 11 and 8 m wide between steep cliffs', () 
 // Finds if a flight at one height can get from the start to the reach of the outpost.
 function opensAt(height, level) {
   const cell = 2,
-    { radius } = narrowSectors[level - 1],
+    { radius } = limits[level - 1],
     seen = new Set(['0,0']),
     open = [[0, 0]];
   while (open.length) {
@@ -79,7 +80,7 @@ function opensAt(height, level) {
 }
 test('no flight at one height gets to the outpost', () => {
   for (const level of [1, 2, 3]) {
-    const highest = station.y + narrowSectors[level - 1].radius;
+    const highest = station.y + limits[level - 1].radius;
     // A lower flight meets the same ridges, so the highest one decides.
     for (const height of [station.y, highest]) assert.ok(!opensAt(height, level));
   }

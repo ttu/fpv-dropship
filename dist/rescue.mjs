@@ -1,3 +1,4 @@
+import { limits } from './missions/rescue/limits.mjs';
 import { layoutState } from './scale.mjs';
 // Positions, radii, roofs and ceilings are in layout units. A ceiling is the height above the street or roof.
 // Speeds are in m/s and the clock of each patient is in seconds.
@@ -5,18 +6,12 @@ export const launch = { x: 0, z: 148 };
 export const holdSeconds = 3;
 export const rescues = [
   {
-    seconds: 145,
-    radius: 16,
-    ceiling: 15,
-    speed: 5,
+    ...limits[0],
     clinic: { x: 0, z: 184 },
     stops: [{ x: -72, z: 472, radius: 13, place: 'around the corner' }],
   },
   {
-    seconds: 90,
-    radius: 13,
-    ceiling: 12,
-    speed: 4,
+    ...limits[1],
     clinic: { x: 0, z: 184 },
     stops: [
       { x: -38, z: 436.5, radius: 8, place: 'in a courtyard' },
@@ -24,10 +19,7 @@ export const rescues = [
     ],
   },
   {
-    seconds: 75,
-    radius: 9,
-    ceiling: 9,
-    speed: 3,
+    ...limits[2],
     anyOrder: true,
     // In the middle of a street, so that the way to each patient has two turns.
     clinic: { x: 36, z: 184 },
@@ -51,9 +43,9 @@ export function newRescue(course, level = 1) {
   return { patient: 0, waiting, stop, aboard: false, hold: 0, since: 0 };
 }
 function marker({ x, z, roof = 0, radius, place }, level) {
-  const limits = rescues[level - 1];
+  const rules = rescues[level - 1];
   // The marker is at hover height, so a pilot who flies to it is low enough.
-  return { x, y: roof + limits.ceiling / 2, z, roof, radius: radius ?? limits.radius, place };
+  return { x, y: roof + rules.ceiling / 2, z, roof, radius: radius ?? rules.radius, place };
 }
 // After the last hand-over, the clinic stays the target.
 export const rescueTarget = ({ stop, aboard }, level = 1) =>

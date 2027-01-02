@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
 import { archDistance, archTiles } from '../dist/arch.mjs';
-import { failedFlightTip } from '../dist/missions.mjs';
+import { failedFlightTip } from '../dist/missions/index.mjs';
 import { navigation } from '../dist/navigation.mjs';
 import { addPoints } from '../dist/points.mjs';
 import { layoutPoint } from '../dist/scale.mjs';

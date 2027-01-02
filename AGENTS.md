@@ -22,7 +22,7 @@ npm run validate                         # format check, lint, npm test and the 
 npm run record                           # make the recordings again (see "Recordings")
 ```
 
-- Open one flight with a link: `/?mission=<key>&level=<1-3>`. The keys are in `dist/missions.mjs`.
+- Open one flight with a link: `/?mission=<key>&level=<1-3>`. The keys are in `dist/missions/index.mjs`.
 - After the last edit in `dist/` or `scripts/`, run `npm run format`.
 - Before you push, run `npm run validate`.
 - CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It runs the same checks as `npm run validate` and the browser tests, and scans the history for secrets.
@@ -54,6 +54,46 @@ ESLint enforces these import rules:
 
 - A level does not import another level, the list of levels or `dist/app/`.
 - Shared code does not import a level, the list of levels or `dist/app/`.
+
+Older files in the root of `dist/` can import the list of levels and the `limits.mjs` of a level, until #84 to #86 move them. `dist/missions.mjs` has the targets, `approach()` and `contact()` until #84.
+
+### A level
+
+`dist/missions/<key>/index.mjs` exports one object with the name of the key. In code, `course` is the key and `level` is 1, 2 or 3 for Easy, Medium or Hard.
+
+| Field | Content |
+| --- | --- |
+| `id` | The mission number, or an empty text for a practice flight. |
+| `name` | The name of the level. |
+| `finish` | The title after a success. Only a level with an objective has it. |
+| `routes` | The route number for each of Easy, Medium and Hard. Without it, each number is 1. |
+| `height` | The height of the start, in layout units. Only a level that starts low has it. |
+| `limits` | One object with the limits for each of Easy, Medium and Hard. It is in `limits.mjs`. |
+| `texts(level, scale)` | Returns `task`, `brief`, `tip` and the numbers that the page or a test reads. |
+| `tips` | The tip for each crash reason: a text, or a function of the flight that returns a text. |
+| `otherTip` | The tip for all other crash reasons. |
+
+- Raise a route number when old times do not compare with the new route. The level then starts a new score list. The game keeps the old list but does not show it.
+- `limits.mjs` must not import anything. The rules of the level read it, and `index.mjs` reads the rules.
+- `dist/shared/tips.mjs` has the tips that several levels use. To change such a tip for one level, put a text in `tips` of that level.
+- `dist/shared/recorded-tips.mjs` has tips for crashes that cannot happen. Only the recordings need them. #87 deletes both.
+- Shared code asks the level through `dist/missions/index.mjs`. Do not add a check for a mission key.
+
+To change the texts, tips, limits or route numbers of one level, change only these files:
+
+- `dist/missions/<key>/`
+- `tests/missions/<key>.test.mjs`
+- `docs/missions/<key>.md`, if the details there become wrong
+- `tests/recordings/<key>.json`, with `npm run record -- <key>`
+
+To add a level:
+
+1. Make `dist/missions/<key>/index.mjs`.
+2. Add its import and its name to `dist/missions/index.mjs`. The order is the order in the game.
+3. Make `tests/missions/<key>.test.mjs` with the checks in `tests/level-checks.mjs`. Add the key to the order in `tests/campaign.test.mjs`.
+4. Make `docs/missions/<key>.md` and add one row to the table in `README.md`.
+5. Run `npm run record -- <key>`.
+6. Until #84 to #86 are merged, also add its ground, rules and drawing to the files in the root of `dist/`.
 
 ## Limits
 
@@ -100,7 +140,7 @@ Rules:
 - Keep mission and flight rules out of `app.mjs`, in modules that a test can import.
 - Every graphics mode must have the same flight physics and input.
 - Use the names in `README.md` for missions, modes and settings.
-- Update `README.md` in the same change when the change makes it wrong.
+- Update `README.md` and `docs/missions/<key>.md` in the same change when the change makes them wrong.
 
 ## Code
 
@@ -119,6 +159,7 @@ Rules:
 - Test what the player can observe, not the implementation.
 - For flight and missions, fly with stick inputs (`tests/sticks.mjs`). Do not set the position during the flight to get a pass.
 - Test a change to the page or its controls in `e2e/`.
+- Put a test for the texts, tips or scores of one level in `tests/missions/<key>.test.mjs`. A test for all levels loops over the list.
 - Never make a test or a lint rule weaker to get a pass.
 
 ## Way of working

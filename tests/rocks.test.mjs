@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
 import { bendCue, passCenter, passes, wayCenter } from '../dist/defence.mjs';
-import { failedFlightTip } from '../dist/missions.mjs';
+import { failedFlightTip } from '../dist/missions/index.mjs';
 import { obstacles, rockBetween, rockContact, rockDistance, rockWarning } from '../dist/rocks.mjs';
 import { layoutPoint, layoutState } from '../dist/scale.mjs';
 import { clearance, cliffWarning, heightAt, terrainWarning } from '../dist/terrain.mjs';

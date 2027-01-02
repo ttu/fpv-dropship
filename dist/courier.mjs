@@ -1,4 +1,5 @@
 import { boxFace, resolveContact } from './contact.mjs';
+import { limits } from './missions/courier/limits.mjs';
 import { layoutPoint, radius } from './scale.mjs';
 // Route speeds are in layout units per second, and accelerations in units per second squared.
 export const lead = 20,
@@ -8,14 +9,12 @@ export const lead = 20,
 // and over a roof.
 export const chases = [
   {
+    ...limits[0],
     speed: 9.5,
     slow: 8.5,
     fast: 11,
     accelerate: 1.5,
     brake: 1.5,
-    seconds: 75,
-    range: 65,
-    grace: 6,
     span: 112,
     swing: 29,
     clearance: 27,
@@ -29,14 +28,12 @@ export const chases = [
     moves: ['bend', 'bridge', 'bend', 'alley', 'roof', 'dash', 'bend'],
   },
   {
+    ...limits[1],
     speed: 12.5,
     slow: 10,
     fast: 16,
     accelerate: 4,
     brake: 5,
-    seconds: 85,
-    range: 48,
-    grace: 4,
     span: 77,
     swing: 25,
     clearance: 16,
@@ -52,14 +49,12 @@ export const chases = [
     moves: [...['bend', 'bridge', 'roof', 'circle', 'rail', 'alley', 'bend', 'dash', 'bend']],
   },
   {
+    ...limits[2],
     speed: 15.5,
     slow: 11.5,
     fast: 21,
     accelerate: 7,
     brake: 10,
-    seconds: 95,
-    range: 35,
-    grace: 3,
     span: 52,
     swing: 21,
     clearance: 9,

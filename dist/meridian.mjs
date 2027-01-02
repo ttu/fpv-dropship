@@ -1,11 +1,8 @@
 // North is +Z. The terrain mesh and wind field share these summits.
 // Positions and radii use the local flight coordinates, before conversion to metres.
 export const station = { x: 32, y: 26, z: 1792, vx: 0, vy: 0, vz: 0 };
-export const sectors = [
-  { seconds: 120, radius: 32, gust: 1 },
-  { seconds: 105, radius: 27, gust: 1.35 },
-  { seconds: 85, radius: 23, gust: 1.7 },
-];
+// The strength of the gusts for each level.
+const gusts = [1, 1.35, 1.7];
 // Raise the relief without moving the peaks or changing their footprints.
 export const peakScale = 1.5,
   jetBase = 80,
@@ -59,7 +56,7 @@ export const summits = [
 // A narrow gap splits the mountain at z 832 from south to north. It is an optional shortcut.
 // The center and the bounds are on the 16-unit grid of the terrain.
 export const shortcut = { x: 16, z0: 768, z1: 896 };
-export function remaining(s, limits = sectors) {
+export function remaining(s, limits) {
   return Math.max(0, limits[s.level - 1].seconds - s.time);
 }
 export function clock(seconds) {
@@ -84,7 +81,7 @@ export function mountainWind(s, peaks) {
   // The valleys shelter the pilot. Keep a little turbulence along the
   // lower slopes, with progressively stronger gusts as the drone climbs.
   exposure *= 0.32 + 0.68 * smooth((y - 28) / (jetBase - 28));
-  const gust = sectors[level - 1].gust * exposure;
+  const gust = gusts[level - 1] * exposure;
   const speed = 1 + gust * 13 + shear * 39;
   const phase = time * 1.7 + z * 0.035 + x * 0.019;
   const angle = 0.8 * Math.sin(phase) + 0.35 * Math.cos(time * 0.83);

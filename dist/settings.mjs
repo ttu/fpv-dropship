@@ -1,5 +1,5 @@
 import { defaults } from './flight.mjs';
-import { levels, missions } from './missions.mjs';
+import { levels, missions } from './missions/index.mjs';
 import { standardKmh } from './scale.mjs';
 // A new player starts with Free flight, not with the first mission.
 export const preset = {

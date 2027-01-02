@@ -1,6 +1,7 @@
 import { boxFace, resolveContact } from './contact.mjs';
 import { layoutPoint, radius, standardScale } from './scale.mjs';
 import { outsideArea } from './bounds.mjs';
+import { limits } from './missions/carrier/limits.mjs';
 // Convert simulated metres per second to km/h for the HUD and boarding checks.
 export const speedScale = 3.6;
 // The solid parts of a crossing ship. Each row is kind, bow, stern, base, height and
@@ -221,8 +222,8 @@ function passage(kind, x, y, rows) {
 // with `true` is between or inside the big ships, so it has the size of the opening.
 export const runs = [
   {
+    ...limits[0],
     gap: 26,
-    ram: 30,
     width: 9,
     height: 6,
     end: 546,
@@ -240,8 +241,8 @@ export const runs = [
     ],
   },
   {
+    ...limits[1],
     gap: 22,
-    ram: 40,
     width: 7.5,
     height: 5,
     end: 640,
@@ -263,11 +264,10 @@ export const runs = [
   },
   // Hard alternates switchbacks with two same-side vertical reversals.
   {
+    ...limits[2],
     gap: 22,
-    ram: 58,
     width: 4.2,
     height: 2.9,
-    seconds: 60,
     end: 786,
     turns: [
       [-20, 6, 92],
