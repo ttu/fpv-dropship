@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import { failedFlightTip } from '../dist/missions.mjs';
+import { failedFlightTip } from '../dist/missions/index.mjs';
 import { orderTree } from '../dist/scenery.mjs';
 import { nearbyBlocks, urbanContact } from '../dist/urban.mjs';
 import { steer } from './sticks.mjs';

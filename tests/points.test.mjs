@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import { missions } from '../dist/missions.mjs';
+import { missions } from '../dist/missions/index.mjs';
 import { archTiles } from '../dist/arch.mjs';
 import { addPoints, earnsPoints, surfaceDistance } from '../dist/points.mjs';
 import {

@@ -1,7 +1,7 @@
 import { layoutPoint } from './scale.mjs';
 import { runs } from './boarding.mjs';
-// The radar plane stays at a fixed height above the launch site as the terrain rises.
-export const descentCeiling = 15;
+import { descentCeiling } from './missions/descent/limits.mjs';
+import { limits as valleyLimits } from './missions/valley/limits.mjs';
 // Each row gives distance, altitude, then lateral offsets for Easy,
 // Medium and Hard. The last four gates stand in the canyon.
 // After the first gate, each early offset is more than half a gate wide.
@@ -198,7 +198,7 @@ export const passes = [
     ],
   },
 ].map(({ rows, gate, ...shape }, tier) => {
-  const ceiling = tier === 0 ? 20 : 15;
+  const { ceiling } = valleyLimits[tier];
   let end = 0;
   const points = rows.map(([after, x, width, floor, obstacle]) => {
     end += after;

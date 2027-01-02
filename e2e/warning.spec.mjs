@@ -1,6 +1,6 @@
 /* global document, getComputedStyle, innerHeight, innerWidth, window */
 import { test, expect } from '@playwright/test';
-import { missions } from '../dist/missions.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 const sizes = [
   [360, 740],

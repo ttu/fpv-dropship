@@ -1,5 +1,5 @@
 import { tracks } from './gates.mjs';
-import { hasObjective, levels, missions } from './missions.mjs';
+import { hasObjective, levels, missions } from './missions/index.mjs';
 import { earnsPoints } from './points.mjs';
 import { courseScale } from './scale.mjs';
 import { choices } from './settings.mjs';

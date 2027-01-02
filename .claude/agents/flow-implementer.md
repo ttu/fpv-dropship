@@ -50,8 +50,9 @@ side, and desktop.
 - Add or update tests in `tests/*.test.mjs`. Fly the course with stick inputs
   (`tests/sticks.mjs`) when the change affects the flight or a mission.
 - After the last edit, run `npm run format`.
-- If the change makes `README.md` or `AGENTS.md` wrong, update them. The
-  README is a short overview, so most changes do not touch it.
+- If the change makes `README.md`, `AGENTS.md` or `docs/missions/<key>.md` wrong,
+  update them. The README is a short overview, so most changes do not touch it.
+  The details of a mission are in `docs/missions/`.
 - Write all new and changed docs, code comments and instructions for agents as
   "Writing" in `AGENTS.md` says. Use the terms in `README.md`. Do not rewrite comments on code that you do not
   change. Before you commit, read your diff again and check this text.

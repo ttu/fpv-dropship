@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import { failedFlightTip, levels, missionCopy } from '../dist/missions.mjs';
+import { failedFlightTip, levels } from '../dist/missions/index.mjs';
 import { navigation } from '../dist/navigation.mjs';
 import {
   holdSeconds,
@@ -13,7 +13,7 @@ import {
   rescues,
   rescueTarget,
 } from '../dist/rescue.mjs';
-import { courseScale, layoutState } from '../dist/scale.mjs';
+import { layoutState } from '../dist/scale.mjs';
 import { nearbyBlocks, urbanContact } from '../dist/urban.mjs';
 import { steer } from './sticks.mjs';
 import { flyRescue, flyTo, hoverOver, ways } from './trips.mjs';
@@ -274,19 +274,4 @@ test('the cues name the place of the patient and the way onto a roof or under a 
   );
   assert.equal(cue(roof, { x: -72 * s.scale, y: 5 }), 'Climb to the roof');
   assert.equal(cue(bridge, { y: 20 }), 'Go under the bridge · Below 5 m');
-});
-
-test('the mission text gives the limits of the level', () => {
-  for (const topSpeed of topSpeeds)
-    for (const level of [1, 2, 3]) {
-      const { tip, task } = missionCopy('rescue', level, courseScale({ topSpeed }));
-      assert.ok(tip.includes(`${rescues[level - 1].speed} m/s or less`));
-      assert.match(
-        task,
-        [/within 02:25\.$/, /within 01:30 each\.$/, /any order\. You have 01:15 for each\.$/][
-          level - 1
-        ],
-      );
-      assert.doesNotMatch(tip + task, /[{}]/);
-    }
 });

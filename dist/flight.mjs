@@ -21,15 +21,9 @@ import { outpostSectors, toOutpost } from './narrows.mjs';
 import { archContact } from './arch.mjs';
 import { heightAt, landscape } from './terrain.mjs';
 import { rockContact } from './rocks.mjs';
-import {
-  campaign,
-  missions,
-  contact,
-  kestrel,
-  drills,
-  hasObjective,
-  landingFloor,
-} from './missions.mjs';
+import { contact, kestrel, landingFloor } from './missions.mjs';
+import { campaign, missions, hasObjective } from './missions/index.mjs';
+import { drills } from './landing.mjs';
 export const step = 1 / 240,
   rad = Math.PI / 180;
 export const clamp = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n));

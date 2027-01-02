@@ -6,9 +6,9 @@ import {
   passCenter,
   passes,
   approachGates,
-  descentCeiling,
   lockDelay,
 } from '../dist/defence.mjs';
+import { descentCeiling } from '../dist/missions/descent/limits.mjs';
 import { heightAt } from '../dist/terrain.mjs';
 import { step } from '../dist/flight.mjs';
 

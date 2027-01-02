@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { levels } from '../../dist/missions.mjs';
+import { levels } from '../../dist/missions/index.mjs';
 import { describeFlight } from './flights.mjs';
 import { describeLevel } from './levels.mjs';
 

@@ -24,7 +24,8 @@ import { atmosphere } from './weather.mjs';
 import { settlement, weather } from './descent.mjs';
 import { receiver, displayScale } from './video.mjs';
 import { landingSites } from './landing.mjs';
-import { approach, hasObjective, cameraTilt, touchdownView, limits } from './missions.mjs';
+import { approach, cameraTilt, touchdownView, limits } from './missions.mjs';
+import { hasObjective } from './missions/index.mjs';
 import { clamp, rad } from './flight.mjs';
 import { tracks, gateW as W, gateH as H, cut, depth } from './gates.mjs';
 const pi = Math.PI,

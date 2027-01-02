@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, advance, defaults, step } from '../dist/flight.mjs';
 import { gateW, tracks } from '../dist/gates.mjs';
-import { campaign, practice, missionCopy } from '../dist/missions.mjs';
+import { campaign, practice, missionCopy } from '../dist/missions/index.mjs';
 import { navigation } from '../dist/navigation.mjs';
 import { layoutPoint } from '../dist/scale.mjs';
 import { passes } from '../dist/defence.mjs';

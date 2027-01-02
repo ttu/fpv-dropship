@@ -12,10 +12,9 @@ import { outpostSectors, toOutpost, waypoint } from './narrows.mjs';
 import { clearance, cliffWarning, terrainWarning, landscape } from './terrain.mjs';
 import { descentCue, flightPhase } from './descent.mjs';
 import { navigation, distance } from './navigation.mjs';
+import { approach, practiceCue } from './missions.mjs';
 import {
   missions,
-  approach,
-  practiceCue,
   failedFlightTip,
   levels,
   campaign,
@@ -23,7 +22,7 @@ import {
   hasObjective,
   nextFlight,
   missionCopy,
-} from './missions.mjs';
+} from './missions/index.mjs';
 import { step, clamp, axesFor, spawn, rates, advance } from './flight.mjs';
 import { tracks } from './gates.mjs';
 import { moveStick } from './keyboard.mjs';
