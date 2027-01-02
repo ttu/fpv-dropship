@@ -29,7 +29,6 @@ test('docs and added tests need no review, game code needs a quick one', () => {
   for (const path of [
     'dist/missions/index.mjs',
     'dist/missions/port/rules.mjs',
-    'dist/missions/port/scene/tower.mjs',
     'dist/shared/city-blocks.mjs',
     'dist/app/input.mjs',
     'eslint-suppressions.json',
@@ -59,11 +58,18 @@ test('protected files, saved data and unknown files need a full review', () => {
     'eslint.config.js',
     'tests/recordings/port.json',
     'dist/missions/port/style.css',
+    'dist/missions/port/scene/tower.mjs',
+    'dist/missions/pad/scene.mjs',
+    'dist/missions/pad/view.mjs',
+    'dist/missions/carrier/ship-view.mjs',
+    'dist/shared/drawing/relief.mjs',
     'dist/other/a.mjs',
   ])
     assert.equal(level(file('README.md'), file(path)), 'review:full', path);
   for (const patch of [
     '+ localStorage.clear()',
+    '+    draw: (view) => relief(view)(),',
+    "-import { lapScene } from '../../shared/drawing/laps.mjs';",
     '+ save(storeName,opt)',
     "+ read('vector.completed',{})",
     "-  controllersKey = 'vector.controllers';",

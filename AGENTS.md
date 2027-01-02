@@ -48,6 +48,7 @@ The issues #83 to #87 move the code into these folders. Put new code there, not 
 | `dist/missions/<key>/` | Everything that belongs to one level. The mission key is the name of the folder. |
 | `dist/missions/index.mjs` | The list of levels. |
 | `dist/shared/` | Code that several levels use. |
+| `dist/shared/drawing/` | Drawing tools that several levels use, and the renderer. |
 | `dist/app/` | The page, the input, the settings, the scores and the main loop. |
 
 ESLint enforces these import rules:
@@ -55,7 +56,7 @@ ESLint enforces these import rules:
 - A level does not import another level, the list of levels or `dist/app/`.
 - Shared code does not import a level, the list of levels or `dist/app/`.
 
-Older files in the root of `dist/` draw the world and run the page. They can import a level, until #85 and #86 move them.
+Older files in the root of `dist/` run the page. They can import a level, until #86 moves them.
 
 ### A level
 
@@ -73,6 +74,7 @@ Older files in the root of `dist/` draw the world and run the page. They can imp
 | `tips` | The tip for each crash reason: a text, or a function of the flight that returns a text. |
 | `otherTip` | The tip for all other crash reasons. |
 | `ground`, `start` and others | The place and the rules. See below. |
+| `scene` | The look of the level. See "Drawing". |
 
 - Raise a route number when old times do not compare with the new route. The level then starts a new score list. The game keeps the old list but does not show it.
 - `limits.mjs` must not import anything. The rules of the level read it, and `index.mjs` reads the rules.
@@ -130,6 +132,48 @@ Older files in the root of `dist/` draw the world and run the page. They can imp
 | `adjust(heights, grid)` | Changes the heights of the mountains before `height`. | None |
 | `belowZero` | True if the ground also goes below 0. | False |
 
+#### Drawing
+
+`scene` is an object with these functions. It is usually in `scene.mjs`. A small one is in `index.mjs`. If a scene is too large for one file, give the other files names that end with `-view.mjs`. `review-level.mjs` finds drawing code by these names.
+
+| Field | Content | Default |
+| --- | --- | --- |
+| `draw(view)` | Draws the level, from far to near. | Required |
+| `sky(view)` | Draws the sky. The renderer keeps this picture until the camera turns. | `nightSky()` |
+| `skyPhase(eye)` | A value that changes when the sky needs a new picture. | None |
+| `inCloud(eye)` | True if the pilot is in a cloud. The video signal is then worse. | False |
+| `marks(view, state)` | Draws the marks for the pilot, for example a locator or a radar. They are above the video signal. `state` is the state of the page, for example `flying`. The renderer does not call it after a crash. | None |
+
+`view` has the canvas, the camera and the tools. `dist/shared/drawing/view.mjs` makes it. All positions are in layout units. Colors are texts. A point for the camera is right, up and ahead of the camera.
+
+| Field | Content |
+| --- | --- |
+| `c`, `w`, `h` | The canvas context, its width and its height. |
+| `mid`, `cy`, `f` | The middle of the picture and the focal length, in pixels. |
+| `wide` | True for a screen that is wider than it is high. |
+| `quality` | The graphics mode: `eco`, `balanced` or `full`. |
+| `eye` | The flight in layout units. |
+| `R`, `U`, `F` | The directions right, up and forward of the camera. |
+| `playing` | True during the flight. |
+| `impact` | The animation after a crash, or nothing. |
+| `cam(x, y, z)`, `rot(x, y, z)` | A point for the camera from a place in the level, or from a direction. |
+| `scale(p)` | The place on the screen of a point for the camera. |
+| `face(points, fill, edge, width)` | Draws a shape. |
+| `flat(points, fill, edge, width)` | Draws a shape on the ground. Each point is x and z. |
+| `line(a, b, color, width)` | Draws one line. |
+| `segment(a, b)`, `stroke(color, width)` | Add a line to the current path, and draw the path. |
+| `path(points)`, `disk(x, y, r, color)` | A closed shape and a circle in pixels of the screen. |
+| `glow(p, r, color, height)` | Draws the light around a lamp. |
+| `boundsVisible(box)`, `boxDistance(box)` | The test if a box is on the screen, and its distance. |
+
+- Read `view.eye` and the other fields in each call. They change for each frame.
+- The order of the calls decides the picture. Draw far objects first.
+- Draw a solid from the same data that the rules test. Do not write its size a second time.
+- The modules in `dist/shared/drawing/` do not know a level. Give them data or a function.
+- Do not make an array or an object for each drawn point.
+
+#### Files of a change
+
 To change one level, change only these files:
 
 - `dist/missions/<key>/`
@@ -139,12 +183,12 @@ To change one level, change only these files:
 
 To add a level:
 
-1. Make `dist/missions/<key>/index.mjs`.
+1. Make `dist/missions/<key>/index.mjs`, with a `scene`.
 2. Add its import and its name to `dist/missions/index.mjs`. The order is the order in the game.
 3. Make `tests/missions/<key>.test.mjs` with the checks in `tests/level-checks.mjs`. Add the key to the order in `tests/campaign.test.mjs`.
 4. Make `docs/missions/<key>.md` and add one row to the table in `README.md`.
 5. Run `npm run record -- <key>`.
-6. Until #85 and #86 are merged, also add its drawing to `dist/view.mjs` and its instruments to `dist/app.mjs`.
+6. Until #86 is merged, also add its instruments to `dist/app.mjs`.
 
 ## Limits
 
