@@ -34,14 +34,14 @@ npm run record                           # make the recordings again (see "Recor
 `dist/` is the source. The build copies it to `build/` and adds the generated parts. `README.md` ("Develop and publish") lists what each file does. These facts are not in that list:
 
 - `app.mjs` owns the page, the input and the main loop. The other modules do not touch the page, except the drawing modules, which use a canvas.
-- `flight.mjs` `advance()` moves the simulation by one fixed step of 1/240 s. The frame rate must never change the result.
+- `dist/shared/flight.mjs` `advance()` moves the simulation by one fixed step of 1/240 s. The frame rate must never change the result.
 - Rendering and collision use the same geometry. If you change one, check the other.
 - Courses use layout units. Position, speed and force use metres and seconds. Convert only with the functions in `scale.mjs`.
 - `npm test` does not run `app.mjs`. It compares the canvas drawing with the recordings, but it does not show the picture. `npm run e2e` opens every mission and fails on an error, but it does not see a wrong picture. Look at a visible change yourself.
 
 ### Target folders
 
-The issues #83 to #87 move the code into these folders. Put new code there when its level has a folder.
+The issues #83 to #87 move the code into these folders. Put new code there, not in the root of `dist/`.
 
 | Folder | Content |
 | --- | --- |
@@ -55,7 +55,7 @@ ESLint enforces these import rules:
 - A level does not import another level, the list of levels or `dist/app/`.
 - Shared code does not import a level, the list of levels or `dist/app/`.
 
-Older files in the root of `dist/` can import the list of levels and the `limits.mjs` of a level, until #84 to #86 move them. `dist/missions.mjs` has the targets, `approach()` and `contact()` until #84.
+Older files in the root of `dist/` draw the world and run the page. They can import a level, until #85 and #86 move them.
 
 ### A level
 
@@ -67,22 +67,73 @@ Older files in the root of `dist/` can import the list of levels and the `limits
 | `name` | The name of the level. |
 | `finish` | The title after a success. Only a level with an objective has it. |
 | `routes` | The route number for each of Easy, Medium and Hard. Without it, each number is 1. |
-| `height` | The height of the start, in layout units. Only a level that starts low has it. |
+| `height` | The height of the start, in layout units. Only a level that starts low has it. `start` can replace it. |
 | `limits` | One object with the limits for each of Easy, Medium and Hard. It is in `limits.mjs`. |
 | `texts(level, scale)` | Returns `task`, `brief`, `tip` and the numbers that the page or a test reads. |
 | `tips` | The tip for each crash reason: a text, or a function of the flight that returns a text. |
 | `otherTip` | The tip for all other crash reasons. |
+| `ground`, `start` and others | The place and the rules. See below. |
 
 - Raise a route number when old times do not compare with the new route. The level then starts a new score list. The game keeps the old list but does not show it.
 - `limits.mjs` must not import anything. The rules of the level read it, and `index.mjs` reads the rules.
 - `dist/shared/tips.mjs` has the tips that several levels use. To change such a tip for one level, put a text in `tips` of that level.
 - `dist/shared/recorded-tips.mjs` has tips for crashes that cannot happen. Only the recordings need them. #87 deletes both.
-- Shared code asks the level through `dist/missions/index.mjs`. Do not add a check for a mission key.
+- Shared code gets the level object as input. Do not add a check for a mission key.
 
-To change the texts, tips, limits or route numbers of one level, change only these files:
+#### The place and the rules of a level
+
+`rules.mjs` of the level usually exports these fields, and `index.mjs` adds them to the object. Each field is optional. A level without the field gets the default.
+
+`s` is the flight. Its `s.mission` is the level object, and `s.level` is the difficulty. Times are in seconds.
+
+| Field | Content | Default |
+| --- | --- | --- |
+| `ground(level)` | The plan of the ground. See "The ground of a level". | Level ground at height 0 |
+| `track` | The gates of a flight with laps, from `placeGates()`. | No laps |
+| `start(level)` | The start: `x`, `y`, `z` in layout units, `vy`, `vz`, `pitch`, `throttle`, `pace` and `cruise`. Each one is optional. | Before the first gate |
+| `starts` | The start modes that the level permits. The first one replaces the others. | All modes |
+| `state(level, mode)` | More fields for the flight, for example `defence` from `newDefence()`. | None |
+| `target(s)` | The place to reach, in layout units. | No target |
+| `approach(s)` | The way to the target for the instruments, from `toTarget()` or `landingApproach()`. `s` is in layout units. | `toTarget()` |
+| `waypoint(s)` | The next place on the way to the outpost. | None |
+| `area(level)` | The limits `side`, `bottom`, `top`, `back` and `front` in layout units that are not the defaults. | The box in `bounds.mjs` |
+| `floor(s)` | The height in metres of the level surface below the drone. | 0 |
+| `streets` | The city from `cityMap()`. | No city |
+| `space` | True if there is no ground. Then only `check` applies. | False |
+| `wind(s)` | The wind at the drone. | No wind |
+| `beforeStep(s)` | Rules before the movement, for example a time limit. | None |
+| `check(s, from, dt)` | Obstacles and objectives after the movement. `from` is the old position in metres. | None |
+| `isSafe(s, { x, y, z, h })` | True if the terrain warning must ignore a place. `h` is the height of the ground. | False |
+| `range(dx, dy, dz)`, `altitude(s, range)` | The distance and the height on the instruments, in metres. | Level distance, height above the surface |
+| `endsQuietly(s)` | True if a failed flight has no crash animation. | False |
+| `surfaceDistance(p, limit)` | The distance to the nearest surface, in layout units. Only a level with points has it. | No points |
+| `landedView(s)` | The view after a landing. | The normal view |
+| `longerIsBetter`, `oldBestLap` | True if a longer time is a better score, and true for old saved best laps. | False |
+
+- `spawn(mission, settings)` is the only place where a level object enters a flight. The page finds the object with the key. After that, all shared functions read `s.mission`.
+- `check` sets `s.complete` at the goal. It calls `resolveContact(s, reason, face)` for a hit, and sets `s.crash` for a failure.
+- `advance()` calls `check` 240 times per second. Do not search all solids in each step, and do not allocate without a reason.
+
+#### The ground of a level
+
+`ground(level)` returns a plan, and `dist/shared/ground-mesh.mjs` builds the triangle mesh from it. `heightAt()` and `landscape()` get the function as input and keep the mesh.
+
+| Field | Content | Default |
+| --- | --- | --- |
+| `peaks` | The mountains: x, z, height, radius in x, radius in z and true for a dome. | Required |
+| `height(x, z, peak)` | The height at a point. `peak` is the height of the mountains there. | Required |
+| `level` | The difficulty, if the ground is different for each one. | The same ground |
+| `spacing` | The size of a cell. | 16 |
+| `south`, `north`, `side` | The size of the mesh from the start. | 624 |
+| `line(i, z)`, `center(z)` | The x of grid line `i`, and the x of the middle line. | Straight lines |
+| `relief(profile)` | A factor for the height of a mountain at a part of its profile. | 1 |
+| `adjust(heights, grid)` | Changes the heights of the mountains before `height`. | None |
+| `belowZero` | True if the ground also goes below 0. | False |
+
+To change one level, change only these files:
 
 - `dist/missions/<key>/`
-- `tests/missions/<key>.test.mjs`
+- `tests/missions/<key>.test.mjs`, or the older test of that level in `tests/`
 - `docs/missions/<key>.md`, if the details there become wrong
 - `tests/recordings/<key>.json`, with `npm run record -- <key>`
 
@@ -93,7 +144,7 @@ To add a level:
 3. Make `tests/missions/<key>.test.mjs` with the checks in `tests/level-checks.mjs`. Add the key to the order in `tests/campaign.test.mjs`.
 4. Make `docs/missions/<key>.md` and add one row to the table in `README.md`.
 5. Run `npm run record -- <key>`.
-6. Until #84 to #86 are merged, also add its ground, rules and drawing to the files in the root of `dist/`.
+6. Until #85 and #86 are merged, also add its drawing to `dist/view.mjs` and its instruments to `dist/app.mjs`.
 
 ## Limits
 
@@ -119,7 +170,7 @@ ESLint enforces these limits in `dist/` and `scripts/`:
 
 Rules:
 
-- **A refactoring PR never changes a recording.** If a recording test fails there, the code is wrong. You can change the imports in `tests/recordings/*.mjs`.
+- **A refactoring PR never changes a recording.** If a recording test fails there, the code is wrong. You can change the imports and the calls of moved functions in `tests/recordings/*.mjs`.
 - After a change that the player must see or feel, run `npm run record -- <key>` for the changed levels. Say in the PR why the recording changed.
 - The recordings do not contain the page (`app.mjs`), the sound or the text on the instruments.
 - On Fly Under the Radar, the last digit of `Math.cos` decides the height of a few points of the ground. If only `valley` fails after an update of Node.js, this can be the reason.
