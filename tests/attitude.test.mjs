@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attitude, cameraHorizon, cameraTilt } from '../dist/attitude.mjs';
+import { attitude, cameraHorizon } from '../dist/shared/drawing/instruments.mjs';
+import { cameraTilt } from '../dist/shared/drawing/view.mjs';
 import { descentCue } from '../dist/missions/descent/cue.mjs';
 import { basis, rad } from '../dist/shared/flight.mjs';
 import { defaults, spawn } from './spawn.mjs';

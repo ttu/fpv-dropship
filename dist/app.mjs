@@ -9,7 +9,7 @@ import { boardingCue } from './missions/carrier/rules.mjs';
 import { gapTiming } from './missions/carrier/traffic.mjs';
 import { areaWarning } from './shared/bounds.mjs';
 import { beginImpact, beginBreach, advanceImpact } from './shared/impact.mjs';
-import { gyro } from './attitude.mjs';
+import { compass, gyro } from './shared/drawing/instruments.mjs';
 import { cockpit, stencil } from './cockpit.mjs';
 import { clock, remaining } from './shared/clock.mjs';
 import { station } from './shared/outpost.mjs';
@@ -72,8 +72,8 @@ import {
 import { patientTime, rescues } from './missions/rescue/trip.mjs';
 import { rescueCue } from './missions/rescue/cue.mjs';
 import { addPoints, earnsPoints } from './shared/points.mjs';
-import { frameClock } from './video.mjs';
-import { renderer, compass } from './view.mjs';
+import { frameClock } from './shared/drawing/video.mjs';
+import { renderer } from './shared/drawing/renderer.mjs';
 const $ = (id) => document.getElementById(id),
   deck = $('deck'),
   panel = $('panel');

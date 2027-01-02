@@ -4,6 +4,7 @@ import { strayArch } from '../../shared/recorded-tips.mjs';
 import { chases, flightHeight } from './chases.mjs';
 import { limits } from './limits.mjs';
 import { rules } from './rules.mjs';
+import { scene } from './scene.mjs';
 
 const routes = [
     'wide turns, a low bridge and a low roof',
@@ -20,6 +21,7 @@ export const courier = {
   height: flightHeight,
   limits,
   ...rules,
+  scene,
   // The flight ends at a fixed time, so a longer one is better.
   longerIsBetter: true,
   texts(level, scale) {

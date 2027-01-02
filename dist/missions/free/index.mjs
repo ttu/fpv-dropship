@@ -1,5 +1,8 @@
+import { beacons, floor } from '../../shared/drawing/ground.mjs';
+import { relief } from '../../shared/drawing/relief.mjs';
 import { strayTips } from '../../shared/recorded-tips.mjs';
 import { generalTip, ridgeTip } from '../../shared/tips.mjs';
+import { archTiles } from './arch.mjs';
 import { rules } from './rules.mjs';
 
 export const free = {
@@ -7,6 +10,13 @@ export const free = {
   name: 'Free flight',
   routes: [2],
   ...rules,
+  scene: {
+    draw(view) {
+      floor(view);
+      beacons(view);
+      relief(view, { rocks: archTiles })();
+    },
+  },
   texts: () => ({
     task: 'Fly the passes or skim the ridgelines.',
     brief:

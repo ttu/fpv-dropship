@@ -5,7 +5,8 @@ import { canyonBridges, canyonCenter } from '../dist/missions/harbor/ground.mjs'
 import { harborObstacle } from '../dist/missions/harbor/rules.mjs';
 import { harborSolids } from '../dist/missions/harbor/solids.mjs';
 import { railX, waters } from '../dist/missions/harbor/place.mjs';
-import { farToNear, harborScene, hides } from '../dist/scenery.mjs';
+import { harborScene } from '../dist/missions/harbor/scene.mjs';
+import { farToNear, hides } from '../dist/shared/drawing/order.mjs';
 import { heightAt } from '../dist/shared/terrain.mjs';
 import { steer } from './sticks.mjs';
 import { defaults, spawn } from './spawn.mjs';

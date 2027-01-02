@@ -1,3 +1,4 @@
+import { lapScene } from '../../shared/drawing/laps.mjs';
 import { strayTips } from '../../shared/recorded-tips.mjs';
 import { boundaryTip, gateTip, generalTip, ridgeTip } from '../../shared/tips.mjs';
 import { trainingGround } from '../../shared/training-ground.mjs';
@@ -8,6 +9,7 @@ export const circuit = {
   name: 'Gate circuit',
   ground: trainingGround,
   track,
+  scene: lapScene(track),
   // Older versions of the game saved the best lap of this flight in another way.
   oldBestLap: true,
   texts: () => ({

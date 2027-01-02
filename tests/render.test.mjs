@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { frameClock, displayScale, cameraScale, receiver } from '../dist/video.mjs';
+import { frameClock, displayScale, cameraScale, receiver } from '../dist/shared/drawing/video.mjs';
 import { landscape } from '../dist/shared/terrain.mjs';
 import { missions } from '../dist/missions/index.mjs';
 
@@ -33,14 +33,14 @@ test('balanced analog monitor matches its source on high-density phones', () => 
     [852, 393],
     [1920, 1080],
   ]) {
-    const full = displayScale(w, h, 3, 'weak', 'full');
-    const balanced = displayScale(w, h, 3, 'weak', 'balanced');
-    const eco = displayScale(w, h, 3, 'weak', 'eco');
+    const full = displayScale({ w, h, dpr: 3 }, 'weak', 'full');
+    const balanced = displayScale({ w, h, dpr: 3 }, 'weak', 'balanced');
+    const eco = displayScale({ w, h, dpr: 3 }, 'weak', 'eco');
     assert.equal(balanced, cameraScale(w, h, 'balanced'));
     assert.ok(eco < balanced && balanced < full);
     assert.ok(eco * eco * w * h <= 295001);
     assert.ok(balanced * balanced * w * h <= 440001);
-    assert.ok(displayScale(w, h, 1, 'clean', 'balanced') <= 1);
+    assert.ok(displayScale({ w, h, dpr: 1 }, 'clean', 'balanced') <= 1);
   }
 });
 

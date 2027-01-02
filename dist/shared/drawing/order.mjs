@@ -1,19 +1,17 @@
-import { harborSolids } from './missions/harbor/solids.mjs';
-import { harborGround } from './missions/harbor/ground.mjs';
-import { landscape } from './shared/terrain.mjs';
-// A tree of level and upright cuts through a fixed scene. It gives the correct
-// far-to-near order from every eye position, which a sort by distance cannot do
-// for long bridges, tall towers and hills. The items must not overlap.
+// Finds the order from far to near in a scene that does not move. A tree of level and upright cuts
+// divides the scene. It gives the correct order from each place. A sort by distance cannot do
+// this for long bridges, high towers and hills. The items must not overlap.
 // An item has the bounds x0, x1, base, height, z0 and z1. A cut can divide a box.
+// Each axis has the two sides of an item and the position of the eye.
 const axes = [
-  ['x0', 'x1'],
-  ['base', 'height'],
-  ['z0', 'z1'],
+  ['x0', 'x1', 'x'],
+  ['base', 'height', 'y'],
+  ['z0', 'z1', 'z'],
 ];
 const divisible = (item) => !item.tile && !item.cables;
 const ascending = (items, side) => Float64Array.from(items, (b) => b[side]).sort();
-// Counts the items on each side of a cut. The cuts come in ascending order,
-// so each count continues from the one before it.
+// Counts the items on each side of a cut. Each cut is above the one before it, so each count
+// continues from the last one.
 function counter(items, lo, hi) {
   const starts = ascending(items, lo),
     ends = ascending(items, hi);
@@ -25,7 +23,7 @@ function counter(items, lo, hi) {
     return { below: ended, above: starts.length - started, divided: started - ended };
   };
 }
-// Prefers a cut that divides few boxes and leaves two halves of the same size.
+// The best cut divides few boxes and makes two parts of the same size.
 function bestCut(items) {
   const whole = items.filter((b) => !divisible(b));
   let best = null;
@@ -47,6 +45,7 @@ function bestCut(items) {
   }
   return best;
 }
+/** The tree for the items of a scene. Make it once, because this is slow. */
 export function orderTree(items) {
   const node = {};
   for (const [lo, hi] of axes) {
@@ -71,15 +70,18 @@ export function orderTree(items) {
   }
   return Object.assign(node, { axis, at, below: orderTree(below), above: orderTree(above) });
 }
-// True when a box stops the view from the eye to a point before the point itself.
-function stopsView(box, eye, x, y, z) {
+// One corner for all calls. A new one for each corner of each item would be slow.
+const corner = [0, 0, 0];
+// True if a box is between the eye and `corner`.
+function stopsView(box, eye) {
   let enter = 0,
     leave = 1;
   for (let axis = 0; axis < 3; axis++) {
-    const from = axis === 0 ? eye.x : axis === 1 ? eye.y : eye.z,
-      way = (axis === 0 ? x : axis === 1 ? y : z) - from,
-      lo = box[axes[axis][0]],
-      hi = box[axes[axis][1]];
+    const [low, high, position] = axes[axis],
+      from = eye[position],
+      way = corner[axis] - from,
+      lo = box[low],
+      hi = box[high];
     if (way === 0) {
       if (from <= lo || from >= hi) return false;
       continue;
@@ -92,54 +94,27 @@ function stopsView(box, eye, x, y, z) {
   }
   return enter < 1 - 1e-6;
 }
-// The space behind a box is convex. So if all corners of an item are in it,
-// the box hides the complete item.
+/**
+ * True if a box hides an item completely. The space behind a box is convex, so it is enough to
+ * test the corners of the item.
+ */
 export function hides(box, eye, item) {
-  for (let i = 0; i < 8; i++)
-    if (
-      !stopsView(
-        box,
-        eye,
-        i & 1 ? item.x1 : item.x0,
-        i & 2 ? item.height : item.base,
-        i & 4 ? item.z1 : item.z0,
-      )
-    )
-      return false;
+  for (let i = 0; i < 8; i++) {
+    corner[0] = i & 1 ? item.x1 : item.x0;
+    corner[1] = i & 2 ? item.height : item.base;
+    corner[2] = i & 4 ? item.z1 : item.z0;
+    if (!stopsView(box, eye)) return false;
+  }
   return true;
 }
-// Visits the items from far to near. `visible` can reject a whole branch by its bounds.
+/** Visits the items from far to near. `visible` can reject a whole branch by its bounds. */
 export function farToNear(node, eye, visible, visit) {
   if (!visible(node)) return;
   if (node.item) {
     visit(node.item);
     return;
   }
-  const side = node.axis === 0 ? eye.x : node.axis === 1 ? eye.y : eye.z;
-  const first = side < node.at ? node.above : node.below;
+  const first = eye[axes[node.axis][2]] < node.at ? node.above : node.below;
   farToNear(first, eye, visible, visit);
   farToNear(first === node.above ? node.below : node.above, eye, visible, visit);
-}
-// Each square of the hills is one item. It reaches a little below its lowest
-// corner, so a level square also has a thickness.
-export function harborHills() {
-  const { tiles, spacing } = landscape(harborGround);
-  return tiles.map((tile) => {
-    const heights = tile.faces.flatMap(({ vertices }) => vertices.map((v) => v[1]));
-    return {
-      kind: 'rock',
-      tile,
-      x0: tile.x - spacing / 2,
-      x1: tile.x + spacing / 2,
-      z0: tile.z - spacing / 2,
-      z1: tile.z + spacing / 2,
-      base: Math.min(...heights) - 1,
-      height: tile.peak,
-    };
-  });
-}
-let harborTree = null;
-export function harborScene() {
-  harborTree ??= orderTree([...harborSolids, ...harborHills()]);
-  return harborTree;
 }

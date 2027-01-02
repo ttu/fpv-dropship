@@ -1,6 +1,7 @@
 import { strayArch } from '../../shared/recorded-tips.mjs';
 import { limits } from './limits.mjs';
 import { rules } from './rules.mjs';
+import { scene } from './scene.mjs';
 import { runs } from './runs.mjs';
 
 const sternTip = 'Aim between the amber chevrons on the stern.',
@@ -24,6 +25,7 @@ export const carrier = {
   height: 0,
   limits,
   ...rules,
+  scene,
   texts(level) {
     const { ram, seconds } = limits[level - 1];
     if (seconds) return hardTexts(level);

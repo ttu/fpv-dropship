@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { receiver, reception } from '../dist/video.mjs';
+import { receiver, reception } from '../dist/shared/drawing/video.mjs';
 
 test('a held video field keeps the same tracking and noise pattern', () => {
   const field = reception(0, 'weak');

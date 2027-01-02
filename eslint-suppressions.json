@@ -16,11 +16,6 @@
       "count": 18
     }
   },
-  "dist/attitude.mjs": {
-    "max-lines-per-function": {
-      "count": 2
-    }
-  },
   "dist/cockpit.mjs": {
     "complexity": {
       "count": 1
@@ -46,65 +41,6 @@
       "count": 1
     },
     "max-params": {
-      "count": 1
-    }
-  },
-  "dist/scenery.mjs": {
-    "max-params": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "dist/video.mjs": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "max-params": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 4
-    }
-  },
-  "dist/view.mjs": {
-    "complexity": {
-      "count": 30
-    },
-    "max-depth": {
-      "count": 23
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 18
-    },
-    "max-params": {
-      "count": 15
-    },
-    "no-nested-ternary": {
-      "count": 35
-    }
-  },
-  "dist/weather.mjs": {
-    "complexity": {
-      "count": 3
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "max-params": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   }

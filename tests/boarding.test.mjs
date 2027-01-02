@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, step, rad } from '../dist/shared/flight.mjs';
-import { hides } from '../dist/scenery.mjs';
+import { hides } from '../dist/shared/drawing/order.mjs';
 import { flyConvoy } from './convoy.mjs';
 import { checkConvoy, boardingCue } from '../dist/missions/carrier/rules.mjs';
 import { runs, wayfarer } from '../dist/missions/carrier/runs.mjs';
@@ -195,7 +195,7 @@ const passages = (run) => run.objects.filter((b) => b.type === 'passage');
 const at = (x, y, z) => ({ x0: x, x1: x, base: y, height: y, z0: z, z1: z });
 const clearView = (run, eye, target) =>
   passages(run).every(({ solids }) => !solids.some((b) => hides(b, eye, target)));
-// The camera sees a point if it is on the screen, as in `draw` in view.mjs.
+// The camera sees a point if it is on the screen, as in `aim` in dist/shared/drawing/view.mjs.
 function onScreen(s, [w, h], x, y, z) {
   const tilt = defaults.tilt * rad,
     k = s.scale,

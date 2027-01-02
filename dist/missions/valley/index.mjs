@@ -4,6 +4,7 @@ import { boundaryTip, generalTip } from '../../shared/tips.mjs';
 import { limits } from './limits.mjs';
 import { nearShortcut, passes, wayCenter } from './route.mjs';
 import { rules } from './rules.mjs';
+import { scene } from './scene.mjs';
 
 const gridText = (level, scale) => metresText(limits[level - 1].ceiling * scale);
 function cliffTip(s) {
@@ -21,6 +22,7 @@ export const valley = {
   height: 10.4,
   limits,
   ...rules,
+  scene,
   texts(level, scale) {
     const grid = gridText(level, scale),
       bends = passes[level - 1].bends.length,

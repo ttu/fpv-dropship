@@ -1,11 +1,13 @@
 import { strayArch } from '../../shared/recorded-tips.mjs';
 import { rules } from './rules.mjs';
+import { scene } from './scene.mjs';
 
 export const harbor = {
   id: '',
   name: 'Harbor Free Flight',
   height: 12,
   ...rules,
+  scene,
   texts: () => ({
     task: 'Fly under the tall bridges, along the track and through the canyon.',
     brief:

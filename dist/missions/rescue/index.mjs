@@ -4,6 +4,7 @@ import { strayCityPlaces } from '../../shared/recorded-tips.mjs';
 import { cityTips, streetTip } from '../../shared/tips.mjs';
 import { limits } from './limits.mjs';
 import { rules } from './rules.mjs';
+import { scene } from './scene.mjs';
 import { holdSeconds, rescues } from './trip.mjs';
 
 function task(level) {
@@ -23,6 +24,7 @@ export const rescue = {
   height: 9,
   limits,
   ...rules,
+  scene,
   texts(level, scale) {
     const { ceiling, speed } = limits[level - 1];
     return {
