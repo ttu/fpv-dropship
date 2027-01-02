@@ -157,6 +157,7 @@ test('only the levels with a new route start a new list, and their old scores st
     old = [{ value: 90, at: noon }],
     changed = [
       ...[1, 2, 3].map((level) => kindOf('valley', { level })),
+      ...[1, 2, 3].map((level) => kindOf('port', { level })),
       ...[1, 2, 3].map((level) => kindOf('descent', { level })),
       ...[2, 3].map((level) => kindOf('pad', { level })),
       ...[1, 2, 3].map((level) => kindOf('carrier', { level })),

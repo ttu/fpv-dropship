@@ -1,4 +1,4 @@
-import { summits, station, peakScale } from './meridian.mjs';
+import { summits, shortcut, station, peakScale } from './meridian.mjs';
 import {
   narrowSummits,
   narrows,
@@ -184,11 +184,12 @@ function mountainFloor(x, z) {
   const basin = ease(clamp((Math.hypot(x - station.x, z - station.z) - 20) / 72));
   return Math.max(0.6, folds) * (0.19 + 0.81 * basin) * clamp(Math.hypot(x, z) / 32);
 }
-const narrowAt = (z) => narrows.find(({ z0, z1 }) => z >= z0 && z <= z1);
+const passAt = (z, kind) =>
+  (kind === 'port' ? [shortcut] : narrows).find(({ z0, z1 }) => z >= z0 && z <= z1);
 // A pass is narrower than a cell. Move the grid lines beside its center
 // onto the cliffs, so that the mesh needs no more cells.
-function gridLine(i, z, spacing, level) {
-  const pass = narrowAt(z),
+function gridLine(i, z, spacing, level, kind) {
+  const pass = passAt(z, kind),
     side = pass ? i - pass.x / spacing : 0,
     foot = cliffFoot(level),
     offset = [0, foot, foot + cliffRun][Math.abs(side)];
@@ -201,11 +202,22 @@ function mountainHeight(x, z, peak, level) {
     floor = Math.max(floor, (ridge.height + 9 * random(x, z, 77)) * ease(near));
   }
   const mountain = Math.max(peak, 104 + 30 * random(x, z, 311)),
-    pass = narrowAt(z),
+    pass = passAt(z, 'narrows'),
     offset = pass ? Math.abs(x - pass.x) : Infinity;
   if (offset < 56) return offset <= cliffFoot(level) + 0.01 ? floor : mountain;
   const slope = clamp(outsideValleys(x, z) / 44);
   return slope === 1 ? mountain : floor + (mountain - floor) * ease(slope);
+}
+// Cuts the shortcut through its mountain. The crest moves onto the top of both cliffs,
+// so that the two halves keep the height of the mountain.
+function cutShortcut(heights, { spacing, extent, across, stride }) {
+  const { x, z0, z1 } = shortcut;
+  for (let z = z0; z <= z1; z += spacing) {
+    const middle = (z / spacing + extent) * stride + across + x / spacing,
+      crest = heights[middle];
+    heights.fill(0, middle - 1, middle + 2);
+    for (const top of [middle - 2, middle + 2]) heights[top] = Math.max(heights[top], crest);
+  }
 }
 function shapeValley(x, z, kind, value, level) {
   if (kind === 'harbor') return hillHeight(x, z);
@@ -311,6 +323,7 @@ function build(kind, level) {
         heights[k] = Math.max(heights[k], h * profile * relief);
       }
   }
+  if (kind === 'port') cutShortcut(heights, { spacing, extent, across, stride });
   // Shear the pass mesh along its course. Every strip has a centre vertex
   // and a continuous bed even when the heading changes by almost 90 degrees.
   const centers = Array.from({ length: rowCount }, (_, j) =>
@@ -337,8 +350,8 @@ function build(kind, level) {
     for (let i = -across; i <= across; i++) {
       const z = j * spacing,
         x =
-          kind === 'narrows'
-            ? gridLine(i, z, spacing, level)
+          kind === 'narrows' || kind === 'port'
+            ? gridLine(i, z, spacing, level, kind)
             : kind === 'descent'
               ? canyonLine(i, z, spacing, level)
               : kind === 'pass'
@@ -370,7 +383,7 @@ function build(kind, level) {
 }
 export function landscape(course, level = 1) {
   const key = profile(course);
-  const perLevel = ['pass', 'narrows', 'descent'].includes(key);
+  const perLevel = ['pass', 'port', 'narrows', 'descent'].includes(key);
   if (!profiles.has(key) || (perLevel && profiles.get(key).level !== level))
     profiles.set(key, build(key, level));
   return profiles.get(key);
@@ -402,7 +415,7 @@ export function heightAt(course, x, z, level = 1) {
     center = centers[j] + v * (centers[j + 1] - centers[j]);
   const gx = (x - center) / spacing + (stride - 1) / 2,
     i = Math.floor(gx);
-  if (course === 'narrows' || course === 'descent' || course === 'valley') {
+  if (['valley', 'port', 'narrows', 'descent'].includes(course)) {
     const start = Math.max(0, Math.min(stride - 2, i));
     return unevenHeight(points, stride, j * stride, start, v, x);
   }

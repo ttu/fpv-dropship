@@ -966,7 +966,7 @@ function meridianGuidance(range, sim, body) {
   );
   const rock = terrainWarning(body, course);
   let cue = '';
-  if (rock) cue = course === 'port' ? 'Terrain · Bank away' : 'Terrain · Climb or turn';
+  if (rock) cue = 'Terrain · Climb or turn';
   else if (wind.shear > 0.75) cue = 'Jet stream · Strong turbulence';
   else if (wind.shear > 0.07) cue = 'High wind · Descend';
   else if (wind.exposure > 0.38) cue = 'Gusts · Clear the slope';

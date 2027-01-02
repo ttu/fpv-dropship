@@ -126,6 +126,18 @@ A block is 40.5 m long on Standard and 72 m on Original. Both take about 1.82 se
 
 Open [Harbor Free Flight](http://127.0.0.1:8080/?mission=harbor) or select it under Practice. It is one fixed place, about 600 m across on Standard. The flight starts in an avenue between tall buildings and leads out over the water. Tall bridges cross open water, and a raised train track runs from south to north. In the west, a small canyon runs between rocky hills, with bridges from rim to rim. The flight area ends about 310 m from the center on Standard, and at a height of 350 m. The game shows a warning first.
 
+### Race to the Outpost
+
+Choose your own route through the open valleys. About halfway, a narrow gap splits the mountain in front of the cyan marker. This shortcut is faster than the ways around the mountain.
+
+| Level | Width of the shortcut | Time limit |
+| --- | --- | --- |
+| Easy | 15 m | 2:00 |
+| Medium | 11 m | 1:45 |
+| Hard | 8 m | 1:25 |
+
+The widths are for Standard.
+
 ### Bring Them Home
 
 Fly from the clinic to a patient in the city and back, one patient at a time. To take a patient aboard or hand one over, stay in the circle for 3 seconds. You can hover or land. The count pauses when you leave the circle, or when you are too high or too fast.

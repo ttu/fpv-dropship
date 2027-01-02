@@ -17,7 +17,7 @@ test('height queries match both triangles of the rendered ridges in every landsc
     'port',
     'narrows',
   ]) {
-    for (const level of ['descent', 'narrows'].includes(course) ? [1, 2, 3] : [1])
+    for (const level of ['port', 'descent', 'narrows'].includes(course) ? [1, 2, 3] : [1])
       for (const tile of landscape(course, level).tiles)
         for (const {
           vertices: [a, b, c],
