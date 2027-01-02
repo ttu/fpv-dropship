@@ -156,6 +156,26 @@ test('over the flat top, ALT shows the height above it and no warning tells the 
     assert.ok(terrainWarning(s, 'free'));
   }
 });
+test('a slow, low flight from the flat top into the higher mountain beside it gets a warning', () => {
+  for (const topSpeed of presets) {
+    const s = spawn({ ...settings, topSpeed }),
+      k = s.scale,
+      speed = 2,
+      y = flatTop.height * k + 1;
+    // The seconds from the middle of the top to the mountain at the north-west corner.
+    const place = (t) => ({
+      x: flatTop.x * k - t * speed * Math.SQRT1_2,
+      z: flatTop.z * k + t * speed * Math.SQRT1_2,
+    });
+    let strike = 0;
+    while (k * heightAt('free', place(strike).x / k, place(strike).z / k) < y) strike += 0.02;
+    for (const early of [1.5, 1, 0.5]) {
+      const v = speed * Math.SQRT1_2;
+      Object.assign(s, place(strike - early), { y, vx: -v, vy: 0, vz: v });
+      assert.ok(terrainWarning(s, 'free'), `${topSpeed} km/h, ${early} s before the strike`);
+    }
+  }
+});
 test('a fall on the flat top crashes, and its cliffs stop the ship', () => {
   const s = spawn(settings),
     k = s.scale;

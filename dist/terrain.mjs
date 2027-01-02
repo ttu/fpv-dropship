@@ -599,12 +599,14 @@ function lowAfter(s, course, margin, t) {
   const k = s.scale ?? 1,
     x = s.x + t * s.vx,
     z = s.z + t * s.vz,
-    h = groundHeight(s, course, x, z);
+    h = groundHeight(s, course, x, z),
+    top = k * flatTop.height;
   // From above, the flat top is a place to land, like the level ground. Its cliffs fall away
-  // from the rim, so they are no danger to a ship that stays above the top.
+  // from the rim, so they are no danger to a ship that stays above the top. A higher mountain
+  // beside the top is a danger.
   if (course === 'free') {
     if (s.y >= h && onFlatTop(x / k, z / k)) return false;
-    if (s.y + s.vy * t >= k * flatTop.height && besideFlatTop(x / k, z / k)) return false;
+    if (h <= top && s.y + s.vy * t >= top && besideFlatTop(x / k, z / k)) return false;
   }
   return (h > 0.2 || course === 'valley') && s.y + s.vy * t - h < margin;
 }
