@@ -13,7 +13,7 @@ and **what** to merge (with a merge of the PR). Claude does everything in betwee
 | Label | Set by | Meaning |
 | --- | --- | --- |
 | `agent:triage` | Claude or human | New. The issue needs an investigation before anyone can build it. If you file a one-line issue yourself with this label, the next tick investigates it. |
-| `agent:needs-info` | Claude | Investigated, but the issue has open questions for the human. |
+| `agent:needs-info` | Claude | The issue has open questions for the human, or an agent stopped at a limit. |
 | `agent:specced` | Claude | Investigated, no open questions. The issue waits for the human to approve it. |
 | **`agent:ready`** | **human only** | Go. The organizer picks it up on the next tick. |
 | `agent:working` | Claude | Claimed. An implementer agent works on it. |
@@ -147,7 +147,7 @@ A tick is one pass. Keep it cheap when nothing changed. Do these steps in order.
 ### 1. Sync
 Run `git fetch origin --prune`. Note which implementer and investigator agents
 from this session are still running. Do not start a second agent on the same
-issue or PR.
+issue or PR. Check the running implementers (see "Check the running implementers").
 
 Then pull the local `main`, so that it has the PRs that merged. Do this in the
 human's checkout (the first path in `git worktree list`), and only if `main` is
@@ -189,8 +189,14 @@ and keep the PRs whose branch starts with `agent/` and whose `isCrossRepository`
 `false`. Anyone can open a PR from a fork with such a branch name. Never check out,
 run, update or grade a PR from a fork. Tell the human about it once. Check every open `agent/`
 PR on every tick, not only the ones that changed state. A merge can cause a
-conflict in any of them. For each one that no running agent owns, check these
-things:
+conflict in any of them.
+
+A draft **waits at a limit** if its issue has `agent:needs-info`, `agent:specced` or
+`agent:ready`. Only step 5 continues it. Do not update, revise or grade it, and
+never report it as ready to merge. If it has a `review:*` label, remove the label
+with `clear N` (see "Grade the PRs").
+
+For each other PR that no running agent owns, check these things:
 
 - Preview deploy. Cloudflare Workers Builds deploys a preview for each PR to
   `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`. It reports the preview
@@ -275,7 +281,8 @@ the number passed as `/flow tick max=N`). For each free slot:
      recommended answers. Add them to the body as an investigator does, and
      list them in that comment ("Going with the recommended answers: …").
    - Remove a leftover `agent:needs-info` label in the same claim call.
-2. Start a `flow-implementer` agent in **new** mode.
+2. Start a `flow-implementer` agent in **new** mode. If GitHub has an `agent/N-*`
+   branch with an open PR or without a PR, use **resume** mode and give it the PR number.
 
 Sometimes you hold back a ready issue instead, because no slot is free or
 because another PR changes the same source code. Then comment on the issue (with the
@@ -296,13 +303,50 @@ If nothing changed, say so in one line.
 
 ### When an agent finishes
 The session starts you again when a background agent completes. Read its report.
-- For an implementer: check that the PR exists and set the issue to
+- For an implementer that stopped at a limit, or at `maxTurns` (its output is then
+  partial): do "After a stop" below.
+- For another implementer: check that the PR exists and set the issue to
   `agent:in-review`. Give the human the PR link, the preview link, the PR's "How to test" steps
   and any questions.
   - If it failed or could not continue, move the issue to `agent:needs-info`,
     comment why (with the marker), and tell the human.
   - If it pushed, grade the PR now ("Grade the PRs" in step 3).
 - For a grader: give the human the level and the reason.
+
+## Check the running implementers
+
+Each implementer has limits for its output tokens. A hook tells it when it reaches
+one. The values are in `.claude/hooks/agent-limits.mjs`, and `maxTurns` is in the agent
+file. In each tick, give the script the ids of all running implementers:
+
+```sh
+node .claude/hooks/agent-limits.mjs <agent id>...
+```
+
+It prints the time, the tokens, the last activity and the last change of each agent.
+Compare the commit and the files with the last tick. `ok` needs no action. For `LOOK`,
+tell the human the reason in the report, read the diff in the worktree, and then:
+- Over the first limit: check that the draft PR exists and that the work fits the
+  issue. If so, let the agent continue.
+- No activity, or the same command again: a long test or a wait for CI is normal.
+  Otherwise, ask the agent for a status with `SendMessage`.
+- Over the second limit, wrong work, or no answer since the last tick: tell the agent
+  to do "Stop" in its instructions. If it still runs at the next tick, stop it with
+  `TaskStop` and do "After a stop".
+
+### After a stop
+
+1. If the agent did not push its work or post its progress, do that for it. In its
+   worktree, do steps 1 to 3 of "Stop" in `.claude/agents/flow-implementer.md`.
+   Read `git status` first, and do not commit secrets or scratch files.
+2. Move the issue to `agent:needs-info`. Comment there (with the marker) the reason,
+   the recommendation, the PR link, and that `agent:ready` continues the work. Tell
+   the human the same in a short message.
+3. When the work is on GitHub, remove the worktree. Otherwise the next agent cannot
+   check out the branch.
+
+Work continues only after the human adds `agent:ready`. Always start a new agent,
+because the count starts again only for a new agent.
 
 ## Comment when a PR waits on another PR
 
@@ -324,7 +368,7 @@ green CI already say that.
 Start a background agent with `subagent_type: flow-implementer`,
 `isolation: worktree` and `run_in_background: true`. Give it:
 - the mode: `new` | `resume` | `revise`
-- the issue number (and the PR number for `revise`)
+- the issue number (and the PR number, if there is a PR)
 - for `revise`: a list of what needs work (names of failing checks, the
   conflict, links to the human comments)
 - `E2E_PORT`: 5201 for slot 1, 5202 for slot 2, and so on, so that parallel browser

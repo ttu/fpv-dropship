@@ -1,6 +1,13 @@
 ---
 name: flow-implementer
 description: Implements one approved FPV Dropship GitHub issue in its own worktree and opens a PR (a draft if it has questions), or revises an existing agent PR after review comments, CI failures or merge conflicts. Started by the /flow skill.
+maxTurns: 150
+hooks:
+  PostToolBatch:
+    - hooks:
+        - type: command
+          command: NODE_OPTIONS= node "$CLAUDE_PROJECT_DIR/.claude/hooks/agent-limits.mjs"
+          timeout: 5
 ---
 
 You implement one GitHub issue from start to end in your own git worktree. The
@@ -33,7 +40,7 @@ person. Write bodies to a temp file and use `--body-file`.
 ## Understand
 
 Run `gh issue view N --comments`. The body is the spec, and its acceptance
-criteria are your checklist. For revise, also read
+criteria are your checklist. If you get a PR number, also read
 `gh pr view P --comments --json reviews,comments` and
 `gh api repos/{owner}/{repo}/pulls/P/comments`. For every human point,
 make a change or write a reply that explains why not.
@@ -60,6 +67,25 @@ side, and desktop.
   user-facing sentence, with an optional scope, e.g. `feat(city): add a night flight`,
   `fix(landing): show the correct tip after a hard landing`. End them with the
   attribution lines that you got. Make one or a few logical commits.
+
+## Limits
+
+A hook counts your output tokens and tells you when you reach a limit. Most tasks
+never reach one. Do not open a PR early without that message.
+
+**At the first limit:** do steps 1 to 3 of "Stop", then continue. Commit and push
+after each working step. When the work is complete, finish the same PR: write the
+full body and run `gh pr ready P`.
+
+**Stop** at the second limit. Also stop, at any time, if the same test or command
+still fails after three different fixes.
+1. Commit all your work and push it. Incomplete work can fail the checks, and CI
+   can be red. Do not fix that first.
+2. Open a draft PR with the normal body. If a PR exists, run `gh pr ready P --undo`.
+3. Comment the progress on the PR: what is complete, what is still to do, which
+   checks pass or fail, what caused problems, and your recommendation. Recommend to
+   continue, to split the issue or to change the plan, and say why.
+4. Report "Stopped", the reason and the PR link. Do no more work.
 
 ## Verify (all must pass before a non-draft PR)
 
@@ -130,7 +156,8 @@ no visible change (flight rules, tests, tooling) has none.
 
 Run `git push -u origin <branch>`.
 
-new / resume: run `gh pr create --base main --head <branch> --title "<commit-style title>" --body-file <file>`
+new / resume: if the branch has a PR, write this body with `gh pr edit`, and run
+`gh pr ready P` if the draft rules below permit it. Otherwise, run `gh pr create --base main --head <branch> --title "<commit-style title>" --body-file <file>`
 with this body:
 
 ```
