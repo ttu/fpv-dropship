@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distance } from '../dist/navigation.mjs';
+import { distance } from '../dist/shared/navigation.mjs';
 
 test('the distance to a target has at most one decimal', () => {
   for (const [metres, text] of [

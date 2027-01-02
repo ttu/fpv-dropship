@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import { gapTiming, runs, wayfarer } from '../dist/boarding.mjs';
-import { areaWarning } from '../dist/bounds.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { gapTiming } from '../dist/missions/carrier/traffic.mjs';
+import { runs, wayfarer } from '../dist/missions/carrier/runs.mjs';
+import { areaWarning } from '../dist/shared/bounds.mjs';
 import { steer } from './sticks.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const opts = { ...defaults, course: 'carrier' };
 // Use only stick inputs, like the ground course tests. Bank through

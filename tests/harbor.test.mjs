@@ -1,17 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import {
-  canyonBridges,
-  canyonCenter,
-  harborObstacle,
-  harborSolids,
-  railX,
-  waters,
-} from '../dist/harbor.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { canyonBridges, canyonCenter } from '../dist/missions/harbor/ground.mjs';
+import { harborObstacle } from '../dist/missions/harbor/rules.mjs';
+import { harborSolids } from '../dist/missions/harbor/solids.mjs';
+import { railX, waters } from '../dist/missions/harbor/place.mjs';
 import { farToNear, harborScene, hides } from '../dist/scenery.mjs';
-import { heightAt } from '../dist/terrain.mjs';
+import { heightAt } from '../dist/shared/terrain.mjs';
 import { steer } from './sticks.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 const speeds = [80, 142];
 const options = (changes) => ({ ...defaults, course: 'harbor', start: 'hover', ...changes });
@@ -148,10 +146,11 @@ test('each canyon bridge reaches from rim to rim, high above the river', () => {
     assert.equal(deck.base, base);
     for (const x of [deck.x0 + 1, deck.x1 - 1])
       for (const side of [z0 + 0.01, z, z1 - 0.01])
-        assert.ok(Math.abs(heightAt('harbor', x, side) - base) < 1e-9);
-    assert.equal(heightAt('harbor', canyonCenter(z), z), 0);
+        assert.ok(Math.abs(heightAt(missions.harbor.ground, x, side) - base) < 1e-9);
+    assert.equal(heightAt(missions.harbor.ground, canyonCenter(z), z), 0);
     // No rock comes up through the deck.
-    for (let x = deck.x0; x <= deck.x1; x++) assert.ok(heightAt('harbor', x, z) <= base + 1e-9);
+    for (let x = deck.x0; x <= deck.x1; x++)
+      assert.ok(heightAt(missions.harbor.ground, x, z) <= base + 1e-9);
   }
 });
 
@@ -167,7 +166,7 @@ test('the canyon walls stop the drone at the drawn rock', () => {
       }
       assert.equal(s.bump.reason, 'Terrain impact');
       assert.ok(Math.abs(s.x / k - canyonCenter(90)) < 48);
-      const gap = s.y - k * heightAt('harbor', s.x / k, s.z / k);
+      const gap = s.y - k * heightAt(missions.harbor.ground, s.x / k, s.z / k);
       assert.ok(gap > 0.13 && gap < 0.3 * k + 0.3, String(gap));
     }
 });

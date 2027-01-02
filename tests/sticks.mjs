@@ -1,4 +1,5 @@
-import { advance, clamp, rates, rad, step, thrust, dragFactor } from '../dist/flight.mjs';
+import { advance, rates, rad, step, thrust, dragFactor } from '../dist/shared/flight.mjs';
+import { clamp } from '../dist/shared/numbers.mjs';
 
 // Test pilot uses the same two sticks and rate curves as the player.
 // It samples the upcoming curve ten times per second, with no position,

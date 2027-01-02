@@ -1,9 +1,11 @@
 // Draws views of each level on a canvas that only writes down what the game draws.
-import { advanceImpact, beginBreach, beginImpact } from '../../dist/impact.mjs';
-import { basis, spawn } from '../../dist/flight.mjs';
-import { heightAt } from '../../dist/terrain.mjs';
+import { advanceImpact, beginBreach, beginImpact } from '../../dist/shared/impact.mjs';
+import { basis } from '../../dist/shared/flight.mjs';
+import { heightAt } from '../../dist/shared/terrain.mjs';
 import { optionsOf, replay } from './flights.mjs';
 import { boundsOf, hash } from './levels.mjs';
+import { spawn } from '../spawn.mjs';
+import { missions } from '../../dist/missions/index.mjs';
 
 let log = [];
 // Math.sin can have other last digits on another computer, so the drawing keeps fewer digits.
@@ -137,7 +139,7 @@ function bodyAt(course, level, [x, z, height, yaw, pitch]) {
   Object.assign(s, {
     x,
     z,
-    y: heightAt(course, x, z, level) + height,
+    y: heightAt(missions[course].ground, x, z, level) + height,
     q: [a * d, b * c, -a * c, b * d],
   });
   basis(s);
@@ -170,7 +172,7 @@ export function drawLevel(course, level, flights) {
 }
 function firstImpact(course, flights) {
   for (const flight of flights) {
-    const impact = beginImpact(replay(course, flight), course);
+    const impact = beginImpact(replay(course, flight));
     if (impact) return [flight, impact];
   }
 }

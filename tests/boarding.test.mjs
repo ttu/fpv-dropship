@@ -1,20 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, step, defaults, rad } from '../dist/flight.mjs';
+import { advance, step, rad } from '../dist/shared/flight.mjs';
 import { hides } from '../dist/scenery.mjs';
 import { flyConvoy } from './convoy.mjs';
-import {
-  checkConvoy,
-  boardingCue,
-  runs,
-  wayfarer,
-  flagship,
-  speedScale,
-  escortAt,
-  gapTiming,
-} from '../dist/boarding.mjs';
-import { beginImpact, beginBreach, advanceImpact } from '../dist/impact.mjs';
-import { navigation } from '../dist/navigation.mjs';
+import { checkConvoy, boardingCue } from '../dist/missions/carrier/rules.mjs';
+import { runs, wayfarer } from '../dist/missions/carrier/runs.mjs';
+import { flagship } from '../dist/missions/carrier/ships.mjs';
+import { speedScale } from '../dist/shared/scale.mjs';
+import { escortAt, gapTiming } from '../dist/missions/carrier/traffic.mjs';
+import { beginImpact, beginBreach, advanceImpact } from '../dist/shared/impact.mjs';
+import { navigation } from '../dist/shared/navigation.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const opts = { ...defaults, course: 'carrier' };
 const escorts = (run) => run.objects.filter((b) => b.type === 'escort');
@@ -84,7 +80,7 @@ test('bypassing the moving convoy above the patrols still costs four hits', () =
     const o = { ...opts, level, start: 'pad' },
       s = spawn(o);
     assert.ok(!s.ground && s.vz > 0);
-    assert.equal(navigation(s, 'carrier').kmh, 25.2);
+    assert.equal(navigation(s).kmh, 25.2);
     s.x = 120 * s.scale;
     s.y = 80 * s.scale;
     for (let i = 0; i < 50 / step && !s.crash; i++) advance(s, o);
@@ -92,7 +88,7 @@ test('bypassing the moving convoy above the patrols still costs four hits', () =
     assert.equal(s.defence.hits, 4);
     assert.equal(s.defence.next, 4);
     assert.ok(s.y > 70 * s.scale);
-    const fx = beginImpact(s, 'carrier');
+    const fx = beginImpact(s);
     advanceImpact(fx, 0.1);
     assert.ok(fx.body.y > s.y);
     assert.equal(s.complete, undefined);
@@ -143,7 +139,7 @@ test('a ram requires forward closing speed at the marked hatch', () => {
     assert.equal(ram, [30, 40, 58][level - 1]);
     const win = hit(0, 0, ram);
     assert.ok(Math.abs(win.vz - [300, 400, 580][level - 1] / 36) < 1e-8);
-    assert.equal(Math.round(navigation(win, 'carrier').kmh), ram);
+    assert.equal(Math.round(navigation(win).kmh), ram);
     assert.ok(win.complete && !win.crash);
     const fx = beginBreach(win);
     assert.ok(!advanceImpact(fx, 0.2));
@@ -335,7 +331,7 @@ test('only Hard has a jump deadline and hovering cannot postpone it', () => {
     if (level === 3) {
       assert.equal(s.crash, 'Time expired');
       assert.equal(s.time, 60);
-      assert.equal(beginImpact(s, 'carrier'), null);
+      assert.equal(beginImpact(s), null);
       const retry = spawn(o);
       assert.equal(retry.time, 0);
       assert.equal(retry.defence.next, 0);

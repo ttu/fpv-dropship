@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, step, defaults, rad, rates, basis } from '../dist/flight.mjs';
-import { mountainWind } from '../dist/meridian.mjs';
-import { landscape } from '../dist/terrain.mjs';
+import { advance, step, rad, rates, basis } from '../dist/shared/flight.mjs';
+import { mountainWind } from '../dist/shared/wind.mjs';
+import { landscape } from '../dist/shared/terrain.mjs';
 import { stickFor } from './sticks.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 const city = { ...defaults, course: 'city', start: 'hover' };
 const speed = 49.17 / 3.6;
@@ -63,7 +65,10 @@ test('drag follows body orientation and relative airflow rather than world axes'
   s.x = 8 * s.scale;
   s.z = 1428 * s.scale;
   s.y = 26 * s.scale; // Uniform wind clear of the peaks and turbulence.
-  const wind = mountainWind({ ...s, x: 8, z: 1428, y: 26, time: step }, landscape('port').peaks);
+  const wind = mountainWind(
+    { ...s, x: 8, z: 1428, y: 26, time: step },
+    landscape(missions.port.ground).peaks,
+  );
   assert.ok(wind.vx > 0 && wind.exposure === 0);
   s.vx = wind.vx + 8;
   s.vz = wind.vz;

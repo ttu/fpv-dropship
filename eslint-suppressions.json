@@ -16,27 +16,8 @@
       "count": 18
     }
   },
-  "dist/arch.mjs": {
-    "max-depth": {
-      "count": 1
-    }
-  },
   "dist/attitude.mjs": {
     "max-lines-per-function": {
-      "count": 2
-    }
-  },
-  "dist/boarding.mjs": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "no-nested-ternary": {
       "count": 2
     }
   },
@@ -60,76 +41,6 @@
       "count": 1
     }
   },
-  "dist/contact.mjs": {
-    "max-params": {
-      "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "dist/courier.mjs": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 3
-    }
-  },
-  "dist/defence.mjs": {
-    "complexity": {
-      "count": 2
-    },
-    "max-depth": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 4
-    }
-  },
-  "dist/descent.mjs": {
-    "complexity": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "dist/flight.mjs": {
-    "complexity": {
-      "count": 3
-    },
-    "max-depth": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 3
-    },
-    "max-params": {
-      "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 6
-    }
-  },
   "dist/gamepad.mjs": {
     "complexity": {
       "count": 1
@@ -138,127 +49,12 @@
       "count": 1
     }
   },
-  "dist/harbor.mjs": {
-    "complexity": {
-      "count": 2
-    },
-    "max-depth": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
-  "dist/impact.mjs": {
-    "complexity": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
-  "dist/landing.mjs": {
-    "max-params": {
-      "count": 2
-    }
-  },
-  "dist/landmarks.mjs": {
-    "max-depth": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 2
-    }
-  },
-  "dist/meridian.mjs": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "dist/missions.mjs": {
-    "complexity": {
-      "count": 3
-    },
-    "max-depth": {
-      "count": 3
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "dist/navigation.mjs": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "dist/rescue.mjs": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "dist/rocks.mjs": {
-    "max-depth": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 5
-    }
-  },
   "dist/scenery.mjs": {
     "max-params": {
       "count": 1
     },
     "no-nested-ternary": {
       "count": 3
-    }
-  },
-  "dist/terrain.mjs": {
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 6
-    },
-    "no-nested-ternary": {
-      "count": 12
-    }
-  },
-  "dist/urban.mjs": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "dist/video.mjs": {

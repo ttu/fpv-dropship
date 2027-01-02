@@ -1,18 +1,25 @@
-import { layoutState, metresText, courseScale } from './scale.mjs';
-import { chases, courierAt } from './courier.mjs';
-import { rockWarning } from './rocks.mjs';
-import { bendCue, approachGates, canyonTurn, shotLead } from './defence.mjs';
-import { boardingCue, gapTiming } from './boarding.mjs';
-import { areaWarning } from './bounds.mjs';
-import { beginImpact, beginBreach, advanceImpact } from './impact.mjs';
+import { layoutState, metresText, courseScale } from './shared/scale.mjs';
+import { chases } from './missions/courier/chases.mjs';
+import { courierAt } from './missions/courier/route.mjs';
+import { rockWarning } from './missions/valley/rocks.mjs';
+import { bendCue } from './missions/valley/cue.mjs';
+import { canyonTurn } from './missions/descent/route.mjs';
+import { shotLead } from './shared/defence.mjs';
+import { boardingCue } from './missions/carrier/rules.mjs';
+import { gapTiming } from './missions/carrier/traffic.mjs';
+import { areaWarning } from './shared/bounds.mjs';
+import { beginImpact, beginBreach, advanceImpact } from './shared/impact.mjs';
 import { gyro } from './attitude.mjs';
 import { cockpit, stencil } from './cockpit.mjs';
-import { clock, remaining, mountainWind, station } from './meridian.mjs';
-import { outpostSectors, toOutpost, waypoint } from './narrows.mjs';
-import { clearance, cliffWarning, terrainWarning, landscape } from './terrain.mjs';
-import { descentCue, flightPhase } from './descent.mjs';
-import { navigation, distance } from './navigation.mjs';
-import { approach, practiceCue } from './missions.mjs';
+import { clock, remaining } from './shared/clock.mjs';
+import { station } from './shared/outpost.mjs';
+import { clearance, terrainWarning } from './shared/terrain.mjs';
+import { cliffWarning } from './missions/valley/warnings.mjs';
+import { descentCue } from './missions/descent/cue.mjs';
+import { flightPhase } from './missions/descent/sky.mjs';
+import { navigation, distance } from './shared/navigation.mjs';
+import { approach } from './shared/target.mjs';
+import { practiceCue } from './missions/pad/cue.mjs';
 import {
   missions,
   failedFlightTip,
@@ -23,8 +30,9 @@ import {
   nextFlight,
   missionCopy,
 } from './missions/index.mjs';
-import { step, clamp, axesFor, spawn, rates, advance } from './flight.mjs';
-import { tracks } from './gates.mjs';
+import { step, axesFor, rates, advance } from './shared/flight.mjs';
+import { clamp } from './shared/numbers.mjs';
+import { spawn } from './shared/spawn.mjs';
 import { moveStick } from './keyboard.mjs';
 import {
   advanceSetup,
@@ -61,8 +69,9 @@ import {
   scoreKinds,
   scoresKey,
 } from './scores.mjs';
-import { patientTime, rescueCue, rescues } from './rescue.mjs';
-import { addPoints, earnsPoints } from './points.mjs';
+import { patientTime, rescues } from './missions/rescue/trip.mjs';
+import { rescueCue } from './missions/rescue/cue.mjs';
+import { addPoints, earnsPoints } from './shared/points.mjs';
 import { frameClock } from './video.mjs';
 import { renderer, compass } from './view.mjs';
 const $ = (id) => document.getElementById(id),
@@ -102,7 +111,7 @@ if (levels[requestedLevel - 1]) opt.level = requestedLevel;
 // The warning counts as shown from the first load, also when the player does not launch.
 deck.classList.toggle('warn', !read('vector.warned', false));
 save('vector.warned', true);
-let sim = spawn(opt),
+let sim = spawn(missions[opt.course], opt),
   state = 'ready',
   impact = null,
   padAxes,
@@ -267,7 +276,7 @@ function change(to) {
   refresh();
 }
 function newFlight() {
-  sim = spawn(opt);
+  sim = spawn(missions[opt.course], opt);
   flightKind = scoreKind(opt);
 }
 function clearResult() {
@@ -278,7 +287,7 @@ function reset(report = true) {
   // A crash or a finish already gave its score.
   if (state === 'flying' || state === 'paused') scoreFlight();
   // The points of a flight stay on the start screen until the next launch.
-  if (!earnsPoints(opt.course) || flightKind.course !== opt.course) clearResult();
+  if (!earnsPoints(missions[opt.course]) || flightKind.course !== opt.course) clearResult();
   newFlight();
   change('ready');
   msg(report && !lastResult ? 'Flight reset' : '');
@@ -576,7 +585,7 @@ function telemetry(body) {
     }
   }
   readout('thr', Math.round(i.thr * 100));
-  const { height, range, kmh } = navigation(body, opt.course);
+  const { height, range, kmh } = navigation(body);
   readout(
     'alt',
     height >= 1000
@@ -589,7 +598,7 @@ function telemetry(body) {
   if (hasObjective(opt.course)) {
     if (state === 'flying') {
       instruments(range, layoutState(body), body);
-      areaGuidance(areaWarning(body), terrainWarning(body, opt.course));
+      areaGuidance(areaWarning(body), terrainWarning(body));
       if (body.bump.goAround) {
         readout(
           'advice',
@@ -603,7 +612,7 @@ function telemetry(body) {
     }
     return;
   }
-  const warning = state === 'flying' && terrainWarning(sim, opt.course);
+  const warning = state === 'flying' && terrainWarning(sim);
   const area = state === 'flying' && areaWarning(sim);
   visibility('guidance', !warning && !area);
   if (warning) {
@@ -613,9 +622,9 @@ function telemetry(body) {
   } else if (area) readout('range', '');
   areaGuidance(area, warning);
   readout('elapsed', format(sim.time - sim.last));
-  visibility('tally', !earnsPoints(opt.course));
+  visibility('tally', !earnsPoints(missions[opt.course]));
   readout('points', formatPoints(body.points));
-  const gates = tracks[opt.course];
+  const gates = missions[opt.course].track;
   visibility('counter', !gates);
   if (gates)
     readout(
@@ -654,7 +663,7 @@ function loop(t) {
         hits = sim.defence?.hits,
         contacts = sim.bump.count;
       advance(sim, opt);
-      addPoints(sim, opt.course, step);
+      addPoints(sim, step);
       elapsed -= step;
       if (
         !sim.crash &&
@@ -678,7 +687,7 @@ function loop(t) {
       }
       if (sim.crash) {
         scoreFlight();
-        impact = beginImpact(sim, opt.course, motion.matches);
+        impact = beginImpact(sim, motion.matches);
         if (impact) {
           impactSound(true);
           msg('');
@@ -739,13 +748,14 @@ function brief() {
     type = opt.course,
     failed = state === 'crashed',
     won = state === 'complete',
-    hold = state === 'paused';
+    hold = state === 'paused',
+    toOutpost = !!missions[type].waypoint;
   deck.classList.toggle('guided', hasObjective(type));
   $('altLabel').textContent = type === 'carrier' ? 'RNG' : 'ALT';
   $('lostControl').textContent = impact?.boarded ? 'Boarding' : 'Control lost';
   deck.classList.toggle('drop', !!sim.defence);
-  $('weather').hidden = !toOutpost(type) || state !== 'flying';
-  deck.classList.toggle('mountains', toOutpost(type));
+  $('weather').hidden = !toOutpost || state !== 'flying';
+  deck.classList.toggle('mountains', toOutpost);
   deck.classList.toggle('outpost', type === 'pad');
   $('defence').hidden = state !== 'flying' || !sim.defence;
   $('guidance').hidden = !hasObjective(type);
@@ -768,15 +778,15 @@ function brief() {
     goal = clock(m.seconds - sim.time) + ' until jump · Ram the hatch at ' + m.ram + '+ km/h.';
   if (hold && type === 'courier')
     goal = clock(m.seconds - sim.time) + ' left. Stay within ' + m.range + ' m of the leader.';
-  if (hold && toOutpost(type))
+  if (hold && toOutpost)
     goal =
-      clock(remaining(sim, outpostSectors[type])) +
+      clock(remaining(sim, missions[type].limits)) +
       (type === 'port'
         ? ' left. Follow the cyan diamond to the outpost.'
         : ' left. Follow the green lights through the passes to the outpost.');
   if (hold && type === 'rescue')
     goal = clock(patientTime(sim)) + ' left to reach the clinic with this patient.';
-  if (hold && earnsPoints(type)) goal = pointsResult(sim);
+  if (hold && earnsPoints(missions[type])) goal = pointsResult(sim);
   if (failed) goal = failedFlightTip(sim, type);
   if (won && type === 'courier') {
     goal = 'Tracking complete · ' + clock(sim.time) + ' through the city';
@@ -793,8 +803,8 @@ function brief() {
       '%  ·  ' +
       boardingCue(sim).closing +
       ' km/h at impact';
-  } else if (won && toOutpost(type)) {
-    const left = clock(remaining(sim, outpostSectors[type]));
+  } else if (won && toOutpost) {
+    const left = clock(remaining(sim, missions[type].limits));
     goal = 'Outpost reached in ' + format(sim.time) + '  ·  ' + left + ' left';
   } else if (won && type === 'valley') {
     goal =
@@ -811,14 +821,14 @@ function brief() {
     goal =
       sim.defence.cleared +
       '/' +
-      approachGates.length +
+      sim.defence.gates.length +
       ' gates  ·  Hull ' +
       sim.defence.hull +
       '%  ·  ' +
       sim.touchdownSpeed.toFixed(1) +
       ' m/s down';
   } else if (won && type === 'pad') {
-    const a = approach(pos, type);
+    const a = approach(pos);
     goal =
       a.speed.toFixed(1) +
       ' m/s down · ' +
@@ -879,9 +889,9 @@ function hullDisplay(body) {
 function valleyGuidance(range, sim, body) {
   const d = sim.defence,
     { exit } = d;
-  const agl = clearance(body, 'valley'),
+  const agl = clearance(body),
     margin = 2.4 * sim.scale,
-    risk = terrainWarning(body, 'valley', margin),
+    risk = terrainWarning(body, margin),
     cliff = sim.ground ? '' : cliffWarning(body, margin);
   const rock = sim.ground ? '' : rockWarning(body, margin);
   let tip = bendCue(sim);
@@ -946,24 +956,24 @@ function gateGuidance(tip, sim) {
   return tip;
 }
 function meridianGuidance(range, sim, body) {
-  const { course } = opt,
-    wind = mountainWind(sim, landscape(course, sim.level).peaks),
-    left = remaining(sim, outpostSectors[course]);
-  const { dy, dist } = approach(sim, course);
+  const { mission } = sim,
+    wind = mission.wind(body),
+    left = remaining(sim, mission.limits);
+  const { dy, dist } = approach(sim);
   readout('deadline', clock(left));
   $('deadline').classList.toggle('urgent', left <= 10);
   readout('wind', 'WIND ' + Math.round(wind.speed * 3.6) + ' km/h');
   const direction = Math.atan2(wind.vx, wind.vz) - Math.atan2(sim.fwd[0], sim.fwd[2]);
   $('drift').style.transform = 'rotate(' + direction + 'rad)';
   $('air').classList.toggle('urgent', wind.shear > 0.07 || wind.exposure > 0.38);
-  const goal = waypoint(sim, course);
+  const goal = mission.waypoint(sim);
   readout(
     'range',
     goal === station
       ? 'Outpost · ' + distance(Math.hypot(range, dy * sim.scale))
       : 'First pass · ' + distance(Math.hypot(goal.x - sim.x, goal.z - sim.z) * sim.scale),
   );
-  const rock = terrainWarning(body, course);
+  const rock = terrainWarning(body);
   let cue = '';
   if (rock) cue = 'Terrain · Climb or turn';
   else if (wind.shear > 0.75) cue = 'Jet stream · Strong turbulence';
@@ -1039,7 +1049,7 @@ function convoyGuidance(sim) {
   if (missed) readout('advice', 'Gate missed · Hull −25%');
 }
 function rescueGuidance(range, sim) {
-  const a = approach(sim, 'rescue'),
+  const a = approach(sim),
     left = patientTime(sim),
     { stops, ceiling } = rescues[sim.level - 1];
   readout(
@@ -1084,7 +1094,7 @@ function instruments(range, sim, body) {
     $('guidance').classList.toggle('fast', closing || behind);
     return;
   }
-  if (toOutpost(opt.course)) {
+  if (sim.mission.waypoint) {
     meridianGuidance(range, sim, body);
     return;
   }
@@ -1100,7 +1110,7 @@ function instruments(range, sim, body) {
     valleyGuidance(range, sim, body);
     return;
   }
-  const a = approach(sim, opt.course);
+  const a = approach(sim);
   let tip;
   if (opt.course !== 'descent')
     readout(
@@ -1123,7 +1133,7 @@ function instruments(range, sim, body) {
       if (sim.y > 67)
         readout(
           'range',
-          Math.round(clearance(body, opt.course)) +
+          Math.round(clearance(body)) +
             ' m AGL  ·  ' +
             (sim.vy > 0 ? 'Up ' : 'Down ') +
             Math.abs(sim.vy).toFixed(1) +
@@ -1136,7 +1146,7 @@ function instruments(range, sim, body) {
     }
     tip = gateGuidance(tip, sim);
   } else tip = practiceCue(sim, a, opt.hover);
-  const danger = terrainWarning(body, opt.course);
+  const danger = terrainWarning(body);
   const turn = danger && opt.course === 'descent' && canyonTurn(sim);
   if (danger) tip = 'Terrain · ' + (turn || 'Climb');
   $('guidance').classList.toggle('alarm', !!turn);
@@ -1233,7 +1243,7 @@ const scoreCell = (label, value) => `<span><small>${label}</small> <b>${value ||
 function bestCells(kind, scores) {
   const { today, week, ever } = bestScores(kind.course, scores, Date.now());
   // Three large numbers with a unit are too wide for a phone.
-  const show = earnsPoints(kind.course) ? numbers.format : format;
+  const show = earnsPoints(missions[kind.course]) ? numbers.format : format;
   return (
     scoreCell('Today', today && show(today.value)) +
     scoreCell('7 days', week && show(week.value)) +
@@ -1246,16 +1256,16 @@ function showResult(scores) {
 }
 function keepScore(value) {
   const kind = flightKind;
-  const cells = earnsPoints(kind.course)
+  const cells = earnsPoints(missions[kind.course])
     ? `<b class="flight">${pointsResult(sim)}</b> `
-    : scoreCell(tracks[kind.course] ? 'Last lap' : 'Time', format(value));
+    : scoreCell(missions[kind.course].track ? 'Last lap' : 'Time', format(value));
   lastResult = { kind, cells };
   showResult(value ? recordScore(store, kind, value, Date.now()) : loadScores(store, kind));
 }
 function scoreFlight() {
   const value = flightScore(flightKind.course, sim);
   // A flight without points gives no score, but the player still sees its result.
-  if (value || earnsPoints(flightKind.course)) keepScore(value ?? 0);
+  if (value || earnsPoints(missions[flightKind.course])) keepScore(value ?? 0);
 }
 function confirmErase(question, action) {
   $('question').textContent = question;
@@ -1273,7 +1283,7 @@ const scoreDate = ({ at }) =>
 function scoreRow(kind, score) {
   const row = document.createElement('li'),
     erase = document.createElement('button'),
-    value = (earnsPoints(kind.course) ? formatPoints : format)(score.value),
+    value = (earnsPoints(missions[kind.course]) ? formatPoints : format)(score.value),
     date = scoreDate(score);
   row.innerHTML = `<b>${value}</b><span>${date}</span>`;
   erase.textContent = 'Erase';
@@ -1583,7 +1593,7 @@ $('cancelSetup').onclick = () => {
   $('setUp').focus();
 };
 // Flights without laps show the best lap of Gate circuit in the settings.
-const lapCourse = () => (tracks[opt.course] ? opt.course : 'circuit');
+const lapCourse = () => (missions[opt.course].track ? opt.course : 'circuit');
 function bestLap() {
   const kind = scoreKind({ ...opt, course: lapCourse() });
   return bestScores(kind.course, loadScores(store, kind), Date.now()).ever;

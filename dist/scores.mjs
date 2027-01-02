@@ -1,14 +1,9 @@
-import { tracks } from './gates.mjs';
 import { hasObjective, levels, missions } from './missions/index.mjs';
-import { earnsPoints } from './points.mjs';
-import { courseScale } from './scale.mjs';
+import { earnsPoints } from './shared/points.mjs';
+import { courseScale } from './shared/scale.mjs';
 import { choices } from './settings.mjs';
 const latest = 50;
-// Only this flight has best laps from older versions.
-const lapCourse = 'circuit';
-// Follow the Leader ends at a fixed time, so a longer flight is better there.
-const longerIsBetter = (course) => course === 'courier';
-const higherIsBetter = (course) => longerIsBetter(course) || earnsPoints(course);
+const higherIsBetter = (mission) => mission.longerIsBetter || earnsPoints(mission);
 
 // Each flight, level, top speed and time scale has its own scores. Only flights with an objective have levels.
 export const scoreKind = ({ course, level, topSpeed, speed }) => ({
@@ -18,7 +13,9 @@ export const scoreKind = ({ course, level, topSpeed, speed }) => ({
   speed,
 });
 export const scoreKinds = Object.keys(missions)
-  .filter((course) => hasObjective(course) || tracks[course] || earnsPoints(course))
+  .filter(
+    (course) => hasObjective(course) || missions[course].track || earnsPoints(missions[course]),
+  )
   .flatMap((course) =>
     (hasObjective(course) ? levels : levels.slice(0, 1)).flatMap((_, i) =>
       choices.topSpeed.flatMap((topSpeed) =>
@@ -39,8 +36,8 @@ const oldBestKey = (kind) =>
 // The time or the points of a flight that ended, or null if it gives no score.
 // Laps count during the flight.
 export function flightScore(course, body) {
-  if (earnsPoints(course)) return Math.floor(body.points) || null;
-  const counts = body.complete || (body.crash && longerIsBetter(course));
+  if (earnsPoints(missions[course])) return Math.floor(body.points) || null;
+  const counts = body.complete || (body.crash && missions[course].longerIsBetter);
   return (hasObjective(course) && counts && body.time) || null;
 }
 
@@ -54,7 +51,7 @@ export function loadScores(store, kind) {
   const scores = (Array.isArray(saved) ? saved : [])
     .filter((score) => validValue(score?.value) && validDate(score.at))
     .map(({ value, at }) => ({ value, at }));
-  const oldBest = kind.course === lapCourse ? store.read(oldBestKey(kind), null) : null;
+  const oldBest = missions[kind.course].oldBestLap ? store.read(oldBestKey(kind), null) : null;
   return validValue(oldBest) ? [{ value: oldBest, at: null }, ...scores] : scores;
 }
 function saveScores(store, kind, scores) {
@@ -71,7 +68,7 @@ export function bestScores(course, scores, now) {
   };
   const best = (list) =>
     list.reduce((a, b) => {
-      const better = higherIsBetter(course) ? a?.value > b.value : a?.value < b.value;
+      const better = higherIsBetter(missions[course]) ? a?.value > b.value : a?.value < b.value;
       return better ? a : b;
     }, null);
   const since = (start) => scores.filter(({ at }) => at >= start && at < midnight(1));
@@ -103,6 +100,6 @@ export function eraseScore(store, kind, { value, at }) {
 export function eraseAllScores(store) {
   for (const kind of scoreKinds) {
     store.remove(scoresKey(kind));
-    if (kind.course === lapCourse) store.remove(oldBestKey(kind));
+    if (missions[kind.course].oldBestLap) store.remove(oldBestKey(kind));
   }
 }

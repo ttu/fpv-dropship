@@ -1,4 +1,4 @@
-import { clamp } from './flight.mjs';
+import { clamp } from './shared/numbers.mjs';
 const gentleTime = 0.15, // s
   gentleSpeed = 0.245, // of the full throttle range per second
   acceleration = 9, // of the full throttle range per second, each second after the gentle start

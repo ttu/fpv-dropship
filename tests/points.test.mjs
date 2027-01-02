@@ -1,18 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, defaults, spawn, step } from '../dist/flight.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
 import { missions } from '../dist/missions/index.mjs';
-import { archTiles } from '../dist/arch.mjs';
-import { addPoints, earnsPoints, surfaceDistance } from '../dist/points.mjs';
-import {
-  arch,
-  clearance,
-  freeCanyon,
-  groundHeight,
-  heightAt,
-  landscape,
-} from '../dist/terrain.mjs';
+import { archTiles } from '../dist/missions/free/arch.mjs';
+import { addPoints, earnsPoints, surfaceDistance } from '../dist/shared/points.mjs';
+import { arch, freeCanyon } from '../dist/missions/free/places.mjs';
+import { clearance, groundHeight, heightAt, landscape } from '../dist/shared/terrain.mjs';
 import { steer } from './sticks.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const settings = { ...defaults, course: 'free', start: 'hover' };
 const flat = { x: -4, z: -20 };
@@ -25,7 +20,7 @@ const mountainside = { x: -117.3, z: -261.3 };
 // A place at a distance from the mountainside, straight out from it.
 function besideMountain(s, distance) {
   const { x, z } = mountainside,
-    height = (dx, dz) => heightAt('free', x + dx, z + dz),
+    height = (dx, dz) => heightAt(missions.free.ground, x + dx, z + dz),
     slopeX = height(0.5, 0) - height(-0.5, 0),
     slopeZ = height(0, 0.5) - height(0, -0.5),
     out = distance / Math.hypot(slopeX, 1, slopeZ);
@@ -44,7 +39,7 @@ function pointsPerSecond(place, distance, kmh, topSpeed = defaults.topSpeed) {
     const { x, y, z } = besideMountain(s, distance);
     Object.assign(s, { x, y, z });
   } else s.y = distance; // The start is above flat ground.
-  for (let i = 0; i < 1 / step; i++) addPoints(s, 'free', step);
+  for (let i = 0; i < 1 / step; i++) addPoints(s, step);
   return Math.round(s.points);
 }
 
@@ -63,7 +58,7 @@ function circle(kmh, height, seconds = 30) {
         pull = speed ** 2 / radius / r;
       let ground = -Infinity;
       for (let t = 0; t <= 1.4; t += 0.1)
-        ground = Math.max(ground, groundHeight(s, 'free', s.x + t * s.vx, s.z + t * s.vz));
+        ground = Math.max(ground, groundHeight(s, s.x + t * s.vx, s.z + t * s.vz));
       steer(
         s,
         settings,
@@ -74,8 +69,8 @@ function circle(kmh, height, seconds = 30) {
     }
     const before = s.points;
     advance(s, settings);
-    addPoints(s, 'free', step);
-    if (groundHeight(s, 'free', s.x, s.z) > 1) slope += s.points - before;
+    addPoints(s, step);
+    if (groundHeight(s, s.x, s.z) > 1) slope += s.points - before;
   }
   assert.equal(s.crash, '');
   return { points: s.points, slope };
@@ -86,7 +81,7 @@ test('the points for a second depend on the distance to the surface and on the s
     const s = spawn({ ...settings, topSpeed }),
       side = besideMountain(s, 3);
     assert.ok(side.steepness > 60);
-    assert.ok(side.y - groundHeight(s, 'free', side.x, side.z) > 6);
+    assert.ok(side.y - groundHeight(s, side.x, side.z) > 6);
     for (const place of ['flat', 'mountainside']) {
       assert.equal(pointsPerSecond(place, 2, 80, topSpeed), 142);
       assert.equal(pointsPerSecond(place, 3, 80, topSpeed), 124);
@@ -109,9 +104,12 @@ function sampledDistance(s) {
     (nearest = Math.min(nearest, Math.hypot(x - p[0], y - p[1], z - p[2])));
   for (let x = -reach; x <= reach; x += 0.25)
     for (let z = -reach; z <= reach; z += 0.25)
-      sample(p[0] + x, heightAt('free', p[0] + x, p[2] + z), p[2] + z);
+      sample(p[0] + x, heightAt(missions.free.ground, p[0] + x, p[2] + z), p[2] + z);
   // The samples above are too far apart on the cliffs of the canyon.
-  for (const { x, centerY, z, radius, faces } of [...archTiles, ...landscape('free').tiles]) {
+  for (const { x, centerY, z, radius, faces } of [
+    ...archTiles,
+    ...landscape(missions.free.ground).tiles,
+  ]) {
     if (Math.hypot(x - p[0], centerY - p[1], z - p[2]) > reach + radius) continue;
     for (const {
       vertices: [a, b, c],
@@ -141,11 +139,11 @@ test('the distance is to the nearest ground in any direction', () => {
         s.x = s.scale * (x + random() * 100 - 50);
         s.z = s.scale * (z + random() * length);
       }
-      s.y = groundHeight(s, 'free', s.x, s.z) + random() * 15 * (n < 60 ? 1 : 2);
-      const distance = surfaceDistance(s, 'free'),
+      s.y = groundHeight(s, s.x, s.z) + random() * 15 * (n < 60 ? 1 : 2);
+      const distance = surfaceDistance(s),
         sampled = sampledDistance(s);
       assert.ok(distance <= sampled + 1e-9 && sampled - distance < 0.15, `${distance} ${sampled}`);
-      if (distance < 9 && distance < clearance(s, 'free') - 1) sideways++;
+      if (distance < 9 && distance < clearance(s) - 1) sideways++;
     }
   assert.ok(sideways > 20, String(sideways));
 });
@@ -160,13 +158,13 @@ test('a closer, a faster and a longer flight over the slopes each earn more', ()
 
 test('a slide down a slope earns nothing', () => {
   const s = Object.assign(spawn(settings), peak);
-  s.y = groundHeight(s, 'free', s.x, s.z) + 1;
+  s.y = groundHeight(s, s.x, s.z) + 1;
   s.input.thr = 0;
   let fast = 0;
   for (let i = 0; i < 20 / step; i++) {
     advance(s, settings);
-    addPoints(s, 'free', step);
-    if (Math.hypot(s.vx, s.vy, s.vz) * 3.6 > 20 && clearance(s, 'free') < 0.2) fast += step;
+    addPoints(s, step);
+    if (Math.hypot(s.vx, s.vy, s.vz) * 3.6 > 20 && clearance(s) < 0.2) fast += step;
   }
   assert.equal(s.crash, '');
   assert.ok(fast > 3);
@@ -175,11 +173,11 @@ test('a slide down a slope earns nothing', () => {
 
 test('a hover and a flight on another course earn nothing', () => {
   for (const course of Object.keys(missions)) {
-    const o = { ...settings, course, start: earnsPoints(course) ? 'hover' : 'cruise' },
+    const o = { ...settings, course, start: earnsPoints(missions[course]) ? 'hover' : 'cruise' },
       s = spawn(o);
     for (let i = 0; i < 3 / step; i++) {
       advance(s, o);
-      addPoints(s, course, step);
+      addPoints(s, step);
     }
     assert.equal(s.points, 0);
   }

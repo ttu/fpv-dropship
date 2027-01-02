@@ -1,9 +1,10 @@
-import { approachGates } from '../../defence.mjs';
-import { entry } from '../../descent.mjs';
-import { metresText } from '../../scale.mjs';
+import { metresText } from '../../shared/scale.mjs';
 import { strayTips } from '../../shared/recorded-tips.mjs';
 import { boundaryTip, generalTip, landingTip, ridgeTip } from '../../shared/tips.mjs';
 import { descentCeiling, limits } from './limits.mjs';
+import { gateRoutes } from './route.mjs';
+import { rules } from './rules.mjs';
+import { entry } from './sky.mjs';
 
 // The touchdown itself can destroy the hull, so that tip comes before the reason.
 const unlessDestroyed = (tip) => (s) =>
@@ -16,9 +17,10 @@ export const descent = {
   routes: [3, 2, 2],
   height: entry.y,
   limits,
+  ...rules,
   texts: (level, scale) => ({
     ...limits[level - 1],
-    task: `Fly through ${approachGates.length} gates to evade enemy fire. Land on Pad 07.`,
+    task: `Fly through ${gateRoutes[level - 1].length} gates to evade enemy fire. Land on Pad 07.`,
     brief: 'Drop from orbit through enemy air defenses. Follow the canyon to the medics on Pad 07.',
     tip: `Miss a gate and the batteries lock on. Clear the next gate or drop below ${metresText(descentCeiling * scale)} m. Touch down inside Pad 07 with any hull remaining. Hard landings can damage the ship.`,
   }),

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, step } from '../../dist/flight.mjs';
-import { station } from '../../dist/meridian.mjs';
+import { advance, step } from '../../dist/shared/flight.mjs';
+import { station } from '../../dist/shared/outpost.mjs';
 import { flightScore, loadScores, recordScore } from '../../dist/scores.mjs';
-import { heightAt } from '../../dist/terrain.mjs';
+import { heightAt } from '../../dist/shared/terrain.mjs';
 import {
   assertDistances,
   assertName,
@@ -14,6 +14,8 @@ import {
 } from '../level-checks.mjs';
 import { bests, kindOf, memoryStore, noon, settings, values } from '../score-store.mjs';
 import { steer } from '../sticks.mjs';
+import { spawn } from '../spawn.mjs';
+import { missions } from '../../dist/missions/index.mjs';
 
 test('the texts of Race to the Outpost name the time limit, which gets shorter', () => {
   assertName('port', '01', 'Race to the Outpost');
@@ -48,7 +50,9 @@ function meridianRoute() {
         .reduce((a, b) => (cost[b] < cost[a] ? b : a)),
     );
     cost = xs.map((x, i) => {
-      const height = Math.max(...[-12, 0, 12].map((dx) => heightAt('port', x + dx, row * 16, 1)));
+      const height = Math.max(
+        ...[-12, 0, 12].map((dx) => heightAt(missions.port.ground, x + dx, row * 16, 1)),
+      );
       return cost[next[row][i]] + height ** 2 / 20;
     });
   }
@@ -71,7 +75,7 @@ function flyToMeridian(route, speed) {
       let y = station.y;
       if (station.z - z >= 120)
         for (let d = 0; d < 50; d += 5)
-          y = Math.max(y, heightAt('port', route(z + d), z + d, 1) + 12);
+          y = Math.max(y, heightAt(missions.port.ground, route(z + d), z + d, 1) + 12);
       const vx = ((route(z + 30) - route(z + 10)) / 20) * speed;
       steer(
         s,

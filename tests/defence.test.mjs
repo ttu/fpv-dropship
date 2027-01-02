@@ -1,24 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  newDefence,
-  updateDefence,
-  passCenter,
-  passes,
-  approachGates,
-  lockDelay,
-} from '../dist/defence.mjs';
+import { updateDefence, lockDelay } from '../dist/shared/defence.mjs';
+import { passCenter, passes } from '../dist/missions/valley/route.mjs';
 import { descentCeiling } from '../dist/missions/descent/limits.mjs';
-import { heightAt } from '../dist/terrain.mjs';
-import { step } from '../dist/flight.mjs';
+import { heightAt } from '../dist/shared/terrain.mjs';
+import { step } from '../dist/shared/flight.mjs';
+import { missions } from '../dist/missions/index.mjs';
+import { gateRoutes } from '../dist/missions/descent/route.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
+const [approachGates] = gateRoutes;
 function patrol(course, level = 1) {
-  const s = { time: 0, x: 0, y: 9, z: 0, defence: newDefence(course, level) };
+  const s = { time: 0, x: 0, y: 9, z: 0, defence: missions[course].state(level).defence };
   const move = (x, y, z) => {
-    const { x: ox, y: oy, z: oz } = s;
+    const from = { x: s.x, y: s.y, z: s.z };
     s.time += step;
     Object.assign(s, { x, y, z });
-    updateDefence(s, course, ox, oy, oz, step);
+    updateDefence(s, from, step);
   };
   const hold = (seconds) => {
     for (let i = 0; i < Math.round(seconds / step); i++) move(s.x, s.y, s.z);
@@ -26,7 +24,8 @@ function patrol(course, level = 1) {
   return { s, d: s.defence, move, hold };
 }
 test('only missions with defences track hull and lock', () => {
-  for (const course of ['port', 'pad', 'free', 'circuit']) assert.equal(newDefence(course), null);
+  for (const course of ['port', 'pad', 'free', 'circuit'])
+    assert.equal(spawn({ ...defaults, course }).defence, null);
 });
 test('radar uses the fixed valley datum and cancels a pending shot at the ceiling', () => {
   const { d, move, hold } = patrol('valley'),
@@ -100,7 +99,7 @@ test('the pass has a narrow part, an open bowl, a deep hole and little room unde
       narrowest = Infinity,
       widest = 0;
     for (let z = 0; z <= exitGate.z; z++) {
-      const h = (u) => heightAt('valley', passCenter(z, level) + u, z, level);
+      const h = (u) => heightAt(missions.valley.ground, passCenter(z, level) + u, z, level);
       crest = Math.max(crest, h(0));
       trough = Math.min(trough, h(0));
       assert.ok(h(0) < ceiling - 3);
@@ -132,7 +131,7 @@ test('former antenna sites are clear of obstacles above the terrain', () => {
     for (const side of [-1, 1]) {
       const { s, move } = patrol('valley');
       const x = passCenter(z) + side * 16;
-      move(x, Math.max(s.defence.ceiling - 1, heightAt('valley', x, z) + 1), z);
+      move(x, Math.max(s.defence.ceiling - 1, heightAt(missions.valley.ground, x, z) + 1), z);
       assert.ok(!s.crash);
     }
 });

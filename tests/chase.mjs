@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { advance, spawn, step } from '../dist/flight.mjs';
-import { areaWarning } from '../dist/bounds.mjs';
-import { chases, courierAt, lead } from '../dist/courier.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { areaWarning } from '../dist/shared/bounds.mjs';
+import { chases, lead } from '../dist/missions/courier/chases.mjs';
+import { courierAt } from '../dist/missions/courier/route.mjs';
 import { steer, stickStep } from './sticks.mjs';
+import { spawn } from './spawn.mjs';
 
 // The angle between the nose of the drone and the courier, seen from above the drone.
 function angleTo(s, p) {

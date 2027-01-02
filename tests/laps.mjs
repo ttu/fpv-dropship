@@ -1,7 +1,9 @@
-import { advance, clamp, rad, rates, spawn, step } from '../dist/flight.mjs';
-import { tracks } from '../dist/gates.mjs';
-import { layoutPoint } from '../dist/scale.mjs';
+import { advance, rad, rates, step } from '../dist/shared/flight.mjs';
+import { clamp } from '../dist/shared/numbers.mjs';
+import { layoutPoint } from '../dist/shared/scale.mjs';
 import { steer, stickFor, stickStep } from './sticks.mjs';
+import { spawn } from './spawn.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const position = ({ x, y, z }) => [x, y, z];
@@ -38,7 +40,7 @@ export function line(gates, laps) {
 export function flyLaps(o, laps, speed, eachStep = () => {}) {
   const s = spawn(o),
     k = s.scale,
-    points = line(tracks[o.course], laps);
+    points = line(missions[o.course].track, laps);
   let at = 0;
   for (let i = 0; i < 300 / step && at < points.length - 7 && !s.crash; i++) {
     if (i % 24 === 0) {

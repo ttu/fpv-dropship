@@ -1,6 +1,6 @@
 // A store for scores that works as the browser, and short ways to read it.
-import { defaults } from '../dist/flight.mjs';
 import { bestScores, loadScores, scoreKind } from '../dist/scores.mjs';
+import { defaults } from './spawn.mjs';
 
 export const noon = new Date(2026, 2, 31, 12).getTime(); // A week with a change to summer time in Europe.
 export const settings = { ...defaults, topSpeed: 80, speed: 1, level: 1 };

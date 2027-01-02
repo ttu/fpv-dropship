@@ -1,8 +1,9 @@
-import { chases, flightHeight } from '../../courier.mjs';
-import { clock } from '../../meridian.mjs';
-import { metresText } from '../../scale.mjs';
+import { clock } from '../../shared/clock.mjs';
+import { metresText } from '../../shared/scale.mjs';
 import { strayArch } from '../../shared/recorded-tips.mjs';
+import { chases, flightHeight } from './chases.mjs';
 import { limits } from './limits.mjs';
+import { rules } from './rules.mjs';
 
 const routes = [
     'wide turns, a low bridge and a low roof',
@@ -18,6 +19,9 @@ export const courier = {
   routes: [2, 2, 2],
   height: flightHeight,
   limits,
+  ...rules,
+  // The flight ends at a fixed time, so a longer one is better.
+  longerIsBetter: true,
   texts(level, scale) {
     const { seconds, grace } = limits[level - 1],
       { slow, fast } = chases[level - 1],

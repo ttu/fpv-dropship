@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import { navigation } from '../dist/navigation.mjs';
-import { heightAt } from '../dist/terrain.mjs';
-import { nearbyBlocks, urbanContact } from '../dist/urban.mjs';
-import { beginImpact } from '../dist/impact.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { navigation } from '../dist/shared/navigation.mjs';
+import { heightAt } from '../dist/shared/terrain.mjs';
+import { beginImpact } from '../dist/shared/impact.mjs';
+import { defaults, spawn } from './spawn.mjs';
+import { nearbyBlocks, urbanContact } from './streets.mjs';
+import { missions } from '../dist/missions/index.mjs';
 
 const city = { ...defaults, course: 'city' };
 const at = (x, y, z) => urbanContact({ x, y, z });
@@ -15,7 +17,7 @@ test('each start is clear and the launch avenue runs underneath several bridges'
       s = spawn(o);
     assert.equal(urbanContact(s), '');
     assert.equal(s.defence, null);
-    assert.equal(heightAt('city', s.x, s.z), 0);
+    assert.equal(heightAt(missions.city.ground, s.x, s.z), 0);
     advance(s, o);
     assert.equal(s.crash, '');
   }
@@ -23,7 +25,7 @@ test('each start is clear and the launch avenue runs underneath several bridges'
   for (let i = 0; i < 55 / step; i++) advance(s, city);
   assert.equal(s.crash, '');
   assert.ok(s.z > 700 && !s.complete);
-  const nav = navigation(s, 'city');
+  const nav = navigation(s);
   assert.equal(nav.kmh, 3.6 * Math.hypot(s.vx, s.vy, s.vz));
   assert.equal(nav.height, s.y);
 });
@@ -56,7 +58,7 @@ test('fly between the towers, clear a rooftop and trigger physical impacts', () 
     advance(s, city);
     assert.equal(s.bump.reason, reason);
     assert.ok(!s.crash);
-    assert.equal(beginImpact(s, 'city'), null);
+    assert.equal(beginImpact(s), null);
   }
 });
 

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadSettings, preset } from '../dist/settings.mjs';
-import { advance, spawn } from '../dist/flight.mjs';
+import { advance } from '../dist/shared/flight.mjs';
+import { spawn } from './spawn.mjs';
 
 // No value is a default, so a lost setting is visible.
 const saved = {

@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaults, spawn, advance, step } from '../dist/flight.mjs';
-import { chases, cityAt, courierAt, lead } from '../dist/courier.mjs';
-import { navigation } from '../dist/navigation.mjs';
-import { beginImpact } from '../dist/impact.mjs';
-import { standardScale } from '../dist/scale.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { chases, lead } from '../dist/missions/courier/chases.mjs';
+import { cityAt, courierAt } from '../dist/missions/courier/route.mjs';
+import { navigation } from '../dist/shared/navigation.mjs';
+import { beginImpact } from '../dist/shared/impact.mjs';
+import { standardScale } from '../dist/shared/scale.mjs';
 import { flyChase } from './chase.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const options = (level) => ({ ...defaults, course: 'courier', level });
 const gapTo = (b, p) =>
@@ -128,7 +130,7 @@ test('the brake lights come on before the courier slows down', () => {
 test('recovering before timeout restores tracking, losing it ends the flight without a crash animation', () => {
   const o = options(3),
     s = spawn(o);
-  assert.ok(Math.abs(navigation(s, o.course).range - lead * s.scale) < 1e-9);
+  assert.ok(Math.abs(navigation(s).range - lead * s.scale) < 1e-9);
   s.z = -25;
   advance(s, o);
   assert.ok(s.lost > 0);
@@ -138,7 +140,7 @@ test('recovering before timeout restores tracking, losing it ends the flight wit
   s.z = -45;
   for (let i = 0; i < chases[2].grace / step; i++) advance(s, o);
   assert.equal(s.crash, 'Leader escaped');
-  assert.equal(beginImpact(s, o.course), null);
+  assert.equal(beginImpact(s), null);
 });
 test('contact with the courier or a tower registers a recoverable contact', () => {
   const o = options(3),

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaults, spawn } from '../dist/flight.mjs';
 import { failedFlightTip, levels, missions } from '../dist/missions/index.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 function tip(course, crash, changes = {}) {
   return failedFlightTip({ ...spawn({ ...defaults, course }), crash, ...changes }, course);

@@ -9,6 +9,8 @@ export function attitude({ right, up, fwd }) {
     vertical: span < 1e-8,
   };
 }
+// Only a completed landing with its own view looks down, at the landing spot.
+export const cameraTilt = (s, o) => (s.mission.landedView && s.complete ? -90 : o.tilt);
 export function cameraHorizon(R, U, F, f) {
   const span = Math.hypot(R[1], U[1]);
   if (span < 1e-8) return null;

@@ -1,5 +1,5 @@
-import { clamp } from './flight.mjs';
-import { weather } from './descent.mjs';
+import { clamp } from './shared/numbers.mjs';
+import { weather } from './missions/descent/sky.mjs';
 const { base, top } = weather;
 const smooth = (t) => t * t * (3 - 2 * t);
 const fade = (lo, hi, x) => smooth(clamp((x - lo) / (hi - lo)));

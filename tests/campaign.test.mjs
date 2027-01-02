@@ -1,10 +1,9 @@
-import { layoutState } from '../dist/scale.mjs';
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { advance, spawn, step, defaults } from '../dist/flight.mjs';
-import { gateRoutes } from '../dist/defence.mjs';
-import { approach, destination } from '../dist/missions.mjs';
+import { layoutState } from '../dist/shared/scale.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { gateRoutes } from '../dist/missions/descent/route.mjs';
+import { approach } from '../dist/shared/target.mjs';
 import {
+  missions,
   campaign,
   practice,
   hasObjective,
@@ -12,8 +11,11 @@ import {
   nextFlight,
   missionCopy,
 } from '../dist/missions/index.mjs';
-import { navigation, distance } from '../dist/navigation.mjs';
-import { flightPhase } from '../dist/descent.mjs';
+import { navigation, distance } from '../dist/shared/navigation.mjs';
+import { flightPhase } from '../dist/missions/descent/sky.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { defaults, spawn } from './spawn.mjs';
 
 test('no text of a mission uses an internal name', () => {
   for (const course of campaign)
@@ -91,23 +93,23 @@ test('all missions and practices report actual 3D drone velocity in km/h', () =>
       [0, 5, 0, 18],
       [-10, 0, 0, 36],
     ]) {
-      assert.ok(Math.abs(navigation({ ...s, vx, vy, vz }, course).kmh - kmh) < 1e-8);
+      assert.ok(Math.abs(navigation({ ...s, vx, vy, vz }).kmh - kmh) < 1e-8);
     }
   }
 });
 test('drone speed stays independent of the pass distance scale and stops in a hover', () => {
   const pass = { ...defaults, course: 'valley' },
     s = spawn(pass),
-    initial = navigation(s, 'valley');
+    initial = navigation(s);
   assert.equal(initial.kmh, 25.2);
   assert.equal(distance(initial.range), '714 m');
   for (const [index, length] of ['714 m', '868 m', '954 m'].entries()) {
     const start = spawn({ ...pass, level: index + 1 });
-    assert.equal(distance(navigation(start, 'valley').range), length);
-    assert.equal(approach(layoutState(start), 'valley').p.z, start.defence.exit.z);
+    assert.equal(distance(navigation(start).range), length);
+    assert.equal(approach(layoutState(start)).p.z, start.defence.exit.z);
   }
   for (let i = 0; i < 6 / step; i++) advance(s, pass);
-  const current = navigation(s, 'valley');
+  const current = navigation(s);
   assert.ok(current.kmh > 40 && current.kmh < 50);
   assert.ok(Math.abs(initial.range - current.range - s.z) < 1e-6);
   for (const course of [
@@ -121,13 +123,14 @@ test('drone speed stays independent of the pass distance scale and stops in a ho
     'harbor',
     'circuit',
   ]) {
-    assert.equal(navigation(spawn({ ...defaults, course, start: 'hover' }), course).kmh, 0);
+    assert.equal(navigation(spawn({ ...defaults, course, start: 'hover' })).kmh, 0);
   }
 });
 test('approach, range and impact stay on the same metre scale at any distance', () => {
-  const p = destination('pad', 0),
+  const p = missions.pad.target({ level: 1 }),
     eps = 0.00001;
-  const nav = (d) => navigation({ ...p, z: p.z - d, vz: 1, time: 0 }, 'pad');
+  const nav = (d) =>
+    navigation({ ...p, mission: missions.pad, level: 1, z: p.z - d, vz: 1, time: 0 });
   for (const d of [5, 29, 30, 40, 58, 80]) {
     const rate = (nav(d + eps).range - nav(d - eps).range) / (2 * eps);
     assert.equal(nav(d).kmh, 3.6);
@@ -138,7 +141,7 @@ test('Sable uses Shadow Pass speed even at orbital altitude and on final approac
   for (const level of [1, 2, 3]) {
     const o = { ...defaults, course: 'descent', level },
       s = spawn(o);
-    const launch = navigation(s, 'descent');
+    const launch = navigation(s);
     assert.equal(launch.height, 332 * s.scale);
     assert.equal(Math.round(launch.kmh), 39);
     for (const [y, z] of [
@@ -149,15 +152,15 @@ test('Sable uses Shadow Pass speed even at orbital altitude and on final approac
       [5, 231],
     ]) {
       const state = { ...s, x: 27, y, z, vx: 3, vy: -4.5, vz: 10 };
-      assert.equal(navigation(state, 'descent').kmh, navigation(state, 'valley').kmh);
+      assert.equal(navigation(state).kmh, navigation({ ...state, mission: missions.valley }).kmh);
     }
     const final = { ...s, x: 27, y: 1, z: 236, vx: 1, vy: -2, vz: 0 };
-    assert.equal(navigation(final, 'descent').kmh, 3.6 * Math.hypot(1, 2));
+    assert.equal(navigation(final).kmh, 3.6 * Math.hypot(1, 2));
   }
 });
 test('orbital phases use the same local metres throughout descent', () => {
   const s = spawn({ ...defaults, course: 'descent' });
-  assert.equal(navigation(s, 'descent').height, 332 * s.scale);
+  assert.equal(navigation(s).height, 332 * s.scale);
   assert.deepEqual([332, 211, 148, 74, 20].map(flightPhase), [
     'ORBIT',
     'ENTRY',
@@ -167,13 +170,13 @@ test('orbital phases use the same local metres throughout descent', () => {
   ]);
   for (const y of [332, 215, 155, 40]) {
     const state = { ...s, y: y * s.scale };
-    assert.equal(navigation(state, 'descent').height, state.y);
+    assert.equal(navigation(state).height, state.y);
   }
 });
 
 test('the longer Sable approach uses gentler turns on Easy', () => {
   const start = spawn({ ...defaults, course: 'descent' });
-  assert.equal(destination('descent', 0).z * start.scale - start.z, 916 * start.scale);
+  assert.equal(missions.descent.target({ level: 1 }).z * start.scale - start.z, 916 * start.scale);
   const [easy, medium] = gateRoutes;
   const slope = (gates, i) => Math.abs(gates[i].x - gates[i - 1].x) / (gates[i].z - gates[i - 1].z);
   for (let i = 1; i < easy.length; i++) {

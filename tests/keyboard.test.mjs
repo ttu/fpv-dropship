@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, defaults, spawn, step } from '../dist/flight.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
 import { moveStick } from '../dist/keyboard.mjs';
-import { kestrel } from '../dist/missions.mjs';
+import { kestrel } from '../dist/missions/pad/sites.mjs';
 import { hoverAbove } from './sticks.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const axes = ['thr', 'yaw', 'pitch', 'roll'];
 const rates = [30, 60, 144];

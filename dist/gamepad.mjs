@@ -1,4 +1,4 @@
-import { clamp } from './flight.mjs';
+import { clamp } from './shared/numbers.mjs';
 const moved = 0.15, // A smaller change is noise or drift, not a player who takes the controller.
   detected = 0.5, // of the raw range from -1 to 1, to find the channel of a stick in the setup
   leastSide = 0.3, // the least raw travel from the center to each end

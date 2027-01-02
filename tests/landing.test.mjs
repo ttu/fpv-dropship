@@ -1,24 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, spawn, step, defaults, rad } from '../dist/flight.mjs';
-import {
-  approach,
-  contact,
-  destination,
-  practiceThrottle,
-  practiceCue,
-  cameraTilt,
-  kestrel,
-  touchdownView,
-} from '../dist/missions.mjs';
-import { missionCopy, failedFlightTip } from '../dist/missions/index.mjs';
-import { layoutState } from '../dist/scale.mjs';
+import { advance, step, rad } from '../dist/shared/flight.mjs';
+import { approach } from '../dist/shared/target.mjs';
+import { practiceCue, practiceThrottle } from '../dist/missions/pad/cue.mjs';
+import { cameraTilt } from '../dist/attitude.mjs';
+import { kestrel, landingSites } from '../dist/missions/pad/sites.mjs';
+import { landedView } from '../dist/missions/pad/view.mjs';
+import { missions, missionCopy, failedFlightTip } from '../dist/missions/index.mjs';
+import { layoutState } from '../dist/shared/scale.mjs';
 import { landAt } from './landing.mjs';
 import { flyTo, hoverAbove, steer } from './sticks.mjs';
-import { descentCue } from '../dist/descent.mjs';
-import { landingSites } from '../dist/landing.mjs';
-import { navigation } from '../dist/navigation.mjs';
-import { beginImpact, advanceImpact } from '../dist/impact.mjs';
+import { descentCue } from '../dist/missions/descent/cue.mjs';
+import { navigation } from '../dist/shared/navigation.mjs';
+import { beginImpact, advanceImpact } from '../dist/shared/impact.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 function hoverOverPad(o) {
   const s = spawn(o);
@@ -46,7 +41,7 @@ test('Kestrel starts with the pad ahead, close to the horizon', () => {
     for (const topSpeed of [80, 142]) {
       const o = { ...defaults, course: 'pad', topSpeed, level };
       const s = layoutState(spawn(o)),
-        a = approach(s, 'pad');
+        a = approach(s);
       assert.equal(s.fwd[2], 1);
       assert.ok(Math.abs(a.dx) < a.dz * Math.tan(15 * rad));
       // A phone on its side shows about 6 degrees below the horizon above the instruments.
@@ -68,7 +63,7 @@ test('at Kestrel the camera keeps the selected uptilt while the ship climbs and 
       assert.ok(s.y > y + 1 && s.x === x && s.z === z);
       assert.equal(cameraTilt(s, o), tilt);
       hoverAbove(s, o, kestrel.x * s.scale, kestrel.z * s.scale);
-      assert.ok(approach(layoutState(s), 'pad').overPad);
+      assert.ok(approach(layoutState(s)).overPad);
       assert.equal(cameraTilt(s, o), tilt);
     }
 });
@@ -76,11 +71,11 @@ test('the Kestrel cue allows speed and tilt until the pad is near', () => {
   const o = { ...defaults, course: 'pad', level: 3 },
     s = layoutState(spawn(o));
   Object.assign(s, { vz: 10, up: [0, Math.cos(35 * rad), Math.sin(35 * rad)] });
-  assert.equal(practiceCue(s, approach(s, 'pad'), o.hover), 'Approach the amber pad');
+  assert.equal(practiceCue(s, approach(s), o.hover), 'Approach the amber pad');
   s.z = kestrel.z - 30;
-  assert.equal(practiceCue(s, approach(s, 'pad'), o.hover), 'Level the ship');
+  assert.equal(practiceCue(s, approach(s), o.hover), 'Level the ship');
   s.up = [0, 1, 0];
-  assert.equal(practiceCue(s, approach(s, 'pad'), o.hover), 'Brake to 3 m/s');
+  assert.equal(practiceCue(s, approach(s), o.hover), 'Brake to 3 m/s');
 });
 test('a Kestrel touchdown shows the landing spot from above and keeps the result', () => {
   for (const topSpeed of [80, 142])
@@ -92,9 +87,9 @@ test('a Kestrel touchdown shows the landing spot from above and keeps the result
         const o = { ...defaults, course: 'pad', topSpeed, level };
         const s = landAt(o, dx, dz);
         assert.ok(s.complete && !s.crash);
-        const before = structuredClone(s),
-          view = touchdownView(s),
-          p = destination('pad', 0, level),
+        const before = structuredClone({ ...s, mission: null }),
+          view = landedView(s),
+          p = missions.pad.target({ level }),
           eye = layoutState(view);
         assert.equal(cameraTilt(eye, o), -90);
         assert.equal(view.x, s.x);
@@ -103,14 +98,14 @@ test('a Kestrel touchdown shows the landing spot from above and keeps the result
         assert.ok(Math.abs(Math.hypot(...view.fwd) - 1) < 1e-9);
         assert.ok(view.fwd[0] * s.fwd[0] + view.fwd[2] * s.fwd[2] > 0);
         // An upright phone at the smallest field of view shows 32 degrees to each side.
-        assert.ok(approach(eye, 'pad').offset < (eye.y - p.y) * Math.tan(32 * rad));
-        assert.deepEqual(s, before);
+        assert.ok(approach(eye).offset < (eye.y - p.y) * Math.tan(32 * rad));
+        assert.deepEqual({ ...s, mission: null }, before);
       }
 });
 // Flies to a point beside the pad, in layout units from its center, then descends to a surface.
 function descendBeside(o, dx, dz) {
   const s = spawn(o),
-    p = destination(o.course, 0, o.level);
+    p = missions[o.course].target({ level: o.level });
   const x = (p.x + dx) * s.scale,
     z = (p.z + dz) * s.scale;
   for (let i = 0; i < 60 / step && !s.complete && !s.crash && !s.ground; i++) {
@@ -137,11 +132,11 @@ test('on Medium a landing beside the pad does not count, on the deck or on the g
       assert.equal(s.bump.landingReason, 'Off pad');
       assert.ok(Math.abs(s.y - floor * s.scale - 0.14) < 1e-9);
       // ALT shows the height above the surface below the drone.
-      assert.ok(Math.abs(navigation(s, 'pad').height - 0.14) < 1e-9);
+      assert.ok(Math.abs(navigation(s).height - 0.14) < 1e-9);
       if (!floor) continue;
       // The pilot can lift off the deck, move to the pad and land.
       assert.ok(s.bump.goAround);
-      const { x, z } = destination('pad', 0, 2);
+      const { x, z } = missions.pad.target({ level: 2 });
       for (let i = 0; i < 30 / step && !s.complete; i++) {
         const near = Math.hypot(x * s.scale - s.x, z * s.scale - s.z) < 2;
         const up = near ? -1.5 : s.bump.goAround ? 1.5 : 0,
@@ -164,7 +159,7 @@ test('below the deck of the tower the radar is not green and the cue says to cli
   const o = { ...defaults, course: 'pad', level: 2 },
     s = layoutState(spawn(o));
   Object.assign(s, { x: kestrel.x + 8, y: 5, z: kestrel.z });
-  const a = approach(s, 'pad');
+  const a = approach(s);
   assert.ok(!a.overPad && !a.ready);
   assert.equal(practiceCue(s, a, o.hover), 'Climb above the tower');
 });
@@ -223,9 +218,9 @@ test('from each start no wall or building hides the pad', () => {
 test('a wreck on the tower stays on the deck', () => {
   const o = { ...defaults, course: 'pad', level: 2 },
     s = spawn(o),
-    p = destination('pad', 0, 2);
+    p = missions.pad.target({ level: 2 });
   Object.assign(s, { x: p.x * s.scale, y: 9.1, z: p.z * s.scale, vy: -15, crash: 'Hard landing' });
-  const fx = beginImpact(s, 'pad');
+  const fx = beginImpact(s);
   while (!advanceImpact(fx, 0.02)) assert.ok(fx.body.y >= 9);
 });
 test('the Easy hint works with both speeds and custom hover and thrust settings', () => {
@@ -235,7 +230,7 @@ test('the Easy hint works with both speeds and custom hover and thrust settings'
         const o = { ...defaults, course: 'pad', topSpeed, hover, power };
         const s = layoutState(hoverOverPad(o)),
           thr = practiceThrottle(hover);
-        assert.ok(practiceCue(s, approach(s, 'pad'), hover).includes(thr + '%'));
+        assert.ok(practiceCue(s, approach(s), hover).includes(thr + '%'));
         assert.ok(practice(o, thr).complete);
       }
 });
@@ -245,7 +240,7 @@ test('landing cues, limits and scoring agree all around both rims at every diffi
       for (const level of [1, 2, 3]) {
         const o = { ...defaults, course, topSpeed, level },
           m = missionCopy(course, level);
-        const p = destination(course, 0, level);
+        const p = missions[course].target({ level });
         const pad = course === 'pad';
         assert.equal(m.limit, (pad ? [8, 5, 1.7] : [5, 3.2, 1.7])[level - 1]);
         assert.equal(m.driftLimit, (pad ? [10, 7, 3] : [7, 5, 3])[level - 1]);
@@ -264,9 +259,9 @@ test('landing cues, limits and scoring agree all around both rims at every diffi
             vy: -down,
             up: [Math.sin(tilt * rad), Math.cos(tilt * rad), 0],
           });
-          const a = approach(layoutState(s), course);
+          const a = approach(layoutState(s));
           assert.equal(a.ready, course === 'descent' ? a.overPad : !reason);
-          contact(s, course);
+          s.mission.check(s);
           assert.equal(!!s.complete, a.ready);
           assert.equal(s.bump.reason, reason);
           if (!reason) assert.equal((s.defence ?? s.bump).hull, 100);
@@ -290,16 +285,16 @@ test('landing cues, limits and scoring agree all around both rims at every diffi
 test('a fast final approach to Sable warns before the drone reaches the pad', () => {
   const s = layoutState(spawn({ ...defaults, course: 'descent' }));
   Object.assign(s, { x: 27, y: 18, z: 194, vz: 12, vy: -3 });
-  assert.equal(descentCue(s, approach(s, 'descent')), 'Brake before touchdown');
+  assert.equal(descentCue(s, approach(s)), 'Brake before touchdown');
   s.z = 222;
   s.vz = 5;
-  assert.equal(descentCue(s, approach(s, 'descent')), 'Over 07 · Set down gently');
+  assert.equal(descentCue(s, approach(s)), 'Over 07 · Set down gently');
 });
 
 function finalApproach(level, topSpeed, fromRim, down, drift) {
   const o = { ...defaults, course: 'descent', level, topSpeed };
   const s = spawn(o),
-    p = destination(o.course, 0, level);
+    p = missions[o.course].target({ level });
   s.defence.next = s.defence.cleared = s.defence.gates.length;
   Object.assign(s, {
     x: p.x * s.scale,
@@ -322,9 +317,9 @@ test('Sable credits a gentle approach that rolls across the Pad 07 rim', () => {
     for (const topSpeed of [80, 142]) {
       const { s, o } = finalApproach(level, topSpeed, 0.05, 1, 2);
       advance(s, o);
-      assert.ok(!s.complete && !approach(layoutState(s), o.course).overPad);
+      assert.ok(!s.complete && !approach(layoutState(s)).overPad);
       runTicks(s, o, 240);
-      assert.ok(approach(layoutState(s), o.course).overPad);
+      assert.ok(approach(layoutState(s)).overPad);
       assert.ok(s.complete && !s.crash && !s.bump.goAround);
       assert.equal(s.defence.hull, 100);
       assert.equal(s.defence.cleared, 14);
@@ -357,7 +352,7 @@ test('Pad 07 resolves damage once and awards even 1% hull, never 0%', () => {
       for (const hull of [12, 10, 9, 1]) {
         const { s, o } = finalApproach(level, topSpeed, -2, 5.5, 0);
         s.defence.hull = hull;
-        const a = approach(layoutState(s), o.course);
+        const a = approach(layoutState(s));
         assert.equal(a.ready, hull > 9);
         advance(s, o);
         assert.equal(s.bump.loss, 9);

@@ -1,12 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, defaults, spawn, step } from '../dist/flight.mjs';
-import { bendCue, passCenter, passes, wayCenter } from '../dist/defence.mjs';
-import { failedFlightTip } from '../dist/missions/index.mjs';
-import { obstacles, rockBetween, rockContact, rockDistance, rockWarning } from '../dist/rocks.mjs';
-import { layoutPoint, layoutState } from '../dist/scale.mjs';
-import { clearance, cliffWarning, heightAt, terrainWarning } from '../dist/terrain.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { bendCue } from '../dist/missions/valley/cue.mjs';
+import { passCenter, passes, wayCenter } from '../dist/missions/valley/route.mjs';
+import { missions, failedFlightTip } from '../dist/missions/index.mjs';
+import {
+  obstacles,
+  rockBetween,
+  rockContact,
+  rockDistance,
+  rockWarning,
+} from '../dist/missions/valley/rocks.mjs';
+import { layoutPoint, layoutState } from '../dist/shared/scale.mjs';
+import { clearance, heightAt, terrainWarning } from '../dist/shared/terrain.mjs';
+import { cliffWarning } from '../dist/missions/valley/warnings.mjs';
 import { canyonRoute, flyCanyon } from './canyon.mjs';
+import { defaults, spawn } from './spawn.mjs';
 
 const levels = [1, 2, 3],
   presets = [80, 142],
@@ -62,7 +71,7 @@ test('the rock roof leaves no way above it below the radar, so the pilot must di
       }
       assert.equal(s.bump.reason, 'Roof strike');
     }
-    assert.ok(heightAt('valley', x, row, level) < -20);
+    assert.ok(heightAt(missions.valley.ground, x, row, level) < -20);
   }
 });
 test('each obstacle stands in the ground and stops the drone exactly at the faces that the game draws', () => {
@@ -79,7 +88,10 @@ test('each obstacle stands in the ground and stops the drone exactly at the face
             ];
           // Skip the part inside the cliffs and the faces that touch another part.
           const [x, y, z] = at(0.5);
-          if (heightAt('valley', x, z, level) > y || rockDistance(level, x, y, z, 1) < 0.49)
+          if (
+            heightAt(missions.valley.ground, x, z, level) > y ||
+            rockDistance(level, { x, y, z }, 1) < 0.49
+          )
             continue;
           exposed++;
           const touch = (distance) => rockContact(place(level, at(distance), [0, 0, 0]));
@@ -103,7 +115,7 @@ test('each obstacle reaches into the ground or the cliffs at its ends', () => {
       for (const { faces } of ends)
         assert.ok(
           faces.some(({ vertices }) =>
-            vertices.some(([x, y, z]) => heightAt('valley', x, z, level) > y),
+            vertices.some(([x, y, z]) => heightAt(missions.valley.ground, x, z, level) > y),
           ),
           `${level} ${kind}`,
         );
@@ -113,7 +125,7 @@ test('each obstacle reaches into the ground or the cliffs at its ends', () => {
 function crackSide(level, row, { x: middle, centerY }) {
   let x = passCenter(row, level);
   const way = Math.sign(middle - x);
-  while (rockDistance(level, x, centerY, row, 1) > 0.1) x += way * 0.1;
+  while (rockDistance(level, { x, y: centerY, z: row }, 1) > 0.1) x += way * 0.1;
   return x + way;
 }
 test('the text warns of each obstacle on the flight path before a strike', () => {
@@ -160,7 +172,7 @@ test('a split rock leaves a gap of at least 6 m, and a strike beside it gets its
         for (let y = floor + 1; y <= passes[level - 1].ceiling; y++) {
           const free = (way) => {
             let d = 0;
-            while (d < 20 && rockDistance(level, x + way * d, y, z, 1) > 0.1) d += 0.1;
+            while (d < 20 && rockDistance(level, { x: x + way * d, y, z }, 1) > 0.1) d += 0.1;
             return d;
           };
           assert.ok((free(-1) + free(1)) * k > 6, `${level} ${row} ${y}`);
@@ -181,9 +193,9 @@ test('at a rock step, the text tells a low pilot to climb, and the tip after a s
       );
     assert.equal(steps.length, [1, 1, 2][level - 1]);
     for (const { x, z, floor } of steps) {
-      assert.ok(ceiling - heightAt('valley', x, z, level) > 9);
+      assert.ok(ceiling - heightAt(missions.valley.ground, x, z, level) > 9);
       const s = place(level, [x, floor - 5, z - 12], [0, 0, 20]);
-      assert.ok(terrainWarning(s, 'valley', 2.4 * s.scale));
+      assert.ok(terrainWarning(s, 2.4 * s.scale));
       assert.equal(cliffWarning(s, 2.4 * s.scale), '');
       for (let i = 0; i < 2 / step && !s.bump.count; i++) {
         Object.assign(s, { vy: 0, y: (floor - 5) * s.scale });
@@ -202,7 +214,7 @@ test('beside a pillar, the text leads away from it, also between the pillar and 
         // The distance from the middle to the surface at this height, on each side.
         edge = (way) => {
           let d = 12;
-          while (rockDistance(level, x + way * d, centerY, z, 20) > 0.5) d -= 0.1;
+          while (rockDistance(level, { x: x + way * d, y: centerY, z }, 20) > 0.5) d -= 0.1;
           return d;
         };
       for (const way of [-1, 1]) {
@@ -245,7 +257,7 @@ test('between the two ways, the cliff warning names the side that the pilot sees
     for (const short of ways)
       for (const side of [-1, 1]) {
         const s = place(level, [wayCenter(z, level, short), 6, z], [side * 14, 0, 8]);
-        s.y = Math.max(s.y, s.y - clearance(s, 'valley') + 4);
+        s.y = Math.max(s.y, s.y - clearance(s) + 4);
         assert.equal(cliffWarning(s, 2.4 * s.scale), side < 0 ? 'Cliff left!' : 'Cliff right!');
       }
   }
@@ -265,7 +277,7 @@ test('on Easy, the pilot sees the arrows of each big turn 2.5 seconds before it'
       const [x, y, along] = ['x', 'y', 'z'].map(
         (axis) => from[axis] + t * (arrow[axis] - from[axis]),
       );
-      assert.ok(heightAt('valley', x, along) < y, `turn at ${z}`);
+      assert.ok(heightAt(missions.valley.ground, x, along) < y, `turn at ${z}`);
     }
     assert.ok(!rockBetween(1, Object.values(from), Object.values(arrow)), `turn at ${z}`);
   }

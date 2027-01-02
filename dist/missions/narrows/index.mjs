@@ -1,7 +1,8 @@
-import { clock } from '../../meridian.mjs';
+import { clock } from '../../shared/clock.mjs';
 import { outpostOtherTip, outpostTips } from '../../shared/tips.mjs';
 import { strayArch } from '../../shared/recorded-tips.mjs';
 import { limits } from './limits.mjs';
+import { rules } from './rules.mjs';
 
 const landmarkTip = 'Fly around the radio tower and the wreck.';
 export const narrows = {
@@ -10,6 +11,7 @@ export const narrows = {
   finish: 'Uplink restored',
   height: 26,
   limits,
+  ...rules,
   texts(level) {
     const { seconds } = limits[level - 1],
       time = clock(seconds);

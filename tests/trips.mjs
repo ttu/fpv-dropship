@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { advance, spawn, step } from '../dist/flight.mjs';
-import { rescues } from '../dist/rescue.mjs';
-import { standardScale } from '../dist/scale.mjs';
+import { advance, step } from '../dist/shared/flight.mjs';
+import { rescues } from '../dist/missions/rescue/trip.mjs';
+import { standardScale } from '../dist/shared/scale.mjs';
 import { steer } from './sticks.mjs';
+import { spawn } from './spawn.mjs';
 
 // Holds a point in layout units with the two sticks. `speed` is the limit in m/s.
 function steerTo(s, o, { x, y, z }, speed) {
