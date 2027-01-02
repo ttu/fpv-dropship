@@ -17,6 +17,8 @@ import { inCity } from './urban.mjs';
 const mapRadius = 624;
 // Free flight ends 254 units before the edge of its mesh, so the edge is never in view.
 const freeRadius = 1360;
+// Free flight has the same hills as its first version up to this distance from the start.
+const startHills = 300;
 const clamp = (t) => Math.max(0, Math.min(1, t));
 const ease = (t) => t * t * (3 - 2 * t);
 const profiles = new Map();
@@ -68,13 +70,83 @@ export const freeCanyon = {
   foot: (z) => 28 - (z - 512) / 11.2,
   wallRun: 5,
 };
-// The height of the mountains in Free flight, as a part of their usual height.
-// Far from the start, low valleys wind between higher ranges in both directions.
-function rangeHeight(x, z) {
-  const across = Math.abs(Math.sin(x / 190 + 0.9 * Math.sin(z / 210))),
-    along = Math.abs(Math.sin(z / 230 + 0.9 * Math.sin(x / 250) + 1)),
-    range = 0.12 + 1.2 * ease(clamp(1.6 * Math.min(across, along) - 0.3));
-  return 1 + (range - 1) * ease(clamp((Math.hypot(x, z) - 400) / 150));
+// The mountains of Free flight outside the hills around the start. Each shape is a list of summits:
+// east and north of its middle, height and radius. A round summit has a 1 at the end.
+const mountainShapes = [
+  // a sharp peak with a shoulder
+  [
+    [0, 0, 158, 72],
+    [46, 22, 84, 50],
+  ],
+  // twin summits with a saddle between them
+  [
+    [-40, -8, 122, 62],
+    [40, 8, 106, 58],
+  ],
+  // a ridge with several tops
+  [
+    [-88, 6, 62, 46],
+    [-36, -6, 98, 52],
+    [20, 8, 80, 48],
+    [74, -4, 112, 56],
+  ],
+  // a broad dome
+  [[0, 0, 62, 98, 1]],
+  // small foothills
+  [
+    [-52, -34, 24, 38],
+    [6, -48, 34, 42],
+    [50, 4, 22, 36],
+    [-14, 26, 40, 44],
+    [34, 58, 28, 38],
+  ],
+  // a massif with a main summit and lower ones around it
+  [
+    [0, 0, 134, 92],
+    [-58, 30, 92, 54],
+    [34, -56, 76, 52],
+    [48, 46, 64, 48],
+  ],
+  // a horseshoe of summits around a bowl that is open on one side
+  [
+    [-66, -44, 70, 46],
+    [-72, 14, 104, 50],
+    [-26, 62, 126, 54],
+    [36, 58, 88, 48],
+    [74, 8, 58, 44],
+  ],
+];
+const shapeDistance = 130;
+// Winding valleys cut through the mountains in both directions.
+// A pilot can fly around each group of mountains. The result is the part of the height to remove.
+function valleyDepth(x, z) {
+  const across = Math.abs(Math.sin(x / 118 + 0.9 * Math.sin(z / 130))),
+    along = Math.abs(Math.sin(z / 126 + 0.9 * Math.sin(x / 150) + 1)),
+    cut = 1 - ease(clamp(2.8 * Math.min(across, along) - 0.25));
+  return 0.92 * cut * clamp((Math.hypot(x, z) - startHills) / 60);
+}
+function freeMountains() {
+  const summits = [],
+    count = Math.ceil(freeRadius / shapeDistance);
+  for (let i = -count; i <= count; i++)
+    for (let j = -count; j <= count; j++) {
+      const x = (i + 0.5 * (random(i, j, 56) - 0.5)) * shapeDistance,
+        z = (j + 0.5 * (random(i, j, 122) - 0.5)) * shapeDistance;
+      if (Math.hypot(x, z) < startHills) continue;
+      const shape = mountainShapes[Math.floor(random(i, j, 4) * mountainShapes.length)],
+        turn = 2 * Math.PI * random(i, j, 91),
+        size = 0.75 + 0.5 * random(i, j, 83);
+      for (const [east, north, height, radius, round] of shape)
+        summits.push([
+          x + east * Math.cos(turn) - north * Math.sin(turn),
+          z + east * Math.sin(turn) + north * Math.cos(turn),
+          height * size,
+          radius,
+          radius,
+          round,
+        ]);
+    }
+  return summits;
 }
 function profile(course) {
   return toOutpost(course)
@@ -201,7 +273,7 @@ function freeHeight(x, z, value) {
     Math.max(Math.abs(x - center(z0)) - 44, Math.abs(z - z0 + 24) - 24),
     Math.max(Math.abs(x - center(z1)) - 34, Math.abs(z - z1 - 24) - 24),
   );
-  const height = openGround(value, margin);
+  const height = openGround(value * (1 - valleyDepth(x, z)), margin);
   if (!alongCanyon(freeCanyon, z)) return height;
   const outside = Math.abs(x - center(z)) - foot(z);
   return wallHeight(outside, wallRun, 46 + 10 * random(x, z, 311), height);
@@ -306,9 +378,8 @@ function build(kind, level) {
   ];
   // Add passes and knife-edge ridges beyond the named approach.
   // The harbor has only its own hills.
-  const sideways = kind === 'free' ? 13 : 6;
-  for (let i = kind === 'harbor' ? 7 : -sideways; i <= sideways; i++)
-    for (let j = -sideways; j <= Math.max(sideways, Math.ceil((last * spacing) / 112)); j++) {
+  for (let i = kind === 'harbor' ? 7 : -6; i <= 6; i++)
+    for (let j = -6; j <= Math.max(6, Math.ceil((last * spacing) / 112)); j++) {
       let x = i * 112 + (Math.round(random(i, j, 56) * 4) - 2) * spacing,
         z = j * 112 + (Math.round(random(i, j, 122) * 4) - 2) * spacing;
       if (
@@ -316,21 +387,22 @@ function build(kind, level) {
           ? Math.abs(x) < 288 && z > -256
           : kind === 'descent'
             ? Math.abs(x) < 209 && z > -125 && z < 416
-            : Math.hypot(x - 25, z - 24) < 168
+            : Math.hypot(x - 25, z - 24) < 168 ||
+              (kind === 'free' && Math.hypot(x, z) >= startHills)
       )
         continue;
       peaks.push([
         x,
         z,
-        (33 + random(i, j, 4) * 92) *
-          (toOutpost(kind) ? peakScale : kind === 'free' ? rangeHeight(x, z) : 1),
+        (33 + random(i, j, 4) * 92) * (toOutpost(kind) ? peakScale : 1),
         86 + random(i, j, 91) * 50,
         82 + random(i, j, 83) * 64,
       ]);
     }
+  if (kind === 'free') peaks.push(...freeMountains());
   // Rasterize each peak only over the samples it can reach.
   const heights = new Float64Array(stride * rowCount);
-  for (const [px, pz, h, rx, rz] of peaks) {
+  for (const [px, pz, h, rx, rz, round] of peaks) {
     const i0 = Math.max(-across, Math.ceil((px - rx) / spacing));
     const i1 = Math.min(across, Math.floor((px + rx) / spacing));
     const j0 = Math.max(-extent, Math.ceil((pz - rz) / spacing));
@@ -341,10 +413,11 @@ function build(kind, level) {
           z = j * spacing;
         const dx = Math.abs((x - px) / rx),
           dz = Math.abs((z - pz) / rz);
-        const r = 0.54 * Math.max(dx, dz) + 0.46 * Math.hypot(dx, dz);
+        const r = round ? Math.hypot(dx, dz) : 0.54 * Math.max(dx, dz) + 0.46 * Math.hypot(dx, dz);
         if (r >= 1) continue;
         const k = (j + extent) * stride + i + across;
-        const profile = (1 - r) * (1 + (random(x, z, 18) - 0.5) * Math.min(0.6, r * 1.52));
+        const profile =
+          (round ? 1 - r * r : 1 - r) * (1 + (random(x, z, 18) - 0.5) * Math.min(0.6, r * 1.52));
         // Leave the flight corridors at the foot of the mountain intact.
         // Blend the extra relief into the upper two thirds of each peak.
         const relief = toOutpost(kind)
@@ -511,6 +584,7 @@ export const onFlatTop = (x, z) =>
   Math.abs(x - flatTop.x) <= 32 &&
   Math.abs(z - flatTop.z) <= 32 &&
   heightAt('free', x, z) > flatTop.height - 1e-6;
+const besideFlatTop = (x, z) => Math.max(Math.abs(x - flatTop.x), Math.abs(z - flatTop.z)) < 48;
 export function clearance(s, course) {
   return Math.max(0, s.y - groundHeight(s, course, s.x, s.z));
 }
@@ -522,11 +596,16 @@ export function groundHeight(s, course, x, z) {
 const warningStep = 0.38,
   warningSteps = 6;
 function lowAfter(s, course, margin, t) {
-  const x = s.x + t * s.vx,
+  const k = s.scale ?? 1,
+    x = s.x + t * s.vx,
     z = s.z + t * s.vz,
     h = groundHeight(s, course, x, z);
-  // From above, the flat top is a place to land, like the level ground.
-  if (course === 'free' && s.y >= h && onFlatTop(x / s.scale, z / s.scale)) return false;
+  // From above, the flat top is a place to land, like the level ground. Its cliffs fall away
+  // from the rim, so they are no danger to a ship that stays above the top.
+  if (course === 'free') {
+    if (s.y >= h && onFlatTop(x / k, z / k)) return false;
+    if (s.y + s.vy * t >= k * flatTop.height && besideFlatTop(x / k, z / k)) return false;
+  }
   return (h > 0.2 || course === 'valley') && s.y + s.vy * t - h < margin;
 }
 export function terrainWarning(s, course, margin = 6) {

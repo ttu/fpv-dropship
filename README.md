@@ -112,7 +112,7 @@ Open [Long circuit](http://127.0.0.1:8080/?mission=longcircuit) or select it und
 
 ### Free flight
 
-Open [Free flight](http://127.0.0.1:8080/?mission=free) or select it under Practice. Fly around the mountains and through the valleys in any direction. The flight area is about 1240 m across on Standard and ends at a height of 350 m. The game shows a warning first. You can also find three places far from the start: a rock arch in the south-west, a winding canyon in the north-east and a mountain with a flat top in the south-east. You can land on the flat top. You earn points close to all surfaces.
+Open [Free flight](http://127.0.0.1:8080/?mission=free) or select it under Practice. Fly around the mountains and through the valleys in any direction. The mountains are sharp peaks, twin summits, ridges, domes and foothills, and winding valleys go between them. The flight area is about 1240 m across on Standard and ends at a height of 350 m. The game shows a warning first. You can also find three places far from the start: a rock arch in the south-west, a winding canyon in the north-east and a mountain with a flat top in the south-east. You can land on the flat top. You earn points close to all surfaces.
 
 ### City Free Flight
 

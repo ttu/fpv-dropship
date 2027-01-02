@@ -125,8 +125,34 @@ test('over the flat top, ALT shows the height above it and no warning tells the 
       assert.ok(Math.abs(navigation(s, 'free').height - height) < 1e-6);
       assert.ok(!terrainWarning(s, 'free'));
     }
+    // A level flight over the rim, in any direction, is no danger.
+    for (let turn = 0; turn < 8; turn++) {
+      const east = Math.cos((turn * Math.PI) / 4),
+        north = Math.sin((turn * Math.PI) / 4);
+      for (let way = -40; way <= 40; way += 2) {
+        Object.assign(s, {
+          x: (flatTop.x + way * east) * k,
+          y: top + 3,
+          z: (flatTop.z + way * north) * k,
+          vx: 2 * east,
+          vy: 0,
+          vz: 2 * north,
+        });
+        assert.ok(!terrainWarning(s, 'free'), `${turn} ${way}`);
+      }
+    }
+    // A flight that sinks into the cliff gets the warning.
+    Object.assign(s, {
+      x: (flatTop.x - 46) * k,
+      y: top + 3,
+      z: flatTop.z * k,
+      vx: 4,
+      vy: -4,
+      vz: 0,
+    });
+    assert.ok(terrainWarning(s, 'free'));
     // Below the top, the same mountain is a cliff.
-    Object.assign(s, { x: (flatTop.x - 52) * k, y: top - 2, vx: 15, vy: 0 });
+    Object.assign(s, { x: (flatTop.x - 52) * k, y: top - 2, vx: 15, vy: 0, vz: 0 });
     assert.ok(terrainWarning(s, 'free'));
   }
 });
@@ -236,4 +262,101 @@ test('the start has open ground and plain hills, and no special place is in view
     assert.ok(Math.hypot(x - start.x, z - start.z) > view + 100);
   assert.equal(heightAt('free', start.x, 0), 0);
   assert.ok(heightAt('free', 64, 96) > 40 && heightAt('free', 0, 160) > 15);
+});
+// Ways through the valleys between the mountains, in layout units. One goes around the start in the
+// west, south and east. The other goes through the north.
+const valleyWays = [
+  [
+    [-4, 420],
+    [-84, 348],
+    [-372, 348],
+    [-444, 276],
+    [-468, 116],
+    [-364, -28],
+    [-620, -244],
+    [-812, -508],
+    [-828, -580],
+    [-788, -620],
+    [-580, -620],
+    [-420, -484],
+    [-276, -420],
+    [-100, -444],
+    [68, -556],
+    [212, -540],
+    [460, -276],
+    [484, -156],
+    [724, 20],
+    [836, -164],
+    [812, -420],
+    [764, -468],
+    [780, -516],
+    [700, -644],
+    [700, -772],
+    [556, -852],
+    [500, -852],
+    [428, -964],
+    [252, -1020],
+    [76, -1004],
+    [-44, -884],
+    [-348, -788],
+  ],
+  [
+    [-444, 420],
+    [-396, 404],
+    [-276, 556],
+    [-284, 764],
+    [-52, 716],
+    [68, 628],
+    [92, 652],
+    [60, 748],
+    [-76, 924],
+    [-108, 1004],
+    [-76, 1060],
+    [124, 1020],
+    [260, 900],
+    [532, 1092],
+    [620, 996],
+    [836, 620],
+    [828, 500],
+    [676, 332],
+  ],
+];
+test('a pilot with only the sticks flies through the valleys between the mountains', () => {
+  for (const topSpeed of presets)
+    for (const way of valleyWays) {
+      const o = { ...settings, topSpeed },
+        s = spawn(o),
+        k = s.scale,
+        speed = 26 * k,
+        height = 26 * k;
+      Object.assign(s, { x: way[0][0] * k, y: height, z: way[0][1] * k });
+      let leg = 1,
+        highest = 0;
+      for (let i = 0; i < 300 / step && leg < way.length; i++) {
+        if (i % 24 === 0) {
+          const [fromX, fromZ] = way[leg - 1],
+            [toX, toZ] = way[leg],
+            length = Math.hypot(toX - fromX, toZ - fromZ),
+            alongX = (toX - fromX) / length,
+            alongZ = (toZ - fromZ) / length,
+            x = s.x / k - fromX,
+            z = s.z / k - fromZ,
+            aside = (x * alongZ - z * alongX) * k;
+          if (x * alongX + z * alongZ > length - 12) leg++;
+          steer(
+            s,
+            o,
+            1.6 * (speed * alongX - s.vx) - 1.2 * aside * alongZ,
+            2 * (height - s.y) - 2.4 * s.vy,
+            1.6 * (speed * alongZ - s.vz) + 1.2 * aside * alongX,
+          );
+          for (const side of [-60, 60])
+            highest = Math.max(highest, heightAt('free', s.x / k + side, s.z / k));
+        }
+        advance(s, o);
+        assert.equal(s.bump.count, 0, `${s.bump.reason} at ${s.x / k}, ${s.z / k}`);
+      }
+      assert.equal(leg, way.length);
+      assert.ok(highest > 90, String(highest));
+    }
 });

@@ -64,6 +64,34 @@ test('mountains fill the whole flight area of Free flight and go on beyond the v
       assert.ok(highest > 10, `${highest} at ${x}, ${z}`);
     }
 });
+test('Free flight has summits of many heights in every part of the area', () => {
+  const { side } = flightArea('free', 1, 1),
+    { points, stride } = landscape('free'),
+    summits = points.filter(([x, y, z], n) => {
+      if (y < 12 || Math.abs(x) > side || Math.abs(z) > side) return false;
+      for (let row = -2; row <= 2; row++)
+        for (let line = -2; line <= 2; line++)
+          if (points[n + row * stride + line][1] > y) return false;
+      return true;
+    });
+  const between = (low, high) => summits.filter(([, y]) => y >= low && y < high).length;
+  for (const [low, high] of [
+    [12, 40],
+    [40, 80],
+    [80, 120],
+    [120, 200],
+  ])
+    assert.ok(between(low, high) >= 25, `${between(low, high)} from ${low} to ${high}`);
+  // The arch and the flat top stand in two of these parts.
+  const part = side / 4;
+  for (let x = -side; x < side; x += part)
+    for (let z = -side; z < side; z += part) {
+      const inside = summits.filter(
+        (p) => p[0] >= x && p[0] < x + part && p[2] >= z && p[2] < z + part,
+      );
+      assert.ok(inside.length >= 2, `${inside.length} at ${x}, ${z}`);
+    }
+});
 test('a 34 m ridge blocks low flight and clears the same path one metre above the crest', () => {
   const o = { ...defaults, course: 'free', start: 'hover', topSpeed: 142 };
   for (const y of [16, 35]) {
