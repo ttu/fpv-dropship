@@ -139,6 +139,34 @@ test('the text warns of each obstacle on the flight path before a strike', () =>
       );
     }
 });
+test('beside a pillar, the text leads away from it, also between the pillar and the cliff', () => {
+  for (const level of levels)
+    for (const { kind, x, z, tiles } of obstacles[level - 1]) {
+      if (kind !== 'pillar') continue;
+      const { centerY } = tiles[Math.floor(tiles.length / 2)],
+        // The distance from the middle to the surface at this height, on each side.
+        edge = (way) => {
+          let d = 12;
+          while (rockDistance(level, x + way * d, centerY, z, 20) > 0.5) d -= 0.1;
+          return d;
+        };
+      for (const way of [-1, 1]) {
+        const s = place(level, [x + way * (edge(way) + 1), centerY, z - 25], [0, 0, 20]);
+        // North is ahead, and a larger x is on the right.
+        assert.equal(
+          rockWarning(s, 2.4 * s.scale),
+          'Pillar ahead · Bank ' + (way * s.right[0] > 0 ? 'right' : 'left'),
+        );
+      }
+    }
+});
+test('the tip after a fallen pillar does not send the pilot back along the lights into it', () => {
+  for (const level of [2, 3]) {
+    const { reason } = obstacles[level - 1].find(({ kind }) => kind === 'fallen'),
+      s = spawn(settings(level));
+    assert.match(failedFlightTip({ ...s, crash: reason }, 'valley'), /low end/);
+  }
+});
 test('at the fork the text names the shorter way, then follows the way that the pilot takes', () => {
   each((level, short, route) => {
     const { z0, z1 } = passes[level - 1].shortcut,

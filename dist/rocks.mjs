@@ -83,7 +83,11 @@ const kinds = {
       girth = [1.25, 1.25, 1.1, 0.95, 0.9, 1.05, 0.05];
     return {
       reason: 'Pillar strike',
-      cue: (right) => 'Pillar ahead · Bank ' + (side * right < 0 ? 'right' : 'left'),
+      // The lights are on the other side, but a pilot beside the cliff must not turn into the pillar.
+      cue: (right, offset) => {
+        const way = side * offset > size ? side : -side;
+        return 'Pillar ahead · Bank ' + (way * right > 0 ? 'right' : 'left');
+      },
       path: path.map(([px, py], n) => [px, py, size * girth[n], size * girth[n]]),
       look: { sides: 7, rough: 0.12, tint: rock },
     };
@@ -125,7 +129,7 @@ const kinds = {
       high = [x + side * (width + 11), ceiling + 9, 2.5, 2.5],
       low = [x - side * width * 0.8, floor - 2, 2.5, 2.5];
     return {
-      reason: 'Pillar strike',
+      reason: 'Fallen pillar strike',
       cue: (right) => 'Fallen pillar · Keep ' + (side * right > 0 ? 'left' : 'right'),
       path: steps(...(side > 0 ? [high, low] : [low, high]), 6),
       look: { sides: 7, rough: 0.12, tint: rock },
@@ -300,7 +304,7 @@ export function rockWarning(s, margin) {
       at = [x + t * dx, y + t * dy, z + t * dz];
     for (const rock of obstacles[s.level - 1])
       if (near(rock, ...at, reach) && surfaceDistance(rock, ...at, reach) < reach)
-        return rock.cue(Math.sign(s.right[0]));
+        return rock.cue(Math.sign(s.right[0]), at[0] - rock.x);
   }
   return '';
 }
