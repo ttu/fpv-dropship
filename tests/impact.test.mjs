@@ -7,7 +7,7 @@ test('a fatal cliff collision cuts the motors, spins the airframe, and preserves
   const o = { ...defaults, course: 'valley', level: 3 },
     s = spawn(o);
   s.defence.hull = 5;
-  for (let i = 0; i < 6 / step && !s.crash; i++) advance(s, o);
+  for (let i = 0; i < 12 / step && !s.crash; i++) advance(s, o);
   assert.equal(s.crash, 'Terrain impact');
   const original = structuredClone(s),
     fx = beginImpact(s, o.course);

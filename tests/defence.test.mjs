@@ -87,20 +87,18 @@ test('gate crossing uses the interpolated position and low flight can evade a mi
   assert.equal(d.hull, 100);
   assert.ok(!d.exposed);
 });
-test('the pass floor rises under a fixed radar plane and leaves room to fly', () => {
-  let previousWidth = Infinity,
-    previousSpan = 0;
+test('the pass has a narrow part, an open bowl, a deep hole and little room under a fixed radar plane', () => {
+  let previousNarrowest = Infinity;
   for (const level of [1, 2, 3]) {
-    const { exit: exitGate, bends, rail, markers, ceiling } = passes[level - 1];
-    assert.equal(bends.length, [23, 32, 47][level - 1]);
-    assert.ok(markers.every(({ turn }, i) => turn === (i % 2 ? 1 : -1)));
-    for (const { x, z } of bends) {
-      assert.equal(passCenter(z, level), x);
-      assert.ok((passCenter(z - 6, level) - x) * (passCenter(z + 6, level) - x) > 0);
-    }
+    const { exit: exitGate, bends, rail, markers, ceiling, shortcut } = passes[level - 1];
+    assert.equal(bends.length, [15, 21, 26][level - 1]);
+    for (const { z, turn } of markers)
+      assert.equal(Math.sign(passCenter(z + 1, level) - passCenter(z, level)), turn);
+    for (const { x, z } of bends) assert.equal(passCenter(z, level), x);
     let trough = 0,
       crest = 0,
-      width = 0;
+      narrowest = Infinity,
+      widest = 0;
     for (let z = 0; z <= exitGate.z; z++) {
       const h = (u) => heightAt('valley', passCenter(z, level) + u, z, level);
       crest = Math.max(crest, h(0));
@@ -108,16 +106,19 @@ test('the pass floor rises under a fixed radar plane and leaves room to fly', ()
       assert.ok(h(0) < ceiling - 3);
       for (const side of [-1, 1]) {
         assert.ok(h(side * rail) < ceiling - 2.5);
-        assert.ok(h(side * 40) > ceiling);
+        // In the fork, the shortcut is on the left.
+        const open = side < 0 && z > shortcut.z0 && z < shortcut.z1;
+        if (!open) assert.ok(h(side * 56) > ceiling);
       }
-      for (let u = -42; u <= 42; u++) if (h(u) < ceiling) width++;
+      let width = 0;
+      for (let u = -56; u <= 56; u += 0.5) if (h(u) < ceiling) width += 0.5;
+      narrowest = Math.min(narrowest, width);
+      widest = Math.max(widest, width);
     }
-    width /= exitGate.z + 1;
-    assert.ok(crest > 8 && trough < -5);
-    if (level > 1) assert.ok(width < previousWidth * 0.75);
-    assert.ok(crest - trough > previousSpan && width < previousWidth);
-    previousWidth = width;
-    previousSpan = crest - trough;
+    assert.ok(crest > ceiling - 9 && trough < -20);
+    assert.ok(widest > 3 * narrowest, `${widest} ${narrowest}`);
+    assert.ok(narrowest < previousNarrowest);
+    previousNarrowest = narrowest;
   }
   const { d, move } = patrol('valley'),
     { ceiling } = d;

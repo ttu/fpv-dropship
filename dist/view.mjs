@@ -13,7 +13,8 @@ import { nearbyBlocks, blockSize, inCity } from './urban.mjs';
 import { patientMarkers, rescues, rescueTarget } from './rescue.mjs';
 import { courierAt, cityAt } from './courier.mjs';
 import { runs, boardingCue, wayfarer, escortAt, aboard, gapTiming, flagship } from './boarding.mjs';
-import { passCenter, passes, shotLead } from './defence.mjs';
+import { nearShortcut, passes, shotLead, wayCenter } from './defence.mjs';
+import { obstacles, rockBetween } from './rocks.mjs';
 import { cliffFoot, cliffRun, landmarks, narrows, toOutpost, waypoint } from './narrows.mjs';
 import { drawImpact, vectorBurst } from './impact.mjs';
 import { flightBars } from './attitude.mjs';
@@ -750,24 +751,25 @@ export function renderer(canvas) {
     const { tiles, rows, spacing, extent } = landscape(theme, eye.level);
     const from = rows[Math.max(0, Math.floor((eye.z - far) / spacing) + extent)];
     const to = rows[Math.min(rows.length - 1, Math.ceil((eye.z + far) / spacing) + extent)];
-    for (let index = from; index < to; index++) {
-      const tile = tiles[index];
+    const add = (tile) => {
       const x = tile.x - eye.x,
         z = tile.z - eye.z,
         dist2 = x * x + z * z;
-      if (dist2 > far * far || (theme !== 'valley' && cutoff > tile.peak)) continue;
+      if (dist2 > far * far || (theme !== 'valley' && cutoff > tile.peak)) return;
       // A sphere about the tile centre also covers the canyon's sheared
       // cells and negative elevations. Reject before sorting or shading.
       const y = tile.centerY - eye.y,
         r = tile.radius;
       const depth = x * F[0] + y * F[1] + z * F[2] + r;
-      if (depth < near) continue;
+      if (depth < near) return;
       const lateral = Math.abs(x * R[0] + y * R[1] + z * R[2]) - r;
-      if (lateral * f > mid * depth) continue;
+      if (lateral * f > mid * depth) return;
       const up = x * U[0] + y * U[1] + z * U[2];
-      if ((up - r) * f > cy * depth || (-up - r) * f > (h - cy) * depth) continue;
+      if ((up - r) * f > cy * depth || (-up - r) * f > (h - cy) * depth) return;
       queue.push({ tile, dist2 });
-    }
+    };
+    for (let index = from; index < to; index++) add(tiles[index]);
+    if (theme === 'valley') for (const rock of obstacles[eye.level - 1]) rock.tiles.forEach(add);
     queue.sort((a, b) => b.dist2 - a.dist2);
     let i = 0;
     // The sunlit faces pick up the local sky colour, with common blue-grey shadows.
@@ -791,10 +793,12 @@ export function renderer(canvas) {
         const d = Math.sqrt(dist2);
         const strength = clamp(1.13 - d / far, 0.15, 1);
         const back = eye.x - tile.x + (eye.z - tile.z) < 0;
+        const surface = tile.tint ?? tint;
         for (let j = 0; j < tile.faces.length; j++) {
-          const { vertices, nx, nz, alt, light } = tile.faces[back ? tile.faces.length - 1 - j : j];
+          const { vertices, nx, ny, nz, alt, light } =
+            tile.faces[back ? tile.faces.length - 1 - j : j];
           const p = vertices[0];
-          if (eye.y - p[1] + nx * (eye.x - p[0]) + nz * (eye.z - p[2]) <= 0) continue;
+          if (ny * (eye.y - p[1]) + nx * (eye.x - p[0]) + nz * (eye.z - p[2]) <= 0) continue;
           let verts = vertices;
           if (high) {
             if (vertices.every((p) => p[1] <= cutoff)) continue;
@@ -821,9 +825,9 @@ export function renderer(canvas) {
                 46 + shade * 128 + glint * 71,
               ]
             : [
-                7 + shade * tint[0] + haze * 22,
-                17 + shade * tint[1] + haze * 34,
-                29 + shade * tint[2] + haze * 44,
+                7 + shade * surface[0] + haze * 22,
+                17 + shade * surface[1] + haze * 34,
+                29 + shade * surface[2] + haze * 44,
               ];
           const rgb =
             'rgb(' +
@@ -1698,15 +1702,23 @@ export function renderer(canvas) {
   // The projected warning grid intersects the two walls at the same fixed
   // altitude used by radar lock. Cache those contours in world coordinates.
   const sections = new Map();
-  const passX = (z) => passCenter(z, eye.level);
+  const passX = (z, short = false) => wayCenter(z, eye.level, short);
+  const inFork = (z) => {
+    const { z0, z1 } = passes[eye.level - 1].shortcut;
+    return z > z0 && z < z1;
+  };
   const bed = (x, z) => heightAt('valley', x, z, eye.level);
-  function section(z) {
-    const key = eye.level + '/' + z;
+  // `part` is 'all', or 'short' or 'long' for the two sides of the line halfway between the ways.
+  function section(z, part) {
+    const key = eye.level + '/' + z + part;
     if (!sections.has(key)) {
-      const x = passX(z);
+      const x = passX(z, part === 'short'),
+        middle = (passX(z, true) + passX(z)) / 2;
       const wall = (side) => {
+        const between = part === (side < 0 ? 'long' : 'short');
+        if (between && bed(middle, z) < eye.defence.ceiling) return middle;
         let a = x,
-          b = x + side * 64;
+          b = between ? middle : x + side * 64;
         for (let j = 0; j < 7; j++) {
           const m = (a + b) * 0.5;
           if (bed(m, z) < eye.defence.ceiling) a = m;
@@ -1727,15 +1739,21 @@ export function renderer(canvas) {
     for (let z = origin - 64; z <= Math.min(origin + 64, exitGate.z); z += 8) {
       const end = Math.min(z + 8, exitGate.z);
       if (z === end) continue;
-      const [a, b] = section(z),
-        [A, B] = section(end);
+      if (inFork(z) || inFork(end)) {
+        cell(z, end, 'short');
+        cell(z, end, 'long');
+      } else cell(z, end, 'all');
+    }
+    function cell(z, end, part) {
+      const [a, b] = section(z, part),
+        [A, B] = section(end, part);
       const l = plane(a, z),
         r = plane(b, z),
         L = plane(A, end),
         R = plane(B, end);
-      if (Math.max(l[2], r[2], L[2], R[2]) < near) continue;
+      if (Math.max(l[2], r[2], L[2], R[2]) < near) return;
       const distance = Math.abs(z + 4 - eye.z);
-      if (distance > 21 && !visible(passX(z), z, ceiling)) continue;
+      if (distance > 21 && !visible(passX(z, part === 'short'), z, ceiling)) return;
       // A travelling band of light passes along the otherwise stationary grid.
       const pulse = Math.pow(0.5 + 0.5 * cos(((z + eye.time * 9 - 24) * tau) / 64), 10);
       const fade = clamp((63 - distance) / 35) * (0.69 + alert * 0.31);
@@ -1768,6 +1786,26 @@ export function renderer(canvas) {
     }
     c.restore();
   }
+  // A green light runs along the side of each obstacle that borders the free way.
+  function openingLights(visible) {
+    c.save();
+    for (const { z, edge } of obstacles[eye.level - 1]) {
+      const ahead = z - eye.z;
+      if (ahead < -8 || ahead > 96) continue;
+      c.globalAlpha = clamp((96 - ahead) / 30);
+      for (let i = 1; i < edge.length; i++) {
+        const [a, b] = [edge[i - 1], edge[i]],
+          // A point just outside the edge, so that its own obstacle does not hide it.
+          [x, y, south] = a.map((v, axis) => (v + b[axis]) / 2);
+        if (!visible(x, south - 0.3, y)) continue;
+        const [from, to] = [cam(...a), cam(...b)],
+          k = clamp(f / Math.max(from[2], to[2], 1), 1, 80);
+        line(from, to, '#72ffbd55', clamp(k * 0.5, 2, 14));
+        line(from, to, mint, clamp(k * 0.16, 1.2, 6));
+      }
+    }
+    c.restore();
+  }
   function valleyRun() {
     const { exit: exitGate, markers, rail: lane } = passes[eye.level - 1];
     // Paint the route onto the actual slopes. A rise hides lamps behind it.
@@ -1781,21 +1819,25 @@ export function renderer(canvas) {
         const t = i / n;
         if (bed(eye.x + t * dx, eye.z + t * dz) > eye.y + t * dy) return false;
       }
-      return true;
+      return !rockBetween(eye.level, [eye.x, eye.y, eye.z], [x, y, z]);
     }
     for (
       let z = Math.max(8, Math.floor((eye.z - 96) / 8) * 8);
       z < Math.min(exitGate.z, eye.z + 96);
       z += 8
     ) {
-      const x = passX(z),
+      lamps(z, false);
+      if (inFork(z)) lamps(z, true);
+    }
+    function lamps(z, short) {
+      const x = passX(z, short),
         p = ground(x, z, 0.18);
-      if (p[2] < 0.3 || p[2] > 158) continue;
+      if (p[2] < 0.3 || p[2] > 158) return;
       const k = clamp(f / p[2], 1, 80);
       for (const side of [-1, 1]) {
         const u = side * lane;
         if (!visible(x + u, z)) continue;
-        const rail = (v, h) => ground(passX(v) + u, v, h);
+        const rail = (v, h) => ground(passX(v, short) + u, v, h);
         for (let v = z; v < z + 8; v += 2)
           line(rail(v, 0.07), rail(v + 2, 0.07), '#91d8c99e', clamp(k * 0.08, 1, 3));
         line(rail(z, 0.19), rail(z + 2, 0.19), mint, clamp(k * 0.23, 1.6, 10));
@@ -1803,13 +1845,14 @@ export function renderer(canvas) {
       }
       if (z % 16 === 0 && visible(x, z)) {
         for (const side of [-1, 1]) {
-          const a = ground(passX(z - 1.6) + side * Math.min(lane * 0.5, 2.4), z - 1.6, 0.16),
+          const a = ground(passX(z - 1.6, short) + side * Math.min(lane * 0.5, 2.4), z - 1.6, 0.16),
             b = ground(x, z, 0.16);
           line(a, b, '#a1ffd7f0', clamp(k * 0.31, 1, 11));
         }
       }
     }
     ceilingGrid(visible);
+    openingLights(visible);
     // Twin luminous chevrons sit on the outside of each bend, visible
     // above the rising floor even when the next stretch is around a cliff.
     for (const { z, turn } of markers) {
@@ -3192,7 +3235,7 @@ export function renderer(canvas) {
       if (theme === 'descent') descentHud();
       else if (theme === 'valley') {
         const z = Math.min(eye.z + 24, eye.defence.exit.z);
-        locator({ x: passX(z), y: 11, z });
+        locator({ x: passX(z, nearShortcut(eye.x, eye.z, eye.level)), y: 11, z });
       } else approachHud();
     }
   }

@@ -43,7 +43,7 @@ for (const [key, { name }] of Object.entries(missions)) {
 }
 
 for (const [key, text] of [
-  ['valley', /^EXIT 1\.\d km · AGL \d+\.\dm · GRID 8\.4m$/],
+  ['valley', /^EXIT 9\d\d m · AGL \d+\.\dm · GRID 8\.4m$/],
   ['rescue', /^01:1\d · Patient 1\/3 · \d+ m$/],
   ['courier', /^\d\d:\d\d · Leader \d+\.\d \/ 19\.6 m$/],
 ]) {
@@ -78,13 +78,13 @@ for (const [width, height] of [
       expect(text.x + text.width <= buttons.x || text.y >= buttons.y + buttons.height).toBe(true);
     };
     await page.clock.runFor(320);
-    await expect(advice).toHaveText('Bend 1/23 · Follow green lights');
+    await expect(advice).toHaveText('Bend 1/15 · Follow green lights');
     await expect(advice).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await fits();
-    // With centered sticks, the drone flies straight at the left cliff after the first bend.
-    for (let i = 0; i < 80 && !/Cliff/.test(await advice.textContent()); i++)
+    // With centered sticks, the drone flies straight at the right cliff of the narrow part.
+    for (let i = 0; i < 120 && !/Cliff/.test(await advice.textContent()); i++)
       await page.clock.runFor(96);
-    await expect(advice).toHaveText('Cliff left!');
+    await expect(advice).toHaveText('Cliff right!');
     await expect(advice).toHaveCSS('background-color', 'rgb(255, 195, 97)');
     await fits();
   });

@@ -4,7 +4,7 @@ import { chases, courierAt, flightHeight } from './courier.mjs';
 import { runs, wayfarer } from './boarding.mjs';
 import { station, clock, jetBase } from './meridian.mjs';
 import { landmarks, outpostSectors, toOutpost } from './narrows.mjs';
-import { passCenter, passes, descentCeiling, approachGates } from './defence.mjs';
+import { nearShortcut, passes, wayCenter, descentCeiling, approachGates } from './defence.mjs';
 import { holdSeconds, recovery, rescues, rescueTarget, roofHeight } from './rescue.mjs';
 import { tracks } from './gates.mjs';
 import { inCity } from './urban.mjs';
@@ -48,6 +48,7 @@ export const missions = {
     name: 'Fly Under the Radar',
     task: `Follow the green lights under the {grid} m radar grid.`,
     brief: 'Weave through the canyon to reach the orbital launch site.',
+    routes: [2, 2, 2],
     tip: `The ground rises under a fixed {grid} m ceiling. Stay below the red grid to evade fire. Duck back under it to break lock. Each shot costs 25% hull.`,
     finish: 'Pass cleared',
     height: 10.4,
@@ -212,7 +213,7 @@ export function missionCopy(course, level = 1, k = standardScale) {
     return {
       ...m,
       task: `Follow the green lights through ${n} bends below the ${grid} m grid.`,
-      brief: `Follow the green arrows around ${n} ${['broad', 'tight', 'sharp'][level - 1]} bends in Shadow Pass.`,
+      brief: `Follow the green arrows around ${n} ${['broad', 'tight', 'sharp'][level - 1]} bends in Shadow Pass. Fly between pillars, dive under a rock roof and pick a way at the fork.`,
     };
   }
   if (course === 'rescue') {
@@ -359,6 +360,14 @@ const landmarkTips = {
   'Crane strike': 'Fly under the arm of the crane or climb over it.',
   'Tunnel strike': 'Line up with the lights before you fly in.',
 };
+const valleyTips = {
+  'Pillar strike': 'Follow the green lights around the pillars.',
+  'Fallen pillar strike': 'Climb over the low end of the fallen pillar.',
+  'Split rock strike': 'Turn early and fly through the middle of the crack.',
+  'Roof strike': 'Lower the throttle early and dive under the rock roof.',
+  'Bridge strike': 'Fly below the lit edge of the bridge.',
+  'Pipe strike': 'Climb over the low pipes and fly under the high ones.',
+};
 export function failedFlightTip(s, type) {
   const pos = layoutState(s),
     m = missionCopy(type, s.level, s.scale);
@@ -421,13 +430,16 @@ export function failedFlightTip(s, type) {
           : s.crash === 'Ground impact'
             ? 'Raise throttle to hold altitude between the peaks.'
             : 'Turn earlier and leave more room beside the slopes.';
+  } else if (type === 'valley' && valleyTips[s.crash]) {
+    return valleyTips[s.crash];
   } else if (s.crash === 'Hull destroyed')
     return type === 'valley'
       ? `Drop below the ${metresText(s.defence.ceiling * s.scale)} m radar grid to break lock.`
       : 'A missed gate triggers fire. Clear the next gate to escape.';
   else if (s.crash === 'Missed exit') return 'Cross between the green uprights below the top bar.';
   else if (s.crash === 'Terrain impact') {
-    const side = pos.x - passCenter(pos.z, s.level);
+    const short = nearShortcut(pos.x, pos.z, s.level),
+      side = pos.x - wayCenter(pos.z, s.level, short);
     return type !== 'valley'
       ? 'Climb above the ridge or follow the valley floor.'
       : Math.abs(side) > passes[s.level - 1].rail

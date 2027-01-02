@@ -1,5 +1,6 @@
 import { layoutState, metresText, courseScale } from './scale.mjs';
 import { chases, courierAt } from './courier.mjs';
+import { rockWarning } from './rocks.mjs';
 import { bendCue, approachGates, canyonTurn, shotLead } from './defence.mjs';
 import { boardingCue, gapTiming } from './boarding.mjs';
 import { areaWarning } from './bounds.mjs';
@@ -883,6 +884,7 @@ function valleyGuidance(range, sim, body) {
     margin = 2.4 * sim.scale,
     risk = terrainWarning(body, 'valley', margin),
     cliff = sim.ground ? '' : cliffWarning(body, margin);
+  const rock = sim.ground ? '' : rockWarning(body, margin);
   let tip = bendCue(sim);
   if (exit.z - sim.z < 38 && Math.abs(exit.x - sim.x) < exit.halfWidth - 1)
     tip = 'Through the green gate';
@@ -890,6 +892,7 @@ function valleyGuidance(range, sim, body) {
   if (sim.y > d.ceiling - 2 && sim.vy > 0) tip = 'Near radar · Lower throttle';
   if (d.exposed) tip = 'Enemy lock · Descend now';
   if (risk && !sim.ground) tip = cliff || 'Rising ground · Climb';
+  if (rock && !cliff) tip = rock;
   readout(
     'range',
     'EXIT ' +
@@ -901,8 +904,8 @@ function valleyGuidance(range, sim, body) {
       'm',
   );
   readout('advice', tip);
-  $('guidance').classList.toggle('fast', risk || d.exposed || sim.y > d.ceiling - 2);
-  $('guidance').classList.toggle('alarm', !!cliff);
+  $('guidance').classList.toggle('fast', risk || !!rock || d.exposed || sim.y > d.ceiling - 2);
+  $('guidance').classList.toggle('alarm', !!(cliff || rock));
 }
 function gateGuidance(tip, sim) {
   const d = sim.defence,
