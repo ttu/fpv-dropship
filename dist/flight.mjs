@@ -18,6 +18,7 @@ import { entry } from './descent.mjs';
 import { tracks, gateW, gateH, cut, depth } from './gates.mjs';
 import { mountainWind, remaining } from './meridian.mjs';
 import { outpostSectors, toOutpost } from './narrows.mjs';
+import { archContact } from './arch.mjs';
 import { heightAt, landscape } from './terrain.mjs';
 import { rockContact } from './rocks.mjs';
 import {
@@ -341,8 +342,9 @@ export function advance(s, o, dt = step) {
   }
   const point = layoutPoint(s);
   const terrain = k * heightAt(o.course, point.x, point.z, s.level);
+  const slope = terrain !== 0 && terrain !== landingFloor(s, o.course);
   s.ground = false;
-  if (terrain !== 0 && s.y <= terrain + 0.14) {
+  if (slope && s.y <= terrain + 0.14) {
     // Project out along the slope rather than lifting a fast pilot up a cliff.
     const h = (dx, dz) => heightAt(o.course, point.x + dx, point.z + dz, s.level);
     const x = h(-0.01, 0) - h(0.01, 0),
@@ -363,6 +365,9 @@ export function advance(s, o, dt = step) {
       : harborObstacle(s);
     if (hit) resolveContact(s, hit.reason, hit.face);
     if (s.rescue && !s.crash) updateRescue(s, dt);
+  } else if (o.course === 'free') {
+    const face = archContact(s);
+    if (face) resolveContact(s, 'Arch strike', face);
   } else if (o.course === 'courier') {
     const p = courierAt(s.time, s.level);
     checkChase(s, Math.hypot(point.x - p.x, point.y - p.y, point.z - p.z), dt);
@@ -372,7 +377,7 @@ export function advance(s, o, dt = step) {
   } else if (hasObjective(o.course)) contact(s, o.course);
   if (s.crash || s.complete) return;
   const floor = landingFloor(s, o.course) + 0.14;
-  if (terrain === 0 && s.y <= floor) {
+  if (!slope && s.y <= floor) {
     if (uy < 0.79 || s.vy < -3.1 || Math.hypot(s.vx, s.vz) > 5) {
       resolveContact(s, 'Ground impact', [0, 1, 0, floor - s.y]);
       if (s.crash) return;

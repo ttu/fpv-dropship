@@ -110,6 +110,10 @@ In Landing practice, the radar turns green when position, tilt, descent rate and
 
 Open [Long circuit](http://127.0.0.1:8080/?mission=longcircuit) or select it under Practice. A lap has 18 gates and is about 360 m long on Standard, twice as long as Gate circuit. It starts with a fast straight. Then it climbs to a gate 17 m above the ground, dives and ends with a slalom. Gate 08 lies flat, and the arrows above it point down. It counts only when you fly through it from above.
 
+### Free flight
+
+Open [Free flight](http://127.0.0.1:8080/?mission=free) or select it under Practice. Fly around the mountains and through the valleys in any direction. The mountains are sharp peaks, twin summits, ridges, domes and foothills, and winding valleys go between them. The flight area is about 1240 m across on Standard and ends at a height of 350 m. The game shows a warning first. You can also find three places far from the start: a rock arch in the south-west, a winding canyon in the north-east and a mountain with a flat top in the south-east. You can land on the flat top. You earn points close to all surfaces.
+
 ### City Free Flight
 
 Open [City Free Flight](http://127.0.0.1:8080/?mission=city) or select it under Practice. The first bridge has 8.4 m of clearance on Standard and 15 m on Original. The city extends in all horizontal directions. Try the narrow service alleys, the gap between the two elevated roads, and the skybridges high above the avenues. The flight area extends to 350 m above street level.
@@ -222,6 +226,7 @@ Edit the game in `dist/`. The files that players get also have version stamps an
 | `dist/scores.mjs` | Rules for scores: which count, the bests, the limit, the check of saved scores and erasing |
 | `dist/bounds.mjs` | Limits of the flight area and the warning before them |
 | `dist/contact.mjs`, `dist/impact.mjs` | Collision response, hull damage and terminal effects |
+| `dist/arch.mjs` | Rock arch of Free flight: shape, distance and collision geometry |
 | `dist/urban.mjs` | City blocks, towers, bridge spans and collision geometry |
 | `dist/landmarks.mjs` | Park, building site and road tunnel of City Free Flight: where they are and their parts |
 | `dist/harbor.mjs` | Harbor layout, canyon hills and collision geometry |

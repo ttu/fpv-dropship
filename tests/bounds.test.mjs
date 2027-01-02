@@ -103,7 +103,9 @@ test('a pilot who turns back after the warning keeps flying', () => {
 test('the flight area keeps its limits on both course scales', () => {
   for (const k of [9 / 16, 1]) {
     const box = { side: 550 * k, bottom: -Infinity, top: 350, back: -550 * k, front: 550 * k };
-    for (const course of ['free', 'harbor', 'pad', 'circuit', 'longcircuit'])
+    const free = { ...box, side: 1100 * k, back: -1100 * k, front: 1100 * k };
+    assert.deepEqual(flightArea('free', 1, k), free);
+    for (const course of ['harbor', 'pad', 'circuit', 'longcircuit'])
       assert.deepEqual(flightArea(course, 1, k), box);
     assert.deepEqual(flightArea('port', 1, k), { ...box, front: 1920 * k });
     assert.deepEqual(flightArea('descent', 1, k), { ...box, top: 420 * k, back: -770 * k });

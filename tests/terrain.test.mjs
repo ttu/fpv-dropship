@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, spawn, defaults, step, basis } from '../dist/flight.mjs';
+import { flightArea } from '../dist/bounds.mjs';
 import { tracks } from '../dist/gates.mjs';
-import { clearance, landscape, heightAt, terrainWarning } from '../dist/terrain.mjs';
+import { clearance, freeCanyon, landscape, heightAt, terrainWarning } from '../dist/terrain.mjs';
 import { passCenter, gateRoutes, canyon } from '../dist/defence.mjs';
 import { settlement, colony } from '../dist/descent.mjs';
 
@@ -29,7 +30,9 @@ test('height queries match both triangles of the rendered ridges in every landsc
 });
 test('free flight starts clear of the terrain edges and stays clear for three seconds', () => {
   const { points, spacing } = landscape('free');
-  assert.ok(points.every(([x]) => x % spacing === 0));
+  // Only the canyon, far from the start, has moved lines.
+  const nearStart = points.filter(([, , z]) => z < freeCanyon.z0);
+  assert.ok(nearStart.every(([x]) => x % spacing === 0));
   for (const topSpeed of [80, 142])
     for (const start of ['cruise', 'hover', 'pad']) {
       const o = { ...defaults, course: 'free', start, topSpeed };
@@ -43,6 +46,50 @@ test('free flight starts clear of the terrain edges and stays clear for three se
         assert.ok(!s.bump.count && !s.crash, label);
         if (start !== 'pad') assert.ok(clearance(s, o.course) > 1, label);
       }
+    }
+});
+test('mountains fill the whole flight area of Free flight and go on beyond the view at its limits', () => {
+  const { side } = flightArea('free', 1, 1),
+    view = 254; // The renderer draws the terrain up to this distance.
+  // No area as large as the view is flat.
+  for (let x = -side - view; x < side + view; x += 200)
+    for (let z = -side - view; z < side + view; z += 200) {
+      let highest = 0;
+      for (let u = 0; u <= 200; u += 8)
+        for (let v = 0; v <= 200; v += 8)
+          highest = Math.max(
+            highest,
+            heightAt('free', Math.min(x + u, side + view - 1), Math.min(z + v, side + view - 1)),
+          );
+      assert.ok(highest > 10, `${highest} at ${x}, ${z}`);
+    }
+});
+test('Free flight has summits of many heights in every part of the area', () => {
+  const { side } = flightArea('free', 1, 1),
+    { points, stride } = landscape('free'),
+    summits = points.filter(([x, y, z], n) => {
+      if (y < 12 || Math.abs(x) > side || Math.abs(z) > side) return false;
+      for (let row = -2; row <= 2; row++)
+        for (let line = -2; line <= 2; line++)
+          if (points[n + row * stride + line][1] > y) return false;
+      return true;
+    });
+  const between = (low, high) => summits.filter(([, y]) => y >= low && y < high).length;
+  for (const [low, high] of [
+    [12, 40],
+    [40, 80],
+    [80, 120],
+    [120, 200],
+  ])
+    assert.ok(between(low, high) >= 25, `${between(low, high)} from ${low} to ${high}`);
+  // The arch and the flat top stand in two of these parts.
+  const part = side / 4;
+  for (let x = -side; x < side; x += part)
+    for (let z = -side; z < side; z += part) {
+      const inside = summits.filter(
+        (p) => p[0] >= x && p[0] < x + part && p[2] >= z && p[2] < z + part,
+      );
+      assert.ok(inside.length >= 2, `${inside.length} at ${x}, ${z}`);
     }
 });
 test('a 34 m ridge blocks low flight and clears the same path one metre above the crest', () => {

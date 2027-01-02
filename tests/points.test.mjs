@@ -2,8 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, defaults, spawn, step } from '../dist/flight.mjs';
 import { missions } from '../dist/missions.mjs';
+import { archTiles } from '../dist/arch.mjs';
 import { addPoints, earnsPoints, surfaceDistance } from '../dist/points.mjs';
-import { clearance, groundHeight, heightAt } from '../dist/terrain.mjs';
+import {
+  arch,
+  clearance,
+  freeCanyon,
+  groundHeight,
+  heightAt,
+  landscape,
+} from '../dist/terrain.mjs';
 import { steer } from './sticks.mjs';
 
 const settings = { ...defaults, course: 'free', start: 'hover' };
@@ -91,7 +99,7 @@ test('the points for a second depend on the distance to the surface and on the s
   }
 });
 
-// The nearest of many points on the ground. It is a little too far, never too near.
+// The nearest of many points on the ground and the arch. It is a little too far, never too near.
 function sampledDistance(s) {
   const k = s.scale,
     reach = 10 / k,
@@ -102,6 +110,18 @@ function sampledDistance(s) {
   for (let x = -reach; x <= reach; x += 0.25)
     for (let z = -reach; z <= reach; z += 0.25)
       sample(p[0] + x, heightAt('free', p[0] + x, p[2] + z), p[2] + z);
+  // The samples above are too far apart on the cliffs of the canyon.
+  for (const { x, centerY, z, radius, faces } of [...archTiles, ...landscape('free').tiles]) {
+    if (Math.hypot(x - p[0], centerY - p[1], z - p[2]) > reach + radius) continue;
+    for (const {
+      vertices: [a, b, c],
+    } of faces) {
+      const part = 0.4 / Math.max(...[b, c].map((q) => Math.hypot(...q.map((v, i) => v - a[i]))));
+      for (let u = 0; u <= 1; u += part)
+        for (let v = 0; u + v <= 1; v += part)
+          sample(...a.map((from, i) => from + u * (b[i] - from) + v * (c[i] - from)));
+    }
+  }
   return nearest * k;
 }
 
@@ -110,11 +130,18 @@ test('the distance is to the nearest ground in any direction', () => {
     sideways = 0;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   for (const topSpeed of presets)
-    for (let n = 0; n < 60; n++) {
+    for (let n = 0; n < 100; n++) {
       const s = spawn({ ...settings, topSpeed });
-      s.x = s.scale * (random() * 500 - 250);
-      s.z = s.scale * (random() * 500 - 250);
-      s.y = groundHeight(s, 'free', s.x, s.z) + random() * 15;
+      s.x = s.scale * (random() * 2200 - 1100);
+      s.z = s.scale * (random() * 2200 - 1100);
+      // The last places are around the arch and in the canyon.
+      if (n >= 60) {
+        const [x, z, length] =
+          n % 2 ? [arch.x, arch.z - 35, 70] : [freeCanyon.x, freeCanyon.z0, 224];
+        s.x = s.scale * (x + random() * 100 - 50);
+        s.z = s.scale * (z + random() * length);
+      }
+      s.y = groundHeight(s, 'free', s.x, s.z) + random() * 15 * (n < 60 ? 1 : 2);
       const distance = surfaceDistance(s, 'free'),
         sampled = sampledDistance(s);
       assert.ok(distance <= sampled + 1e-9 && sampled - distance < 0.15, `${distance} ${sampled}`);

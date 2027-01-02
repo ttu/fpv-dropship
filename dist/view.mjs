@@ -18,6 +18,7 @@ import { obstacles, rockBetween } from './rocks.mjs';
 import { cliffFoot, cliffRun, landmarks, narrows, toOutpost, waypoint } from './narrows.mjs';
 import { drawImpact, vectorBurst } from './impact.mjs';
 import { flightBars } from './attitude.mjs';
+import { archTiles } from './arch.mjs';
 import { landscape, heightAt } from './terrain.mjs';
 import { atmosphere } from './weather.mjs';
 import { settlement, weather } from './descent.mjs';
@@ -769,6 +770,7 @@ export function renderer(canvas) {
       queue.push({ tile, dist2 });
     };
     for (let index = from; index < to; index++) add(tiles[index]);
+    if (theme === 'free') archTiles.forEach(add);
     if (theme === 'valley') for (const rock of obstacles[eye.level - 1]) rock.tiles.forEach(add);
     queue.sort((a, b) => b.dist2 - a.dist2);
     let i = 0;

@@ -22,7 +22,7 @@ export function navigation(s, course) {
       ? range
       : course === 'descent' || course === 'valley'
         ? s.y
-        : clearance(s, course) - landingFloor(s, course);
+        : Math.min(clearance(s, course), s.y - landingFloor(s, course));
   return { height, range, kmh };
 }
 export function distance(metres) {

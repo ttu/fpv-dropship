@@ -1,4 +1,5 @@
 import { speedScale } from './boarding.mjs';
+import { archDistance } from './arch.mjs';
 import { groundDistance } from './terrain.mjs';
 const ceiling = 10, // m from the nearest surface
   slowest = 20, // km/h
@@ -7,13 +8,13 @@ const ceiling = 10, // m from the nearest surface
 
 export const earnsPoints = (course) => course === 'free';
 
-// The distance in metres to the nearest ground in any direction, at most `ceiling`.
+// The distance in metres to the nearest ground or rock in any direction, at most `ceiling`.
 export function surfaceDistance(s, course) {
   const k = s.scale,
     x = s.x / k,
     y = s.y / k,
     z = s.z / k;
-  return k * groundDistance(course, x, y, z, ceiling / k);
+  return k * archDistance(x, y, z, groundDistance(course, x, y, z, ceiling / k));
 }
 
 // Call this after each simulation step.

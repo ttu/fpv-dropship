@@ -11,6 +11,7 @@ function tip(course, crash, changes = {}) {
 }
 
 const ownBoundary = {
+  free: 'Stay lower and turn back when the warning shows.',
   city: 'Stay below 350 m.',
   harbor: 'Stay lower and closer to the harbor.',
 };
