@@ -1,11 +1,13 @@
 // Builds the page that the service worker shows when there is no connection.
 // It is one document, so the browser cannot mix files from two versions.
 import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 const root = new URL('../dist/', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), 'utf8');
 
 // This project uses acyclic named imports and immutable exports. Keep each
 // module's private declarations in its own closure and evaluate it once.
+// The key of a module is its path in dist/, so two folders can have files with the same name.
 function bundle() {
   const units = new Map(),
     used = new Map(),
@@ -15,8 +17,8 @@ function bundle() {
     if (visiting.has(file)) throw Error('Circular import in ' + file);
     visiting.add(file);
     const body = read(file)
-      .replace(/^import \{([\w,\s]+)\} from '(\.\/\w+\.mjs)';$/gm, (_, bindings, path) => {
-        const name = path.slice(2);
+      .replace(/^import \{([\w,\s]+)\} from '(\.\.?\/[\w./-]+\.mjs)';$/gm, (_, bindings, path) => {
+        const name = posix.join(posix.dirname(file), path);
         if (!used.has(name)) used.set(name, new Set());
         for (const binding of bindings.split(',').filter((b) => b.trim()))
           used.get(name).add(binding.trim().split(/\s+as\s+/)[0]);
