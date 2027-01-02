@@ -26,6 +26,16 @@ test('docs and added tests need no review, game code needs a quick one', () => {
   // One added line can skip a whole test.
   assert.equal(level(file('tests/flight.test.mjs', { deletions: 0 })), 'review:quick');
   assert.equal(level(file('dist/flight.mjs'), file('README.md')), 'review:quick');
+  for (const path of [
+    'dist/missions/index.mjs',
+    'dist/missions/port/rules.mjs',
+    'dist/missions/port/scene/tower.mjs',
+    'dist/shared/city-blocks.mjs',
+    'dist/app/input.mjs',
+    'eslint-suppressions.json',
+  ])
+    assert.equal(level(file(path)), 'review:quick', path);
+  assert.equal(level(file('docs/missions/port.md')), 'review:none');
 });
 test('protected files, saved data and unknown files need a full review', () => {
   for (const path of [
@@ -46,16 +56,25 @@ test('protected files, saved data and unknown files need a full review', () => {
     'dist/mark.svg',
     'dist/icon-192.png',
     'new-tool.config.json',
+    'eslint.config.js',
+    'tests/recordings/port.json',
+    'dist/missions/port/style.css',
+    'dist/other/a.mjs',
   ])
     assert.equal(level(file('README.md'), file(path)), 'review:full', path);
   for (const patch of [
     '+ localStorage.clear()',
     '+ save(storeName,opt)',
     "+ read('vector.completed',{})",
+    "-  controllersKey = 'vector.controllers';",
+    "+    key = ['vector.scores', course, level].join('.');",
+    "+save('vector.warned', true);",
     undefined,
   ]) {
-    assert.equal(level(file('dist/app.mjs', { patch })), 'review:full', String(patch));
+    for (const path of ['dist/app.mjs', 'dist/app/scores.mjs', 'dist/missions/port/rules.mjs'])
+      assert.equal(level(file(path, { patch })), 'review:full', `${path} ${patch}`);
   }
+  assert.equal(level(file('dist/app.mjs', { patch: '+ vectorBurst(c, 1)' })), 'review:quick');
   assert.equal(level(file('tests/flight.test.mjs', { status: 'removed' })), 'review:full');
   assert.equal(
     level(
