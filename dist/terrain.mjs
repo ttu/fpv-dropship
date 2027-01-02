@@ -503,6 +503,8 @@ export function cliffWarning(s, margin) {
     const offset = x - wayCenter(z, s.level, short);
     if (lowAfter(s, 'valley', margin, t) && Math.abs(offset) > passes[s.level - 1].rail)
       return offset * s.right[0] < 0 ? 'Cliff left!' : 'Cliff right!';
+    // A rock step stops the drone before it gets to the cliff.
+    if (lowAfter(s, 'valley', 0, t)) return '';
     // The rock between the two ways is beside the way that the drone is in before it.
     short = nearShortcut(x, z, s.level);
   }

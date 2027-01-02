@@ -2,7 +2,7 @@ import { segmentDistance } from './contact.mjs';
 import { passes } from './defence.mjs';
 import { layoutPoint, radius } from './scale.mjs';
 import { daylight } from './terrain.mjs';
-// The obstacles of mission 2: rock pillars, arches, a rock roof, bridges and pipes.
+// The obstacles of mission 2: rock pillars, split rocks, a rock roof, bridges and pipes.
 // The ground has one height for each place, so each obstacle is a mesh of its own.
 // Drawing, collision and warnings use the same faces, in layout units.
 const rock = [176, 132, 92],
@@ -92,25 +92,26 @@ const kinds = {
       look: { sides: 7, rough: 0.12, tint: rock },
     };
   },
-  arch({ x, width, floor }, { ceiling }) {
-    const base = floor - 4,
-      top = ceiling + 1.5;
-    return {
-      reason: 'Arch strike',
-      cue: () => 'Arch · Fly through the middle',
-      path: Array.from({ length: 11 }, (_, n) => {
-        const t = (Math.PI * n) / 10,
-          foot = Math.abs(Math.cos(t)) ** 3;
-        return [
-          x + width * Math.cos(t),
-          base + (top - base) * Math.sin(t),
-          2.4 + 1.2 * foot,
-          3.4 + 1.4 * foot,
-        ];
-      }),
-      look: { sides: 6, rough: 0.14, tint: rock },
-      lit: 'inside',
-    };
+  // A rock wall with a crack from the floor to the sky. Ledges break the sides of the crack.
+  split({ x, floor }, { ceiling, width }, reach) {
+    const half = (reach - width) / 2 + 1;
+    return [-1, 1].map((side) => {
+      const foot = x + side * (width - 0.5 + half),
+        top = ceiling + (side > 0 ? 12 : 7),
+        girth =
+          side > 0 ? [1, 1, 0.84, 0.92, 0.72, 0.78, 0.5] : [1, 0.9, 0.97, 0.78, 0.86, 0.66, 0.6];
+      return {
+        reason: 'Split rock strike',
+        cue: (right) => 'Split rock · Keep ' + (side * right > 0 ? 'left' : 'right'),
+        path: steps([foot, floor - 8], [foot + side * 2, top], 6).map(([px, py], n) => [
+          px,
+          py,
+          half * girth[n],
+          7 * girth[n],
+        ]),
+        look: { sides: 7, rough: 0.12, tint: rock },
+      };
+    });
   },
   roof({ x }, { ceiling }, reach) {
     const low = -2,
@@ -172,19 +173,20 @@ function edge({ rings }, { lit, look: { sides } }) {
 export const obstacles = passes.map((pass) =>
   pass.points
     .filter(({ obstacle }) => kinds[obstacle])
-    .map((row) => {
-      const reach = row.width + pass.wall * 0.8,
-        spec = kinds[row.obstacle](row, pass, reach),
-        { tiles, rings, ...bounds } = mesh(spec.path, row.z, spec.look);
-      return {
-        ...bounds,
-        kind: row.obstacle,
-        row: row.z,
-        tiles,
-        reason: spec.reason,
-        cue: spec.cue,
-        edge: edge({ rings }, spec),
-      };
+    .flatMap((row) => {
+      const reach = row.width + pass.wall * 0.8;
+      return [kinds[row.obstacle](row, pass, reach)].flat().map((spec) => {
+        const { tiles, rings, ...bounds } = mesh(spec.path, row.z, spec.look);
+        return {
+          ...bounds,
+          kind: row.obstacle,
+          row: row.z,
+          tiles,
+          reason: spec.reason,
+          cue: spec.cue,
+          edge: edge({ rings }, spec),
+        };
+      });
     }),
 );
 // True if the straight line from the point to its nearest place on the plane ends in the face.

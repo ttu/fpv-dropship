@@ -5,7 +5,7 @@ import { bendCue, passCenter, passes, wayCenter } from '../dist/defence.mjs';
 import { failedFlightTip } from '../dist/missions.mjs';
 import { obstacles, rockBetween, rockContact, rockDistance, rockWarning } from '../dist/rocks.mjs';
 import { layoutPoint, layoutState } from '../dist/scale.mjs';
-import { clearance, cliffWarning, heightAt } from '../dist/terrain.mjs';
+import { clearance, cliffWarning, heightAt, terrainWarning } from '../dist/terrain.mjs';
 import { canyonRoute, flyCanyon } from './canyon.mjs';
 
 const levels = [1, 2, 3],
@@ -44,8 +44,8 @@ test('the route goes through the same parts on each level, and Hard has more kin
   for (const rocks of obstacles) {
     const first = (...names) => rocks.find(({ kind }) => names.includes(kind)).row;
     assert.ok(first('pillar') < first('roof'));
-    assert.ok(first('roof') < first('arch'));
-    assert.ok(first('arch') < first('bridge', 'pipe'));
+    assert.ok(first('roof') < first('split'));
+    assert.ok(first('split') < first('bridge', 'pipe'));
   }
   assert.ok(passes[2].exit.z < 2128); // the length of Hard before the parts
 });
@@ -99,7 +99,7 @@ test('each obstacle stands in the ground and stops the drone exactly at the face
 test('each obstacle reaches into the ground or the cliffs at its ends', () => {
   for (const level of levels)
     for (const { tiles, kind } of obstacles[level - 1]) {
-      const ends = kind === 'pillar' ? [tiles[0]] : [tiles[0], tiles.at(-1)];
+      const ends = kind === 'pillar' || kind === 'split' ? [tiles[0]] : [tiles[0], tiles.at(-1)];
       for (const { faces } of ends)
         assert.ok(
           faces.some(({ vertices }) =>
@@ -109,10 +109,17 @@ test('each obstacle reaches into the ground or the cliffs at its ends', () => {
         );
     }
 });
+// A place just inside the side of the crack. The middle of each half is in the cliff.
+function crackSide(level, row, { x: middle, centerY }) {
+  let x = passCenter(row, level);
+  const way = Math.sign(middle - x);
+  while (rockDistance(level, x, centerY, row, 1) > 0.1) x += way * 0.1;
+  return x + way;
+}
 test('the text warns of each obstacle on the flight path before a strike', () => {
   const advice = {
     pillar: /^Pillar ahead · Bank (left|right)$/,
-    arch: /^Arch · Fly through the middle$/,
+    split: /^Split rock · Keep (left|right)$/,
     roof: /^Rock roof · Dive under it$/,
     fallen: /^Fallen pillar · Keep (left|right)$/,
     bridge: /^Bridge ahead · Fly lower$/,
@@ -120,13 +127,16 @@ test('the text warns of each obstacle on the flight path before a strike', () =>
     lowPipe: /^Pipe ahead · Climb$/,
   };
   for (const level of levels)
-    for (const { kind, tiles, reason } of obstacles[level - 1]) {
-      const tile = tiles[kind === 'arch' ? 5 : Math.floor(tiles.length / 2)],
-        s = place(level, [tile.x, tile.centerY, tile.z - 25], [0, 0, 20]),
+    for (const { kind, row, tiles, reason } of obstacles[level - 1]) {
+      const tile = tiles[Math.floor(tiles.length / 2)],
+        // Farther away, the ground is on the straight line to these two.
+        away = ['split', 'fallen'].includes(kind) ? 12 : 25,
+        x = kind === 'split' ? crackSide(level, row, tile) : tile.x,
+        s = place(level, [x, tile.centerY, tile.z - away], [0, 0, 20]),
         cue = rockWarning(s, 2.4 * s.scale);
       assert.match(cue, advice[kind]);
       const side = /(left|right)$/.exec(cue)?.[1];
-      if (kind === 'pillar')
+      if (kind === 'pillar' || kind === 'split')
         assert.equal(side, passCenter(tile.z, level) < tile.x ? 'left' : 'right');
       for (let i = 0; i < 2.5 / step && !s.bump.count; i++) {
         Object.assign(s, { vy: 0, y: tile.centerY * s.scale });
@@ -138,6 +148,51 @@ test('the text warns of each obstacle on the flight path before a strike', () =>
         /lit opening|arrest the descent/,
       );
     }
+});
+test('a split rock leaves a gap of at least 6 m, and a strike beside it gets its own tip', () => {
+  for (const level of levels) {
+    const k = spawn(settings(level)).scale,
+      rows = new Set(obstacles[level - 1].filter((o) => o.kind === 'split').map((o) => o.row));
+    assert.ok(rows.size > 0);
+    for (const row of rows) {
+      const { x, floor } = passes[level - 1].points.find((point) => point.z === row);
+      for (let z = row - 8; z <= row + 8; z++)
+        for (let y = floor + 1; y <= passes[level - 1].ceiling; y++) {
+          const free = (way) => {
+            let d = 0;
+            while (d < 20 && rockDistance(level, x + way * d, y, z, 1) > 0.1) d += 0.1;
+            return d;
+          };
+          assert.ok((free(-1) + free(1)) * k > 6, `${level} ${row} ${y}`);
+        }
+    }
+    const tip = failedFlightTip(
+      { ...spawn(settings(level)), crash: 'Split rock strike' },
+      'valley',
+    );
+    assert.match(tip, /crack/);
+  }
+});
+test('at a rock step, the text tells a low pilot to climb, and the tip after a strike also does', () => {
+  for (const level of levels) {
+    const { points, ceiling } = passes[level - 1],
+      steps = points.filter(
+        ({ z, floor }, i) => i && floor - points[i - 1].floor > 8 && z - points[i - 1].z <= 10,
+      );
+    assert.equal(steps.length, [1, 1, 2][level - 1]);
+    for (const { x, z, floor } of steps) {
+      assert.ok(ceiling - heightAt('valley', x, z, level) > 9);
+      const s = place(level, [x, floor - 5, z - 12], [0, 0, 20]);
+      assert.ok(terrainWarning(s, 'valley', 2.4 * s.scale));
+      assert.equal(cliffWarning(s, 2.4 * s.scale), '');
+      for (let i = 0; i < 2 / step && !s.bump.count; i++) {
+        Object.assign(s, { vy: 0, y: (floor - 5) * s.scale });
+        advance(s, settings(level));
+      }
+      assert.equal(s.bump.reason, 'Terrain impact');
+      assert.match(failedFlightTip({ ...s, crash: s.bump.reason }, 'valley'), /^Climb over/);
+    }
+  }
 });
 test('beside a pillar, the text leads away from it, also between the pillar and the cliff', () => {
   for (const level of levels)

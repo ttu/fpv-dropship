@@ -363,7 +363,7 @@ const landmarkTips = {
 const valleyTips = {
   'Pillar strike': 'Follow the green lights around the pillars.',
   'Fallen pillar strike': 'Climb over the low end of the fallen pillar.',
-  'Arch strike': 'Stay low and fly through the middle of the arch.',
+  'Split rock strike': 'Turn early and fly through the middle of the crack.',
   'Roof strike': 'Lower the throttle early and dive under the rock roof.',
   'Bridge strike': 'Fly below the lit edge of the bridge.',
   'Pipe strike': 'Climb over the low pipes and fly under the high ones.',
