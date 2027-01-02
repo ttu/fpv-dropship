@@ -3,15 +3,30 @@ import assert from 'node:assert/strict';
 import { advance, spawn, step, defaults } from '../dist/flight.mjs';
 import { beginImpact } from '../dist/impact.mjs';
 import { heightAt, landscape } from '../dist/terrain.mjs';
-import { clock, remaining, sectors, mountainWind, station, summits } from '../dist/meridian.mjs';
+import {
+  clock,
+  remaining,
+  sectors,
+  mountainWind,
+  shortcut,
+  station,
+  summits,
+} from '../dist/meridian.mjs';
+import { cliffFoot, cliffRun } from '../dist/narrows.mjs';
 import { missionCopy } from '../dist/missions.mjs';
+import { standardScale } from '../dist/scale.mjs';
+import { flyToOutpost, openRoute } from './outpost.mjs';
 
 const o = { ...defaults, course: 'port', start: 'hover' };
 const { peaks } = landscape(o.course);
 
 test('the terrain, gusts and shear use the same summits', () => {
   for (const [x, z, height] of summits) {
-    assert.equal(heightAt('port', x, z), height);
+    // The mountain with the shortcut has its summit on top of both cliffs.
+    const split = x === shortcut.x && z > shortcut.z0 && z < shortcut.z1,
+      cliffTop = split ? cliffFoot(1) + cliffRun : 0;
+    for (const side of [-1, 1])
+      assert.ok(Math.abs(heightAt('port', x + side * cliffTop, z) - height) < 1e-9);
     const high = mountainWind({ x, y: height + 1, z, time: 0, level: 1 }, peaks);
     assert.equal(high.shear, 1);
   }
@@ -47,6 +62,53 @@ test('Meridian keeps full acro rates in the jet while gusts still rotate and pus
         }
       }
     }
+});
+test('a pilot with only the sticks finishes each level at both top speeds, and the shortcut is faster', () => {
+  for (const [topSpeed, speed] of [
+    [80, 17],
+    [142, 30],
+  ])
+    for (const level of [1, 2, 3]) {
+      const [gap, left, right] = ['gap', 'left', 'right'].map((way) => {
+        const s = flyToOutpost({ ...o, level, topSpeed }, openRoute(way), speed);
+        assert.ok(s.complete && !s.bump.count, `${topSpeed} ${level} ${way}: ${s.crash}`);
+        return s.time;
+      });
+      const label = `${topSpeed} ${level}: ${[gap, left, right]}`;
+      assert.ok(Math.min(left, right) - gap > 0.4, label);
+      const { seconds } = sectors[level - 1],
+        margin = [2, 1.7, 1.4][level - 1];
+      for (const time of [gap, left, right])
+        assert.ok(Math.abs(seconds / time - margin) < 0.15, label);
+    }
+});
+test('a slow flight reaches the outpost in time only on Easy', () => {
+  for (const level of [1, 2, 3]) {
+    const s = flyToOutpost({ ...o, level }, openRoute('left'), 9);
+    assert.equal(s.crash, level === 1 ? '' : 'Time expired');
+  }
+});
+test('the shortcut is about 15, 11 and 8 m wide with low ground, and the ways around it stay open', () => {
+  const { x, z0, z1 } = shortcut;
+  for (const level of [1, 2, 3]) {
+    const highest = (from, to, z) => {
+      let height = 0;
+      for (let dx = from; dx <= to; dx++)
+        height = Math.max(height, heightAt('port', x + dx, z, level));
+      return height;
+    };
+    for (let z = z0 + 48; z <= z1 - 48; z += 4) {
+      const edge = (way) => {
+        let d = 0;
+        while (heightAt('port', x + way * d, z, level) < station.y) d += 0.1;
+        return d;
+      };
+      const metres = (edge(-1) + edge(1)) * standardScale;
+      assert.ok(Math.abs(metres - [15, 11, 8][level - 1]) < 1.3, `${level} ${z}: ${metres}`);
+      assert.ok(heightAt('port', x, z, level) < 18);
+      assert.ok(highest(-66, -50, z) < station.y && highest(50, 66, z) < station.y, `${z}`);
+    }
+  }
 });
 test('time expires without a physical crash and a fresh launch resets the timer', () => {
   for (const level of [1, 2, 3]) {

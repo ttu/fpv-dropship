@@ -64,7 +64,7 @@ test('a crash in Follow the Leader gives a score, and a crash in a race gives no
 });
 
 const saved = {
-  'vector.scores.port.1.80.1': JSON.stringify([
+  'vector.scores.port.1.80.1.route2': JSON.stringify([
     { value: 90, at: daysAgo(30) },
     null,
     { value: 'damaged' },
