@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, step } from '../dist/shared/flight.mjs';
 import { failedFlightTip, missions } from '../dist/missions/index.mjs';
-import { orderTree } from '../dist/scenery.mjs';
+import { orderTree } from '../dist/shared/drawing/order.mjs';
 import { steer } from './sticks.mjs';
 import { defaults, spawn } from './spawn.mjs';
 import { nearbyBlocks } from './streets.mjs';

@@ -138,7 +138,7 @@ Edit the game in `dist/`. The files that players get also have version stamps an
 | `dist/keyboard.mjs` | Rule for how a held key moves a stick |
 | `dist/gamepad.mjs` | Rules for gamepads and RC transmitters: channels, setup, throttle, buttons and which input flies |
 | `dist/missions/index.mjs` | List of missions and practice flights, and the progression |
-| `dist/missions/<key>/` | One mission or practice flight: name, texts, tips, limits, route numbers, ground, start, obstacles and rules |
+| `dist/missions/<key>/` | One mission or practice flight: name, texts, tips, limits, route numbers, ground, start, obstacles, rules and look |
 | `dist/shared/flight.mjs`, `dist/shared/spawn.mjs` | Flight physics, and the state of a flight at its start |
 | `dist/shared/navigation.mjs`, `dist/shared/scale.mjs` | Distance, height and speed for the instruments, and layout conversions |
 | `dist/shared/terrain.mjs`, `dist/shared/ground-mesh.mjs` | Height of the ground, terrain warnings and the mesh |
@@ -146,8 +146,7 @@ Edit the game in `dist/`. The files that players get also have version stamps an
 | `dist/shared/` | Other code and texts that several missions use, for example the outpost, the city, gates, landings and the enemy defence |
 | `dist/settings.mjs` | Default settings, their limits and the check of saved settings |
 | `dist/scores.mjs` | Rules for scores: which count, the bests, the limit, the check of saved scores and erasing |
-| `dist/scenery.mjs` | Far-to-near drawing order for the harbor |
-| `dist/view.mjs`, `dist/video.mjs` | World rendering and analog video |
+| `dist/shared/drawing/` | Renderer, drawing tools that several missions use, instruments and analog video |
 | `dist/sw.js`, `dist/install.js`, `dist/manifest.json` | Browser offline cache, readiness, install steps, installation metadata |
 | `scripts/portable.mjs`, `scripts/version.mjs` | Page for offline play, and the build that writes the published files to `build/` |
 | `scripts/og-image.mjs` | Draws `dist/og-image.jpg`, the picture for shared links |

@@ -4,6 +4,7 @@ import { boundaryTip, generalTip, landingTip, ridgeTip } from '../../shared/tips
 import { descentCeiling, limits } from './limits.mjs';
 import { gateRoutes } from './route.mjs';
 import { rules } from './rules.mjs';
+import { scene } from './scene.mjs';
 import { entry } from './sky.mjs';
 
 // The touchdown itself can destroy the hull, so that tip comes before the reason.
@@ -18,6 +19,7 @@ export const descent = {
   height: entry.y,
   limits,
   ...rules,
+  scene,
   texts: (level, scale) => ({
     ...limits[level - 1],
     task: `Fly through ${gateRoutes[level - 1].length} gates to evade enemy fire. Land on Pad 07.`,

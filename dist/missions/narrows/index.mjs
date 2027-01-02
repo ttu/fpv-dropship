@@ -3,6 +3,7 @@ import { outpostOtherTip, outpostTips } from '../../shared/tips.mjs';
 import { strayArch } from '../../shared/recorded-tips.mjs';
 import { limits } from './limits.mjs';
 import { rules } from './rules.mjs';
+import { scene } from './scene.mjs';
 
 const landmarkTip = 'Fly around the radio tower and the wreck.';
 export const narrows = {
@@ -12,6 +13,7 @@ export const narrows = {
   height: 26,
   limits,
   ...rules,
+  scene,
   texts(level) {
     const { seconds } = limits[level - 1],
       time = clock(seconds);

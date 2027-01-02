@@ -1,4 +1,7 @@
 import { clock } from '../../shared/clock.mjs';
+import { outpost, outpostMarks } from '../../shared/drawing/outpost.mjs';
+import { between, relief } from '../../shared/drawing/relief.mjs';
+import { approach } from '../../shared/target.mjs';
 import { outpostOtherTip, outpostTips } from '../../shared/tips.mjs';
 import { strayArch, strayLandmarks } from '../../shared/recorded-tips.mjs';
 import { limits } from './limits.mjs';
@@ -12,6 +15,10 @@ export const port = {
   height: 26,
   limits,
   ...rules,
+  scene: {
+    draw: (view) => between(relief(view), approach(view.eye).dist - 20, () => outpost(view)),
+    marks: outpostMarks,
+  },
   texts(level) {
     const { seconds } = limits[level - 1],
       time = clock(seconds);

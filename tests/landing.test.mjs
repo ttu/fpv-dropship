@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { advance, step, rad } from '../dist/shared/flight.mjs';
 import { approach } from '../dist/shared/target.mjs';
 import { practiceCue, practiceThrottle } from '../dist/missions/pad/cue.mjs';
-import { cameraTilt } from '../dist/attitude.mjs';
+import { cameraTilt } from '../dist/shared/drawing/view.mjs';
 import { kestrel, landingSites } from '../dist/missions/pad/sites.mjs';
 import { landedView } from '../dist/missions/pad/view.mjs';
 import { missions, missionCopy, failedFlightTip } from '../dist/missions/index.mjs';

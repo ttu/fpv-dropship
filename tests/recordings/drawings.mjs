@@ -53,8 +53,8 @@ function fakeCanvas(clientWidth = 300, clientHeight = 150) {
 // Some modules of the game make a canvas while they load.
 globalThis.document = { createElement: () => fakeCanvas() };
 globalThis.window = { devicePixelRatio: 2 };
-const { compass, renderer } = await import('../../dist/view.mjs');
-const { gyro } = await import('../../dist/attitude.mjs');
+const { renderer } = await import('../../dist/shared/drawing/renderer.mjs');
+const { compass, gyro } = await import('../../dist/shared/drawing/instruments.mjs');
 
 // The views use these in turn, so each level has all of them.
 const screens = [

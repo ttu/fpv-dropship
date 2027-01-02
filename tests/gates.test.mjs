@@ -37,7 +37,7 @@ test('a pilot flies two laps of Long circuit with only the sticks', () => {
   }
 });
 
-// Whether the camera of the drone shows a point. This is the projection in dist/view.mjs.
+// Whether the camera of the drone shows a point. This is the projection in dist/shared/drawing/view.mjs.
 function onScreen(s, o, target, w, h) {
   const p = position(layoutPoint(s)),
     away = position(target).map((v, i) => v - p[i]),

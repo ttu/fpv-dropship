@@ -45,6 +45,12 @@ const RULES = [
   [/^dist\/(sw|install)\.js$|^dist\/manifest\.json$/, FULL, 'offline play'],
   [/^tests\/recordings\/.+\.json$/, FULL, 'recordings of the game'],
   [/^eslint-suppressions\.json$/, QUICK, 'the list of code limit exceptions'],
+  // The tests do not see a wrong picture. These are the drawing files, see "Drawing" in AGENTS.md.
+  [
+    /^dist\/shared\/drawing\/|^dist\/missions\/[\w-]+\/(scene\/|scene\.|view\.|[\w-]+-view\.)/,
+    FULL,
+    'drawing code',
+  ],
   // The folders are the ones in AGENTS.md ("Target folders").
   [/^dist\/((missions|shared|app)\/([\w-]+\/)*)?[\w-]+\.mjs$/, QUICK, 'game code'],
   [/^(tests|e2e)\/.+\.mjs$/, QUICK, 'existing tests'],
@@ -53,6 +59,9 @@ const RULES = [
 
 /** Game code that reads or writes saved data. The keys start with `vector.`. */
 const STORAGE = /^[-+].*(localStorage|storeName|vector\.\w|\b(read|save|recordKey|lapKey)\()/m;
+
+/** Small scenes are in the `index.mjs` of their level, between its texts. */
+const DRAWING = /^[-+].*(\b(scene|view)\b|\/drawing\/)/m;
 
 const higher = (a, b) => (LEVELS.indexOf(a) >= LEVELS.indexOf(b) ? a : b);
 
@@ -74,6 +83,7 @@ function fileLevel(file) {
     if (file.patch === undefined && file.additions + file.deletions > 0)
       return { level: FULL, what: 'a change too large to check' };
     if (STORAGE.test(file.patch ?? '')) return { level: FULL, what: 'saved data' };
+    if (DRAWING.test(file.patch ?? '')) return { level: FULL, what: 'drawing code' };
   }
   return rule;
 }

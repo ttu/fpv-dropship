@@ -2,6 +2,7 @@ import { strayTips } from '../../shared/recorded-tips.mjs';
 import { boundaryTip, generalTip, landingTip, ridgeTip } from '../../shared/tips.mjs';
 import { limits } from './limits.mjs';
 import { rules } from './rules.mjs';
+import { scene } from './scene.mjs';
 import { drills } from './sites.mjs';
 
 const places = [
@@ -27,6 +28,7 @@ export const pad = {
   height: drills[0].height,
   limits,
   ...rules,
+  scene,
   texts(level) {
     const rules = limits[level - 1],
       { task, brief } = places[level - 1];
