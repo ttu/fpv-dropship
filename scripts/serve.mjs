@@ -1,11 +1,12 @@
 // Local development server. It builds the generated files again for each request, so a reload shows each edit.
 import { createServer } from 'node:http';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generatedFiles } from './version.mjs';
+import { filesIn, generatedFiles } from './version.mjs';
 
-const root = fileURLToPath(new URL('../dist/', import.meta.url));
+const source = new URL('../dist/', import.meta.url);
+const root = fileURLToPath(source);
 const port = Number(process.env.PORT ?? 8080);
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -22,9 +23,8 @@ const types = {
 };
 const generated = Object.keys(generatedFiles());
 const files = new Set(
-  (await readdir(root, { withFileTypes: true }))
-    .filter((entry) => entry.isFile() && Object.hasOwn(types, extname(entry.name)))
-    .map((entry) => entry.name)
+  filesIn(source)
+    .filter((path) => Object.hasOwn(types, extname(path)))
     .concat(generated),
 );
 

@@ -43,14 +43,16 @@ const RULES = [
   [/\.css$/, FULL, 'styles'],
   [/\.html$/, FULL, 'page markup'],
   [/^dist\/(sw|install)\.js$|^dist\/manifest\.json$/, FULL, 'offline play'],
-  [/^dist\/\w+\.mjs$/, QUICK, 'game code'],
+  [/^tests\/recordings\/.+\.json$/, FULL, 'recordings of the game'],
+  [/^eslint-suppressions\.json$/, QUICK, 'the list of code limit exceptions'],
+  // The folders are the ones in AGENTS.md ("Target folders").
+  [/^dist\/((missions|shared|app)\/([\w-]+\/)*)?[\w-]+\.mjs$/, QUICK, 'game code'],
   [/^(tests|e2e)\/.+\.mjs$/, QUICK, 'existing tests'],
   [/^(README\.md|docs\/.+\.md)$/, NONE, 'docs'],
 ];
 
 /** Game code that reads or writes saved data. The keys start with `vector.`. */
-const STORAGE =
-  /^[-+].*(localStorage|storeName|vector\.(flight|completed|best)|\b(read|save|recordKey|lapKey)\()/m;
+const STORAGE = /^[-+].*(localStorage|storeName|vector\.\w|\b(read|save|recordKey|lapKey)\()/m;
 
 const higher = (a, b) => (LEVELS.indexOf(a) >= LEVELS.indexOf(b) ? a : b);
 

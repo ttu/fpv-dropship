@@ -14,6 +14,7 @@ import {
   failedFlightTip,
 } from '../dist/missions.mjs';
 import { layoutState } from '../dist/scale.mjs';
+import { landAt } from './landing.mjs';
 import { flyTo, hoverAbove, steer } from './sticks.mjs';
 import { descentCue } from '../dist/descent.mjs';
 import { landingSites } from '../dist/landing.mjs';
@@ -40,21 +41,6 @@ test('Easy Kestrel accepts a broad throttle range from a hover over the pad', ()
   }
   assert.ok(practice({ ...o, level: 2 }, 0).bump.goAround);
 });
-// Flies from the normal start to a point on the pad, in layout units from its center.
-function landAt(o, dx, dz) {
-  const s = spawn(o),
-    p = destination(o.course, 0, o.level);
-  const x = (p.x + dx) * s.scale,
-    z = (p.z + dz) * s.scale;
-  for (let i = 0; i < 60 / step && !s.complete && !s.crash && !s.bump.count; i++) {
-    if (i % 24 === 0) {
-      const down = Math.hypot(x - s.x, z - s.z) < 0.5 ? 1.2 : 0;
-      steer(s, o, flyTo(x - s.x, s.vx), 2 * (-down - s.vy), flyTo(z - s.z, s.vz));
-    }
-    advance(s, o);
-  }
-  return s;
-}
 test('Kestrel starts with the pad ahead, close to the horizon', () => {
   let previous = 0;
   for (const level of [1, 2, 3])

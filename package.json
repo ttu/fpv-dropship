@@ -17,7 +17,9 @@
     "version-assets": "node scripts/version.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint --max-warnings 0 . .claude"
+    "lint": "eslint --max-warnings 0 . .claude",
+    "record": "node tests/recordings/record.mjs",
+    "validate": "npm run format:check && npm run lint && npm test && npm run offline"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

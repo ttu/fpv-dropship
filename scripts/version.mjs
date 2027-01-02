@@ -2,17 +2,24 @@
 // and the offline copy of the game. Cloudflare runs this file before each deploy.
 import { createHash } from 'node:crypto';
 import { cpSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { portableHTML } from './portable.mjs';
 const root = new URL('../dist/', import.meta.url);
 const output = new URL('../build/', import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), 'utf8');
 
-/** The content of each file that is different from dist/ or not in it, by file name. */
-export function generatedFiles() {
-  const modules = readdirSync(root)
-    .filter((name) => name.endsWith('.mjs'))
+/** The path of each file in a folder and its subfolders, with `/` between the names. */
+export const filesIn = (folder) =>
+  readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(fileURLToPath(folder), join(entry.parentPath, entry.name)))
+    .map((path) => path.replaceAll(sep, '/'))
     .sort();
+
+/** The content of each file that is different from dist/ or not in it, by path. */
+export function generatedFiles() {
+  const modules = filesIn(root).filter((name) => name.endsWith('.mjs'));
   const worker = read('sw.js');
   const template = read('index.html');
   const hash = createHash('sha256')

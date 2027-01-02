@@ -236,11 +236,12 @@ Edit the game in `dist/`. The files that players get also have version stamps an
 | `scripts/portable.mjs`, `scripts/version.mjs` | Page for offline play, and the build that writes the published files to `build/` |
 | `scripts/og-image.mjs` | Draws `dist/og-image.jpg`, the picture for shared links |
 | `tests/` | Node tests, including simulated flights using stick inputs |
+| `tests/recordings/` | Recordings of how each level flies and looks, which the tests compare with the game |
 | `e2e/` | Browser tests that open and launch every mission and use the held keys, fake controllers, the Scores page, the points, the install steps and offline play |
 
 Run `npm install` once to get the development tools. After editing, run `npm run format` to format the code and `npm run lint` to find mistakes. `npm run e2e` opens every mission in a browser. It needs `npx playwright install chromium` once.
 
-Run `npm test` to verify the game and offline behavior. Restart the local server after adding new files.
+Run `npm test` to verify the game and offline behavior, or `npm run validate` for the format, ESLint, the tests and the build. Restart the local server after adding new files.
 
 GitHub Actions runs the tests on every pull request and every push to `main`. It also runs the build and checks that the history has no secrets.
 

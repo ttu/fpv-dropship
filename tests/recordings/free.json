@@ -1,0 +1,689 @@
+{
+ "1": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Free flight",
+    "task": "Fly the passes or skim the ridgelines.",
+    "brief": "Fly around the mountains in any direction. Far out are an arch, a canyon and a flat mountaintop.",
+    "tip": "Fly less than 10 m from any surface and faster than 20 km/h to earn points. Closer and faster earns more.",
+    "routes": [2]
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Free flight",
+    "task": "Fly the passes or skim the ridgelines.",
+    "brief": "Fly around the mountains in any direction. Far out are an arch, a canyon and a flat mountaintop.",
+    "tip": "Fly less than 10 m from any surface and faster than 20 km/h to earn points. Closer and faster earns more.",
+    "routes": [2]
+   },
+   "tips": {
+    "Arch strike": "Aim for the middle of the arch or climb over it.",
+    "Bridge strike": "Aim for the lit opening and approach from behind.",
+    "Building strike": "Brake over the pad, then descend between the buildings.",
+    "Cable strike": "Aim for the lit opening and approach from behind.",
+    "Cargo strike": "Aim for the lit opening and approach from behind.",
+    "Colony collision": "Stay above the rooftops and follow the amber approach lights.",
+    "Crane strike": "Aim for the lit opening and approach from behind.",
+    "Escort strike": "Aim for the lit opening and approach from behind.",
+    "Excessive tilt": "Land level at undefined m/s down and undefined m/s across or less.",
+    "Fallen pillar strike": "Aim for the lit opening and approach from behind.",
+    "Gate strike": "Aim for the lit opening and approach from behind.",
+    "Glass wall strike": "Climb over the glass wall before you descend to the pad.",
+    "Ground impact": "Level out and raise throttle to arrest the descent.",
+    "Hard landing": "Land level at undefined m/s down and undefined m/s across or less.",
+    "Hull destroyed": "A missed gate triggers fire. Clear the next gate to escape.",
+    "Hull strike": "Aim for the lit opening and approach from behind.",
+    "Leader escaped": "Level out and raise throttle to arrest the descent.",
+    "Leader strike": "Aim for the lit opening and approach from behind.",
+    "Missed approach": "Aim for the lit opening and approach from behind.",
+    "Missed exit": "Cross between the green uprights below the top bar.",
+    "Off pad": "Center the amber circle on the radar before descending.",
+    "Outpost collision": "Approach between the two amber light rows.",
+    "Outside Pad 07": "Slow down over the amber circle before touching down.",
+    "Outside flight area": "Stay lower and turn back when the warning shows.",
+    "Pillar strike": "Aim for the lit opening and approach from behind.",
+    "Pipe strike": "Aim for the lit opening and approach from behind.",
+    "Radio tower strike": "Fly around the radio tower and the wreck.",
+    "Railway strike": "Aim for the lit opening and approach from behind.",
+    "Ram too slow": "Level out and raise throttle to arrest the descent.",
+    "Roof strike": "Aim for the lit opening and approach from behind.",
+    "Ship strike": "Aim for the lit opening and approach from behind.",
+    "Split rock strike": "Aim for the lit opening and approach from behind.",
+    "Terrain impact": "Climb above the ridge or follow the valley floor.",
+    "Time expired": "Level out and raise throttle to arrest the descent.",
+    "Too much drift": "Land level at undefined m/s down and undefined m/s across or less.",
+    "Tower strike": "Stay above the tower until the pad is below you.",
+    "Train strike": "Aim for the lit opening and approach from behind.",
+    "Tree strike": "Aim for the lit opening and approach from behind.",
+    "Tunnel strike": "Aim for the lit opening and approach from behind.",
+    "Wreck strike": "Fly around the radio tower and the wreck."
+   },
+   "scores": {"kind":{"course":"free","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.free.1.80.1.route2"}
+  },
+  "ground": [
+   ["z -1100 to -825",9578.755,15187.035,12834.456,8061.451,13777.759,14416.313],
+   ["z -825 to -550",11053.394,13920.966,13304.004,10465.563,14717.858,12579.076],
+   ["z -550 to -275",14172.564,15232.31,10077.557,12719.426,11960.796,12128.135],
+   ["z -275 to 0",13103.141,11294.694,19413.603,19814.241,13473.627,12298.069],
+   ["z 0 to 275",14857.927,12660.948,17880.121,15503.991,13164.869,15906.972],
+   ["z 275 to 550",14101.471,11189.391,11112.758,12164.143,16100.432,13388.356],
+   ["z 550 to 825",11141.612,13925.844,12624.084,11880.744,12927.227,9972.198],
+   ["z 825 to 1100",14107.505,11440.39,13742.4,7832.648,9996.709,11415.967]
+  ],
+  "solids": [
+   ["z -1100 to -880",{"Terrain impact":383},"13b6086a"],
+   ["z -880 to -660",{"Terrain impact":394},"f734b239"],
+   ["z -660 to -440",{"Terrain impact":394},"4273abe3"],
+   ["z -440 to -220",{"Terrain impact":377},"b7713e59"],
+   ["z -220 to 0",{"Terrain impact":387},"9a75f192"],
+   ["z 0 to 220",{"Terrain impact":392},"281900e7"],
+   ["z 220 to 440",{"Terrain impact":384},"5d69cd9c"],
+   ["z 440 to 660",{"Terrain impact":387},"9dc452bb"],
+   ["z 660 to 880",{"Terrain impact":389},"b6797f9c"],
+   ["z 880 to 1100",{"Terrain impact":384},"5173199b"]
+  ],
+  "flights": [
+   {
+    "name": "cruise",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 2880,
+    "sticks": "",
+    "rows": [
+     [1.1,"Terrain"],
+     [2,-2.25,2.003,6.604,2.003,0,37.683,""],
+     [3.908,"contact 1 Terrain impact, hull 89"],
+     [4,-2.125,2.232,29.106,0.23,0,37.108,""],
+     [6,-0.367,9.577,48.468,6.481,0,39.445,""],
+     [8,0.372,12.222,71.436,0.719,0,43.672,""],
+     [8.054,"contact 2 Terrain impact, hull 60"],
+     [9.142,"contact 3 Terrain impact"],
+     [9.817,"contact 4 Terrain impact"],
+     [10,-5.159,21.39,78.498,0.142,0,22.88,""],
+     [10.492,"contact 5 Terrain impact"],
+     [11.604,"contact 6 Terrain impact"],
+     [12,-10.296,30.119,86.533,0.14,0,24.838,""],
+     [12,-10.296,30.119,86.533,0.14,0,24.838,""]
+    ],
+    "result": "still flying",
+    "score": 218,
+    "points": 218.032,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3667,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,-4,34.463,6.819,34.463,0,99.822,""],
+     [4,-4,81.298,39.061,80.199,0,103.102,""],
+     [6,-4,128.849,70.999,123.369,0,103.085,""],
+     [8,-4,176.492,102.758,169.078,0,103.05,""],
+     [10,-4,224.165,134.45,193.006,0,103.037,""],
+     [12,-4,271.848,166.119,195.864,0,103.032,""],
+     [12.3,"Flight area ends · Descend"],
+     [14,-4,319.534,197.779,230.576,0,103.03,""],
+     [15.279,-4,350.034,218.027,270.255,0,103.03,""]
+    ],
+    "result": "Outside flight area",
+    "score": 18,
+    "points": 18.164,
+    "tip": "Stay lower and turn back when the warning shows.",
+    "wreck": null
+   },
+   {
+    "name": "wander 10",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 3235,
+    "sticks": "00mjlzdwkb1cibhxdwjx1camaudwji1ca9agdwja1cbhbgdwj41ccdc5dwiy1ccpcfdwiu1ccwcldwis1cd3csdwiq1cd7cydwio1cd9d2dwin1cdcd6dwim1cded8dwim1cdfdbdwil1cdgdcdwil1c39gzdwmn1c55gmdwly1cewdfdwl11citcadwkh1ci4codwk81cgtd8dwk11cfydhdwjv1cfidgdwjq1cf6dfdwjn1cexdfdwjk1ceqdfdwji1cekdfdwjh1cegdfdwjg1cefdgdwjf1ceedgdwje1cnmmedwm51clxl9dwlk1ccedadwkk1c989jdwk91c9xa5dwka1cb6bhdwk91cc0c9dwk51ccgcjdwk21ccrcpdwk01c9lo0dwku1cc7ifdwkb1cenbqdwjy1cft7xdwjw1cfp86dwk91cf79rdwkb1cnq6ndwmr1cjv9wdwlr1cakezdwkw1c9xf4dwkq1cb5etdwkq1cc3etdwkp1cciesdwkp1clekgdwks1cikl7dwl91caqg5dwkp1c9bakdwkk1c989ldwkt1cacaedwl21cl6icdwla1cf7dgdwkv1c6bk3dwm11c44kudwmr1c3tk9dwlq1c7rfqdwk41cn9kzdwiu1ckkbkdwia1cen6pdwi51ccc6vdwii",
+    "rows": [
+     [0.4,"Terrain"],
+     [2,5.895,4.175,-10.589,3.315,0,36.712,""],
+     [4,13.356,6.084,5.635,5.722,0,42.882,""],
+     [6,-8.377,7.398,25.756,6.697,0,57.293,""],
+     [7.725,"contact 1 Terrain impact, hull 66"],
+     [8,-11.349,8.134,55.779,0.478,0,58.829,""],
+     [10,2.879,10.721,88.661,3.172,0,72.99,""],
+     [10.292,"contact 2 Terrain impact, hull 49"],
+     [11.404,"contact 3 Terrain impact, hull 35"],
+     [12,24.201,25.131,109.708,4.619,0,60.849,""],
+     [12.746,"contact 4 Terrain impact, hull 5"],
+     [13.479,"contact 5 Terrain impact, hull 0"],
+     [13.479,30.816,31.932,124.959,0.14,0,35.272,""]
+    ],
+    "result": "Terrain impact",
+    "score": 429,
+    "points": 429.882,
+    "tip": "Climb above the ridge or follow the valley floor.",
+    "wreck": [29.874,32.694,125.846]
+   },
+   {
+    "name": "wander 1",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1celcadwki1cedctdwkj1cdedcdwkn1cdbegdwkr1cdcejdwkx1cdceldwl21cdceldwl71cddeldwlc1c7klndwkv1co6kpdwn21clyktdwmf1cd0c4dwl51cbj92dwkw1ccs99dwlc1cd0agdwlu1ccubydwm81ccvcydwmm1cd1dhdwn01cd6eidwne1cd9emdwnq1cdaemdwo21cdbendwod1cdcendwon1c6xkedwm61c3r6fdwnp1c5b92dwm71cegeedwl51cicatdwkd1chwg6dwk51ch3fkdwk11cgfezdwjy1chei9dwkb1cgcecdwk51cffc8dwk51ceycadwk41cf8budwk11cf8d7dwk21cbjhrdwk91cbpf4dwk51cnwjbdwke1cl0bqdwjl1ceh8ndwiz1cbs8rdwiu1c8zjodwj11cbbg8dwiy1ccwcpdwix1cd6f0dwj21cehd8dwj21cfbaydwiz1cg68tdwiv1cft96dwiw1cddiudwio1ceifxdwim1cemewdwik1c5q54dwid1cbu7vdwil1ci8d8dwif1chgf8dwif1cfregdwif1cewd8dwig1ceodcdwig1cemdedwih1cejdhdwih1cefdgdwih1ceedgdwii1cecdhdwii1cebdgdwii1cecdhdwii",
+    "rows": [
+     [0.7,"Terrain"],
+     [2,-10.628,4.707,10.391,3.942,0,63.998,""],
+     [2.688,"contact 1 Terrain impact, hull 81"],
+     [3.354,"contact 2 Terrain impact"],
+     [4,-12.136,14.973,41.288,7.292,0,64.363,""],
+     [5.783,"contact 3 Terrain impact, hull 42"],
+     [6,12.782,17.734,70.518,0.175,0,64.644,""],
+     [6.696,"contact 4 Terrain impact"],
+     [7.242,"contact 5 Terrain impact, hull 37"],
+     [7.904,"contact 6 Terrain impact"],
+     [8,8.779,31.648,83.677,0.191,0,41.164,""],
+     [8.567,"contact 7 Terrain impact"],
+     [9.621,"contact 8 Terrain impact, hull 32"],
+     [10,-5.498,41.797,94.534,0.141,0,30.831,""],
+     [10.275,"contact 9 Terrain impact"],
+     [11.279,"contact 10 Terrain impact"],
+     [12,-8.825,48.987,110.265,3.745,0,37.831,""],
+     [13.6,"no warning"],
+     [14,-12.43,48.368,133.703,17.184,0,44.415,""],
+     [15,-14.926,47.264,145.74,18.985,0,44.432,""]
+    ],
+    "result": "still flying",
+    "score": 259,
+    "points": 259.848,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight cruise at 0.5 s, 360x740 balanced clean",
+    10574,
+    "194e1 a7660 d693c a43fd 01871 0ca32 66842 a6566 4a370 849f2 59839 fa1fe c5d6e 5b75c 7e390 aa245 0d4e9 94040 fb66d 2f879 3332e 34ab5"
+   ],
+   [
+    "flight cruise at 3.0 s, 740x360 full weak",
+    16063,
+    "4f3a8 a5274 75ba3 7b5bd 6d66f f5692 ae94b fab88 6903a 72374 00d31 f8468 e74cd 07872 38ad4 b12a1 0307b 70ca8 2310a 8b9e8 8fb39 41f15 cfbd8 10c7d 46c2e 8c236 d89e1 82e80 208a0 8c94c fe020 734ae c0e9e"
+   ],
+   ["flight cruise at 6.0 s, 1280x800 eco stable",6994,"909ef 39ba5 5bbca dcf90 2bd9d 4b960 f18a3 c19b7 35fd6 7b520 9f8aa 67621 78916 e3452"],
+   [
+    "flight cruise at 9.0 s, 360x740 full clean",
+    8438,
+    "194e1 a72ad f4e5f 6a3ec 80b00 cff70 49259 e2f16 66282 1cfdc e7ed2 1f4b9 0e78e 6f33f 1c58f 85145 72add"
+   ],
+   [
+    "flight cruise at 12.0 s, 740x360 balanced clean",
+    9757,
+    "4f3a8 be8f5 a7d70 bd259 3ac61 e0bf6 0d8ea 624d6 b9c20 59078 2d39d 9dad8 308dd c26a2 3cc8b d946f 4726a 5f6fc c3bf7 5b871"
+   ],
+   ["impact of flight wander 10, 1280x800 full weak",2721,"e328e da823 12d51 3f017 79823 16589"],
+   [
+    "place 1, 360x740 eco stable",
+    8507,
+    "5908d be585 c93b0 409f5 43a19 cff18 35359 32e25 570c1 77bb1 3e24c df80a 63916 bc4de 6dbef cc886 bc16a 808bc"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    15627,
+    "406f0 d2f55 38bd5 a6bb1 9c8a4 4bff6 e8ad4 d1fb3 4bfd3 cebc6 aa588 5009c 19681 4c9e4 bd0c7 43793 a1b79 42b96 666e5 210f2 ef483 b5e35 e2456 6ea62 d7c84 2db9d 1d944 95316 a1879 bd774 4f300 45fff"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    10903,
+    "ccc09 f972e dbb01 1ba32 aa3aa d289a 1cb06 cfa56 bcabf 21442 99655 5e7d4 41032 3dc5f 2f9df a94bb 6540b fb4ef 9e458 254c3 2ef66 69930"
+   ],
+   [
+    "place 4, 360x740 full weak",
+    16152,
+    "e2408 c4733 1686c b8367 f4a50 9074a c462a a167a 8128e 2d0e2 e5cfc 337a6 d64d0 5b88b 56b62 db5f6 4204d 2ccd9 12a79 358b7 49989 39f24 ff3aa 51387 152a2 e5031 365e4 aafd9 55fa2 80d3f 81b60 e2d97 9eab4"
+   ]
+  ]
+ },
+ "2": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Free flight",
+    "task": "Fly the passes or skim the ridgelines.",
+    "brief": "Fly around the mountains in any direction. Far out are an arch, a canyon and a flat mountaintop.",
+    "tip": "Fly less than 10 m from any surface and faster than 20 km/h to earn points. Closer and faster earns more.",
+    "routes": [2]
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Free flight",
+    "task": "Fly the passes or skim the ridgelines.",
+    "brief": "Fly around the mountains in any direction. Far out are an arch, a canyon and a flat mountaintop.",
+    "tip": "Fly less than 10 m from any surface and faster than 20 km/h to earn points. Closer and faster earns more.",
+    "routes": [2]
+   },
+   "tips": {},
+   "scores": {"kind":{"course":"free","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.free.2.80.1"}
+  },
+  "ground": [
+   ["z -1100 to -825",9578.755,15187.035,12834.456,8061.451,13777.759,14416.313],
+   ["z -825 to -550",11053.394,13920.966,13304.004,10465.563,14717.858,12579.076],
+   ["z -550 to -275",14172.564,15232.31,10077.557,12719.426,11960.796,12128.135],
+   ["z -275 to 0",13103.141,11294.694,19413.603,19814.241,13473.627,12298.069],
+   ["z 0 to 275",14857.927,12660.948,17880.121,15503.991,13164.869,15906.972],
+   ["z 275 to 550",14101.471,11189.391,11112.758,12164.143,16100.432,13388.356],
+   ["z 550 to 825",11141.612,13925.844,12624.084,11880.744,12927.227,9972.198],
+   ["z 825 to 1100",14107.505,11440.39,13742.4,7832.648,9996.709,11415.967]
+  ],
+  "solids": [
+   ["z -1100 to -880",{"Terrain impact":383},"13b6086a"],
+   ["z -880 to -660",{"Terrain impact":394},"f734b239"],
+   ["z -660 to -440",{"Terrain impact":394},"4273abe3"],
+   ["z -440 to -220",{"Terrain impact":377},"b7713e59"],
+   ["z -220 to 0",{"Terrain impact":387},"9a75f192"],
+   ["z 0 to 220",{"Terrain impact":392},"281900e7"],
+   ["z 220 to 440",{"Terrain impact":384},"5d69cd9c"],
+   ["z 440 to 660",{"Terrain impact":387},"9dc452bb"],
+   ["z 660 to 880",{"Terrain impact":389},"b6797f9c"],
+   ["z 880 to 1100",{"Terrain impact":384},"5173199b"]
+  ],
+  "flights": [
+   {
+    "name": "cruise",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 2880,
+    "sticks": "",
+    "rows": [
+     [1.8,"Terrain"],
+     [2,-4,3.556,-2.146,3.556,0,37.683,""],
+     [4,-4,3.22,20.698,2.885,0,43.781,""],
+     [6,-4,2.445,45.882,1.142,0,46.552,""],
+     [6.271,"contact 1 Terrain impact, hull 86"],
+     [8,-2.166,9.738,66.264,5.429,0,39.475,""],
+     [8.8,"no warning"],
+     [9.2,"Terrain"],
+     [10,-1.22,13.109,88.986,7.714,0,43.348,""],
+     [11.846,"contact 2 Terrain impact, hull 75"],
+     [12,-1.161,14.99,113.105,0.141,0,38.555,""],
+     [12,-1.161,14.99,113.105,0.141,0,38.555,""]
+    ],
+    "result": "still flying",
+    "score": 321,
+    "points": 321.053,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 5118,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,-2.25,27.474,12.212,27.286,0,72.481,""],
+     [4,-2.25,60.359,35.354,57.117,0,72.329,""],
+     [6,-2.25,93.692,57.774,89.537,0,72.297,""],
+     [8,-2.25,127.123,80.031,100.217,0,72.29,""],
+     [10,-2.25,160.576,102.252,109.683,0,72.288,""],
+     [12,-2.25,194.033,124.464,149.416,0,72.288,""],
+     [14,-2.25,227.492,146.675,196.815,0,72.288,""],
+     [16,-2.25,260.951,168.885,250.869,0,72.288,""],
+     [18,-2.25,294.41,191.096,287.653,0,72.288,""],
+     [18.4,"Flight area ends · Descend"],
+     [20,-2.25,327.869,213.306,326.487,0,72.288,""],
+     [21.325,-2.25,350.036,228.02,348.642,0,72.288,""]
+    ],
+    "result": "Outside flight area",
+    "score": 28,
+    "points": 28.021,
+    "tip": "Stay lower and turn back when the warning shows.",
+    "wreck": null
+   },
+   {
+    "name": "wander 2",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "pad",
+    "steps": 2005,
+    "sticks": "0093o2dwnu1cb1ksdwn81cevbmdwmi1cffa2dwm81cezb6dwm41cegcmdwmd1cdaeodwmz1cd8f5dwnr1cd9f6dwoj1cdbf2dwpb1cdbf0dwq11cddexdwqp1cddevdwrb1cddesdwrs1cbfhhdwqh1coifodwpg1cm8cldwnx1ch6b8dwl81cdg9zdwk51cau9wdwjt1cadasdwjs1cb2bxdwjt1cbxcrdwju1ccjd4dwjv1ccvd9dwjx1cd1dddwjy1cd7dgdwjz1cdbdhdwk01c6dm3dwjv1cd6epdwjl1c3ugrdwm41c8hbcdwkr1ci398dwjv1cip92dwjp1cegltdwl31cffgydwkn1cfecedwkm1cf1crdwko1cexcvdwkl1cgd9hdwk21catandwjz1cbgb9dwjv",
+    "rows": [
+     [0.017,"on the ground false"],
+     [0.7,"Terrain"],
+     [2,-8.944,4.84,16.051,4.25,0,75.77,""],
+     [2.621,"contact 1 Terrain impact, hull 60"],
+     [4,-6.977,15.279,52.28,11.193,0,59.795,""],
+     [5.571,"contact 2 Terrain impact, hull 42"],
+     [6,19.239,19.26,70.594,0.164,0,49.036,""],
+     [6.775,"contact 3 Terrain impact, hull 12"],
+     [7.433,"contact 4 Terrain impact"],
+     [8,27.617,27.671,84.178,0.142,0,36.483,""],
+     [8.088,"contact 5 Terrain impact"],
+     [8.354,"contact 6 Terrain impact, hull 0"],
+     [8.354,29.13,28.23,87.905,0.14,0,45.266,""]
+    ],
+    "result": "Terrain impact",
+    "score": 280,
+    "points": 280.644,
+    "tip": "Climb above the ridge or follow the valley floor.",
+    "wreck": [29.803,28.673,88.168]
+   },
+   {
+    "name": "wander 1",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1cemc7dwkh1cekcddwkd1cehcldwka1ceectdwk81cedcydwk61cedd2dwk41cecd5dwk31cecd8dwk21cebdadwk21cojg7dwmt1cm5g9dwly1cb2cxdwkz1c8sbxdwkr1c9xckdwkr1cbcdedwkp1cc3eidwko1ccfehdwkm1ccqefdwkl1cd0eddwkl1cd6eedwkk1cd9eddwkk1cddecdwkj1cdedgdwkj1cdfebdwkj1c3c9gdwnj1c3ijudwm91c7hhndwk91cjtamdwj51cl09rdwjb1cjib0dwjq1ch9cjdwjr1cfsd5dwjo1cf7d6dwjm1ceyd6dwjl1ceqd8dwjk1cekdcdwjj1cegdcdwji1cefdedwji1ceddfdwji1coheidwkc1clgepdwjd1cigmldwjc1c91gkdwis1casgjdwiz1cbpg0dwj11cc7fndwj21ccjfddwj31ccuf6dwj31ccad8dwj01cdheqdwj01celetdwiy1cefeodwix1cecejdwix1cf9emdwiz1c7elldwit1cc2f8dwiq1cg69odwio1cfna8dwio1cexbidwio1ceqc9dwio1cenckdwin1cejcrdwin1cfkehdwip1cebd6dwip1cd6d2dwiq1cdcd8dwir1cdfdcdwir1ceqkvdwj81ca6h3dwj4",
+    "rows": [
+     [1.2,"Terrain"],
+     [2,-12.415,6.278,1.741,6.278,0,65.001,""],
+     [4,-17.663,8.333,37.427,4.861,0,68.738,""],
+     [6,5.509,7.278,72.301,0.344,0,78.456,""],
+     [6.029,"contact 1 Terrain impact, hull 85"],
+     [8,-3.587,16.747,100.524,10.529,0,61.759,""],
+     [9.358,"contact 2 Terrain impact, hull 66"],
+     [10,-20.002,20.937,124.389,0.14,0,29.272,""],
+     [10.017,"contact 3 Terrain impact"],
+     [10.733,"contact 4 Terrain impact"],
+     [11.396,"contact 5 Terrain impact"],
+     [12,-21.489,31.002,135.505,0.14,0,27.554,""],
+     [12.054,"contact 6 Terrain impact"],
+     [12.717,"contact 7 Terrain impact"],
+     [13.379,"contact 8 Terrain impact"],
+     [14,-29.526,39.118,146.739,0.142,0,30.835,""],
+     [14.038,"contact 9 Terrain impact"],
+     [14.433,"contact 10 Terrain impact, hull 60"],
+     [15,-32.713,43.554,150.976,0.142,0,22.22,""]
+    ],
+    "result": "still flying",
+    "score": 492,
+    "points": 492.763,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "wander 21",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3600,
+    "sticks": "00ng98dwky1civbodwkh1caeeudwjz1ca0eydwjq1cb8epdwjk1cc7ekdwjf1ccleidwjb1ccrehdwj81cczegdwj61cd4eedwj41cd9ecdwj31cdbecdwj21cdeecdwj22odgebdwj11c4nmpdwmk1c7wk6dwlz1cgpbvdwl81chua6dwl21cgub3dwl21cfsc5dwkz1cf9ckdwkw1cf0codwku1cescudwks1cemd0dwkq1cejd3dwkp1cegd7dwko1ceed9dwkn1ceddbdwkm1cecdcdwkm1cnc55dwpw1cmu5zdwop1chfandwnd1cacg4dwme1ca6gedwls1cb3g6dwlj1cbvg2dwlg1ccffxdwlf1cctfodwlf1cd4ffdwlf1cdaf8dwlg1cdff1dwlg1cdgevdwlh1cdheqdwlh1cdhendwlh1c5ebbdwpt1c3sajdwp81c3da6dwny1c6mbndwmh1chaf9dwlb1cj8g1dwkh1cj5g3dwjs1cijfwdwjg1chkfjdwj71cglf8dwj01cfuf1dwiu1cfdewdwip1cf2esdwim1cetepdwik1cemeldwij1cnamwdwmw1clqlndwm11cfdfkdwl01cama7dwke1cava7dwjx1cbgaudwjl1cbubddwjc1cc7bqdwj61ccic2dwj21ccrcbdwiy1cczckdwiv1cd5crdwit1cd8cxdwis1cdad2dwir1cddd6dwiq",
+    "rows": [
+     [0.4,"Terrain"],
+     [2,10.186,6.702,-6.63,5.61,0,44.212,""],
+     [4,26.522,12.174,10.936,5.945,0,58.136,""],
+     [4.1,"no warning"],
+     [4.7,"Terrain"],
+     [6,25.206,17.014,49.365,8.956,0,74.911,""],
+     [8,51.458,25.716,63.352,8.194,0,73.458,""],
+     [8.8,"no warning"],
+     [10,84.605,37.479,55.701,20.744,0,12.341,""],
+     [12,66.236,33.679,57.727,12.843,0,46.019,""],
+     [12.9,"Terrain"],
+     [14,64.765,35.201,67.062,6.426,0,33.917,""],
+     [15,71.961,36.251,74.08,3.405,0,37.901,""]
+    ],
+    "result": "still flying",
+    "score": 374,
+    "points": 374.636,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight cruise at 0.5 s, 360x740 balanced clean",
+    10731,
+    "194e1 a7660 54f9d a43fd 0cbf0 0ca32 cc82c 02424 93ef4 afdce f1cca 3262f 7c530 e9eee 31655 b6d23 3bfd3 c1ac8 29aad 08b7a e6810 84b42"
+   ],
+   [
+    "flight cruise at 3.0 s, 740x360 full weak",
+    16630,
+    "4f3a8 b8011 6946d 8153e 72fef 29688 c85c5 29380 6518b c07eb f9290 e2bbe 830ea 5add8 240bd 01fd9 c8705 b3da4 c5d54 2690a 4a5a3 db8b1 f9275 71ded 40599 f8549 1a1bc 92491 b2a33 1c645 ff109 9f5e8 46e55 3a639"
+   ],
+   [
+    "flight cruise at 6.0 s, 1280x800 eco stable",
+    7136,
+    "841ef 161dd d246b 71953 cd2e5 6ea64 ce156 cb997 03154 b9288 ecc1f aad3c 37398 e607d fdbdd"
+   ],
+   [
+    "flight cruise at 9.0 s, 360x740 full clean",
+    9692,
+    "194e1 2280a d0037 28e37 bf9d1 efff9 10394 8b1c1 94a34 befb0 9229a be67b 42b2f 95cc7 80530 53eaa daf9c e1f33 6c5f0 a5dc5"
+   ],
+   [
+    "flight cruise at 12.0 s, 740x360 balanced clean",
+    8132,
+    "4f3a8 ac0cc ae56a 36d58 52cb1 e43c6 7710b cdee6 3c864 bede9 942e9 5e3af 01f43 971d1 d12dd 98a27 0d764"
+   ],
+   ["impact of flight wander 2, 1280x800 full weak",6151,"e26f8 7a6cf 07859 fee2c 225d5 1c82f 848d7 ab85b 589a4 d8e19 06737 c45c9 3dbdc"],
+   [
+    "place 1, 360x740 eco stable",
+    8669,
+    "036b3 733c7 5df58 569b4 e648e 87896 4f266 b15ad 3011d 0deb0 097ae ea92f 5750d 95426 0d1ea 1b415 e5a7f 0f0ad"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    15346,
+    "68233 66ce1 12d91 c088f 51aa3 b7ca7 70066 883ba 053b9 56cff 73244 5f2e6 0a3fe 3d011 ba65d 8126e 3f564 27b5e a378d 23ebd 30cca 1e94e 845e3 df81c 9d8bc 69e8b 5ad66 9e574 e7f8f 7a812 7e8c6"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    10138,
+    "5813b 087c1 70282 e156b 56af5 e060c ab157 1ab86 51445 6f7cd 3509a 463a9 1f66a 9874b ad9b2 ec410 d43a5 31f9a 4f79a e0232 e81a1"
+   ],
+   [
+    "place 4, 360x740 full weak",
+    15149,
+    "756ea a5298 cd197 90d19 27e00 b347a 26cd8 943e5 ead74 263f6 45297 2608e cd285 c2aac 8f7f7 ba9e8 8d644 0184d 948ba 66678 ef7fe 81dc9 54fea f25bd c6d23 ac434 a1da0 5a13f ba4a0 e8048 9c81d"
+   ]
+  ]
+ },
+ "3": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Free flight",
+    "task": "Fly the passes or skim the ridgelines.",
+    "brief": "Fly around the mountains in any direction. Far out are an arch, a canyon and a flat mountaintop.",
+    "tip": "Fly less than 10 m from any surface and faster than 20 km/h to earn points. Closer and faster earns more.",
+    "routes": [2]
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Free flight",
+    "task": "Fly the passes or skim the ridgelines.",
+    "brief": "Fly around the mountains in any direction. Far out are an arch, a canyon and a flat mountaintop.",
+    "tip": "Fly less than 10 m from any surface and faster than 20 km/h to earn points. Closer and faster earns more.",
+    "routes": [2]
+   },
+   "tips": {},
+   "scores": {"kind":{"course":"free","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.free.3.80.1"}
+  },
+  "ground": [
+   ["z -1100 to -825",9578.755,15187.035,12834.456,8061.451,13777.759,14416.313],
+   ["z -825 to -550",11053.394,13920.966,13304.004,10465.563,14717.858,12579.076],
+   ["z -550 to -275",14172.564,15232.31,10077.557,12719.426,11960.796,12128.135],
+   ["z -275 to 0",13103.141,11294.694,19413.603,19814.241,13473.627,12298.069],
+   ["z 0 to 275",14857.927,12660.948,17880.121,15503.991,13164.869,15906.972],
+   ["z 275 to 550",14101.471,11189.391,11112.758,12164.143,16100.432,13388.356],
+   ["z 550 to 825",11141.612,13925.844,12624.084,11880.744,12927.227,9972.198],
+   ["z 825 to 1100",14107.505,11440.39,13742.4,7832.648,9996.709,11415.967]
+  ],
+  "solids": [
+   ["z -1100 to -880",{"Terrain impact":383},"13b6086a"],
+   ["z -880 to -660",{"Terrain impact":394},"f734b239"],
+   ["z -660 to -440",{"Terrain impact":394},"4273abe3"],
+   ["z -440 to -220",{"Terrain impact":377},"b7713e59"],
+   ["z -220 to 0",{"Terrain impact":387},"9a75f192"],
+   ["z 0 to 220",{"Terrain impact":392},"281900e7"],
+   ["z 220 to 440",{"Terrain impact":384},"5d69cd9c"],
+   ["z 440 to 660",{"Terrain impact":387},"9dc452bb"],
+   ["z 660 to 880",{"Terrain impact":389},"b6797f9c"],
+   ["z 880 to 1100",{"Terrain impact":384},"5173199b"]
+  ],
+  "flights": [
+   {
+    "name": "cruise",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 2880,
+    "sticks": "",
+    "rows": [
+     [1.1,"Terrain"],
+     [2,-2.25,2.003,6.604,2.003,0,37.683,""],
+     [3.908,"contact 1 Terrain impact, hull 89"],
+     [4,-2.125,2.232,29.106,0.23,0,37.108,""],
+     [6,-0.367,9.577,48.468,6.481,0,39.445,""],
+     [8,0.372,12.222,71.436,0.719,0,43.672,""],
+     [8.054,"contact 2 Terrain impact, hull 60"],
+     [9.142,"contact 3 Terrain impact"],
+     [9.817,"contact 4 Terrain impact"],
+     [10,-5.159,21.39,78.498,0.142,0,22.88,""],
+     [10.492,"contact 5 Terrain impact"],
+     [11.604,"contact 6 Terrain impact"],
+     [12,-10.296,30.119,86.533,0.14,0,24.838,""],
+     [12,-10.296,30.119,86.533,0.14,0,24.838,""]
+    ],
+    "result": "still flying",
+    "score": 218,
+    "points": 218.032,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3667,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,-4,34.463,6.819,34.463,0,99.822,""],
+     [4,-4,81.298,39.061,80.199,0,103.102,""],
+     [6,-4,128.849,70.999,123.369,0,103.085,""],
+     [8,-4,176.492,102.758,169.078,0,103.05,""],
+     [10,-4,224.165,134.45,193.006,0,103.037,""],
+     [12,-4,271.848,166.119,195.864,0,103.032,""],
+     [12.3,"Flight area ends · Descend"],
+     [14,-4,319.534,197.779,230.576,0,103.03,""],
+     [15.279,-4,350.034,218.027,270.255,0,103.03,""]
+    ],
+    "result": "Outside flight area",
+    "score": 18,
+    "points": 18.164,
+    "tip": "Stay lower and turn back when the warning shows.",
+    "wreck": null
+   },
+   {
+    "name": "wander 10",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 3235,
+    "sticks": "00mjlzdwkb1cibhxdwjx1camaudwji1ca9agdwja1cbhbgdwj41ccdc5dwiy1ccpcfdwiu1ccwcldwis1cd3csdwiq1cd7cydwio1cd9d2dwin1cdcd6dwim1cded8dwim1cdfdbdwil1cdgdcdwil1c39gzdwmn1c55gmdwly1cewdfdwl11citcadwkh1ci4codwk81cgtd8dwk11cfydhdwjv1cfidgdwjq1cf6dfdwjn1cexdfdwjk1ceqdfdwji1cekdfdwjh1cegdfdwjg1cefdgdwjf1ceedgdwje1cnmmedwm51clxl9dwlk1ccedadwkk1c989jdwk91c9xa5dwka1cb6bhdwk91cc0c9dwk51ccgcjdwk21ccrcpdwk01c9lo0dwku1cc7ifdwkb1cenbqdwjy1cft7xdwjw1cfp86dwk91cf79rdwkb1cnq6ndwmr1cjv9wdwlr1cakezdwkw1c9xf4dwkq1cb5etdwkq1cc3etdwkp1cciesdwkp1clekgdwks1cikl7dwl91caqg5dwkp1c9bakdwkk1c989ldwkt1cacaedwl21cl6icdwla1cf7dgdwkv1c6bk3dwm11c44kudwmr1c3tk9dwlq1c7rfqdwk41cn9kzdwiu1ckkbkdwia1cen6pdwi51ccc6vdwii",
+    "rows": [
+     [0.4,"Terrain"],
+     [2,5.895,4.175,-10.589,3.315,0,36.712,""],
+     [4,13.356,6.084,5.635,5.722,0,42.882,""],
+     [6,-8.377,7.398,25.756,6.697,0,57.293,""],
+     [7.725,"contact 1 Terrain impact, hull 66"],
+     [8,-11.349,8.134,55.779,0.478,0,58.829,""],
+     [10,2.879,10.721,88.661,3.172,0,72.99,""],
+     [10.292,"contact 2 Terrain impact, hull 49"],
+     [11.404,"contact 3 Terrain impact, hull 35"],
+     [12,24.201,25.131,109.708,4.619,0,60.849,""],
+     [12.746,"contact 4 Terrain impact, hull 5"],
+     [13.479,"contact 5 Terrain impact, hull 0"],
+     [13.479,30.816,31.932,124.959,0.14,0,35.272,""]
+    ],
+    "result": "Terrain impact",
+    "score": 429,
+    "points": 429.882,
+    "tip": "Climb above the ridge or follow the valley floor.",
+    "wreck": [29.874,32.694,125.846]
+   },
+   {
+    "name": "wander 1",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1celcadwki1cedctdwkj1cdedcdwkn1cdbegdwkr1cdcejdwkx1cdceldwl21cdceldwl71cddeldwlc1c7klndwkv1co6kpdwn21clyktdwmf1cd0c4dwl51cbj92dwkw1ccs99dwlc1cd0agdwlu1ccubydwm81ccvcydwmm1cd1dhdwn01cd6eidwne1cd9emdwnq1cdaemdwo21cdbendwod1cdcendwon1c6xkedwm61c3r6fdwnp1c5b92dwm71cegeedwl51cicatdwkd1chwg6dwk51ch3fkdwk11cgfezdwjy1chei9dwkb1cgcecdwk51cffc8dwk51ceycadwk41cf8budwk11cf8d7dwk21cbjhrdwk91cbpf4dwk51cnwjbdwke1cl0bqdwjl1ceh8ndwiz1cbs8rdwiu1c8zjodwj11cbbg8dwiy1ccwcpdwix1cd6f0dwj21cehd8dwj21cfbaydwiz1cg68tdwiv1cft96dwiw1cddiudwio1ceifxdwim1cemewdwik1c5q54dwid1cbu7vdwil1ci8d8dwif1chgf8dwif1cfregdwif1cewd8dwig1ceodcdwig1cemdedwih1cejdhdwih1cefdgdwih1ceedgdwii1cecdhdwii1cebdgdwii1cecdhdwii",
+    "rows": [
+     [0.7,"Terrain"],
+     [2,-10.628,4.707,10.391,3.942,0,63.998,""],
+     [2.688,"contact 1 Terrain impact, hull 81"],
+     [3.354,"contact 2 Terrain impact"],
+     [4,-12.136,14.973,41.288,7.292,0,64.363,""],
+     [5.783,"contact 3 Terrain impact, hull 42"],
+     [6,12.782,17.734,70.518,0.175,0,64.644,""],
+     [6.696,"contact 4 Terrain impact"],
+     [7.242,"contact 5 Terrain impact, hull 37"],
+     [7.904,"contact 6 Terrain impact"],
+     [8,8.779,31.648,83.677,0.191,0,41.164,""],
+     [8.567,"contact 7 Terrain impact"],
+     [9.621,"contact 8 Terrain impact, hull 32"],
+     [10,-5.498,41.797,94.534,0.141,0,30.831,""],
+     [10.275,"contact 9 Terrain impact"],
+     [11.279,"contact 10 Terrain impact"],
+     [12,-8.825,48.987,110.265,3.745,0,37.831,""],
+     [13.6,"no warning"],
+     [14,-12.43,48.368,133.703,17.184,0,44.415,""],
+     [15,-14.926,47.264,145.74,18.985,0,44.432,""]
+    ],
+    "result": "still flying",
+    "score": 259,
+    "points": 259.848,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight cruise at 0.5 s, 360x740 balanced clean",
+    10574,
+    "194e1 a7660 d693c a43fd 01871 0ca32 66842 a6566 4a370 849f2 59839 fa1fe a717c 15ab2 69788 b71e3 22b49 ab2d3 cd8cd 83aaa 9ae6e 34ab5"
+   ],
+   [
+    "flight cruise at 3.0 s, 740x360 full weak",
+    16063,
+    "4f3a8 a5274 75ba3 7b5bd 6d66f f5692 ae94b fab88 6903a 72374 00d31 f8468 e74cd 07872 38ad4 b12a1 0307b 70ca8 2310a 8b9e8 8fb39 41f15 cfbd8 10c7d 46c2e 8c236 d89e1 82e80 208a0 8c94c fe020 734ae c0e9e"
+   ],
+   ["flight cruise at 6.0 s, 1280x800 eco stable",6994,"909ef 39ba5 5bbca dcf90 2bd9d 4b960 f18a3 c19b7 35fd6 7b520 9f8aa 67621 78916 e3452"],
+   [
+    "flight cruise at 9.0 s, 360x740 full clean",
+    8438,
+    "194e1 a72ad f4e5f 6a3ec 80b00 cff70 49259 e2f16 66282 1cfdc e7ed2 1f4b9 0e78e 6f33f 1c58f 85145 72add"
+   ],
+   [
+    "flight cruise at 12.0 s, 740x360 balanced clean",
+    9757,
+    "4f3a8 be8f5 a7d70 bd259 3ac61 e0bf6 0d8ea 624d6 b9c20 59078 2d39d 9dad8 308dd c26a2 3cc8b d946f 4726a 5f6fc c3bf7 5b871"
+   ],
+   ["impact of flight wander 10, 1280x800 full weak",2721,"e328e da823 12d51 3f017 79823 16589"],
+   ["place 1, 360x740 eco stable",7648,"753ac ae952 07470 42c6a a6e17 85c13 d8d51 6af54 4f7f3 84960 62910 952c8 bb6f0 a41b8 d78fe bc8b6"],
+   [
+    "place 2, 740x360 full clean",
+    14908,
+    "8318e f4060 9a33b e50bc 229be d9d09 0422a 5eab6 c80e4 5d9f4 3edb6 13a95 5a135 36c86 93e5b e9733 5793e b6169 eb59f dd14e 57e57 3ff60 a513d b75a3 e68d7 95940 c2ecb 8e7a0 98b83 4ab52"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    11348,
+    "d9a5c 2c7c1 40320 cd6ba 54486 5a987 f1a69 de3eb 36665 ba313 e773f 35513 a298f e95ae 4b188 a70cc 7d32e 352bf dea8f 45e37 c0c00 b36ca 9132f"
+   ],
+   [
+    "place 4, 360x740 full weak",
+    13629,
+    "e2408 c4733 0808e 33ca8 d824b 6326a 828fc d7b85 6957b 31cb6 abfcb b9264 3490d 5c56b f7dde 1e455 426d0 2a964 02a96 2ad94 1fdf5 7a1b1 0c795 e559d 90fe7 83cf1 ee2c6 ec453"
+   ]
+  ]
+ }
+}

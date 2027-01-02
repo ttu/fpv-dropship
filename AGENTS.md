@@ -10,19 +10,22 @@ The flight model comes first. Never change how the drone flies as a side effect 
 npm ci                                   # development tools (the game needs none)
 npm start                                # local server on http://127.0.0.1:8080
 PORT=8081 npm start                      # the same on another port
-npm test                                 # all tests, about 5 seconds
+npm test                                 # all tests, about 8 seconds
 node --test tests/landing.test.mjs       # one test file
 node --test --test-name-pattern="<text>" # tests by title
 npm run e2e                              # browser tests on a phone and a desktop size
 npm run e2e -- --grep "<text>"           # browser tests by title
 npm run format                           # format the code with Prettier
-npm run lint                             # find mistakes with ESLint
+npm run lint                             # find mistakes, code over the limits and wrong imports
 npm run offline                          # write the published files to build/
+npm run validate                         # format check, lint, npm test and the build
+npm run record                           # make the recordings again (see "Recordings")
 ```
 
 - Open one flight with a link: `/?mission=<key>&level=<1-3>`. The keys are in `dist/missions.mjs`.
 - After the last edit in `dist/` or `scripts/`, run `npm run format`.
-- CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It checks the format, runs ESLint, `npm test` and the browser tests, runs the build, and scans the history for secrets.
+- Before you push, run `npm run validate`.
+- CI (`.github/workflows/test.yml`) runs on every PR and on `main`. It runs the same checks as `npm run validate` and the browser tests, and scans the history for secrets.
 - Cloudflare Workers Builds runs `scripts/version.mjs` before each deploy and serves `build/` (`wrangler.jsonc`). Each PR gets a preview at `https://<id>-fpv-dropship.tomi-tuhkanen.workers.dev`.
 - Every file in `dist/` is public. Do not put notes or test files there.
 
@@ -34,13 +37,58 @@ npm run offline                          # write the published files to build/
 - `flight.mjs` `advance()` moves the simulation by one fixed step of 1/240 s. The frame rate must never change the result.
 - Rendering and collision use the same geometry. If you change one, check the other.
 - Courses use layout units. Position, speed and force use metres and seconds. Convert only with the functions in `scale.mjs`.
-- `npm test` does not run `app.mjs` or most of the drawing code. `npm run e2e` opens every mission and fails on an error, but it does not see a wrong picture. Look at a visible change yourself.
+- `npm test` does not run `app.mjs`. It compares the canvas drawing with the recordings, but it does not show the picture. `npm run e2e` opens every mission and fails on an error, but it does not see a wrong picture. Look at a visible change yourself.
+
+### Target folders
+
+The issues #83 to #87 move the code into these folders. Put new code there when its level has a folder.
+
+| Folder | Content |
+| --- | --- |
+| `dist/missions/<key>/` | Everything that belongs to one level. The mission key is the name of the folder. |
+| `dist/missions/index.mjs` | The list of levels. |
+| `dist/shared/` | Code that several levels use. |
+| `dist/app/` | The page, the input, the settings, the scores and the main loop. |
+
+ESLint enforces these import rules:
+
+- A level does not import another level, the list of levels or `dist/app/`.
+- Shared code does not import a level, the list of levels or `dist/app/`.
+
+## Limits
+
+ESLint enforces these limits in `dist/` and `scripts/`:
+
+- A function has at most 50 lines, a complexity of 10, 4 parameters and 3 levels of nesting.
+- A file has at most 300 lines.
+- A ternary is not inside another ternary.
+
+`eslint-suppressions.json` lists the older code that breaks the limits, as a number for each file and rule. The list can only get shorter:
+
+- Do not add an exception. `npm test` compares the total for each rule with `main`.
+- If you remove a problem, `npm run lint` fails until the list is correct. Run `npm run lint -- --prune-suppressions`.
+- If you move a file with exceptions, run `npm run lint -- --suppress-all`, then `npm run lint -- --prune-suppressions`. Read the diff of the list.
+
+## Recordings
+
+`tests/recordings/<key>.json` describes how each level flies and looks. `npm test` compares the game with it.
+
+- The flight test replays recorded stick inputs on each level. It compares the positions, instruments, warnings, hits, results and tips. It also compares the texts, the ground and the things to hit.
+- The drawing test compares the canvas calls for views of each level, with the compass and the gyro.
+- A failure names the level, the flight or view, the moment and the first difference.
+
+Rules:
+
+- **A refactoring PR never changes a recording.** If a recording test fails there, the code is wrong. You can change the imports in `tests/recordings/*.mjs`.
+- After a change that the player must see or feel, run `npm run record -- <key>` for the changed levels. Say in the PR why the recording changed.
+- The recordings do not contain the page (`app.mjs`), the sound or the text on the instruments.
+- On Fly Under the Radar, the last digit of `Math.cos` decides the height of a few points of the ground. If only `valley` fails after an update of Node.js, this can be the reason.
 
 ## Traps
 
 - `scripts/version.mjs` makes `offline.json`, the import map and version stamps in `index.html`, and the revision in `sw.js`. Git does not contain these parts. Do not add them to `dist/`.
 - `npm start` makes the same parts for each request. It does not read `build/`.
-- `scripts/portable.mjs` joins the modules with regular expressions. Write each import as `import { a, b } from './file.mjs';`. Export only `const` and `function` declarations. Do not make circular imports.
+- `scripts/portable.mjs` joins the modules with regular expressions. Write each import as `import { a, b } from './file.mjs';`. The path can also start with `../` and contain folders. Export only `const` and `function` declarations. Do not make circular imports.
 - Prettier does not format `dist/index.html`, because the build scripts match its exact markup.
 - A new module in `dist/` needs an import from another module. Restart the local server after you add a file.
 
@@ -79,7 +127,7 @@ npm run offline                          # write the published files to build/
 - Stay in scope. Report unrelated problems, but do not fix them in the same change.
 - Ask before you add a dependency, delete data or change saved data.
 - Never put a key or a password in the repo, an issue or a PR. The repo is public.
-- Never use `--no-verify`, `git reset --hard`, `git clean -fd` or `git push --force`. You may use `--force-with-lease` on your own `agent/` branch.
+- Never use `--no-verify`, `git reset --hard`, `git clean -fd` or `git push --force`. A hook (`.claude/hooks/guard-git.mjs`) stops them. You may use `--force-with-lease` on your own `agent/` branch.
 - Commit messages: a lowercase type, an optional scope and a plain sentence for the player, e.g. `fix(landing): show the correct tip after a hard landing`.
 - A task is done when the tests pass and you looked at each visible change. In your report, say what you did not check.
 

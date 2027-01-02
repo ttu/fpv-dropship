@@ -1,0 +1,712 @@
+{
+ "1": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Harbor Free Flight",
+    "task": "Fly under the tall bridges, along the track and through the canyon.",
+    "brief": "Explore an open harbor at night. Fly under the tall bridges, along the raised train track and through the canyon in the west.",
+    "height": 12
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Harbor Free Flight",
+    "task": "Fly under the tall bridges, along the track and through the canyon.",
+    "brief": "Explore an open harbor at night. Fly under the tall bridges, along the raised train track and through the canyon in the west.",
+    "height": 12
+   },
+   "tips": {
+    "Arch strike": "Aim for the middle of the arch or climb over it.",
+    "Bridge strike": "Aim below the lit edge or climb over the span.",
+    "Building strike": "Bank earlier or take a wider road.",
+    "Cable strike": "Fly under the deck or over the cables.",
+    "Cargo strike": "Climb over the containers.",
+    "Colony collision": "Add throttle to level off above the water.",
+    "Crane strike": "Fly under the arm of the crane or stay over the water.",
+    "Escort strike": "Add throttle to level off above the water.",
+    "Excessive tilt": "Add throttle to level off above the water.",
+    "Fallen pillar strike": "Add throttle to level off above the water.",
+    "Gate strike": "Add throttle to level off above the water.",
+    "Glass wall strike": "Add throttle to level off above the water.",
+    "Ground impact": "Add throttle to level off above the water.",
+    "Hard landing": "Add throttle to level off above the water.",
+    "Hull destroyed": "Add throttle to level off above the water.",
+    "Hull strike": "Add throttle to level off above the water.",
+    "Leader escaped": "Add throttle to level off above the water.",
+    "Leader strike": "Add throttle to level off above the water.",
+    "Missed approach": "Add throttle to level off above the water.",
+    "Missed exit": "Add throttle to level off above the water.",
+    "Off pad": "Add throttle to level off above the water.",
+    "Outpost collision": "Add throttle to level off above the water.",
+    "Outside Pad 07": "Add throttle to level off above the water.",
+    "Outside flight area": "Stay lower and closer to the harbor.",
+    "Pillar strike": "Line up between the supports.",
+    "Pipe strike": "Add throttle to level off above the water.",
+    "Radio tower strike": "Add throttle to level off above the water.",
+    "Railway strike": "Add throttle to level off above the water.",
+    "Ram too slow": "Add throttle to level off above the water.",
+    "Roof strike": "Add throttle to level off above the water.",
+    "Ship strike": "Climb over the ship or fly around it.",
+    "Split rock strike": "Add throttle to level off above the water.",
+    "Terrain impact": "Climb above the rim or stay in the middle of the canyon.",
+    "Time expired": "Add throttle to level off above the water.",
+    "Too much drift": "Add throttle to level off above the water.",
+    "Tower strike": "Add throttle to level off above the water.",
+    "Train strike": "Climb over the train or fly beside the track.",
+    "Tree strike": "Add throttle to level off above the water.",
+    "Tunnel strike": "Add throttle to level off above the water.",
+    "Wreck strike": "Add throttle to level off above the water."
+   },
+   "scores": {"kind":{"course":"harbor","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.harbor.1.80.1"}
+  },
+  "ground": [
+   ["z -550 to -412",0,0,0,0,0,0],
+   ["z -412 to -275",5361.56,1834.112,0,0,0,0],
+   ["z -275 to -137",21189.143,10045.25,0,0,0,0],
+   ["z -137 to 0",17565.902,8562.866,0,0,0,0],
+   ["z 0 to 138",26380.994,8716.06,0,0,0,0],
+   ["z 138 to 275",21246.984,7754.038,0,0,0,0],
+   ["z 275 to 413",3521.402,1716.427,0,0,0,0],
+   ["z 413 to 550",0,0,0,0,0,0]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Building strike":213},"0e9c10e4"],
+   ["z -440 to -330",{"Building strike":250,"Terrain impact":6},"79c33a36"],
+   ["z -330 to -220",{"Terrain impact":42,"Building strike":112},"1a67f9ed"],
+   ["z -220 to -110",{"Terrain impact":39,"Building strike":43,"Pillar strike":12,"Bridge strike":30},"27099998"],
+   [
+    "z -110 to 0",
+    {"Terrain impact":41,"Pillar strike":4,"Bridge strike":30,"Building strike":46,"Ship strike":14,"Cargo strike":7},
+    "67bd1b68"
+   ],
+   ["z 0 to 110",{"Terrain impact":41,"Ship strike":12,"Cargo strike":3,"Building strike":61},"6006ccfb"],
+   ["z 110 to 220",{"Terrain impact":40,"Building strike":26,"Pillar strike":16},"0bc1d287"],
+   ["z 220 to 330",{"Terrain impact":41,"Building strike":30},"8956baa3"],
+   ["z 330 to 440",{"Terrain impact":6,"Building strike":204},"aa7a6984"],
+   ["z 440 to 550",{"Building strike":118},"b5458729"]
+  ],
+  "flights": [
+   {
+    "name": "cruise",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 2880,
+    "sticks": "",
+    "rows": [
+     [2,0,7.179,-223.889,7.179,0,38.092,""],
+     [4,0,7.744,-200.801,7.744,0,44.232,""],
+     [6,0,8.034,-175.368,8.034,0,46.957,""],
+     [8,0,8.064,-148.905,8.064,0,48.143,""],
+     [10,0,7.924,-121.996,7.924,0,48.661,""],
+     [12,0,7.691,-94.891,7.691,0,48.888,""],
+     [12,0,7.691,-94.891,7.691,0,48.888,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3582,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,42.919,-403.179,42.919,0,99.823,""],
+     [4,0,89.754,-370.937,89.754,0,103.102,""],
+     [6,0,137.306,-339,137.306,0,103.085,""],
+     [8,0,184.949,-307.241,184.949,0,103.05,""],
+     [10,0,232.622,-275.549,232.622,0,103.037,""],
+     [12,"Flight area ends · Descend"],
+     [12,0,280.304,-243.88,280.304,0,103.032,""],
+     [14,0,327.991,-212.22,327.991,0,103.03,""],
+     [14.925,0,350.046,-197.578,350.046,0,103.03,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the harbor.",
+    "wreck": null
+   },
+   {
+    "name": "wander 9",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 2498,
+    "sticks": "00n54qdwob1cly60dwnt1cg1bndwmp1ca9h6dwlx1cajh1dwlo1cbug9dwll1cddfndwlt1cf2f3dwma1cf7emdwmw1cf4dgdwni1caq7udwmm1ceeckdwmb1ceqf5dwm61cdfegdwm71cegf6dwm81c8m9ndwme1cd4fcdwlr1cfhghdwlk1cf5g5dwlo1cf0frdwlv1cf0ffdwm31cexf2dwmb1cbh6sdwm21ccqcfdwl91cedfldwl91cd9gvdwkw1cd9gvdwkt1cejghdwkv1cewg0dwl11cf0fidwl91c3v8qdwpt1c3m81dwoh1c6mapdwna1cfyg8dwm71ci3h7dwlg1chkgrdwl21cgrg2dwkv1cg4fjdwkq1cfnexdwkp1cf4dedwks1ceqd1dwky1cehcydwl61ceccxdwle1cdfczdwlm1cded1dwlt1cocc6dwnk1ckbbtdwmi1cbkfydwli1ca8gcdwlb1cavevdwlf1cbrcsdwlm1ccgcldwlv1ccucqdwm5",
+    "rows": [
+     [1.875,"contact 1 Building strike, hull 68"],
+     [2,22.988,9.229,-248.359,9.229,0,64.351,""],
+     [2.529,"contact 2 Building strike"],
+     [4,57.382,10.712,-258.399,10.712,0,67.483,""],
+     [4.363,"contact 3 Building strike, hull 18"],
+     [6,"Flight area ends · Turn back"],
+     [6,84.435,12.62,-273.296,12.62,0,64.389,""],
+     [6.9,"no warning"],
+     [8,72.922,16.843,-289.733,16.843,0,62.867,""],
+     [9.2,"Flight area ends · Turn back"],
+     [10,39.577,18.138,-302.972,18.138,0,66.92,""],
+     [10.408,35.329,18.195,-309.422,18.195,0,69.134,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the harbor.",
+    "wreck": null
+   },
+   {
+    "name": "wander 25",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 2340,
+    "sticks": "00n3lwdwli1cjeijdwl01cb1bgdwkg1ca4apdwk51cbabkdwjy1cccc8dwjr1ccrcidwjm1ccycmdwji1cd3csdwjf1cd7cydwjd1clnbpdwkx1cfed4dwkc1ccfdbdwkm1ccldedwko1cd4dedwkq1c3zh1dwlp1c3bhkdwlp1c60gedwle1cgxcrdwkr1ciyc0dwkl1chlcpdwkl1cfuendwkl1ceuf1dwkp1cegf0dwkw1cdgewdwl31cdcetdwlb1cdaerdwlh1cdaepdwlo1cdaendwlt1cdbeldwly1cmiksdwo11cfyh1dwnu1cfhhsdwn01cbzfidwn91cc1csdwn91ccocvdwna1cd1d8dwnb1cd6dddwnb1cd9dedwnb1cdbdedwnc1cdddfdwnc1cdfdfdwnc1cdgdgdwnc1cdfdgdwnc1cdccedwmw1c3y99dwjz1c8d91dwk11ci6a8dwjp1cidb5dwjo",
+    "rows": [
+     [1.896,"contact 1 Building strike, hull 69"],
+     [2,13.205,8.7,-230.098,8.7,0,33.646,""],
+     [2.558,"contact 2 Building strike"],
+     [3.213,"contact 3 Building strike"],
+     [4,9.645,11.071,-209.715,11.071,0,54.229,""],
+     [6,-17.703,10.337,-186.238,10.337,0,69.37,""],
+     [6.217,"contact 4 Building strike, hull 18"],
+     [6.875,"contact 5 Building strike"],
+     [7.533,"contact 6 Building strike"],
+     [8,-37.098,15.474,-183.516,15.474,0,26.392,""],
+     [8.192,"contact 7 Building strike"],
+     [9.75,"contact 8 Building strike, hull 0"],
+     [9.75,-50.492,18.244,-175.026,18.244,0,55.707,""]
+    ],
+    "result": "Building strike",
+    "score": null,
+    "points": 0,
+    "tip": "Bank earlier or take a wider road.",
+    "wreck": [-46.912,12.486,-177.805]
+   },
+   {
+    "name": "wander 1",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1celcadwki1cedctdwkj1cdedcdwkn1cdbegdwkr1cdcejdwkx1cdceldwl21cdceldwl71cddeldwlc1cdeekdwlg1coghkdwnl1cl2h3dwmo1cbqbvdwll1c9xb4dwlf1cajcodwlm1cbmf4dwlx1ccgfedwmb1ccxf8dwmr1cd7f4dwn61cdef1dwnk1cdgeydwnx1ceceudwo81cedeqdwoj1cedeqdwos1cedendwp11c39b1dwph1c5lc0dwn81ca5a3dwle1cfva4dwkn1chbbfdwk91ch7cndwk21cgndedwjz1cg1ekdwjz1cfkepdwjz1cf6epdwk11ceweodwk21cepemdwk41cekekdwk51cegeidwk71cefeidwk81co07cdwkt1ckh9xdwjm1cakc2dwj31c98dcdwiv1ca8exdwis1cb8f6dwip1cbtf3dwio1cc6eydwin1cchesdwin1ccsepdwim1cd1eldwim1cd5ejdwim1cd9egdwim1cdbegdwim1cddeedwin1c56gfdwiq1cbgepdwik1ci1cldwii1chbcrdwij1cfxd8dwij1cf7dedwij1cf0dedwij1ceudfdwij1cepdfdwii1cekdfdwii1ceidgdwii1cefdgdwii1ceedhdwii1ceddhdwii1ceddgdwii",
+    "rows": [
+     [2,-8.378,9.46,-220.234,9.46,0,63.998,""],
+     [4,-13.201,11.189,-185.222,11.189,0,67.484,""],
+     [6,9.843,9.734,-151.94,9.734,0,76.098,""],
+     [8,4.891,8.607,-119.943,8.607,0,62.695,""],
+     [10,-11.963,7.882,-91.336,7.882,0,50.999,""],
+     [12,-10.853,6.207,-64.33,6.207,0,48.041,""],
+     [14,-14.969,3.53,-38.881,3.53,0,47.133,""],
+     [15,-18.546,1.994,-26.363,1.994,0,47.238,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight cruise at 0.5 s, 360x740 balanced clean",
+    11960,
+    "194e1 ee4ef d0379 fab4a a6be2 c16c2 42dcc ff1be 11247 50527 14d9d e7ba1 04d95 f32e2 95ebb b7ec9 ed0cb a709c 6836f 5d0a1 01e94 56162 8838f 3ee8a"
+   ],
+   [
+    "flight cruise at 3.0 s, 740x360 full weak",
+    19132,
+    "4f3a8 156bf a7a0a 58dcf d4cd3 8edca b03d6 13d7e b1fda 33d5a 884b5 c7a7b 0f6a0 c2ebf baa22 7b678 c21e7 31704 a44ba 5cfb8 94f36 7c3e6 bc829 d2070 48348 62d33 ae95e 99d41 a71b5 9dd7c 59c3c c1dc9 0bbe7 9858e c73e7 db94f c7b83 900b7 0d764"
+   ],
+   [
+    "flight cruise at 6.0 s, 1280x800 eco stable",
+    18455,
+    "55c54 4ce27 0b7a0 d7bb1 f7cd1 f2d07 0ea7e 2faaa 743e2 ed502 70305 4d815 5c384 a22af 60d41 4ffe6 8a21a 93e1d 55095 b5134 7a4f5 c7738 05595 a10c3 e9cc4 232b7 c01e6 b3ca9 73a50 7eed8 08512 ae268 b3942 2e47d f3959 2a0b9 938b1"
+   ],
+   [
+    "flight cruise at 9.0 s, 360x740 full clean",
+    17273,
+    "194e1 7501b edf90 0df2c 93c18 37fe6 7d4ad a0cf4 42e09 93cdb cab61 e88e9 477dd 21f64 25a01 87a61 43c81 f260b 42c10 8e614 bf92a 8ed61 e8645 53a9f 5d90d feac0 f7b27 13bd0 342ca 704c4 6bbce 23c63 a5d76 a162c bafdf"
+   ],
+   [
+    "flight cruise at 12.0 s, 740x360 balanced clean",
+    17921,
+    "4f3a8 e1b58 1f409 b11d7 bfa4e be04b 003db 3a4f5 21101 95d10 d2e73 9721a 17cc1 cf0bf 5229a b6c06 7a3a4 8f9ed 3b419 43172 0aa24 6ff55 4b928 38035 3612c 8f5e8 a3ba2 48b79 89a41 f956f ca6ef 0f89a ff7e1 6bd4e 4c800 091ed"
+   ],
+   [
+    "impact of flight wander 25, 1280x800 full weak",
+    12830,
+    "264e0 38d40 b0ce0 58255 31839 f19e4 ece2a 6f672 c3d13 b7b07 5911a 87239 9a408 de7da 07fac 68775 e5d11 5243c 9f3a8 d245d 111b5 4efab e3275 ea492 816b6 c9b91"
+   ],
+   [
+    "place 1, 360x740 eco stable",
+    15632,
+    "5908d e4699 9a7fc d0655 777a3 d5c2e f25cc 8904e be892 b78a3 e0f9e 1e131 12b1f b46b2 c7cd6 461d7 aa8f7 a1562 00346 abe5a 6f8c9 6c94b 6e34d 8912f 0a06a 89171 60577 2e9ce e4198 af857 704eb 1cca8"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    12640,
+    "406f0 d2f55 45a09 60029 c2896 a5a85 cd8ff a0a83 48fd3 24380 eb6d5 8aaee 8f077 bcc79 e1908 8f46f 0065e 823cc 318af 800e0 312b6 80b85 59da3 855ba 99abf 73d17"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    12810,
+    "ccc09 f972e dbb01 1ba32 aa3aa d289a 1cb06 cfa56 bcabf 21442 99655 5e7d4 41032 eeb86 a2d6c 6d411 fc95a 7823a 0d22e 429fa 926ad be9b3 ed102 b07f5 b0ce5 5e437"
+   ],
+   [
+    "place 4, 360x740 full weak",
+    20951,
+    "e2408 c4733 ea929 77530 6fbaa e773e d1d99 43060 f716e ad369 e7ed9 36aa4 d04e3 7037d 761a7 ce3a8 d23a7 ed1a0 c29e4 12b29 0b912 13f08 3a78b b5aeb 599d1 24285 a2c79 478b5 28144 44250 8b086 e4d86 c4c8b 8e774 b9f4e b6864 acccb e5405 76bc6 4b449 ad336 03e4c"
+   ]
+  ]
+ },
+ "2": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Harbor Free Flight",
+    "task": "Fly under the tall bridges, along the track and through the canyon.",
+    "brief": "Explore an open harbor at night. Fly under the tall bridges, along the raised train track and through the canyon in the west.",
+    "height": 12
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Harbor Free Flight",
+    "task": "Fly under the tall bridges, along the track and through the canyon.",
+    "brief": "Explore an open harbor at night. Fly under the tall bridges, along the raised train track and through the canyon in the west.",
+    "height": 12
+   },
+   "tips": {},
+   "scores": {"kind":{"course":"harbor","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.harbor.2.80.1"}
+  },
+  "ground": [
+   ["z -550 to -412",0,0,0,0,0,0],
+   ["z -412 to -275",5361.56,1834.112,0,0,0,0],
+   ["z -275 to -137",21189.143,10045.25,0,0,0,0],
+   ["z -137 to 0",17565.902,8562.866,0,0,0,0],
+   ["z 0 to 138",26380.994,8716.06,0,0,0,0],
+   ["z 138 to 275",21246.984,7754.038,0,0,0,0],
+   ["z 275 to 413",3521.402,1716.427,0,0,0,0],
+   ["z 413 to 550",0,0,0,0,0,0]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Building strike":213},"0e9c10e4"],
+   ["z -440 to -330",{"Building strike":250,"Terrain impact":6},"79c33a36"],
+   ["z -330 to -220",{"Terrain impact":42,"Building strike":112},"1a67f9ed"],
+   ["z -220 to -110",{"Terrain impact":39,"Building strike":43,"Pillar strike":12,"Bridge strike":30},"27099998"],
+   [
+    "z -110 to 0",
+    {"Terrain impact":41,"Pillar strike":4,"Bridge strike":30,"Building strike":46,"Ship strike":14,"Cargo strike":7},
+    "67bd1b68"
+   ],
+   ["z 0 to 110",{"Terrain impact":41,"Ship strike":12,"Cargo strike":3,"Building strike":61},"6006ccfb"],
+   ["z 110 to 220",{"Terrain impact":40,"Building strike":26,"Pillar strike":16},"0bc1d287"],
+   ["z 220 to 330",{"Terrain impact":41,"Building strike":30},"8956baa3"],
+   ["z 330 to 440",{"Terrain impact":6,"Building strike":204},"aa7a6984"],
+   ["z 440 to 550",{"Building strike":118},"b5458729"]
+  ],
+  "flights": [
+   {
+    "name": "cruise",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 2880,
+    "sticks": "",
+    "rows": [
+     [2,0,12.429,-412.014,12.429,0,38.092,""],
+     [4,0,12.994,-388.926,12.994,0,44.232,""],
+     [6,0,13.284,-363.493,13.284,0,46.957,""],
+     [8,0,13.314,-337.03,13.314,0,48.143,""],
+     [10,0,13.174,-310.121,13.174,0,48.661,""],
+     [12,0,12.941,-283.016,12.941,0,48.888,""],
+     [12,0,12.941,-283.016,12.941,0,48.888,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 5050,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,32.232,-218.413,32.232,0,72.481,""],
+     [4,0,65.117,-195.271,65.117,0,72.329,""],
+     [6,0,98.45,-172.851,98.45,0,72.297,""],
+     [8,0,131.881,-150.594,131.881,0,72.29,""],
+     [10,0,165.334,-128.373,165.334,0,72.288,""],
+     [12,0,198.791,-106.16,198.791,0,72.288,""],
+     [14,0,232.25,-83.95,232.25,0,72.288,""],
+     [16,0,265.709,-61.739,265.709,0,72.288,""],
+     [18,0,299.168,-39.529,299.168,0,72.288,""],
+     [18.1,"Flight area ends · Descend"],
+     [20,0,332.627,-17.319,332.627,0,72.288,""],
+     [21.042,0,350.054,-5.751,350.054,0,72.288,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the harbor.",
+    "wreck": null
+   },
+   {
+    "name": "wander 9",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 2043,
+    "sticks": "00n54qdwob1cly60dwnt1cg1bndwmp1ca9h6dwlx1cajh1dwlo1cbtg8dwlk1ccqfqdwlg1cd4ffdwle1cd9f9dwld1cdef1dwld1cdgewdwlc1ceberdwlc1cbl64dwm41ceoc4dwld1ceff0dwld1c8f91dwlp1cd2crdwlb1cg1fidwlb1cfcf8dwld1ceqetdwlf1cejendwlg1ceheldwlh1cegejdwli1cddfvdwl61cd8gpdwkw1cdcgndwkr1cecgbdwkp1cegfydwko1ceffndwkn1ceffddwkm1c3sabdwpt1c3d9pdwot1c6gbadwnc1cgpftdwm61cikgodwlg1clg92dwla1chbehdwl01cchgtdwkq1cclgfdwkm1cdafrdwkk1cebfddwkh1cdhf6dwkf1cdff0dwkd",
+    "rows": [
+     [2,23.267,14.498,-438.264,14.498,0,75.287,""],
+     [2.3,"contact 1 Building strike, hull 59"],
+     [2.958,"contact 2 Building strike"],
+     [3.613,"contact 3 Building strike"],
+     [4,57.669,16.116,-441.859,16.116,0,51.123,""],
+     [4.275,"contact 4 Building strike"],
+     [6,83.938,17.611,-455.752,17.611,0,67.385,""],
+     [6.925,"contact 5 Building strike, hull 41"],
+     [8,72.972,22.994,-467.98,22.994,0,60.282,""],
+     [8.513,"contact 6 Building strike, hull 0"],
+     [8.513,64.108,23.57,-469.466,23.57,0,65.63,""]
+    ],
+    "result": "Building strike",
+    "score": null,
+    "points": 0,
+    "tip": "Bank earlier or take a wider road.",
+    "wreck": [69.542,17.468,-468.503]
+   },
+   {
+    "name": "wander 24",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 1637,
+    "sticks": "00l73qdwla1cjf5ndwkt1ccsetdwk01calikdwjg1cb0i6dwj61cbxh8dwiz1ccigjdwit1ccsg3dwip1cczfrdwin1cd5fgdwik1cd9f6dwij1cdbezdwii1cdeetdwih1cdeeodwig1clkg5dwji1cki72dwmk1cfpc2dwmm1cbzgtdwml1ccjgadwmi1cdcfbdwmg1ceeevdwme1ceceodwmd1cdgeidwmd1cdaebdwmb1cbtc5dwm01cc0bidwm61ccybhdwmq1cembtdwng1ceuc8dwo81ceucjdwoz1c8w77dwpn1cdbc4dwpw1cfofmdwq41cezewdwqj1ceodfdwqy",
+    "rows": [
+     [2,8.518,7.078,-244.799,7.078,0,33.023,""],
+     [2.771,"contact 1 Building strike, hull 89"],
+     [3.429,"contact 2 Building strike"],
+     [4,13.359,5.553,-263.344,5.553,0,52.911,""],
+     [4.088,"contact 3 Building strike"],
+     [4.1,"Flight area ends · Turn back"],
+     [6,26.61,2.177,-295.108,2.177,0,75.561,""],
+     [6.821,36.605,1.906,-309.441,1.906,0,77.882,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the harbor.",
+    "wreck": null
+   },
+   {
+    "name": "wander 1",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1cemc7dwkh1cekcddwkd1cehcldwka1ceectdwk81cedcydwk61cedd2dwk41cecd5dwk31cecd8dwk21cebdadwk21cojg7dwmt1cm5g9dwly1cb2cxdwkz1c8sbxdwkr1c9xckdwkr1cbcdedwkp1cc3eidwko1ccfehdwkm1ccqefdwkl1cd0eddwkl1cd6eedwkk1cd9eddwkk1cddecdwkj1cdedgdwkj1cdfebdwkj1c3c9gdwnj1c4aamdwm91cbncidwl21cird2dwkg1cifdbdwk41chaemdwjx1cgjevdwjs1cg2exdwjp1cfoetdwjn1cfaeqdwjl1ceyendwjk1cerekdwjj1cemehdwji1ceiegdwji1cefeedwji1cogbzdwkb1cldcydwje1c9uctdwiv1c8jcpdwis1c9yd5dwir1cb8eddwiq1cbvehdwip1cc8ehdwip1ccjefdwio1ccseedwin1cd0eddwin1cd5eddwin1cd9ecdwin1cdbecdwin1cddecdwim1c58bndwit1cbfd8dwim1chxeodwij1chbeldwij1cfyejdwij1cf8eidwij1cf0ehdwii1cevefdwii1ceoefdwii1cekeddwii1ceheddwii1cegecdwii1ceeecdwii1cecebdwii1cedecdwii",
+    "rows": [
+     [2,-8.415,14.728,-408.259,14.728,0,65.001,""],
+     [4,-13.663,16.783,-372.573,16.783,0,68.738,""],
+     [6,9.509,15.728,-337.699,15.728,0,78.456,""],
+     [8,6.419,16.316,-304.973,16.316,0,62.339,""],
+     [10,-8.804,16.138,-276.276,16.138,0,49.395,""],
+     [12,-6.624,14.263,-249.448,14.263,0,48.528,""],
+     [14,-9.825,11.682,-223.775,11.682,0,46.84,""],
+     [15,-12.942,10.219,-211.233,10.219,0,46.801,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight cruise at 0.5 s, 360x740 balanced clean",
+    11990,
+    "194e1 31e03 f8932 fabc6 6a375 236e6 72a24 d82be 0dc60 7929c 50330 fef6a 462ec c5c7d 452f3 460a5 1f1a1 ed468 13796 87710 5568e d1149 f1dbc f956b"
+   ],
+   [
+    "flight cruise at 3.0 s, 740x360 full weak",
+    18366,
+    "4f3a8 c6af7 b1861 b80ce a18f6 6141a 04ad3 d4a02 dc4ed 60ad3 8634b 1aa48 de147 e31ab 08128 2da52 09e2f 3eb2c d06f5 03f2e 514e6 97bc9 785d8 e1cc8 16415 00288 4f13f 3ca8d 4d549 83210 03d0e e8adc 50bfd 40568 abf35 e4c6a 3caf2"
+   ],
+   [
+    "flight cruise at 6.0 s, 1280x800 eco stable",
+    11993,
+    "a67ed f5c78 a8330 fcf9f 7da7f 6feeb 645e0 98884 0afe8 5a9c6 e599a ebcbd b8edc 4df8e cfcd3 a0661 6a871 86898 bfad2 bfb52 27d8c ea24f 8ba11 de276"
+   ],
+   [
+    "flight cruise at 9.0 s, 360x740 full clean",
+    19288,
+    "194e1 39092 30655 1ef1c 5cedc 6e22b 70934 5c7a3 359ca ef0ee 1cb53 8efd6 41e69 0781b 7c7ca 4d94b 42d5e a408a 4b7a4 ac8a3 26a5e 0e3ea dcb23 459af 80fee 3b159 b14a7 bd64f d1740 00311 bfb30 f7dc2 e58ae e92d2 c2bd4 98eac 0b900 46a18 9a4b9"
+   ],
+   [
+    "flight cruise at 12.0 s, 740x360 balanced clean",
+    21130,
+    "4f3a8 671bb 95627 ec215 5ef17 3c0ac acedf f8943 71528 bb1ad 0403c b8958 f6121 ff61e 60215 1cb75 b8070 3fa3e 342ea e6ebf f1d0d de21d 3afb3 47606 c0bc2 5e03a e82dc 44a78 f8728 d5729 61f45 0f6dc 4e337 15419 375e2 0d794 345b1 b045d 690db b70a4 ebb01 7ce90 3a639"
+   ],
+   [
+    "impact of flight wander 9, 1280x800 full weak",
+    14526,
+    "6f2a7 c676c 05771 b4b9a 97c5b edd70 62e92 2b66b 2f87c a0f73 03083 3db95 6c6a7 808e9 d5819 8da1d 2f0e7 d212a 17ef9 17377 78fc9 e68a0 02c52 0b47c 1eccd a0dfe 0edee 57af4 d4151 29072"
+   ],
+   [
+    "place 1, 360x740 eco stable",
+    11076,
+    "036b3 1e335 dcea5 b7e62 3af76 dafde 1a0c4 5cbd4 47e34 3d49e 1bbdc c32b5 fc115 9d099 ced3a 89068 65d39 c7e40 5f295 06d07 00f5c 34bd4 1e22d"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    26180,
+    "68233 4ac62 b96a4 4be9b f2925 4351f 7b19c 0758d 2a0db 038f8 18311 349ad a6b83 c8893 6a05f df08f b903c a80b1 f4907 ba16d d1e70 537ab 319dc 39a54 11f47 7582e dd4a3 4ef64 e5aaf 1e5a7 96caf 59e0a 51083 a4aad e4d60 417e5 54634 dbeaa 29d7c 13e2c ac0ca 47bc3 fdde9 97601 6a7cf 1a169 d7d1c 34248 0ad4c 3ff08 72d0b 7d6c3 34c07"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    22069,
+    "5813b 6b50c 6d8f2 df104 fb02d d569f e69df 728fb 269f2 f2d15 8028c d4fe7 6a14e 6bb83 9e656 d929f e4c80 2502f 711c4 3c947 85cb8 7e408 45c30 68b87 7f301 23c0f e0f23 36598 87da2 5c55e 2d5bc ce3b4 8c2d5 d47e3 8b5b1 c8217 41d2c 98859 5b666 0ab27 1178d 5916b e78b1 3d452 19ac5"
+   ],
+   [
+    "place 4, 360x740 full weak",
+    21983,
+    "4f910 98e38 0eac4 6e04c 68579 39352 3073e c494f 83d59 c589f 25d62 160ea 6f111 b91ac a0e83 46774 e86b1 c9312 76cf5 1614a 9e0f7 35448 8540e 34ace 0f44f db16c a1fdc 409b7 3a60c 4824a 8d814 5977d 9c1dc 82936 46afa 42827 e34eb e71a7 9d3f8 c7f53 028f9 d3915 ee2bb 4dad3"
+   ]
+  ]
+ },
+ "3": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Harbor Free Flight",
+    "task": "Fly under the tall bridges, along the track and through the canyon.",
+    "brief": "Explore an open harbor at night. Fly under the tall bridges, along the raised train track and through the canyon in the west.",
+    "height": 12
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Harbor Free Flight",
+    "task": "Fly under the tall bridges, along the track and through the canyon.",
+    "brief": "Explore an open harbor at night. Fly under the tall bridges, along the raised train track and through the canyon in the west.",
+    "height": 12
+   },
+   "tips": {},
+   "scores": {"kind":{"course":"harbor","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.harbor.3.80.1"}
+  },
+  "ground": [
+   ["z -550 to -412",0,0,0,0,0,0],
+   ["z -412 to -275",5361.56,1834.112,0,0,0,0],
+   ["z -275 to -137",21189.143,10045.25,0,0,0,0],
+   ["z -137 to 0",17565.902,8562.866,0,0,0,0],
+   ["z 0 to 138",26380.994,8716.06,0,0,0,0],
+   ["z 138 to 275",21246.984,7754.038,0,0,0,0],
+   ["z 275 to 413",3521.402,1716.427,0,0,0,0],
+   ["z 413 to 550",0,0,0,0,0,0]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Building strike":213},"0e9c10e4"],
+   ["z -440 to -330",{"Building strike":250,"Terrain impact":6},"79c33a36"],
+   ["z -330 to -220",{"Terrain impact":42,"Building strike":112},"1a67f9ed"],
+   ["z -220 to -110",{"Terrain impact":39,"Building strike":43,"Pillar strike":12,"Bridge strike":30},"27099998"],
+   [
+    "z -110 to 0",
+    {"Terrain impact":41,"Pillar strike":4,"Bridge strike":30,"Building strike":46,"Ship strike":14,"Cargo strike":7},
+    "67bd1b68"
+   ],
+   ["z 0 to 110",{"Terrain impact":41,"Ship strike":12,"Cargo strike":3,"Building strike":61},"6006ccfb"],
+   ["z 110 to 220",{"Terrain impact":40,"Building strike":26,"Pillar strike":16},"0bc1d287"],
+   ["z 220 to 330",{"Terrain impact":41,"Building strike":30},"8956baa3"],
+   ["z 330 to 440",{"Terrain impact":6,"Building strike":204},"aa7a6984"],
+   ["z 440 to 550",{"Building strike":118},"b5458729"]
+  ],
+  "flights": [
+   {
+    "name": "cruise",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 2880,
+    "sticks": "",
+    "rows": [
+     [2,0,7.179,-223.889,7.179,0,38.092,""],
+     [4,0,7.744,-200.801,7.744,0,44.232,""],
+     [6,0,8.034,-175.368,8.034,0,46.957,""],
+     [8,0,8.064,-148.905,8.064,0,48.143,""],
+     [10,0,7.924,-121.996,7.924,0,48.661,""],
+     [12,0,7.691,-94.891,7.691,0,48.888,""],
+     [12,0,7.691,-94.891,7.691,0,48.888,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3582,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,42.919,-403.179,42.919,0,99.823,""],
+     [4,0,89.754,-370.937,89.754,0,103.102,""],
+     [6,0,137.306,-339,137.306,0,103.085,""],
+     [8,0,184.949,-307.241,184.949,0,103.05,""],
+     [10,0,232.622,-275.549,232.622,0,103.037,""],
+     [12,"Flight area ends · Descend"],
+     [12,0,280.304,-243.88,280.304,0,103.032,""],
+     [14,0,327.991,-212.22,327.991,0,103.03,""],
+     [14.925,0,350.046,-197.578,350.046,0,103.03,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the harbor.",
+    "wreck": null
+   },
+   {
+    "name": "wander 9",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 2498,
+    "sticks": "00n54qdwob1cly60dwnt1cg1bndwmp1ca9h6dwlx1cajh1dwlo1cbug9dwll1cddfndwlt1cf2f3dwma1cf7emdwmw1cf4dgdwni1caq7udwmm1ceeckdwmb1ceqf5dwm61cdfegdwm71cegf6dwm81c8m9ndwme1cd4fcdwlr1cfhghdwlk1cf5g5dwlo1cf0frdwlv1cf0ffdwm31cexf2dwmb1cbh6sdwm21ccqcfdwl91cedfldwl91cd9gvdwkw1cd9gvdwkt1cejghdwkv1cewg0dwl11cf0fidwl91c3v8qdwpt1c3m81dwoh1c6mapdwna1cfyg8dwm71ci3h7dwlg1chkgrdwl21cgrg2dwkv1cg4fjdwkq1cfnexdwkp1cf4dedwks1ceqd1dwky1cehcydwl61ceccxdwle1cdfczdwlm1cded1dwlt1cocc6dwnk1ckbbtdwmi1cbkfydwli1ca8gcdwlb1cavevdwlf1cbrcsdwlm1ccgcldwlv1ccucqdwm5",
+    "rows": [
+     [1.875,"contact 1 Building strike, hull 68"],
+     [2,22.988,9.229,-248.359,9.229,0,64.351,""],
+     [2.529,"contact 2 Building strike"],
+     [4,57.382,10.712,-258.399,10.712,0,67.483,""],
+     [4.363,"contact 3 Building strike, hull 18"],
+     [6,"Flight area ends · Turn back"],
+     [6,84.435,12.62,-273.296,12.62,0,64.389,""],
+     [6.9,"no warning"],
+     [8,72.922,16.843,-289.733,16.843,0,62.867,""],
+     [9.2,"Flight area ends · Turn back"],
+     [10,39.577,18.138,-302.972,18.138,0,66.92,""],
+     [10.408,35.329,18.195,-309.422,18.195,0,69.134,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the harbor.",
+    "wreck": null
+   },
+   {
+    "name": "wander 25",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 2340,
+    "sticks": "00n3lwdwli1cjeijdwl01cb1bgdwkg1ca4apdwk51cbabkdwjy1cccc8dwjr1ccrcidwjm1ccycmdwji1cd3csdwjf1cd7cydwjd1clnbpdwkx1cfed4dwkc1ccfdbdwkm1ccldedwko1cd4dedwkq1c3zh1dwlp1c3bhkdwlp1c60gedwle1cgxcrdwkr1ciyc0dwkl1chlcpdwkl1cfuendwkl1ceuf1dwkp1cegf0dwkw1cdgewdwl31cdcetdwlb1cdaerdwlh1cdaepdwlo1cdaendwlt1cdbeldwly1cmiksdwo11cfyh1dwnu1cfhhsdwn01cbzfidwn91cc1csdwn91ccocvdwna1cd1d8dwnb1cd6dddwnb1cd9dedwnb1cdbdedwnc1cdddfdwnc1cdfdfdwnc1cdgdgdwnc1cdfdgdwnc1cdccedwmw1c3y99dwjz1c8d91dwk11ci6a8dwjp1cidb5dwjo",
+    "rows": [
+     [1.896,"contact 1 Building strike, hull 69"],
+     [2,13.205,8.7,-230.098,8.7,0,33.646,""],
+     [2.558,"contact 2 Building strike"],
+     [3.213,"contact 3 Building strike"],
+     [4,9.645,11.071,-209.715,11.071,0,54.229,""],
+     [6,-17.703,10.337,-186.238,10.337,0,69.37,""],
+     [6.217,"contact 4 Building strike, hull 18"],
+     [6.875,"contact 5 Building strike"],
+     [7.533,"contact 6 Building strike"],
+     [8,-37.098,15.474,-183.516,15.474,0,26.392,""],
+     [8.192,"contact 7 Building strike"],
+     [9.75,"contact 8 Building strike, hull 0"],
+     [9.75,-50.492,18.244,-175.026,18.244,0,55.707,""]
+    ],
+    "result": "Building strike",
+    "score": null,
+    "points": 0,
+    "tip": "Bank earlier or take a wider road.",
+    "wreck": [-46.912,12.486,-177.805]
+   },
+   {
+    "name": "wander 1",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1celcadwki1cedctdwkj1cdedcdwkn1cdbegdwkr1cdcejdwkx1cdceldwl21cdceldwl71cddeldwlc1cdeekdwlg1coghkdwnl1cl2h3dwmo1cbqbvdwll1c9xb4dwlf1cajcodwlm1cbmf4dwlx1ccgfedwmb1ccxf8dwmr1cd7f4dwn61cdef1dwnk1cdgeydwnx1ceceudwo81cedeqdwoj1cedeqdwos1cedendwp11c39b1dwph1c5lc0dwn81ca5a3dwle1cfva4dwkn1chbbfdwk91ch7cndwk21cgndedwjz1cg1ekdwjz1cfkepdwjz1cf6epdwk11ceweodwk21cepemdwk41cekekdwk51cegeidwk71cefeidwk81co07cdwkt1ckh9xdwjm1cakc2dwj31c98dcdwiv1ca8exdwis1cb8f6dwip1cbtf3dwio1cc6eydwin1cchesdwin1ccsepdwim1cd1eldwim1cd5ejdwim1cd9egdwim1cdbegdwim1cddeedwin1c56gfdwiq1cbgepdwik1ci1cldwii1chbcrdwij1cfxd8dwij1cf7dedwij1cf0dedwij1ceudfdwij1cepdfdwii1cekdfdwii1ceidgdwii1cefdgdwii1ceedhdwii1ceddhdwii1ceddgdwii",
+    "rows": [
+     [2,-8.378,9.46,-220.234,9.46,0,63.998,""],
+     [4,-13.201,11.189,-185.222,11.189,0,67.484,""],
+     [6,9.843,9.734,-151.94,9.734,0,76.098,""],
+     [8,4.891,8.607,-119.943,8.607,0,62.695,""],
+     [10,-11.963,7.882,-91.336,7.882,0,50.999,""],
+     [12,-10.853,6.207,-64.33,6.207,0,48.041,""],
+     [14,-14.969,3.53,-38.881,3.53,0,47.133,""],
+     [15,-18.546,1.994,-26.363,1.994,0,47.238,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight cruise at 0.5 s, 360x740 balanced clean",
+    11960,
+    "194e1 ee4ef d0379 fab4a a6be2 c16c2 42dcc ff1be 11247 50527 14d9d e7ba1 04d95 f32e2 95ebb b7ec9 ed0cb a709c 6836f 5d0a1 01e94 56162 8838f 3ee8a"
+   ],
+   [
+    "flight cruise at 3.0 s, 740x360 full weak",
+    19132,
+    "4f3a8 156bf a7a0a 58dcf d4cd3 8edca b03d6 13d7e b1fda 33d5a 884b5 c7a7b 0f6a0 c2ebf baa22 7b678 c21e7 31704 a44ba 5cfb8 94f36 7c3e6 bc829 d2070 48348 62d33 ae95e 99d41 a71b5 9dd7c 59c3c c1dc9 0bbe7 9858e c73e7 db94f c7b83 900b7 0d764"
+   ],
+   [
+    "flight cruise at 6.0 s, 1280x800 eco stable",
+    18455,
+    "55c54 4ce27 0b7a0 d7bb1 f7cd1 f2d07 0ea7e 2faaa 743e2 ed502 70305 4d815 5c384 a22af 60d41 4ffe6 8a21a 93e1d 55095 b5134 7a4f5 c7738 05595 a10c3 e9cc4 232b7 c01e6 b3ca9 73a50 7eed8 08512 ae268 b3942 2e47d f3959 2a0b9 938b1"
+   ],
+   [
+    "flight cruise at 9.0 s, 360x740 full clean",
+    17273,
+    "194e1 7501b edf90 0df2c 93c18 37fe6 7d4ad a0cf4 42e09 93cdb cab61 e88e9 477dd 21f64 25a01 87a61 43c81 f260b 42c10 8e614 bf92a 8ed61 e8645 53a9f 5d90d feac0 f7b27 13bd0 342ca 704c4 6bbce 23c63 a5d76 a162c bafdf"
+   ],
+   [
+    "flight cruise at 12.0 s, 740x360 balanced clean",
+    17921,
+    "4f3a8 e1b58 1f409 b11d7 bfa4e be04b 003db 3a4f5 21101 95d10 d2e73 9721a 17cc1 cf0bf 5229a b6c06 7a3a4 8f9ed 3b419 43172 0aa24 6ff55 4b928 38035 3612c 8f5e8 a3ba2 48b79 89a41 f956f ca6ef 0f89a ff7e1 6bd4e 4c800 091ed"
+   ],
+   [
+    "impact of flight wander 25, 1280x800 full weak",
+    12830,
+    "264e0 38d40 b0ce0 58255 31839 f19e4 ece2a 6f672 c3d13 b7b07 5911a 87239 9a408 de7da 07fac 68775 e5d11 5243c 9f3a8 d245d 111b5 4efab e3275 ea492 816b6 c9b91"
+   ],
+   [
+    "place 1, 360x740 eco stable",
+    15556,
+    "753ac ae952 07470 42c6a a6e17 85c13 d8d51 cda6e 5ac62 d497d 02846 2f825 64d61 9a4fc d3d57 065b0 4dbad d86f9 66429 ccb30 783ff a95cd 9fa54 10d79 3d355 1c425 19742 38667 391fa be587 75362 541e4"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    25828,
+    "8318e f4060 0cee7 3afac b722c 34be3 e9b01 4c1b2 76918 c1feb 89165 aa1bd 6bd25 0f81c 464e9 c5248 a48f0 015b8 72d35 b73b2 f2387 e5c1c 88870 4b38b 0ce92 1e95c 4f3c1 771df f9cf5 7cdba 88fa0 d8f2e 7dee5 b9d83 18079 3880a bee8f 6d65b c388a 5a91d 21106 cbb13 37333 35a03 a6db3 b4848 463ff 1feb4 03b60 914f3 fe30c 99c55"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    16716,
+    "d9a5c 2913f 28cdb 6990f aac35 f3af4 1bd8e 06084 53d73 a7ad1 1487b 5da1a e80ec 2f3f8 0d53b 3338b 9be2c eaa1e c201b 1dcc0 1e285 6c469 3af22 3e7e7 f4330 6a4be cca86 99390 fabb1 0782a 99789 b0d70 dfcf9 04726"
+   ],
+   [
+    "place 4, 360x740 full weak",
+    19822,
+    "e6bd1 9dffb f9d35 03bc6 06c5b b474f 60aa5 8355f b1436 78c11 39e5e b223a 1dd1f 59a9b 7687a 9abbf 9a526 c43e3 f811b ddc79 6ae7b 44cb7 db576 f88c8 50336 b988a d8ed7 ae6f0 53d46 b6a07 e8e98 a4863 4563e 87bc8 8a149 b4ab6 c0b74 2aa34 35d9b 74d1b"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,822 @@
+{
+ "1": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Long circuit",
+    "task": "Fly through 18 gates. Dive through the flat one.",
+    "brief": "Fly a longer timed lap with a fast straight, a climb, a dive and a slalom."
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Long circuit",
+    "task": "Fly through 18 gates. Dive through the flat one.",
+    "brief": "Fly a longer timed lap with a fast straight, a climb, a dive and a slalom."
+   },
+   "tips": {
+    "Arch strike": "Aim for the middle of the arch or climb over it.",
+    "Bridge strike": "Line up with the center of the next gate.",
+    "Building strike": "Brake over the pad, then descend between the buildings.",
+    "Cable strike": "Line up with the center of the next gate.",
+    "Cargo strike": "Line up with the center of the next gate.",
+    "Colony collision": "Stay above the rooftops and follow the amber approach lights.",
+    "Crane strike": "Line up with the center of the next gate.",
+    "Escort strike": "Line up with the center of the next gate.",
+    "Excessive tilt": "Land level at undefined m/s down and undefined m/s across or less.",
+    "Fallen pillar strike": "Line up with the center of the next gate.",
+    "Gate strike": "Line up with the center of the next gate.",
+    "Glass wall strike": "Climb over the glass wall before you descend to the pad.",
+    "Ground impact": "Level out and raise throttle to arrest the descent.",
+    "Hard landing": "Land level at undefined m/s down and undefined m/s across or less.",
+    "Hull destroyed": "A missed gate triggers fire. Clear the next gate to escape.",
+    "Hull strike": "Line up with the center of the next gate.",
+    "Leader escaped": "Level out and raise throttle to arrest the descent.",
+    "Leader strike": "Line up with the center of the next gate.",
+    "Missed approach": "Line up with the center of the next gate.",
+    "Missed exit": "Cross between the green uprights below the top bar.",
+    "Off pad": "Center the amber circle on the radar before descending.",
+    "Outpost collision": "Approach between the two amber light rows.",
+    "Outside Pad 07": "Slow down over the amber circle before touching down.",
+    "Outside flight area": "Stay lower and closer to the course.",
+    "Pillar strike": "Line up with the center of the next gate.",
+    "Pipe strike": "Line up with the center of the next gate.",
+    "Radio tower strike": "Fly around the radio tower and the wreck.",
+    "Railway strike": "Line up with the center of the next gate.",
+    "Ram too slow": "Level out and raise throttle to arrest the descent.",
+    "Roof strike": "Line up with the center of the next gate.",
+    "Ship strike": "Line up with the center of the next gate.",
+    "Split rock strike": "Line up with the center of the next gate.",
+    "Terrain impact": "Climb above the ridge or follow the valley floor.",
+    "Time expired": "Level out and raise throttle to arrest the descent.",
+    "Too much drift": "Land level at undefined m/s down and undefined m/s across or less.",
+    "Tower strike": "Stay above the tower until the pad is below you.",
+    "Train strike": "Line up with the center of the next gate.",
+    "Tree strike": "Line up with the center of the next gate.",
+    "Tunnel strike": "Line up with the center of the next gate.",
+    "Wreck strike": "Fly around the radio tower and the wreck."
+   },
+   "scores": {"kind":{"course":"longcircuit","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.longcircuit.1.80.1"}
+  },
+  "ground": [
+   ["z -550 to -412",23095.705,24001.755,24443.782,21233.483,23350.091,25226.623],
+   ["z -412 to -275",27376.119,26126.244,19950.604,27778.474,19474.939,20995.719],
+   ["z -275 to -137",12577.321,19826.692,24115.148,23891.631,17773.353,23803.543],
+   ["z -137 to 0",25699.591,21507.217,21458.561,5750.751,24905.719,21248.685],
+   ["z 0 to 138",13805.547,25463.997,11117.575,711.596,21647.24,22683.566],
+   ["z 138 to 275",15610.065,22011.092,23294.005,9444.195,23723.083,19388.635],
+   ["z 275 to 413",15609.376,21752.287,18787.388,19475.368,25082.103,25621.749],
+   ["z 413 to 550",22136.308,19962.286,17410.832,23164.901,16220.587,21443.33]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Terrain impact":396},"70acb26d"],
+   ["z -440 to -330",{"Terrain impact":396},"70acb26d"],
+   ["z -330 to -220",{"Terrain impact":396},"70acb26d"],
+   ["z -220 to -110",{"Terrain impact":396},"70acb26d"],
+   ["z -110 to 0",{"Terrain impact":206},"e0385128"],
+   ["z 0 to 110",{"Terrain impact":187,"Gate strike":2},"40f3ed35"],
+   ["z 110 to 220",{"Terrain impact":282},"9f6a6377"],
+   ["z 220 to 330",{"Terrain impact":396},"70acb26d"],
+   ["z 330 to 440",{"Terrain impact":396},"70acb26d"],
+   ["z 440 to 550",{"Terrain impact":396},"70acb26d"]
+  ],
+  "flights": [
+   {
+    "name": "full",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 12529,
+    "sticks": "00dwnqdwkd0odwmudwk50odwl8dwk00odwj5dwk00odwgxdwk40odwepdwkb0odwccdwkj0odwbxdwks0odwbzdwl20odwcadwlb0odw9cdwki0odw5gdwjh0odw3ydwje0odw3wdwju0odw5adwjh0odw7ydwiu0odwi1dwhu0odwhmdwi00odwjqdwhz0odwkpdwi60odwksdwif0odwhodwig0odwhvdwil0odwcodwii0odwfkdwik0odwb1dwih0odwepdwii0odwgsdwil0odwbqdwih0odwexdwij0odwaqdwig0odweidwig0odwgtdwij0odwbsdwif0odwf5dwih0odwavdwie0odwetdwif0odwh0dwii0odwbydwif0odwfbdwig0odwaxdwie0odwevdwif0odwh1dwih0odwbydwie0odwfadwig0odwawdwif0odwesdwig0odwgzdwij0odwbydwig0odwf8dwii0odwaydwig0odwetdwih0odwgzdwij0odwbzdwig0odwf9dwii0odwaydwig0odweudwih0odwgzdwij0odwbzdwig0odwfadwii0odwaxdwif0odweudwig0odwh0dwii0odwbydwif0odwfadwih0odwaxdwie0odwevdwif0odwh0dwii0odwbydwif0odwfadwig0odwawdwie0odwevdwif0odwh1dwih0odwbxdwie0odwfadwif0odwawdwid0odweudwie0og7grf5im0ogbbtf5il0ohkegfyiw0ohzapg8j10ohnd1g5j60oh0g3g0ja0ofmc0fhj30of7eufrj60od1b8fniz0odfejg6j10ockb6g4iv0oecexgkiw0ocsbfgdiq0oeufegpis0od9bngfil0ofdfpgqin0oelbpggih0oftfsgrih0oezbkggic0og7foguic0ofab9gji60of4fbgki80oblgmfvim0oaab9fdiq0oaf9xfkj00obac5fyj60occfhg6jc0ocjbpg0j60oekesg3j90oelbhftj30ofhf5fyj50ofabufniy0ofyfrfvj10ofkcaflit0og7g6fyiv0ofpcgfpio0ogfg8g6iq0ofuc9fyii0ogsg2ghij0ohihigxil0oglchgeic0ohkf7gwib0og1a8g8i20oepbkg8ic0oai97feii0o9parf7j60oa5bafsjj0ob0cvgcjq0obaaxggjk0occcngmjn0odbflgmjp0od3c7g6jf0oemfcg4jf0odgc5fsj50oeug0ftj40oedcsfkit0oevgtfpis0oececfhih0oexhhfpig0odheofii50of0hwfpi10ofjjnfuhy0oenfvfihl0oehgwfihn0ocr94fdhn0od29wfji80oep8nfqih0of5awfoip0oek9mfbio0oepcdfcit0oeqg5ffiz0od8c3f8iv0odefafdiz0oeegrfhj40od1cdfciy0odbf6fgj10ocybcfciv0oddevfgix0od3befbir0oecfefeit0oemhafgiw0odbcyf8ip0oeffyfbir0od7bmf6ik0oedfff9im0od7bef4if0oeefnf7ig0oenhkf9ij0odccmf2ic0oeffxf4id0od8b1f0i60oedf7f2i50od7apeyi00oedfef1hy0oeehpf0hz0odbbsewhw0oesf0f2i30oesa8f0i30ofvg2fdi80of9bcf4i70of5fef4i90oeeb1eyi80oegfnf3i90od2bff1i70oddg7f6i70oczbuf3i60odfglf7i60od3c0f4i40oefgnf7i30odabvf3i10oemgjf7i00odgbjf2hy0oetgbf6hv0oefb5f3hu0oeyg0f7hp0oejarf4hp0of3fnfahj0oelagf8hk0of9f8fehb0oema5fdhf0ofeemfmh40og6hffxgt0oewa5fyh10ofvbwg8gp0oel8tgbh00ofya8grgk0ohabfhlg30odf9ti9go0obagpi0gj0o9jgofahc0o8fjoahhz0o96jd9fio0oaej89uj50oc6fvavja0od9fsc1jh0oeub6cwjg0of8ceedjj0ofbadekjg0oficaerjh0ofdaneqjd0ofgd9evjc0ofigfezjd0of7cbewj70ofafef0j70oezbiexj20of8f4f5j20oexbff2iw0ofafbfbiw0oezbjf8is0ofhflfiis0of3bnffio0ofkfpfpin0offbmfoii0oh8fugeia0oh8bbgei30oidc2gxhy0oidgbh8hx0ohkhnh9i00oejbggmhx0ocldbgki00oaw9og7i00ob0c7gai40oai9vfzi70oayd5fxia0obegvfrih0ob9byffij0obpf9fdir0obsb6f7it0oc9elf5j10ocdb7f0j20oh2enggj30okwfsinj60okrbmijj50okpbvivjf0ojqd6igji0ohcapgyj70oeybsgbj20oat9ofpis0o9cbtfqio0o8ba0foij0o7odhf9ij0o7lb4esik0o7bfscjiq0o7wc7c2it0o7sfwawj50o8rc9ayj80o90euaejk0oa7bbatji0oamclaljm0ob2bpagjo0oc7coaojn0ofpadbfjb0ogmbrbej80ohu9zbjiz0oi8cbbhiv0oiqahboip0oj0eqc4io0oj1beckil0ojdfxemim0ojqhpfwir0oj3d8fxip0ojefggtiy0oifb5giiw0oi1ckgwj20ohmelh9j80og5afgsj30oheb5hvjg0of49lgxj50ocfb4gmj20oaf9jg6it0o9nbvg8iq0o8ta6g1il0o8gehfqij0o84h9ewik0o87coefik0o81g1ciiq0o8obqceiq0o8heybdiy0o9fb7bgiz0o9nd3auj60o9hesa3jj0obkb1b0ja0oboboanjh0oc3agaijj0oddbqarjh0ogi9zbej60ohabtbfj20oiaa5bliu0oiod1boir0oj0aybyin0ojafjcmim0ojmhoepip0ojbdaezin0ojlg1fzit0oiubmfvir0oj6dcgvj10oheatg6iv0ogpcpgjix0ocfg5fyiq0oatcafuij0oabf2g2ik0o9laig4if0o9zcpgcig0oa0a5g8if0oatd0g5if0oblgnfxih0obpbpflif0ocdf7fgih0ockb0f7ig0od5f0f3ii0oebh2ezim0ocxc8emik0oatfjcmik0oafb6ceih0oacdac6ih0obggvceii0odcc7cxif0og3g2deig0ogzbmegid0ohyfyeyig0oi0boezie0oiofvfpij0oi9bmfpij0oiwf8glir0oi5b8ggir0oiqcxhdj30oj1ehi3jh0ohqakhejd0oglbah3jg0obq9sfrj20o98bvf1iu0o8yf7fgiu0o8yb7fyir0oa6ewgkis0oaqb8gmip0od4fbgyir0oembkgqin0ogvfmh4iq0ogsbpgtio0oi6fahdiu0ohobch1is0oiqd5hrj10ohwanhciz0oimbqi2jb0oi3cui1jg0ofiaigtj40ob5c7fyiv0oa6awg3iq0oa5d2giiq0o9maegkil0oaecyguim0oaeakgnij0obneogqij0obqb4gfih0odcfmgiii0od6brg8ig0offg4geii0oezc1g5ih0ofyg5geij0ofbbxg6ii0og5fughil0ofebng8ij0og6fdglio0ofdbbgbil0og6evgqiq0ogpgfh1iw0ofkbkgmis0offd4goiv0oedabgfir0odeceghir0ocda9g9in0ofedhgvir0ocyb0gfim0oclevgaim0oc8h0g6in0ob8c6fuij0ob9fgfuik0oaxb2foih0ob7f1fmii0ob6b3feif0obgfhf6ig0obkhjetij0obpclemig0obnfsdfii0obyb5dbig0obpexcvii0oc2awcuig0oblewcdih0oc3b2cdig0obgf5bvij0oaxh0bfin0obsc2boik0ob7eqbaip0oc2anbjim0obacob1ir0ob9fnauiu0ocwb5bciq0og7debyin0ohqamchii0ohzggclik0oi0c1ckii0ohhfjchij0oh0b8ciih0og8f6cmii0ofgh6csik0oezc6cyih0oeeffd3ii0od7b0d9if0ocyewddig0ocwh0ebij0ocvbyeeig0oczf9efih0od1awegif0od5eregig0odagyefii0odcbweeif0odff8edih0odhavecie0oecetecif0oech0ecii0oedbxebif0oedfadhig0oedawdgie0oeceudhif0oech1dhih0oebbydhif0oebfadhig0oebawdhie0oebeudhif0oebh1dhih0oebbydhie0oebf8dhih0oebawdhif0oebesdhih0oebgydhij0oebbydhig0odhf9dhii0odhaydhig0odhetdhih0odhgzdhij0odhbydhig0odgf9dhii0odhaydhif0odheudhih0odhh0dhij0oebbzdhig0oebfadhii0oebaxdhif0oebeudhig0oebh0dhii0oebbydhif0oecfadhih0oebaxdhie0oebeudhig0odhh0dhii0odhbydhie0odhfadhig0odhawdhie0odhevdhif0odhh1dhih0odhbxdhie0odgfbdhif0odhawdhid0odheudhie0og7grf4im0ogbbtf5il0ohkeffyiw0ohzapg8j10ohnd1g5j60oh0g3g0ja0ofmc0fhj30of7eufrj60od1b8fniz0odgejg6j10ockb7g4iv0oecexgkix0ocsbfgdiq0oevfdgpir0od9bngfil0ofdfogqin0oelbpggih0ofsfsgrih0oeybkggic0og7foguic0ofabagji60of4fcgki90oblgmfvim0oaab8feiq0oaf9xfkiz0obac5fyj60ocdfhg6jc0ockbpg0j60oejesg3j90oelbhftj30ofhf5fxj50ofabufniy0ofxfrfvj10ofkcaflit0og7g6fyiw0ofpcgfqio0oggg9g6iq0ofuc9fyii0ogsg2ghij0ohjhigxil0oglcggdib0ohjf6gvib",
+    "rows": [
+     [1.317,"gate 1"],
+     [2,0,2.13,16.71,2.13,0,32.424,""],
+     [4,0,2.131,34.536,2.131,0,32.481,""],
+     [4.538,"gate 2"],
+     [6,0,2.274,52.535,2.274,0,32.452,""],
+     [7.917,"gate 3"],
+     [8,0.017,2.514,70.535,2.514,0,32.503,""],
+     [10,7.267,4.506,86.296,4.506,0,32.061,""],
+     [10.079,"gate 4"],
+     [12,22.586,7.749,94.494,7.749,0,32.404,""],
+     [12.242,"gate 5"],
+     [14,39.342,12.334,91.114,12.334,0,31.566,""],
+     [14.292,"gate 6"],
+     [16,54.173,15.147,81.465,15.147,0,32.31,""],
+     [17.463,"gate 7"],
+     [18,66.03,17.228,68.18,17.228,0,32.415,""],
+     [20,74.728,14.407,52.923,14.407,0,32.536,""],
+     [20.767,"gate 8"],
+     [22,79.045,6.199,38.109,6.199,0,32.416,""],
+     [23.179,"gate 9"],
+     [24,79.248,4.99,20.409,4.99,0,32.816,""],
+     [24.942,"gate 10"],
+     [26,67.494,2.84,8.302,2.84,0,32.455,""],
+     [26.604,"gate 11"],
+     [28,56.317,2.772,-4.295,2.772,0,32.043,""],
+     [28.271,"gate 12"],
+     [29.938,"gate 13"],
+     [30,40.434,2.54,-11.781,2.54,0,32.174,""],
+     [31.604,"gate 14"],
+     [32,30.436,2.784,-26.449,2.784,0,32.954,""],
+     [33.092,"gate 15"],
+     [34,15.273,2.359,-36.176,2.359,0,32.325,""],
+     [34.763,"gate 16"],
+     [35.6,"Terrain"],
+     [36,-1.935,2.49,-36.136,2.49,0,32.421,""],
+     [36.4,"no warning"],
+     [36.404,"gate 17"],
+     [38,-10.025,2.238,-20.632,2.238,0,31.83,""],
+     [38.746,"gate 0"],
+     [40,-4.79,2.066,-3.907,2.066,0,32.48,""],
+     [41.558,"gate 1, lap 40.24"],
+     [42,0.151,1.998,12.983,1.998,0,32.274,""],
+     [44,0.001,2.118,30.938,2.118,0,32.459,""],
+     [44.942,"gate 2"],
+     [46,0,2.22,48.938,2.22,0,32.443,""],
+     [48,0,2.476,66.936,2.476,0,32.448,""],
+     [48.317,"gate 3"],
+     [50,4.858,4.211,83.71,4.211,0,32.05,""],
+     [50.479,"gate 4"],
+     [52,19.199,7.084,93.665,7.084,0,31.675,""],
+     [52.204,20.89,7.472,94.162,7.472,0,32.02,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3667,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,34.463,26.819,34.463,0,99.822,""],
+     [4,0,81.298,59.061,81.298,0,103.102,""],
+     [6,0,128.849,90.999,128.849,0,103.085,""],
+     [8,0,176.492,122.758,176.492,0,103.05,""],
+     [10,0,224.165,154.45,224.165,0,103.037,""],
+     [12,0,271.848,186.119,270.927,0,103.032,""],
+     [12.3,"Flight area ends · Descend"],
+     [14,0,319.534,217.779,251.155,0,103.03,""],
+     [15.279,0,350.034,238.027,264.541,0,103.03,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the course.",
+    "wreck": null
+   },
+   {
+    "name": "wander 5",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "pad",
+    "steps": 1474,
+    "sticks": "00hmoadwmx1cg7ladwmd1cd3bhdwlo1ccl9jdwld1ccwaldwl71cd9bsdwl31cdgcvdwl71cefekdwli1cefeydwlw1cegf0dwmb1ceff0dwmq1cefezdwn41ceeewdwnh1cedetdwnt1cedesdwo41c69aidwp11ccdeydwom1cg4eudwoi1cfbeedwoq1ceqeodwoy1celesdwp61cejeodwpe1cegendwpm1cedemdwpt1cedekdwq01cecejdwq61cebeidwqb1cebehdwqg1cebegdwql1cebehdwqp1cmkfbdwq3",
+    "rows": [
+     [0.017,"on the ground false"],
+     [1.088,"gate 1"],
+     [2,3.962,1.204,25.353,1.204,0,70.182,""],
+     [3.4,"Terrain"],
+     [4,6.071,1.879,66.053,1.879,0,75.606,""],
+     [6,-3.999,6.901,107.358,6.195,0,78.152,""],
+     [6.142,"contact 1 Terrain impact, hull 0"],
+     [6.142,-4.735,7.423,110.305,0.14,0,77.482,""]
+    ],
+    "result": "Terrain impact",
+    "score": null,
+    "points": 0,
+    "tip": "Climb above the ridge or follow the valley floor.",
+    "wreck": [-7.539,9.604,110.529]
+   },
+   {
+    "name": "wander 48",
+    "level": 1,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 271,
+    "sticks": "00kcn8dwm81cgzj2dwm21cbvaqdwlv1cboacdwlt1ccjbldwlp1cd2cgdwlm",
+    "rows": [[1.129,"contact 1 Gate strike, hull 0"],[1.129,3.415,3.433,15.902,3.433,0,73.552,""]],
+    "result": "Gate strike",
+    "score": null,
+    "points": 0,
+    "tip": "Line up with the center of the next gate.",
+    "wreck": [1.664,0.14,10.686]
+   },
+   {
+    "name": "wander 1",
+    "level": 1,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1celcadwki1cedctdwkj1cdedcdwkn1cdbegdwkr1cdcejdwkx1cdceldwl21cdceldwl71cddeldwlc1cdeekdwlg1coghkdwnl1cl2h3dwmo1cbqbvdwll1c9xb4dwlf1cajcodwlm1cbmf4dwlx1ccgfedwmb1ccxf8dwmr1cd7f4dwn61cdef1dwnk1cdgeydwnx1ceceudwo81cedeqdwoj1cedeqdwos1cedendwp11c39b1dwph1c5lc0dwn81ca5a3dwle1cfva4dwkn1chbbfdwk91ch7cndwk21cl7mkdwlk1ch4hjdwkv1cbq9qdwkc1cfbg7dwkr1ceof8dwko1cecdedwkn1cebdbdwkn1cd9crdwkk1cejcddwkh1cnofodwl51ci0fjdwkp1c9mdbdwkd1c9vctdwk91cb4d7dwk71ccvcxdwk41celdfdwk41ceiefdwk41cececdwk41cdgebdwk31cebdhdwk41cebdhdwk31cebdgdwk41cececdwk31cdhdgdwk41c6qfzdwjr1ccod7dwjq1ch5c6dwjp1cgecedwjo1cfbcydwjn1ceud8dwjn1cepdadwjn1cdcbrdwje1cf5eddwjb1c7liidwjm1c9mebdwjk1ci2fldwji1ccif0dwjm1cd9dfdwjl1cdfd8dwjk",
+    "rows": [
+     [1.6,"Terrain"],
+     [2,-8.378,4.707,21.641,4.707,0,63.998,""],
+     [3.4,"no warning"],
+     [4,-13.201,6.436,56.653,6.436,0,67.484,""],
+     [4.5,"Terrain"],
+     [6,9.843,4.981,89.935,4.981,0,76.098,""],
+     [7.096,"contact 1 Terrain impact, hull 38"],
+     [7.758,"contact 2 Terrain impact, hull 30"],
+     [8,5.129,7.09,109.809,0.14,0,34.934,""],
+     [8.417,"contact 3 Terrain impact"],
+     [9.075,"contact 4 Terrain impact"],
+     [9.738,"contact 5 Terrain impact"],
+     [10,-9.182,13.107,112.387,0.142,0,10.873,""],
+     [10.396,"contact 6 Terrain impact"],
+     [11.058,"contact 7 Terrain impact"],
+     [11.721,"contact 8 Terrain impact"],
+     [12,-11.692,18.101,114.91,0.142,0,11.082,""],
+     [12.383,"contact 9 Terrain impact"],
+     [13.046,"contact 10 Terrain impact"],
+     [13.613,"contact 11 Terrain impact, hull 21"],
+     [14,-18.007,22.026,119.081,0.143,0,15.615,""],
+     [14.271,"contact 12 Terrain impact"],
+     [14.933,"contact 13 Terrain impact"],
+     [15,-18,25.532,121.24,0.141,0,14.865,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight full at 2.1 s, 360x740 balanced clean",
+    10103,
+    "77c5e 96858 1b0e1 24b3f 47adc 2844c e9c9d 445e4 ba8a4 25bf7 3220a afc7e 98f05 9c3d9 addea a3608 dff87 6d93c d3069 3c51f 8c36a"
+   ],
+   [
+    "flight full at 13.1 s, 740x360 full weak",
+    16807,
+    "68889 ad577 b52e1 ec3e2 bab5b 40403 d24cd 3aab7 d09a6 26c6d c38cb 5038b aa772 cd7b1 6ccd9 ef06e f2750 d8a41 abd5f fc52f e587d 4367f 637f1 34c1d 1f00a 58754 7739a 01677 9687b c9d25 e4c78 6e2c2 b58c7 31d43"
+   ],
+   [
+    "flight full at 26.1 s, 1280x800 eco stable",
+    10784,
+    "118ad 361a2 0a502 1a1a0 e715b c65b5 c5540 073d0 f0f84 d8a09 b6f86 01fd1 e92aa 67311 f8a85 99cde 3b9be dfb4a dcbf0 28e40 9eb03 efd6f"
+   ],
+   [
+    "flight full at 39.2 s, 360x740 full clean",
+    10656,
+    "dca5a ad8ea 1a0f0 835c9 2de56 e0611 aca0f d9741 f2f12 ecac5 04db7 7bd69 381e5 9fa07 06871 46dbc 04d85 c616c ff97a b4ffd 7a5b5 91f62"
+   ],
+   [
+    "flight full at 52.2 s, 740x360 balanced clean",
+    11731,
+    "a8812 26cee 55944 22379 933db dc2f3 c8287 c0da9 f3ae3 b89de 54e4b 6f2ac 95485 8f5f0 df45a 8527b 7a916 143b5 e60f9 b3b66 0787b 2e637 0c821 edc25"
+   ],
+   [
+    "impact of flight wander 5, 1280x800 full weak",
+    7119,
+    "b7004 c5d1e 2a970 42034 b20e0 fb3fb f4cd5 9b2aa dc8a5 9da93 8a34c 23313 308ca 1355b 4a54d"
+   ],
+   [
+    "place 1, 360x740 eco stable",
+    9974,
+    "5908d 65579 bee90 6f9cc 16819 1bd0e bfd1a 8ac7b ed2a2 7cc08 5df9d 084fb 7c625 84afd c9fcf 38f91 c0886 29456 306d7 fed65"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    18625,
+    "406f0 d2f55 32b26 4e9f3 61d3f fe3a5 779e7 aa4b7 d9cbf c45bf d36d1 cda2e 633d7 20d84 50a58 9d974 c242b 87707 1bcc1 d969e 28134 17e5d fbf57 6dc24 bd6c5 a3189 47bee 6e054 a603a 69930 03b76 c019b 41e95 6b1ad 338fb f083f 5391c 4c8cb"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    11165,
+    "ccc09 f972e dbb01 1ba32 aa3aa d289a 1cb06 cfa56 bcabf 21442 99655 5e7d4 41032 f0918 34d42 768d9 502c7 2ebf7 ba5c8 7cc37 d0304 6232f 7e122"
+   ]
+  ]
+ },
+ "2": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Long circuit",
+    "task": "Fly through 18 gates. Dive through the flat one.",
+    "brief": "Fly a longer timed lap with a fast straight, a climb, a dive and a slalom."
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Long circuit",
+    "task": "Fly through 18 gates. Dive through the flat one.",
+    "brief": "Fly a longer timed lap with a fast straight, a climb, a dive and a slalom."
+   },
+   "tips": {},
+   "scores": {"kind":{"course":"longcircuit","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.longcircuit.2.80.1"}
+  },
+  "ground": [
+   ["z -550 to -412",23095.705,24001.755,24443.782,21233.483,23350.091,25226.623],
+   ["z -412 to -275",27376.119,26126.244,19950.604,27778.474,19474.939,20995.719],
+   ["z -275 to -137",12577.321,19826.692,24115.148,23891.631,17773.353,23803.543],
+   ["z -137 to 0",25699.591,21507.217,21458.561,5750.751,24905.719,21248.685],
+   ["z 0 to 138",13805.547,25463.997,11117.575,711.596,21647.24,22683.566],
+   ["z 138 to 275",15610.065,22011.092,23294.005,9444.195,23723.083,19388.635],
+   ["z 275 to 413",15609.376,21752.287,18787.388,19475.368,25082.103,25621.749],
+   ["z 413 to 550",22136.308,19962.286,17410.832,23164.901,16220.587,21443.33]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Terrain impact":396},"70acb26d"],
+   ["z -440 to -330",{"Terrain impact":396},"70acb26d"],
+   ["z -330 to -220",{"Terrain impact":396},"70acb26d"],
+   ["z -220 to -110",{"Terrain impact":396},"70acb26d"],
+   ["z -110 to 0",{"Terrain impact":206},"e0385128"],
+   ["z 0 to 110",{"Terrain impact":187,"Gate strike":2},"40f3ed35"],
+   ["z 110 to 220",{"Terrain impact":282},"9f6a6377"],
+   ["z 220 to 330",{"Terrain impact":396},"70acb26d"],
+   ["z 330 to 440",{"Terrain impact":396},"70acb26d"],
+   ["z 440 to 550",{"Terrain impact":396},"70acb26d"]
+  ],
+  "flights": [
+   {
+    "name": "full",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 15409,
+    "sticks": "00dwnqdwkd0odwmudwk50odwl7dwk00odwj5dwk00odwgxdwk40odweqdwkb0odwcddwkj0odwbxdwks0odwbzdwl20odwcbdwlb0odwcsdwll0odwdadwlu0odweldwm30odwexdwmd0odwbldwlu0odw65dwkd0odw3pdwjy0odw3udwjt0odw58dwj70odw85dwig0odwa1dwi60odwjudwhd0odwj5dwho0odwm4dwi00odwk8dwic0odwhedwif0odwk5dwiv0odwhidwit0odwc6dwiq0odwhwdwj40odwekdwiy0odwa5dwit0odw8udwio0odwgudwiu0odwd9dwio0odwahdwil0odwhwdwiu0odwf3dwiq0odwapdwim0odwhsdwiw0odweqdwir0odwaedwin0odw96dwik0odwhkdwip0odwf6dwil0odwb1dwij0odwibdwit0odwfmdwip0odwaydwim0odwhwdwiw0odwesdwir0odwaddwin0odw93dwij0odwhgdwip0odwf0dwil0odwawdwij0odwi6dwiu0odwfgdwiq0odwaudwin0odwhqdwiy0odwepdwit0odwaedwip0odw96dwim0odwhfdwir0odwf1dwio0odwazdwil0odwi7dwiv0odwfjdwir0odwaxdwin0odwhsdwiy0odwerdwit0odwafdwip0odw96dwil0odwhgdwir0odwf1dwin0odwaydwik0odwi7dwiu0odwfidwiq0odwawdwin0odwhudwix0odwesdwis0odwaedwio0odw95dwik0odwhgdwiq0odwf1dwim0odwaydwik0odwi9dwit0odwfidwip0odwavdwim0odwhvdwiw0odwerdwir0odwaddwin0odw93dwij0odwhidwio0odwf2dwik0odwawdwii0ogohtf5iz0oguexf1iy0ohaalezj10oiog2g2jq0ohscnf6jl0oglakddjg0ofc9od8ja0of6gnf3jk0oddetfbje0ocnbgfjj90ocdaffrj40oezhmgejg0oeifxg9ja0od7c3g3j50od2ang1iz0ofshvgjjc0ofdfzg8j60oewbufyj00oena9ftiu0ogbhqgfj60ofwfmg4iz0ofebaftis0of29pfpim0oguhpggiv0ogdf8g5in0oegapfjih0och92fjie0oaoghfbj10o9wcifcj50oahbhfvjj0ob4a7g7jh0ocwgfgdjt0odadgg3jn0oedb6frjh0oenaafhjc0ofohdfmjo0ofifvfdji0ofbccf4jc0of5b1f0j60ofzhyfjjl0ofrgcfeje0ofhchf8j80ofaavf6j10oghhufxjf0og8fzfpj70ofybuffj00ofra6fcis0ohbhogaj30oh0fhfyiu0oglb0fjil0og99cfeid0ohnhkgeil0ogadbfzig0obg9hf4il0o97d0emjn0o90aufnjs0oa7bqgrk90oaxaeh5k40obo9lh0jy0oeif4gwk80oencrgbjz0oejbafsjr0of7h6fqk30oeufpffju0oegcif7jk0oddbcf5jc0of0i5fkjo0oeogvffjf0odgelfbj60od8bwfcix0of7iyfsja0oewhkflj00oeiezfdiq0odhbjfcif0ofnjnfqiq0ofci3ffie0oeyejf4i10ock92eshu0oexgyfiid0ocvaffaig0oct7vfbim0of382fnix0ofmfefkj90oezccf5j40oecafewj10oemh0f4jf0odaelf2jb0ocyb0f3j70oefh4fejk0odaeofbje0od2b1f8j90ocz9yf7j40oenh6ffje0oeffdf9j90odbbqf4j30oeqhwfbji0oeffsf6jb0odbbnf2j40od6a7f1iy0oephlf9ja0oehfpf4j40oddbpf0ix0od8aaezis0oeqi3f6j30oegg7f2ix0odcbyeyis0oeqidf4j60oegfzf0iz0odcb9ewir0od79jewik0oephvf3is0oegfieyil0oddaveuie0od89ceti70oepimezic0oegg8evi60od2aweqi40oezikf0ih0oererewig0oew9ueuig0ofrajf0ih0ofc9jerid0ofci8evik0oepfxerih0od9bderif0ocy9yetid0oehitf4il0odcgpf3ih0od3bxf1if0od0a4f1ic0oesiyf8ik0oekgnf3ig0oecbjezic0ode9nexi80odf92ewi40of5j9f3i50oewh1f0i20oelbrewi00oee9oeuhx0oec91evht0ofdjvf4hp0of1hcf2hm0oeobdf0hl0oef96eyhk0ofojxf8he0ofbgaf7ha0oeu9lf4h90oej7sf3h90ogejdfggr0oftcifjgq0of184fjgv0ohmjnfyg70ogea8g7gb0oez6vgagl0ojbgxguff0ogo7xhqfu0oca75i3g80o9gk0hmf80o7nhlcugk0o81fq9xhp0o8hil92il0oa9gq9liz0obdj6aojf0od6g5buji0of4b4csjj0ofg9kdbjk0ofqfoejjq0ofpcbekjn0ofkaheijk0oflgpeljq0ofcdbejjl0of4awehjh0oew9zehje0of3h8epji0oexfceqje0oeqbpepj90oemajeqj60of5i0f0jd0of0g4ezj80oeuc0exj40oesaiewj00oesa2exiw0ofoicfcj30ofigkfaiz0of9cdf6iv0of4amf4is0og8ibfmj00ogrgcfqiq0oh0bsflih0ohj9sfji80oj8fqg9i50oi0bgfti10ohhiqg3ib0ofaezfri60oby9nfli40oav87fsi30obwh4gci80ob5cyg7i70oasa1g2i80obyi2g7ij0oblevfyij0obhaefrik0obn9afnin0ocnhffnix0ocjf0feiy0ocgb3f7j00ocia0f2j20ocvh9f1jg0of3f6fcje0ohsbhg7j90oltgyidjp0olnehhvjs0okra6ghjq0ojmdfgbk20ohgb0ezjp0oef97ecjd0obheffbje0o9qbcfpj30o8p9sg5iw0o8nhcggj00o84f1geiv0o7yb6geiu0o84a3g8it0o85i6f1j40o8fg1eej50o8wbqdbj80o9ga8d4ja0o9z9pcpje0o9jg7bajx0oa7czb9jw0obnaxbrjo0ob0foayk20oc29sbcjr0ocjegb6jy0ofibkbnjn0ogva0bsjd0ogwgebejh0ohqd6bfj80oibasbej00oij9tbdiu0oici0briz0oikg4c4iu0oilbzcbis0oifaicjip0oizi9ewj10oiqg0f4j00oiabif1iz0oj3gsgejk0oheczffjb0ogy9vfgj90ogk8lfqj80ogod8gkji0ohib9h8jq0ofq9wggjh0oelfkgfjn0obcc3g1jb0o9za1g3j10o9996gciv0o9ih7gjix0o90f6gcir0o8tbeg7io0o8yimfpiy0o8wg8ffiw0o91bjfdiu0o9e9xf8it0o8xh9crj80o9dejcij70o9xalcij70oah9ecej80oa4febbjo0oavbvbcjm0ocva7bwje0obmf5awjw0obad0akk30od9asbbjs0og39jbtjh0ogefnbhjl0ohhcibjja0oi7ajbgj20oij9pbdiw0oiahwbjiz0oilg3bviu0oioc3c2ir0oiuiqcwj40oisgbd1j10oilbjcxiy0oi89scziw0oj1gifpjc0oijclfpja0ogpa8exj30ogfg4fujd0obqcof6iy0o9wa6faip0oa2abg5il0ob3hzgkis0oaof6gfio0oaiamgbil0oar9ag8ii0oc7hog6in0oc5f8fuik0oc6b0fkii0od5iafiis0od0fhf9ip0ocwauf3in0odfhof3iy0od9eiexiu0od5abetir0od395eqip0obehbd7iu0oabf2cuip0o9vb3cuim0oa0hjcqit0obgesdbio0odgavejik0og7iieiiu0oh2g6dfiq0ohkbjd1in0ohr9zcqil0ohp9kcqij0oi8ijemit0oi3glexis0ohsc1exis0ohha9f0it0oilh5gbjc0oi5dbg8jb0ohkaafyjb0oh292fvjc0oi8clh7jz0oh0azgoju0od99rfqji0o9lghf0jb0o8ddbfaj20o8calg4ix0oa9hlguj70oaxfhgwj30obpbkgsiz0ocrabgliv0ogni6gsj60ogrgagcj30ogpc0fvj00ograbflix0ogu9ofiiv0oiehdglja0oi2f4gfj90ohlayg2j70oh69jfxj70oikeoh9jt0ohwbbgxjr0og09rfzjh0ofwefgljr0obcbtfsja0o9ma1friz0o9zapgiix0obahtgyj50oavfegtiz0oanb2gpiu0oav9pgniq0od6hngviy0od0fggiit0ocub8g6iq0ocz9wfzin0ofui3g9iw0ofifwfzit0of3befpiq0oev9wfkio0ogahug2iz0ofufgfviv0ofbb0fnis0oez9mfkiq0ogfhbg7j20ofxeqg1iy0ofcapftiv0oey9gfqit0ogjgvggj50ofxecg9j20of9aog1iz0ofph0gcja0of4d0g8j60odeaag1j10obr9afpiu0oefgsgcj10ofnfbglj10odfbag5iw0odghqg3j50oc3ewfsiy0obaamfqit0ob09cfuip0obvhgg1iu0obkf5fuiq0obeb2foin0obg9vfkik0oc2idfeiq0obzg9f5in0obybsezil0oc1a8euij0obyiieiis0obzgaecip0oc3bndhin0oc7a0deik0obki3cviu0obrfocuir0obzb4cwio0oc59ocwim0ob4hlc7iw0obgf2cait0obuaucfiq0oathbbsj40obcd9bziz0obwa6c7iw0oatg6bija0obfbzbqj50od29rc9iy0oedg9byj50ogycocgiw0oi5a9chiq0oi8buc6ip0ohuanc0im0ogqifc2is0ogdg3caip0ofybjcfin0of0iaclix0oeqfkcsis0oeiavczip0odbhod6iz0od8eidcit0od6a9dgip0od691edil0od9hcefiq0odaevefim0odcaveeik0odfi7eeit0odgfhedip0odgawecim0oebhuecix0oecesebis0oecaedhio0oec95dhik0oechhdhip0oecf2dhim0oebaydgij0oebi9dhit0oebfjdhip0oebavdhim0oebhudhiw0oeberdhir0oecaddhio0oeb94dhik0oebhhdhip0odhf1dhil0odhaxdhij0odhi9dhit0odhfjdhip0odhavdhil0odghudhiw0odheodhir0odhacdhio0odh93dhil0odhhddhir0odheydhin0odhaxdhil0odhi6dhiv0odhfidhir0odhaxdhin0odhhtdhiy0odhesdhit0oebafdhip0oeb96dhim0oebhgdhir0oebf1dhin0oebazdhil0oebi7dhiv0oebfidhir0oecawdhin0oebhsdhiy0odherdhit0odhafdhio0odh95dhil0odhhgdhiq0odhf1dhim0odgaydhik0odhi8dhiu0odhfjdhip0odhawdhim0odhhudhix0odhesdhis0odhaedhio0odh94dhik0odhhhdhip0oebf1dhil0oebaxdhij0oebiadhis0oebfjdhio0oebaudhil0oebhvdhiv0oeberdhiq0of5a9ejio0ogn8zf0ir0ohvghfjj60oincofwje0ohratf3jc0oh1h1f3jo0ofteuerji0oemb8eqjd0octa4f1j80oeoh3fxjj0od7fafzjd0ocrbnfyj80ocmafg0j30ofehngjjf0oezfugaj90oeibwg1j30odgaffxix0og1hsggja0ofmftg6j30of5bmfvix0oeua1fqir0ogihqgej20og2fig4iv0ofjb2ftio0of79hfpih0og7hqg9ip0of0esfzil0obda3fdio0o9v8yf6is0oa4ftfhjg0ob3f8fyjp0obnbmg5jl0oc9aag4jh0oexgsg6js0of2ezfsjm0of1bnffjg0of2amf6jb0ofvhnfhjn0ofng3fajh0ofecgf2jb0of8b0f0j50og5hxfojj0ofxg7fijc0ofmc9faj50ofhamf8iy0ogshrg2jb0ogiftftj30og7bjfhiu0ofz9ufdim0ohohngeiw0ohaf8g1in0ogsanfmie",
+    "rows": [
+     [1.696,"gate 1"],
+     [2,0,3.606,21.406,3.606,0,59.038,""],
+     [4,0,3.725,47.819,3.725,0,47.09,""],
+     [5.708,"gate 2"],
+     [6,0,3.835,73.832,3.835,0,46.808,""],
+     [8,0,4.168,99.829,4.168,0,46.789,""],
+     [9.863,"gate 3"],
+     [10,0.063,4.498,125.836,4.498,0,46.98,""],
+     [12,9.464,7.595,149.314,7.595,0,46.912,""],
+     [12.504,"gate 4"],
+     [14,29.851,11.505,164.553,11.505,0,46.434,""],
+     [15.154,"gate 5"],
+     [16,54.808,16.361,166.818,16.361,0,46.817,""],
+     [17.671,"gate 6"],
+     [18,77.863,22.807,158.048,22.807,0,47.119,""],
+     [20,98.204,27.617,142.891,27.617,0,46.233,""],
+     [21.588,"gate 7"],
+     [22,115.342,30.568,123.815,30.568,0,46.459,""],
+     [24,128.987,28.312,102.033,28.312,0,46.354,""],
+     [25.621,"gate 8"],
+     [26,136.962,16.114,81.033,16.114,0,45.599,""],
+     [28,142.469,10.513,56.723,10.513,0,46.378,""],
+     [28.6,"gate 9"],
+     [30,138.596,7.738,31.806,7.738,0,46.848,""],
+     [30.775,"gate 10"],
+     [32,120.543,5.07,15.399,5.07,0,47.229,""],
+     [32.775,"gate 11"],
+     [34,103.119,4.715,-2.171,4.715,0,46.507,""],
+     [34.808,"gate 12"],
+     [36,82.956,4.593,-16.271,4.593,0,47.125,""],
+     [36.85,"gate 13"],
+     [38,65.041,4.687,-33.178,4.687,0,46.624,""],
+     [38.879,"gate 14"],
+     [40,47.01,4.619,-51.193,4.619,0,46.568,""],
+     [40.721,"gate 15"],
+     [42,25.354,4.177,-65.445,4.177,0,46.445,""],
+     [42.763,"gate 16"],
+     [44,0.242,4.322,-65.504,4.322,0,46.786,""],
+     [44.775,"gate 17"],
+     [46,-15.317,4.209,-45.939,4.209,0,47.073,""],
+     [47.629,"gate 0"],
+     [48,-15.529,3.794,-20.417,3.794,0,46.743,""],
+     [50,-3.383,3.639,2.398,3.639,0,46.211,""],
+     [51.088,"gate 1, lap 49.39"],
+     [52,-0.006,3.579,27.803,3.579,0,46.79,""],
+     [54,0,3.769,53.832,3.769,0,46.781,""],
+     [55.246,"gate 2"],
+     [56,0.001,3.876,79.833,3.876,0,46.78,""],
+     [58,0,4.262,105.827,4.262,0,46.784,""],
+     [59.396,"gate 3"],
+     [60,0.801,4.946,131.768,4.946,0,46.511,""],
+     [62,13.623,7.976,153.619,7.976,0,46.954,""],
+     [62.042,"gate 4"],
+     [64,35.271,12.888,166.609,12.888,0,46.693,""],
+     [64.204,37.787,13.376,167.258,13.376,0,46.62,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "cruise",
+    "steps": 5118,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,27.474,23.462,27.474,0,72.481,""],
+     [4,0,60.359,46.604,60.359,0,72.329,""],
+     [6,0,93.692,69.024,93.692,0,72.297,""],
+     [8,0,127.123,91.281,127.123,0,72.29,""],
+     [10,0,160.576,113.502,141.089,0,72.288,""],
+     [12,0,194.033,135.714,146.415,0,72.288,""],
+     [14,0,227.492,157.925,199.189,0,72.288,""],
+     [16,0,260.951,180.135,215.562,0,72.288,""],
+     [18,0,294.41,202.346,255.837,0,72.288,""],
+     [18.4,"Flight area ends · Descend"],
+     [20,0,327.869,224.556,308.601,0,72.288,""],
+     [21.325,0,350.036,239.27,327.632,0,72.288,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the course.",
+    "wreck": null
+   },
+   {
+    "name": "wander 2",
+    "level": 2,
+    "topSpeed": 80,
+    "start": "pad",
+    "steps": 1921,
+    "sticks": "0093o2dwnu1cb1ksdwn81cevbmdwmi1cffa2dwm81cezb6dwm41cegcmdwmd1cdaeodwmz1cd8f5dwnr1cd9f6dwoj1cdbf2dwpb1cdbf0dwq11cddexdwqp1cddevdwrb1cddesdwrs1cdfendwrs1co4cedwqy1ckpc4dwo91chqa6dwly1cev9vdwku1cbaavdwka1casc1dwk21cb6czdwjz1cbsdgdwjz1ccbehdwjz1ccoehdwk01ccyehdwk01cd3efdwk11cd8efdwk11cdbeddwk21cddeedwk21c3acydwl91c6bevdwkk1chjc3dwjs1ci3j2dwm41cgxezdwlg1cgibgdwkt1cgdbqdwkd1cg3cddwk21cfncodwju1cf8cxdwjo1cesdbdwjl",
+    "rows": [
+     [0.017,"on the ground false"],
+     [2,-6.694,4.84,27.301,4.84,0,75.77,""],
+     [2.6,"Terrain"],
+     [3.2,"no warning"],
+     [4,-8.052,8.286,66.948,8.286,0,63.342,""],
+     [5.6,"Terrain"],
+     [6,18.428,8.515,89.721,8.515,0,63.583,""],
+     [6.525,"contact 1 Gate strike, hull 45"],
+     [6.6,"no warning"],
+     [6.9,"Terrain"],
+     [8,31.072,3.957,108.839,0.225,0,56.755,""],
+     [8.004,"contact 2 Terrain impact, hull 0"],
+     [8.004,31.084,4.111,108.902,0.14,0,56.805,""]
+    ],
+    "result": "Terrain impact",
+    "score": null,
+    "points": 0,
+    "tip": "Climb above the ridge or follow the valley floor.",
+    "wreck": [32.434,0.686,107.883]
+   },
+   {
+    "name": "wander 13",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 2836,
+    "sticks": "005fmtdwj01c9nihdwir1chq9qdwii1chx9fdwif1cgiatdwic1cffbwdwia1cf1cadwi81cevcjdwi81ceqcqdwi71celcxdwi71ca3h7dwh91c8ikodwif1cbrgydwit1cf0chdwit1cemcxdwis1cksjodwn11ch9fcdwmc1cd4badwlt1cd1bgdwli1cegc3dwlb1cejcfdwl71cefcldwl31cedcqdwl11ceccwdwkz1cebd1dwkx1cecd3dwkw1cebd7dwkv1cebd9dwku1cecdbdwku1cdhdcdwkt1cnvjjdwll1cj2gtdwku1c9bbcdwkb1c9bb1dwki1cazc8dwkm1cc8d2dwkl1ccod7dwkl1ccwd7dwkk1cd2d9dwkk1cd7dbdwkj1cdbdddwki1cdddddwki1cdfdedwki1cdfdgdwki1cdgdfdwkh1chshqdwlc1cekf4dwlm1cc9cqdwlq1ccocydwlq1cd5dbdwlp1cdcdddwlo1cdedddwlo2odfdfdwlo2odhdfdwlo1cdgdgdwlo1cebdgdwlo1cebdhdwlo1cebdgdwlo",
+    "rows": [
+     [2,"contact 1 Ground impact"],
+     [2,-6.688,0.14,8.23,0.14,0,27.097,""],
+     [2.096,"on the ground true"],
+     [2.654,"contact 2 Ground impact"],
+     [3.017,"on the ground false"],
+     [4,-10.055,1.47,18.928,1.47,0,56.694,""],
+     [6,-14.065,6.917,57.192,6.917,0,75.625,""],
+     [8,-1.46,9.869,95.18,9.869,0,76.177,""],
+     [10,19.998,12.038,133.646,12.038,0,85.949,""],
+     [10.7,"Terrain"],
+     [11.817,"contact 3 Gate strike, hull 0"],
+     [11.817,44.006,14.599,171.221,14.599,0,89.768,""]
+    ],
+    "result": "Gate strike",
+    "score": null,
+    "points": 0,
+    "tip": "Line up with the center of the next gate.",
+    "wreck": [39.47,7.624,164.738]
+   },
+   {
+    "name": "wander 1",
+    "level": 2,
+    "topSpeed": 142,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1cemc7dwkh1cekcddwkd1cehcldwka1ceectdwk81cedcydwk61cedd2dwk41cecd5dwk31cecd8dwk21cebdadwk21cojg7dwmt1cm5g9dwly1cb2cxdwkz1c8sbxdwkr1c9xckdwkr1cbcdedwkp1cc3eidwko1ccfehdwkm1ccqefdwkl1cd0eddwkl1cd6eedwkk1cd9eddwkk1cddecdwkj1cdedgdwkj1cdfebdwkj1c3c9gdwnj1c4aamdwm91cbncidwl21cird2dwkg1cifdbdwk41chaemdwjx1cgjevdwjs1cg2exdwjp1cfoetdwjn1cfaeqdwjl1ceyendwjk1cerekdwjj1cemehdwji1ceiegdwji1cefeedwji1cogbzdwkb1cldcydwje1c9uctdwiv1c8jcpdwis1c9yd5dwir1cb8eddwiq1cbvehdwip1cc8ehdwip1ccjefdwio1ccseedwin1cd0eddwin1cd5eddwin1cd9ecdwin1cdbecdwin1cddecdwim1c58bndwit1cbfd8dwim1chxeodwij1chbeldwij1cfyejdwij1cczo2dwkc1ceojkdwjs1cfh8ydwj81cejf2dwjr1cefetdwjs1cehd4dwjt1cefd1dwju1ceed9dwju1cecdddwjv1cecdedwjv",
+    "rows": [
+     [2,-8.415,6.278,21.741,6.278,0,65.001,""],
+     [4,-13.663,8.333,57.427,8.333,0,68.738,""],
+     [6,9.509,7.278,92.301,7.278,0,78.456,""],
+     [8,6.419,7.866,125.027,7.866,0,62.339,""],
+     [9.7,"Terrain"],
+     [10,-8.804,7.688,153.724,7.688,0,49.395,""],
+     [12,-6.624,5.813,180.552,5.461,0,48.528,""],
+     [12.967,"contact 1 Terrain impact, hull 58"],
+     [13.621,"contact 2 Terrain impact"],
+     [14,-10.097,7.757,194.223,0.142,0,14.737,""],
+     [14.283,"contact 3 Terrain impact"],
+     [14.946,"contact 4 Terrain impact"],
+     [15,-13.338,9.874,194.986,0.142,0,13.934,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight full at 2.6 s, 360x740 balanced clean",
+    10130,
+    "81280 f4a4a ed228 7fd86 befe6 a265f 6d57c 352a0 c8dbc b4334 1a5ed d04d1 508a2 f4599 72fac 363ed 29090 896d3 5bb3d 78eb2 68a53"
+   ],
+   [
+    "flight full at 16.1 s, 740x360 full weak",
+    17023,
+    "93fc3 0047b ff936 9aa03 0d2f2 c0b61 1c634 9566e 540e3 54799 c2960 3307d 1f1d9 0634b 36055 ce163 6796e c9a29 3fb98 ad773 fb11f b79de 06c5a bf3eb b9cdb 22d2b 7200a 94cca 145cf 9a50b e5760 aa34d 32616 a06a8 8c3fb"
+   ],
+   [
+    "flight full at 32.1 s, 1280x800 eco stable",
+    10635,
+    "6d767 2ac65 47afe cbe3f 88f92 d4158 36993 fb512 c8d30 482d1 67764 4d4e6 b7992 eba44 9aa41 7a996 78aab e4922 66936 298a0 0e7f0 f295c"
+   ],
+   [
+    "flight full at 48.2 s, 360x740 full clean",
+    10429,
+    "98833 3d0ec f2f51 c8095 a9306 7c16c 1dea7 0b7e3 6f2ef 12d8d f37ac 7fa79 98a83 fa0f6 2b450 c2efd d9fd0 ae34f 02733 2a823 102e2"
+   ],
+   [
+    "flight full at 64.2 s, 740x360 balanced clean",
+    10998,
+    "49794 7f0a9 0bf15 b31ea 887a6 b4bb3 e4b41 971c9 72002 7ec97 efc5a 81128 f5ad7 0fd79 3a3ab df7dd 0aec9 51c60 f6818 d61a1 81000 e647c"
+   ],
+   [
+    "impact of flight wander 2, 1280x800 full weak",
+    14280,
+    "43f3e 46033 bcd1b a9aa8 f995e 38ee6 a3635 e5b07 f5a21 e2bbb 010ae dd6f3 34a1e a362a d6048 6d243 7fc16 4d533 d216a 659c9 e65b6 29f74 4d8e3 8fdc7 e0df8 34062 c79f6 14349 b3a95"
+   ],
+   [
+    "place 1, 360x740 eco stable",
+    8157,
+    "036b3 1e335 dcea5 b7e62 3af76 dafde 1a0c4 5cbd4 d6c23 96c32 83c8c 8e7a5 ae98d 95e54 41dff d346a 7a03e"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    17667,
+    "68233 448a3 3eb89 77e81 82dfa 87e01 5cabf d7809 97732 4c58a 7cbf6 9c804 f9e46 8e92f ddabf 59f37 69453 6b2cb a6d66 3f15d c0711 63b0b 00e12 f09c8 9f92d e969f 26245 654b4 51bde b82c9 74b2e 54a46 982f3 8c090 3a564 254fb"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    12727,
+    "5813b d2c39 ba0dd 78fa2 630b6 d7322 3eefc 46c97 15bb5 81d53 c56fa bea0c daf80 592b6 04b63 cfa0a cc34e a798b 4fa7d a8a2e 1a6ba 3766c b024e eaf1f 8c9d1 adaca"
+   ]
+  ]
+ },
+ "3": {
+  "texts": {
+   "copy": {
+    "id": "",
+    "name": "Long circuit",
+    "task": "Fly through 18 gates. Dive through the flat one.",
+    "brief": "Fly a longer timed lap with a fast straight, a climb, a dive and a slalom."
+   },
+   "copyAtTopSpeed": {
+    "id": "",
+    "name": "Long circuit",
+    "task": "Fly through 18 gates. Dive through the flat one.",
+    "brief": "Fly a longer timed lap with a fast straight, a climb, a dive and a slalom."
+   },
+   "tips": {},
+   "scores": {"kind":{"course":"longcircuit","level":1,"topSpeed":80,"speed":1},"key":"vector.scores.longcircuit.3.80.1"}
+  },
+  "ground": [
+   ["z -550 to -412",23095.705,24001.755,24443.782,21233.483,23350.091,25226.623],
+   ["z -412 to -275",27376.119,26126.244,19950.604,27778.474,19474.939,20995.719],
+   ["z -275 to -137",12577.321,19826.692,24115.148,23891.631,17773.353,23803.543],
+   ["z -137 to 0",25699.591,21507.217,21458.561,5750.751,24905.719,21248.685],
+   ["z 0 to 138",13805.547,25463.997,11117.575,711.596,21647.24,22683.566],
+   ["z 138 to 275",15610.065,22011.092,23294.005,9444.195,23723.083,19388.635],
+   ["z 275 to 413",15609.376,21752.287,18787.388,19475.368,25082.103,25621.749],
+   ["z 413 to 550",22136.308,19962.286,17410.832,23164.901,16220.587,21443.33]
+  ],
+  "solids": [
+   ["z -550 to -440",{"Terrain impact":396},"70acb26d"],
+   ["z -440 to -330",{"Terrain impact":396},"70acb26d"],
+   ["z -330 to -220",{"Terrain impact":396},"70acb26d"],
+   ["z -220 to -110",{"Terrain impact":396},"70acb26d"],
+   ["z -110 to 0",{"Terrain impact":206},"e0385128"],
+   ["z 0 to 110",{"Terrain impact":187,"Gate strike":2},"40f3ed35"],
+   ["z 110 to 220",{"Terrain impact":282},"9f6a6377"],
+   ["z 220 to 330",{"Terrain impact":396},"70acb26d"],
+   ["z 330 to 440",{"Terrain impact":396},"70acb26d"],
+   ["z 440 to 550",{"Terrain impact":396},"70acb26d"]
+  ],
+  "flights": [
+   {
+    "name": "full",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 12529,
+    "sticks": "00dwnqdwkd0odwmudwk50odwl8dwk00odwj5dwk00odwgxdwk40odwepdwkb0odwccdwkj0odwbxdwks0odwbzdwl20odwcadwlb0odw9cdwki0odw5gdwjh0odw3ydwje0odw3wdwju0odw5adwjh0odw7ydwiu0odwi1dwhu0odwhmdwi00odwjqdwhz0odwkpdwi60odwksdwif0odwhodwig0odwhvdwil0odwcodwii0odwfkdwik0odwb1dwih0odwepdwii0odwgsdwil0odwbqdwih0odwexdwij0odwaqdwig0odweidwig0odwgtdwij0odwbsdwif0odwf5dwih0odwavdwie0odwetdwif0odwh0dwii0odwbydwif0odwfbdwig0odwaxdwie0odwevdwif0odwh1dwih0odwbydwie0odwfadwig0odwawdwif0odwesdwig0odwgzdwij0odwbydwig0odwf8dwii0odwaydwig0odwetdwih0odwgzdwij0odwbzdwig0odwf9dwii0odwaydwig0odweudwih0odwgzdwij0odwbzdwig0odwfadwii0odwaxdwif0odweudwig0odwh0dwii0odwbydwif0odwfadwih0odwaxdwie0odwevdwif0odwh0dwii0odwbydwif0odwfadwig0odwawdwie0odwevdwif0odwh1dwih0odwbxdwie0odwfadwif0odwawdwid0odweudwie0og7grf5im0ogbbtf5il0ohkegfyiw0ohzapg8j10ohnd1g5j60oh0g3g0ja0ofmc0fhj30of7eufrj60od1b8fniz0odfejg6j10ockb6g4iv0oecexgkiw0ocsbfgdiq0oeufegpis0od9bngfil0ofdfpgqin0oelbpggih0oftfsgrih0oezbkggic0og7foguic0ofab9gji60of4fbgki80oblgmfvim0oaab9fdiq0oaf9xfkj00obac5fyj60occfhg6jc0ocjbpg0j60oekesg3j90oelbhftj30ofhf5fyj50ofabufniy0ofyfrfvj10ofkcaflit0og7g6fyiv0ofpcgfpio0ogfg8g6iq0ofuc9fyii0ogsg2ghij0ohihigxil0oglchgeic0ohkf7gwib0og1a8g8i20oepbkg8ic0oai97feii0o9parf7j60oa5bafsjj0ob0cvgcjq0obaaxggjk0occcngmjn0odbflgmjp0od3c7g6jf0oemfcg4jf0odgc5fsj50oeug0ftj40oedcsfkit0oevgtfpis0oececfhih0oexhhfpig0odheofii50of0hwfpi10ofjjnfuhy0oenfvfihl0oehgwfihn0ocr94fdhn0od29wfji80oep8nfqih0of5awfoip0oek9mfbio0oepcdfcit0oeqg5ffiz0od8c3f8iv0odefafdiz0oeegrfhj40od1cdfciy0odbf6fgj10ocybcfciv0oddevfgix0od3befbir0oecfefeit0oemhafgiw0odbcyf8ip0oeffyfbir0od7bmf6ik0oedfff9im0od7bef4if0oeefnf7ig0oenhkf9ij0odccmf2ic0oeffxf4id0od8b1f0i60oedf7f2i50od7apeyi00oedfef1hy0oeehpf0hz0odbbsewhw0oesf0f2i30oesa8f0i30ofvg2fdi80of9bcf4i70of5fef4i90oeeb1eyi80oegfnf3i90od2bff1i70oddg7f6i70oczbuf3i60odfglf7i60od3c0f4i40oefgnf7i30odabvf3i10oemgjf7i00odgbjf2hy0oetgbf6hv0oefb5f3hu0oeyg0f7hp0oejarf4hp0of3fnfahj0oelagf8hk0of9f8fehb0oema5fdhf0ofeemfmh40og6hffxgt0oewa5fyh10ofvbwg8gp0oel8tgbh00ofya8grgk0ohabfhlg30odf9ti9go0obagpi0gj0o9jgofahc0o8fjoahhz0o96jd9fio0oaej89uj50oc6fvavja0od9fsc1jh0oeub6cwjg0of8ceedjj0ofbadekjg0oficaerjh0ofdaneqjd0ofgd9evjc0ofigfezjd0of7cbewj70ofafef0j70oezbiexj20of8f4f5j20oexbff2iw0ofafbfbiw0oezbjf8is0ofhflfiis0of3bnffio0ofkfpfpin0offbmfoii0oh8fugeia0oh8bbgei30oidc2gxhy0oidgbh8hx0ohkhnh9i00oejbggmhx0ocldbgki00oaw9og7i00ob0c7gai40oai9vfzi70oayd5fxia0obegvfrih0ob9byffij0obpf9fdir0obsb6f7it0oc9elf5j10ocdb7f0j20oh2enggj30okwfsinj60okrbmijj50okpbvivjf0ojqd6igji0ohcapgyj70oeybsgbj20oat9ofpis0o9cbtfqio0o8ba0foij0o7odhf9ij0o7lb4esik0o7bfscjiq0o7wc7c2it0o7sfwawj50o8rc9ayj80o90euaejk0oa7bbatji0oamclaljm0ob2bpagjo0oc7coaojn0ofpadbfjb0ogmbrbej80ohu9zbjiz0oi8cbbhiv0oiqahboip0oj0eqc4io0oj1beckil0ojdfxemim0ojqhpfwir0oj3d8fxip0ojefggtiy0oifb5giiw0oi1ckgwj20ohmelh9j80og5afgsj30oheb5hvjg0of49lgxj50ocfb4gmj20oaf9jg6it0o9nbvg8iq0o8ta6g1il0o8gehfqij0o84h9ewik0o87coefik0o81g1ciiq0o8obqceiq0o8heybdiy0o9fb7bgiz0o9nd3auj60o9hesa3jj0obkb1b0ja0oboboanjh0oc3agaijj0oddbqarjh0ogi9zbej60ohabtbfj20oiaa5bliu0oiod1boir0oj0aybyin0ojafjcmim0ojmhoepip0ojbdaezin0ojlg1fzit0oiubmfvir0oj6dcgvj10oheatg6iv0ogpcpgjix0ocfg5fyiq0oatcafuij0oabf2g2ik0o9laig4if0o9zcpgcig0oa0a5g8if0oatd0g5if0oblgnfxih0obpbpflif0ocdf7fgih0ockb0f7ig0od5f0f3ii0oebh2ezim0ocxc8emik0oatfjcmik0oafb6ceih0oacdac6ih0obggvceii0odcc7cxif0og3g2deig0ogzbmegid0ohyfyeyig0oi0boezie0oiofvfpij0oi9bmfpij0oiwf8glir0oi5b8ggir0oiqcxhdj30oj1ehi3jh0ohqakhejd0oglbah3jg0obq9sfrj20o98bvf1iu0o8yf7fgiu0o8yb7fyir0oa6ewgkis0oaqb8gmip0od4fbgyir0oembkgqin0ogvfmh4iq0ogsbpgtio0oi6fahdiu0ohobch1is0oiqd5hrj10ohwanhciz0oimbqi2jb0oi3cui1jg0ofiaigtj40ob5c7fyiv0oa6awg3iq0oa5d2giiq0o9maegkil0oaecyguim0oaeakgnij0obneogqij0obqb4gfih0odcfmgiii0od6brg8ig0offg4geii0oezc1g5ih0ofyg5geij0ofbbxg6ii0og5fughil0ofebng8ij0og6fdglio0ofdbbgbil0og6evgqiq0ogpgfh1iw0ofkbkgmis0offd4goiv0oedabgfir0odeceghir0ocda9g9in0ofedhgvir0ocyb0gfim0oclevgaim0oc8h0g6in0ob8c6fuij0ob9fgfuik0oaxb2foih0ob7f1fmii0ob6b3feif0obgfhf6ig0obkhjetij0obpclemig0obnfsdfii0obyb5dbig0obpexcvii0oc2awcuig0oblewcdih0oc3b2cdig0obgf5bvij0oaxh0bfin0obsc2boik0ob7eqbaip0oc2anbjim0obacob1ir0ob9fnauiu0ocwb5bciq0og7debyin0ohqamchii0ohzggclik0oi0c1ckii0ohhfjchij0oh0b8ciih0og8f6cmii0ofgh6csik0oezc6cyih0oeeffd3ii0od7b0d9if0ocyewddig0ocwh0ebij0ocvbyeeig0oczf9efih0od1awegif0od5eregig0odagyefii0odcbweeif0odff8edih0odhavecie0oecetecif0oech0ecii0oedbxebif0oedfadhig0oedawdgie0oeceudhif0oech1dhih0oebbydhif0oebfadhig0oebawdhie0oebeudhif0oebh1dhih0oebbydhie0oebf8dhih0oebawdhif0oebesdhih0oebgydhij0oebbydhig0odhf9dhii0odhaydhig0odhetdhih0odhgzdhij0odhbydhig0odgf9dhii0odhaydhif0odheudhih0odhh0dhij0oebbzdhig0oebfadhii0oebaxdhif0oebeudhig0oebh0dhii0oebbydhif0oecfadhih0oebaxdhie0oebeudhig0odhh0dhii0odhbydhie0odhfadhig0odhawdhie0odhevdhif0odhh1dhih0odhbxdhie0odgfbdhif0odhawdhid0odheudhie0og7grf4im0ogbbtf5il0ohkeffyiw0ohzapg8j10ohnd1g5j60oh0g3g0ja0ofmc0fhj30of7eufrj60od1b8fniz0odgejg6j10ockb7g4iv0oecexgkix0ocsbfgdiq0oevfdgpir0od9bngfil0ofdfogqin0oelbpggih0ofsfsgrih0oeybkggic0og7foguic0ofabagji60of4fcgki90oblgmfvim0oaab8feiq0oaf9xfkiz0obac5fyj60ocdfhg6jc0ockbpg0j60oejesg3j90oelbhftj30ofhf5fxj50ofabufniy0ofxfrfvj10ofkcaflit0og7g6fyiw0ofpcgfqio0oggg9g6iq0ofuc9fyii0ogsg2ghij0ohjhigxil0oglcggdib0ohjf6gvib",
+    "rows": [
+     [1.317,"gate 1"],
+     [2,0,2.13,16.71,2.13,0,32.424,""],
+     [4,0,2.131,34.536,2.131,0,32.481,""],
+     [4.538,"gate 2"],
+     [6,0,2.274,52.535,2.274,0,32.452,""],
+     [7.917,"gate 3"],
+     [8,0.017,2.514,70.535,2.514,0,32.503,""],
+     [10,7.267,4.506,86.296,4.506,0,32.061,""],
+     [10.079,"gate 4"],
+     [12,22.586,7.749,94.494,7.749,0,32.404,""],
+     [12.242,"gate 5"],
+     [14,39.342,12.334,91.114,12.334,0,31.566,""],
+     [14.292,"gate 6"],
+     [16,54.173,15.147,81.465,15.147,0,32.31,""],
+     [17.463,"gate 7"],
+     [18,66.03,17.228,68.18,17.228,0,32.415,""],
+     [20,74.728,14.407,52.923,14.407,0,32.536,""],
+     [20.767,"gate 8"],
+     [22,79.045,6.199,38.109,6.199,0,32.416,""],
+     [23.179,"gate 9"],
+     [24,79.248,4.99,20.409,4.99,0,32.816,""],
+     [24.942,"gate 10"],
+     [26,67.494,2.84,8.302,2.84,0,32.455,""],
+     [26.604,"gate 11"],
+     [28,56.317,2.772,-4.295,2.772,0,32.043,""],
+     [28.271,"gate 12"],
+     [29.938,"gate 13"],
+     [30,40.434,2.54,-11.781,2.54,0,32.174,""],
+     [31.604,"gate 14"],
+     [32,30.436,2.784,-26.449,2.784,0,32.954,""],
+     [33.092,"gate 15"],
+     [34,15.273,2.359,-36.176,2.359,0,32.325,""],
+     [34.763,"gate 16"],
+     [35.6,"Terrain"],
+     [36,-1.935,2.49,-36.136,2.49,0,32.421,""],
+     [36.4,"no warning"],
+     [36.404,"gate 17"],
+     [38,-10.025,2.238,-20.632,2.238,0,31.83,""],
+     [38.746,"gate 0"],
+     [40,-4.79,2.066,-3.907,2.066,0,32.48,""],
+     [41.558,"gate 1, lap 40.24"],
+     [42,0.151,1.998,12.983,1.998,0,32.274,""],
+     [44,0.001,2.118,30.938,2.118,0,32.459,""],
+     [44.942,"gate 2"],
+     [46,0,2.22,48.938,2.22,0,32.443,""],
+     [48,0,2.476,66.936,2.476,0,32.448,""],
+     [48.317,"gate 3"],
+     [50,4.858,4.211,83.71,4.211,0,32.05,""],
+     [50.479,"gate 4"],
+     [52,19.199,7.084,93.665,7.084,0,31.675,""],
+     [52.204,20.89,7.472,94.162,7.472,0,32.02,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   },
+   {
+    "name": "climb",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 3667,
+    "sticks": "00dwdwdwp0",
+    "rows": [
+     [2,0,34.463,26.819,34.463,0,99.822,""],
+     [4,0,81.298,59.061,81.298,0,103.102,""],
+     [6,0,128.849,90.999,128.849,0,103.085,""],
+     [8,0,176.492,122.758,176.492,0,103.05,""],
+     [10,0,224.165,154.45,224.165,0,103.037,""],
+     [12,0,271.848,186.119,270.927,0,103.032,""],
+     [12.3,"Flight area ends · Descend"],
+     [14,0,319.534,217.779,251.155,0,103.03,""],
+     [15.279,0,350.034,238.027,264.541,0,103.03,""]
+    ],
+    "result": "Outside flight area",
+    "score": null,
+    "points": 0,
+    "tip": "Stay lower and closer to the course.",
+    "wreck": null
+   },
+   {
+    "name": "wander 5",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "pad",
+    "steps": 1474,
+    "sticks": "00hmoadwmx1cg7ladwmd1cd3bhdwlo1ccl9jdwld1ccwaldwl71cd9bsdwl31cdgcvdwl71cefekdwli1cefeydwlw1cegf0dwmb1ceff0dwmq1cefezdwn41ceeewdwnh1cedetdwnt1cedesdwo41c69aidwp11ccdeydwom1cg4eudwoi1cfbeedwoq1ceqeodwoy1celesdwp61cejeodwpe1cegendwpm1cedemdwpt1cedekdwq01cecejdwq61cebeidwqb1cebehdwqg1cebegdwql1cebehdwqp1cmkfbdwq3",
+    "rows": [
+     [0.017,"on the ground false"],
+     [1.088,"gate 1"],
+     [2,3.962,1.204,25.353,1.204,0,70.182,""],
+     [3.4,"Terrain"],
+     [4,6.071,1.879,66.053,1.879,0,75.606,""],
+     [6,-3.999,6.901,107.358,6.195,0,78.152,""],
+     [6.142,"contact 1 Terrain impact, hull 0"],
+     [6.142,-4.735,7.423,110.305,0.14,0,77.482,""]
+    ],
+    "result": "Terrain impact",
+    "score": null,
+    "points": 0,
+    "tip": "Climb above the ridge or follow the valley floor.",
+    "wreck": [-7.539,9.604,110.529]
+   },
+   {
+    "name": "wander 48",
+    "level": 3,
+    "topSpeed": 142,
+    "start": "cruise",
+    "steps": 271,
+    "sticks": "00kcn8dwm81cgzj2dwm21cbvaqdwlv1cboacdwlt1ccjbldwlp1cd2cgdwlm",
+    "rows": [[1.129,"contact 1 Gate strike, hull 0"],[1.129,3.415,3.433,15.902,3.433,0,73.552,""]],
+    "result": "Gate strike",
+    "score": null,
+    "points": 0,
+    "tip": "Line up with the center of the next gate.",
+    "wreck": [1.664,0.14,10.686]
+   },
+   {
+    "name": "wander 1",
+    "level": 3,
+    "topSpeed": 80,
+    "start": "hover",
+    "steps": 3600,
+    "sticks": "007ontdwmi1ca6khdwlx1cfdb7dwla1cg49tdwkz1cfhavdwks1cevbtdwkm1celcadwki1cedctdwkj1cdedcdwkn1cdbegdwkr1cdcejdwkx1cdceldwl21cdceldwl71cddeldwlc1cdeekdwlg1coghkdwnl1cl2h3dwmo1cbqbvdwll1c9xb4dwlf1cajcodwlm1cbmf4dwlx1ccgfedwmb1ccxf8dwmr1cd7f4dwn61cdef1dwnk1cdgeydwnx1ceceudwo81cedeqdwoj1cedeqdwos1cedendwp11c39b1dwph1c5lc0dwn81ca5a3dwle1cfva4dwkn1chbbfdwk91ch7cndwk21cl7mkdwlk1ch4hjdwkv1cbq9qdwkc1cfbg7dwkr1ceof8dwko1cecdedwkn1cebdbdwkn1cd9crdwkk1cejcddwkh1cnofodwl51ci0fjdwkp1c9mdbdwkd1c9vctdwk91cb4d7dwk71ccvcxdwk41celdfdwk41ceiefdwk41cececdwk41cdgebdwk31cebdhdwk41cebdhdwk31cebdgdwk41cececdwk31cdhdgdwk41c6qfzdwjr1ccod7dwjq1ch5c6dwjp1cgecedwjo1cfbcydwjn1ceud8dwjn1cepdadwjn1cdcbrdwje1cf5eddwjb1c7liidwjm1c9mebdwjk1ci2fldwji1ccif0dwjm1cd9dfdwjl1cdfd8dwjk",
+    "rows": [
+     [1.6,"Terrain"],
+     [2,-8.378,4.707,21.641,4.707,0,63.998,""],
+     [3.4,"no warning"],
+     [4,-13.201,6.436,56.653,6.436,0,67.484,""],
+     [4.5,"Terrain"],
+     [6,9.843,4.981,89.935,4.981,0,76.098,""],
+     [7.096,"contact 1 Terrain impact, hull 38"],
+     [7.758,"contact 2 Terrain impact, hull 30"],
+     [8,5.129,7.09,109.809,0.14,0,34.934,""],
+     [8.417,"contact 3 Terrain impact"],
+     [9.075,"contact 4 Terrain impact"],
+     [9.738,"contact 5 Terrain impact"],
+     [10,-9.182,13.107,112.387,0.142,0,10.873,""],
+     [10.396,"contact 6 Terrain impact"],
+     [11.058,"contact 7 Terrain impact"],
+     [11.721,"contact 8 Terrain impact"],
+     [12,-11.692,18.101,114.91,0.142,0,11.082,""],
+     [12.383,"contact 9 Terrain impact"],
+     [13.046,"contact 10 Terrain impact"],
+     [13.613,"contact 11 Terrain impact, hull 21"],
+     [14,-18.007,22.026,119.081,0.143,0,15.615,""],
+     [14.271,"contact 12 Terrain impact"],
+     [14.933,"contact 13 Terrain impact"],
+     [15,-18,25.532,121.24,0.141,0,14.865,""]
+    ],
+    "result": "still flying",
+    "score": null,
+    "points": 0,
+    "tip": "",
+    "wreck": null
+   }
+  ],
+  "drawings": [
+   [
+    "flight full at 2.1 s, 360x740 balanced clean",
+    10103,
+    "77c5e 96858 1b0e1 24b3f 47adc 2844c e9c9d 445e4 ba8a4 25bf7 3220a afc7e 98f05 9c3d9 addea a3608 dff87 6d93c d3069 3c51f 8c36a"
+   ],
+   [
+    "flight full at 13.1 s, 740x360 full weak",
+    16807,
+    "68889 ad577 b52e1 ec3e2 bab5b 40403 d24cd 3aab7 d09a6 26c6d c38cb 5038b aa772 cd7b1 6ccd9 ef06e f2750 d8a41 abd5f fc52f e587d 4367f 637f1 34c1d 1f00a 58754 7739a 01677 9687b c9d25 e4c78 6e2c2 b58c7 31d43"
+   ],
+   [
+    "flight full at 26.1 s, 1280x800 eco stable",
+    10784,
+    "118ad 361a2 0a502 1a1a0 e715b c65b5 c5540 073d0 f0f84 d8a09 b6f86 01fd1 e92aa 67311 f8a85 99cde 3b9be dfb4a dcbf0 28e40 9eb03 efd6f"
+   ],
+   [
+    "flight full at 39.2 s, 360x740 full clean",
+    10656,
+    "dca5a ad8ea 1a0f0 835c9 2de56 e0611 aca0f d9741 f2f12 ecac5 04db7 7bd69 381e5 9fa07 06871 46dbc 04d85 c616c ff97a b4ffd 7a5b5 91f62"
+   ],
+   [
+    "flight full at 52.2 s, 740x360 balanced clean",
+    11731,
+    "a8812 26cee 55944 22379 933db dc2f3 c8287 c0da9 f3ae3 b89de 54e4b 6f2ac 95485 8f5f0 df45a 8527b 7a916 143b5 e60f9 b3b66 0787b 2e637 0c821 edc25"
+   ],
+   [
+    "impact of flight wander 5, 1280x800 full weak",
+    7119,
+    "b7004 c5d1e 2a970 42034 b20e0 fb3fb f4cd5 9b2aa dc8a5 9da93 8a34c 23313 308ca 1355b 4a54d"
+   ],
+   [
+    "place 1, 360x740 eco stable",
+    9602,
+    "753ac 0ecf0 23d11 4b497 cb417 ddec9 82740 db770 872a4 536f4 21b36 264af 22876 70084 0dc5f 2729c e1994 e2389 92bb6 2a455"
+   ],
+   [
+    "place 2, 740x360 full clean",
+    16603,
+    "8318e f4060 7a01b 1ca09 b6ba5 7fb44 c7861 12932 0a988 a3230 70462 8d38c c1b4d c5d64 6fa05 1499f a4670 fbefe 7bdb4 ce03a 15689 4a8b7 70dc1 82cf8 f556c 85e17 315a2 6c5c1 bfb17 7c2d1 ce858 e8fed f534c 48e7f"
+   ],
+   [
+    "place 3, 1280x800 balanced clean",
+    13799,
+    "d9a5c 9c1a2 4637a 33b2a fcadf 3ac84 f0eff 3ae9c b1f6e 5bb47 cf7bf 0ee82 29515 b9bc8 23586 181bc 6db36 f76c3 1f13e e0080 a4d88 7b36e d3c4a c88fe a3d9e 587c2 99a08 5b3fd"
+   ]
+  ]
+ }
+}

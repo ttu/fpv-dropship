@@ -4,9 +4,8 @@ import { defaults, spawn, advance, step } from '../dist/flight.mjs';
 import { chases, cityAt, courierAt, lead } from '../dist/courier.mjs';
 import { navigation } from '../dist/navigation.mjs';
 import { beginImpact } from '../dist/impact.mjs';
-import { areaWarning } from '../dist/bounds.mjs';
 import { standardScale } from '../dist/scale.mjs';
-import { steer } from './sticks.mjs';
+import { flyChase } from './chase.mjs';
 
 const options = (level) => ({ ...defaults, course: 'courier', level });
 const gapTo = (b, p) =>
@@ -19,40 +18,12 @@ const gapTo = (b, p) =>
 const flightOf = (level) =>
   Array.from({ length: chases[level - 1].seconds * 20 + 1 }, (_, i) => courierAt(i / 20, level));
 const spread = (values) => [Math.min(...values), Math.max(...values)];
-// The angle between the nose of the drone and the courier, seen from above the drone.
-function angleTo(s, p) {
-  const along = (axis) =>
-    (p.x * s.scale - s.x) * axis[0] +
-    (p.y * s.scale - s.y) * axis[1] +
-    (p.z * s.scale - s.z) * axis[2];
-  return Math.atan2(along(s.right), along(s.fwd));
-}
 for (const level of [1, 2, 3])
   for (const topSpeed of [80, 142]) {
     const o = { ...options(level), topSpeed },
       run = chases[level - 1];
     test(`a stick-only pilot can follow the whole chase at level ${level} and ${topSpeed} km/h`, () => {
-      const s = spawn(o);
-      for (let i = 0; i < run.seconds / step + 1 && !s.crash && !s.complete; i++) {
-        if (i % 24 === 0) {
-          const t = s.time - lead / run.speed + 0.15,
-            h = 0.45;
-          const p = courierAt(t, level),
-            a = courierAt(t - h, level),
-            b = courierAt(t + h, level);
-          const accel = (k) =>
-            (s.scale * (a[k] + b[k] - 2 * p[k])) / (h * h) +
-            2 * (s.scale * p[k] - s[k]) +
-            2.6 * ((s.scale * (b[k] - a[k])) / (2 * h) - s['v' + k]);
-          steer(s, o, accel('x'), accel('y'), accel('z'));
-          const angle = angleTo(s, courierAt(s.time, level));
-          assert.ok(Math.abs(angle) < 0.6, `The courier is out of view at ${s.time}`);
-          s.input.yaw = Math.max(-0.6, Math.min(0.6, 1.2 * angle));
-        }
-        advance(s, o);
-        assert.equal(s.lost, 0);
-        assert.equal(areaWarning(s), '');
-      }
+      const s = flyChase(o);
       assert.equal(s.crash, '', s.crash + ' at ' + s.time);
       assert.equal(s.bump.count, 0, s.bump.reason);
       assert.ok(s.complete);

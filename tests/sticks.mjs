@@ -14,6 +14,10 @@ export function stickFor(curve, target) {
   return (low + high) / 2;
 }
 
+// A pilot moves a stick in steps of 0.002, so that the recordings can keep each position exactly.
+export const stickSteps = 500;
+export const stickStep = (value) => Math.round(value * stickSteps) / stickSteps;
+
 // Test pilot commands only the normal acro sticks, including braking
 // over the landing pad. Aim the lift vector along the desired acceleration.
 export function steer(s, o, ax, ay, az) {
@@ -26,12 +30,11 @@ export function steer(s, o, ax, ay, az) {
     const error = force.reduce((a, v, i) => a + v * basis[i], 0) / mag;
     return Math.sign(error) * stickFor((x) => rates(x, axis, o), (Math.abs(error) * 5) / rad);
   };
-  s.input.roll = rate(0, s.right);
-  s.input.pitch = rate(1, s.fwd);
+  s.input.roll = stickStep(rate(0, s.right));
+  s.input.pitch = stickStep(rate(1, s.fwd));
   const normal = factor * (s.vx * s.up[0] + s.vy * s.up[1] + s.vz * s.up[2]);
-  s.input.thr = stickFor(
-    (v) => thrust(v, o),
-    (mag + normal * (0.082 + 0.017 * Math.abs(normal))) / 9.81,
+  s.input.thr = stickStep(
+    stickFor((v) => thrust(v, o), (mag + normal * (0.082 + 0.017 * Math.abs(normal))) / 9.81),
   );
 }
 

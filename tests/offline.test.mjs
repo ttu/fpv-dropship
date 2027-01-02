@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { portableHTML } from '../scripts/portable.mjs';
-import { generatedFiles } from '../scripts/version.mjs';
+import { filesIn, generatedFiles } from '../scripts/version.mjs';
 import { advance, spawn, defaults } from '../dist/flight.mjs';
 import { campaign, practice } from '../dist/missions.mjs';
 
@@ -22,12 +22,12 @@ test('the published folder has every game file, and the source has no generated 
   ]);
   const source = new URL('../dist/', import.meta.url);
   const published = new URL('../build/', import.meta.url);
-  const names = readdirSync(source);
+  const names = filesIn(source);
   assert.ok(!names.includes('offline.json'));
   assert.doesNotMatch(read('index.html'), /importmap|(?:css|js)\?v=/);
   assert.ok(read('sw.js').includes("const revision = 'dev';"));
-  assert.deepEqual(readdirSync(published).sort(), [...names, 'offline.json'].sort());
-  for (const name of readdirSync(published)) {
+  assert.deepEqual(filesIn(published), [...names, 'offline.json'].sort());
+  for (const name of filesIn(published)) {
     const expected = generated[name] ?? readFileSync(new URL(name, source));
     assert.ok(readFileSync(new URL(name, published)).equals(Buffer.from(expected)), name);
   }
